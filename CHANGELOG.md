@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **debrief-meeting**: document the withdrawal of GHSA-fc5q-39xc-vjpf and verify the existing locked build; no dependency change is required for this advisory.
+
 ### Added
 
 - **drive-autopilot**: run or resume one PRD from another agent with the installed Autopilot runtime, isolated reviews and shared state.
