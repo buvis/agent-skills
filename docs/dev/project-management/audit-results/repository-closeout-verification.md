@@ -370,3 +370,39 @@ skips are the same as before: MCP (1), document conversion (2), tree-sitter
 - V5: resolved.
 
 A fresh Session 4 must check this evidence before it archives the plan.
+
+## Session 4 verification, 2026-11-28
+
+**PASS.** The corrective evidence for V1 and V4 holds. V2, V3 and V5 stay
+resolved. The executed plan moves to
+`repository-closeout-plan-completed.md` in this directory.
+
+Fresh independent Claude Code session (Opus 5.5) under the run-agent
+Seatbelt. After `git fetch`, local `master` fast-forwarded from `5ec3b1c` to
+`origin/master` `2e2fe36754fd6bd1c167403688afd9232069110e`, which contains
+`f860ffc`. The tree was clean. Since `f860ffc` the only changes outside
+`docs/` are the bundled-braid retirement (PRD 00159, PR #43) and dependency
+bumps. None touches a file the closeout reviewed.
+
+| Check | Result |
+|---|---|
+| V1 roster | The corrective session transcript dispatched Alice and Blake as native `autopilot:alice` and `autopilot:blake` subagents and Bob through `codex-run.sh`. `consolidate_findings.py` merged the three outputs into R1-R25. |
+| V1 blind input | Blake's prompt held his standing instructions and the spec only. A script built the spec from PRDs 00160, 00162, 00164, 00049, 00078, 00104, 00175, 00112 and 00108 plus one stub-closure line. It held no diff, file list, commit log, test gate or review history. Blake ran `git log` himself, which the blind lens allows. |
+| V1 patch IDs | All eight pairs in the review file match under `git patch-id --stable`. Each published commit is an ancestor of `master`. `a10516b..f7a6ac7` is contiguous and holds those eight plus `ef83b22`. |
+| V1 HIGH findings | R1 is deferred as a confirmed logic gap with a stated fix; PRD 00180 now owns it. R2 is rejected: commit `0f90399` records "the 5 s per-call bound is accepted" and "Decided 2026-11-15". |
+| V4 decision | A Claude Code session satisfies "outside Codex and Copilot". The V4 failure was the nested-dispatch guard (`CODEX_SESSION_ID`, `COPILOT_CLI`, `AUTOPILOT_DISPATCH_DEPTH`). That guard did not fire here, and the suites' own guard cases pass with each variable set. A literal Terminal run adds no coverage. |
+| V4 rerun | At `2e2fe36`: `test_codex_run.sh` exit 0, 44 passed, 0 failed; `test_gemini_run.sh` exit 0, 18 passed, 0 failed. This matches the recorded 44/0 and 18/0 at `7507c55`. |
+| Full suite | `uv run pytest -ra` at `2e2fe36`: exit 0, 4,895 passed, 0 failed, 12 skipped, 4 subtests passed, 469 s. Skips: MCP (1), document conversion (2), tree-sitter (8), Windows job object (1). This is the same set as before. |
+| Hosted CI | [Run 46153734135](https://github.com/buvis/agent-skills/actions/runs/46153734135) at `2e2fe36`: all eight jobs passed, Windows included. |
+
+The first full-suite run failed one test,
+`test_bundled_braid_file_is_deleted[src/agent_skills_braid]`. The cause was
+local: the fast-forward removed the tracked package but left its ignored
+`__pycache__`, so the directory still existed. After removal of the cache, the
+rerun above passed. CI uses a fresh checkout and is not affected. The test
+checks the path on disk, not in git, so any older checkout gets the same false
+failure. This is a follow-up, not a closeout blocker.
+
+Deferred review items now live in backlog PRDs 00180 (R1) and 00181 (R3,
+R7, R10-R22). The private transcript, custody branches, recovery files and
+autopilot state were not changed.

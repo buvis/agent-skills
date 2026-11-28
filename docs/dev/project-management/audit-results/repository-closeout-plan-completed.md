@@ -1,6 +1,6 @@
 # Repository closeout: three execution sessions and independent verification
 
-Created: 2026-10-30. Status: ready for Stage 1.
+Created: 2026-10-30. Status: completed; Session 4 PASS on 2026-11-28 (see `repository-closeout-verification.md`).
 
 ## Outcome and scope
 
@@ -296,10 +296,10 @@ It may write verification evidence and archive the executed plan after a pass.
 
 ## Completion checklist
 
-- [ ] Stage 1: archive, Windows, and compatibility implementation prepared and tested.
-- [ ] Stage 2: mandatory independent reviews and bounded rework completed.
-- [ ] Stage 3: reviewed implementation published, PRs resolved, required CI green, and hygiene complete.
-- [ ] Session 4: independent verification passed and the executed plan archived.
+- [x] Stage 1: archive, Windows, and compatibility implementation prepared and tested.
+- [x] Stage 2: mandatory independent reviews and bounded rework completed.
+- [x] Stage 3: reviewed implementation published, PRs resolved, required CI green, and hygiene complete.
+- [x] Session 4: independent verification passed and the executed plan archived.
 
 ## Unresolved questions
 
