@@ -194,5 +194,14 @@ None. No 🔴 or 🟠 finding was raised, so the cycle converges. R1 is the only
 actionable Medium and it carries two or more voices, so it goes to the tail
 sweep; the ⚪ rows are settled or discarded at the decision gate.
 
+## Tail sweep verification
+
+Task 3 resolved R1 and restored the diagnostic for a stream with no assistant
+message and no `agent_end`. Commit `93ca33b` keeps the PRD's exact restart
+reset and records whether an earlier assistant message was seen. T51d failed
+against the pre-sweep wrapper. All 116 shell cases passed on the final change.
+The full gate passed with 4,895 passed, zero failed, and 12 skipped.
+Pat's separate, tool-free Claude Sonnet review at high effort found no issues.
+
 Verdict: 6 findings
 Tests: 4895 passed, 0 failed, 12 skipped (reused from last-verification.json at 4bdfe49)
