@@ -1,0 +1,14 @@
+{
+  "batch_id": "202611291200",
+  "items": [
+    {
+      "type": "review-finding",
+      "cycle": 1,
+      "issue": "test_qwen_run.sh is 1615 lines, exceeding the 800-line file limit (pre-existing suite, grew by 9 lines in this diff)",
+      "severity": "low",
+      "consensus": "2/4",
+      "reason": "pre-existing suite size; splitting it falls outside this one-line regression fix, as Bob own KNOWN bucket states",
+      "prd": "00180-qwen-restart-keeps-stale-answer-v1.md"
+    }
+  ]
+}

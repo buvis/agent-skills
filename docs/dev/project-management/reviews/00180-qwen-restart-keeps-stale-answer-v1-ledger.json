@@ -1,0 +1,42 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Phase 0 fail-first claim (T51c fails on the old code) is not in the supplied diff or context, and the fail-first replay was skipped because the diff touches no Python test function. By inspection T51c fails on the old code: .last survives agent_start, so the verdict is a pass with exit 0, and the test expects a nonzero exit. I checked the commit message only by reading the diff, not git log. Confirm the measured failure is in the Phase 0 commit body.",
+    "file": "skills/use-qwen/scripts/test_qwen_run.sh:1522",
+    "reason": "contradicts verified fact: commit c05f588's body records the measured failure verbatim (T51c FAIL, rc=0, 114 passed, 1 failed), confirmed by inspection at this gate"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "The existing shell test file exceeds the 800-line limit.",
+    "file": "skills/use-qwen/scripts/test_qwen_run.sh:1523",
+    "reason": "pre-existing suite size (1615 lines, grew by 9 in this diff); splitting it falls outside this one-line regression fix, as Bob's own KNOWN bucket states"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "T51c and its fixture match the spec. The fixture `$EV/restarted-answerless.jsonl` is at skills/use-qwen/scripts/test_qwen_run.sh:1398, with the four-line stream exactly as given. Case T51c is at skills/use-qwen/scripts/test_qwen_run.sh:1523, placed after T51b. It runs `run_stream t51c ... 0 -j -f \"$PROMPT_FILE_T\"`, passes when the exit code is nonzero and stderr contains \"no assistant message\", and uses the specified name.",
+    "file": "skills/use-qwen/scripts/test_qwen_run.sh:1523",
+    "reason": "single-voice; and it states a confirmation of spec compliance, not a defect"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The fail-first requirement is met. Commit c05f588 (the test commit) records the measured failure against the unchanged code: T51c FAIL with rc=0, and 114 passed, 1 failed. I did not rerun the pre-change code. The 114/1 figure rests on that commit message.",
+    "file": "N/A",
+    "reason": "single-voice; and it states a confirmation that the fail-first requirement is met, not a defect"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Both copies of the existing append-only dispatch metrics exceed the 800-line limit.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:3198",
+    "reason": "single-voice; append-only autopilot telemetry ledgers that the 800-line source-file limit does not govern, and rotating them falls outside this fix (Bob's own KNOWN bucket)"
+  }
+]
