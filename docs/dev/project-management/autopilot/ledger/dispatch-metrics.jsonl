@@ -3202,3 +3202,9 @@
 {"id":"e95ad142","ended_at":1795907659,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"id":"6b2af2b4","ended_at":1795907659,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1795907659,"phase":"review","prd":"00180-qwen-restart-keeps-stale-answer-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1795907721,"phase":"review","prd":"00180-qwen-restart-keeps-stale-answer-v1.md"}
+{"id":"4dbeeb04","kind":"bob","task":"review-00180-c1-20261129","queued_at":1795907758,"prompt_bytes":13600}
+{"id":"7dcb7f94","kind":"carl","task":"review-00180-c1-20261129","queued_at":1795907758,"prompt_bytes":6660}
+{"id":"4dbeeb04","ended_at":1795908007,"elapsed_s":249,"outcome":"error","detail":"exit 3"}
+{"id":"7dcb7f94","ended_at":1795908008,"elapsed_s":250,"outcome":"error","detail":"exit 3"}
+{"kind":"handoff","site":"review","edge":"leave","at":1795908021,"phase":"review","prd":"00180-qwen-restart-keeps-stale-answer-v1.md"}
