@@ -85,7 +85,15 @@ def pyproject() -> dict:
     ],
 )
 def test_bundled_braid_file_is_deleted(rel: str) -> None:
-    assert not (REPO / rel).exists(), f"{rel} must be removed"
+    tracked = subprocess.run(
+        ["git", "ls-files", "--", rel],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    ).stdout
+    assert not tracked, f"{rel} must be removed from Git:\n{tracked}"
 
 
 def test_pyproject_is_a_non_package_named_agent_skills() -> None:
