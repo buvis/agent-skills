@@ -3195,3 +3195,10 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1795821984,"phase":"done","prd":"00159-retire-bundled-braid-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1795862527,"phase":"done","prd":"00159-retire-bundled-braid-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1795906888,"phase":"build","prd":"00180-qwen-restart-keeps-stale-answer-v1.md"}
+{"id":"063c1372","kind":"ivan","task":"1","queued_at":1795906949,"prompt_bytes":10479}
+{"id":"e95ad142","kind":"ivan","task":"2","queued_at":1795907026,"prompt_bytes":10304}
+{"id":"6b2af2b4","kind":"pat","task":"2","queued_at":1795907130,"prompt_bytes":7079}
+{"id":"063c1372","ended_at":1795907659,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"e95ad142","ended_at":1795907659,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"6b2af2b4","ended_at":1795907659,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1795907659,"phase":"review","prd":"00180-qwen-restart-keeps-stale-answer-v1.md"}
