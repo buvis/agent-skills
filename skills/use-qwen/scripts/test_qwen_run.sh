@@ -1527,6 +1527,15 @@ else
     FAIL "a restarted run that ends with no answer of its own is a failed dispatch" "rc=$RC; stdout: $OUT; stderr: $ERR"
 fi
 
+# T51d: a stream with no assistant message and no agent_end keeps the "no assistant message" diagnostic.
+printf '%s\n' "$EV_HEAD" > "$EV/no-assistant-no-end.jsonl"
+run_stream t51d "$EV/no-assistant-no-end.jsonl" 0 -j -f "$PROMPT_FILE_T"
+if [ "$RC" -ne 0 ] && grep -q "no assistant message" <<< "$ERR"; then
+    PASS "a stream with no assistant message and no agent_end reports no assistant message"
+else
+    FAIL "a stream with no assistant message and no agent_end reports no assistant message" "rc=$RC; stdout: $OUT; stderr: $ERR"
+fi
+
 # T52: a terminal error stop fails and names pi's error message.
 run_stream t52 "$EV/error.jsonl" 0 -f "$PROMPT_FILE_T"
 if [ "$RC" -ne 0 ] && grep -q "stopReason error" <<< "$ERR" && grep -q "Connection error" <<< "$ERR"; then

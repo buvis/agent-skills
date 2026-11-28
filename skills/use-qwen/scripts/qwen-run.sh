@@ -502,12 +502,12 @@ run_cmd() {
 COMPLETION_JQ='
 def answer_text: [(.content // [])[] | select(type == "object" and .type == "text") | (.text // "")] | join("\n");
 foreach ((inputs | [.]), null) as $item (
-    {malformed: 0, last: null, ended: false};
+    {malformed: 0, last: null, ended: false, discarded: false};
     if $item == null or ($item[0] | test("^\\s*$")) then .
     else (try ($item[0] | fromjson) catch null) as $event
         | if ($event | type) != "object" then .malformed += 1
           elif $event.type == "agent_end" then .ended = true
-          elif $event.type == "agent_start" then .ended = false | .last = null
+          elif $event.type == "agent_start" then .discarded = (.discarded or .last != null) | .ended = false | .last = null
           elif $event.type == "message_end" and ($event.message | type) == "object"
               and $event.message.role == "assistant" then
               .last = {stop: ($event.message.stopReason // "missing"),
@@ -519,6 +519,7 @@ foreach ((inputs | [.]), null) as $item (
     if $item == null then
         "V" + ({text: (.last.text // ""), reason: (
             if .malformed > 0 then "malformed event stream (\(.malformed) non-JSON line(s) on stdout)"
+            elif .last == null and (.discarded | not) then "no assistant message in the event stream"
             elif (.ended | not) then "event stream ended before agent_end (truncated)"
             elif .last == null then "no assistant message in the event stream"
             elif .last.stop != "stop" then "final assistant message ended with stopReason \(.last.stop)"
