@@ -3194,3 +3194,4 @@
 {"id":"b88a7b9c","ended_at":1795821907,"elapsed_s":785,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1795821984,"phase":"done","prd":"00159-retire-bundled-braid-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1795862527,"phase":"done","prd":"00159-retire-bundled-braid-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1795906888,"phase":"build","prd":"00180-qwen-restart-keeps-stale-answer-v1.md"}
