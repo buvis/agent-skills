@@ -1395,6 +1395,7 @@ printf '%s\n%s\n%s\n' "$EV_HEAD" '{"type":"message_end","message":{"role":"assis
 printf '%s\n%s\n%s\n' "$EV_HEAD" '{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"  \n "}],"stopReason":"stop"}}' \
     '{"type":"agent_end","messages":[]}' > "$EV/blank-answer.jsonl"
 printf '%s\n%s\n%s\n' "$EV_HEAD" "$EV_ANSWER" '{"type":"agent_start"}' > "$EV/restarted-truncated.jsonl"
+printf '%s\n%s\n%s\n%s\n' "$EV_HEAD" "$EV_ANSWER" '{"type":"agent_start"}' '{"type":"agent_end","messages":[]}' > "$EV/restarted-answerless.jsonl"
 
 # run_stream <name> <events-file> <pi-exit-status> [qwen-run args...] - sets
 # RC, OUT (stdout) and ERR (stderr). STREAM_STDERR, when set, is a line the
@@ -1516,6 +1517,14 @@ if [ "$RC" -ne 0 ] && grep -q "agent_end" <<< "$ERR"; then
     PASS "a restarted run cut off before its own agent_end is a failed dispatch"
 else
     FAIL "a restarted run cut off before its own agent_end is a failed dispatch" "rc=$RC; stdout: $OUT; stderr: $ERR"
+fi
+
+# T51c: a run that restarts and ends with no answer of its own fails.
+run_stream t51c "$EV/restarted-answerless.jsonl" 0 -j -f "$PROMPT_FILE_T"
+if [ "$RC" -ne 0 ] && grep -q "no assistant message" <<< "$ERR"; then
+    PASS "a restarted run that ends with no answer of its own is a failed dispatch"
+else
+    FAIL "a restarted run that ends with no answer of its own is a failed dispatch" "rc=$RC; stdout: $OUT; stderr: $ERR"
 fi
 
 # T52: a terminal error stop fails and names pi's error message.
