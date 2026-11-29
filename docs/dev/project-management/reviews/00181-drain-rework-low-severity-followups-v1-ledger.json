@@ -214,5 +214,101 @@
     "issue": "4 touched test(s) pass against the pre-change code.",
     "file": "skills/use-qwen/scripts/test_eval_tree_archive_staging.py",
     "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Dispatch telemetry records two successful completions for each of the same Bob and Carl dispatch IDs, with different end times and elapsed times. Keep one verified completion per ID in both tracked copies so the records give one duration per dispatch.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:3285",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "R22 is implemented as the PRD says (`os.killpg` only while `proc.poll()` is None). It has a side effect: if the group leader has already exited but descendants still run in its process group, `_kill_tree` no longer signals the group, so those orphans survive. After the leader is reaped, the pgid could also be reused by an unrelated group, which is what R22 guards against. The two risks trade off, and the PRD picked the gate. The docstring documents it.",
+    "file": "skills/sweep-fix/scripts/sweep.py:245",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The branch edited historical records so the R13 scrub stays green: done PRDs 00008 and 00154, `docs/dev/project-management/audit-results/agoge-2026-09-05.md`, `docs/dev/project-management/autopilot/deferred/202609040601-deferred.json` and `docs/dev/project-management/autopilot/reports/202609040601-report.md`. They replace the encoded `you` Claude-home path with `<encoded-claude-home>`. This is forced by the stricter rule and is harmless, but it is outside the PRD's file list.",
+    "file": "docs/dev/project-management/prds/done/00008-distil-memory-proposals-v1.md:196",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "R12 now rejects an explicit `sha256: null` even when `count_mtime` is set. This is what the PRD says, and the build recorded it as a deferred wording ambiguity (R3 in `docs/dev/project-management/autopilot/deferred/202611291200-deferred.json`). Any hand-written ledger with `sha256: null` and a valid `count_mtime` will now exit with an error. I found no such ledger in the repo.",
+    "file": "skills/glean/scripts/glean.py:79",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The deferred-items section records R1 as \"fixed by PRD 00180 and verified in its separate review cycle\". That is a claim about out-of-scope work. PRD 00180 does exist under `prds/done`, but this branch does not verify it. The same section also adds an extra bullet about `evidence._write_seal` calling `contained` per oracle path (R19 residual).",
+    "file": "docs/dev/project-management/reviews/drain-rework-completion-review-20261125.md:122",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The unescaped pipe in the R21 mode expression splits the Markdown findings row into extra cells. Escape the pipe so the file, task, and reviewer stay in their columns.",
+    "file": "docs/dev/project-management/reviews/00181-drain-rework-low-severity-followups-v1-review-1.md:52",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The new CHANGELOG line \"hashing or overlaying a list of files walks the tree once, and empty lists skip the walk\" describes an internal performance detail (R19), not a user-visible fix, and the PRD's CHANGELOG list does not include R19. Delete the line.",
+    "file": "CHANGELOG.md:23",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Task 12 restored \"reject an absolute path before any tree walk\" only in `contained`. `hash_paths` and `overlay_oracle` still call `_links(root)` before `_place`, so a walk or `readlink` error can still replace the expected `TreeError` for an absolute entry. No test pins them. Raise `TreeError` for any absolute entry before calling `_links`, and add zero-walk tests modeled on `test_contained_refuses_an_absolute_path_without_walking`.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:583",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "1 touched test(s) pass against the pre-change code: test_kill_tree_does_not_signal_an_exited_but_unreaped_process",
+    "file": "skills/sweep-fix/scripts/test_sweep_scan_kill_tree.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "1 touched test(s) pass against the pre-change code: test_evidence_removes_trees_with_the_trees_module_s_own_remover",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_cleanup.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "3 touched test(s) pass against the pre-change code: test_safe_mode_follows_the_data_filter_rule_for_every_mode, test_build_template_lands_a_member_executable_only_by_group_or_other_as_plain",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_safety_modes.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "2 touched test(s) pass against the pre-change code: test_build_template_seals_the_exec_bit_of_members_named_with_dot_or_double_slash",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_staging.py",
+    "reason": "single-voice"
   }
 ]
