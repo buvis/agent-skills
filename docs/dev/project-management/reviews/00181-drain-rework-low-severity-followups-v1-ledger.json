@@ -1,0 +1,218 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "⚪",
+    "issue": "Glean R12 now rejects a present `sha256: null` even when `count_mtime` is set. Before this diff such entries were accepted. The design review log decided \"`sha256: null` reads as absent; pin with one test case\". Task 7 then reversed that. PRD R12 (\"when present\") fits both readings; hand-written ledgers with an explicit null now exit with an error, and the PRD does not name that effect.",
+    "file": "skills/glean/scripts/glean.py:80",
+    "reason": "requirements ambiguity: PRD R12 says only \"when present\", which fits both readings; deferred to batch end"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "🟠",
+    "issue": "No CI lane ran this head: `git branch -r --contains 4189f74` is empty and the branch has no upstream; the local gate ran on Python 3.15.2 on macOS only. Verifying it needs a push plus a user-dispatched `ci.yml` run, which this unattended session cannot do.",
+    "file": "N/A",
+    "reason": "cannot be verified from this unattended session: it needs a push and a user-dispatched ci.yml run; deferred to batch end"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Two tests duplicate each other: the load-count and open-count tests assert the same single-read property over the same four-way parametrization.",
+    "file": "skills/distil-memory/scripts/test_docket_unpublished_data.py:1054",
+    "reason": "single-voice, and the R4 fix deletes the duplicated open-count test"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The R18 integration test expects Git to preserve a directory named `v1.`; Windows path handling can strip the trailing dot.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_staging.py:674",
+    "reason": "single-voice, and the R5 fix gates the trailing-dot case on os.name"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`contained()` now walks the tree before rejecting an absolute path. A walk or symlink-read error can replace the expected `TreeError`.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:638",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`_set_index_modes` normalizes the same member name in both the tracked and ignored paths.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:327",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The R17 test helper repeats `_safe_mode` verbatim, and the exhaustive test compares those two implementations.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_safety_modes.py:542",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The R21 test inspects the entire module for imports and attribute names unrelated to the removal call.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_cleanup.py:126",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The supplied replay lists the R13 joined-name regression among the tests that passed at base; run the overlaid base check.",
+    "file": "scripts/test_public_doc_paths.py:113",
+    "reason": "verified and refuted: Eve probed the base scanner, which returns no hit for the personal-name case while HEAD flags it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Two touched test files sit near the 800-line cap (798 and 790 lines).",
+    "file": "skills/distil-memory/scripts/test_docket_unpublished.py:798",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "R18 raises only for an executable member that is untracked, not ignored, and in a repo with `core.filemode=false`.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:347",
+    "reason": "single-voice, and accepted by the design contract (with filemode true git add -A already recorded the bit)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Scope: trees.py's name helpers were moved into a new module `trees_names.py`, which the PRD does not list.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees_names.py:1",
+    "reason": "single-voice: a pure move made for the file-size cap, no behavior change"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Unrequested edits to done PRDs and an audit file replace `-Users-you--claude` with `<encoded-claude-home>`.",
+    "file": "docs/dev/project-management/audit-results/agoge-2026-09-05.md:718",
+    "reason": "single-voice: the edits keep the stricter R13 scrub test green and are benign"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The R3 changelog promises removal of every created directory; cleanup deliberately leaves a populated ancestor.",
+    "file": "CHANGELOG.md:20",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`test_docket_exit_codes.py` already exceeds 800 lines; splitting it is outside the R7 change.",
+    "file": "skills/distil-memory/scripts/test_docket_exit_codes.py:863",
+    "reason": "single-voice and out of scope: the file already exceeded 800 lines before this PRD"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`test_safe_mode_follows_the_data_filter_rule_for_every_mode` compares `_safe_mode` with a line-for-line copy of itself.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_safety_modes.py:542",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The R21 test asserts file structure, not behavior.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_cleanup.py:126",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`test_kill_tree_does_not_raise_or_signal_when_poll_fails` tests a state that cannot occur.",
+    "file": "skills/sweep-fix/scripts/test_sweep_scan_kill_tree.py:36",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The docket CHANGELOG entry omits the R7 effect a user sees and lists an internal detail.",
+    "file": "CHANGELOG.md:24",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`[\\w-]` holds a dead alternative because `(?P<name>\\w+)` is greedy.",
+    "file": "scripts/test_public_doc_paths.py:41",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "5 touched test(s) pass against the pre-change code.",
+    "file": "scripts/test_public_doc_paths.py",
+    "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "5 touched test(s) pass against the pre-change code.",
+    "file": "skills/glean/scripts/test_glean_ledger.py",
+    "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code.",
+    "file": "skills/sweep-fix/scripts/test_sweep_scan.py",
+    "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "4 touched test(s) pass against the pre-change code.",
+    "file": "skills/sweep-fix/scripts/test_sweep_scan_kill_tree.py",
+    "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "2 touched test(s) pass against the pre-change code.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_cleanup.py",
+    "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "9 touched test(s) pass against the pre-change code.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_safety_modes.py",
+    "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "4 touched test(s) pass against the pre-change code.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_staging.py",
+    "reason": "replay artifact or declared baseline: Eve probed each block and Alice re-verified; the sibling cases of every block do fail against base"
+  }
+]

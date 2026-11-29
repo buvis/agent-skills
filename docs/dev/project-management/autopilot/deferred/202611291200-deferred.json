@@ -19,6 +19,26 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "prd": "00180-qwen-restart-keeps-stale-answer-v1.md"
+    },
+    {
+      "type": "review-finding",
+      "cycle": 1,
+      "ref": "R6",
+      "issue": "No CI lane ran head de5bf50: the branch has no upstream and git branch -r --contains 4189f74 is empty; the local gate ran only on Python 3.15.2 on macOS. Push the branch, dispatch ci.yml, and read jobs test (3.10), test (3.13) and windows.",
+      "severity": "high",
+      "consensus": "1/5",
+      "reason": "needs a push and a user-dispatched CI run, which an unattended session cannot do",
+      "prd": "00181-drain-rework-low-severity-followups-v1.md"
+    },
+    {
+      "type": "review-finding",
+      "cycle": 1,
+      "ref": "R3",
+      "issue": "Glean R12 now rejects a present sha256: null even when count_mtime is set, reversing the design review log decision that null reads as absent. PRD R12 (when present) fits both readings and does not name the effect on hand-written ledgers that carry an explicit null.",
+      "severity": "low",
+      "consensus": "2/5",
+      "reason": "requirements ambiguity in PRD R12; the behavior change is tested and deliberate, so the wording call is deferred to batch end",
+      "prd": "00181-drain-rework-low-severity-followups-v1.md"
     }
   ]
 }
