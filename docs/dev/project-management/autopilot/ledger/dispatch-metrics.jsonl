@@ -3220,3 +3220,4 @@
 {"id":"e12b6a72","kind":"pat","task":"3","queued_at":1795910281,"prompt_bytes":9456}
 {"id":"e12b6a72","ended_at":1795910312,"elapsed_s":31,"outcome":"ok","detail":"Pat returned NO FINDINGS with Claude Sonnet at high effort"}
 {"kind":"handoff","site":"done","edge":"leave","at":1795910414,"phase":"build","prd":"00180-qwen-restart-keeps-stale-answer-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1795910464,"phase":"build","prd":"00181-drain-rework-low-severity-followups-v1.md"}
