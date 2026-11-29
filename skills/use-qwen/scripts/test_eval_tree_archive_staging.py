@@ -13,6 +13,7 @@ snapshot and the archive builders are that module's, so there is one spelling
 of each.
 """
 import errno
+import io
 import os
 import stat
 import subprocess
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from eval_harness import trees
+from eval_harness import evidence, trees
 
 # `bare_ci` and `built_repo` are fixtures: pytest resolves them from this
 # module's own namespace, so they have to be imported even though nothing here
@@ -37,8 +38,13 @@ from test_eval_tree_links import (
     bare_ci,
     built_repo,
 )
-from test_eval_tree_archive_safety import OTHER, SEAMS, _appended, _file, _select_seam, _snapshot
-from test_eval_tree_archive_safety_modes import _directory
+from test_eval_tree_archive_safety import (
+    OTHER, SEAMS, _appended, _file, _seal_control, _sealed_modes, _select_seam, _snapshot,
+)
+from test_eval_tree_archive_safety_modes import (
+    TOOL, _directory, _expected_index, _git_run, _ignore_filesystem_mode, _index_modes,
+    _members, _staged_with_inverted_modes,
+)
 
 MEMBERS = [("pkg", DIRECTORY), ("pkg/a.txt", PAYLOAD), ("b.txt", OTHER)]
 # Longer than any one path component a host filesystem takes, so the OS itself
@@ -561,3 +567,233 @@ def test_build_template_still_seals_an_absent_dest_beside_siblings_sharing_its_p
         if kind == "file":
             assert (dest / name).read_bytes() == data, name
     assert _states(siblings) == before
+
+
+# -- R3: an ancestor already gone does not stop the cleanup -----------------
+
+
+def _fail_mkdir_of(monkeypatch, target: Path, error: OSError) -> list:
+    """Fail `target.mkdir()` once its ancestors exist; every other mkdir runs for real."""
+    real = Path.mkdir
+    reached = []
+
+    def mkdir(self, *args, parents=False, **kwargs):
+        if self == target and not parents:
+            reached.append(self)
+            raise error
+        return real(self, *args, parents=parents, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", mkdir)
+    return reached
+
+
+@pytest.mark.parametrize("missing", [("a", "b"), ("a", "b", "c")], ids=["two-levels", "three-levels"])
+def test_build_template_that_cannot_make_dest_s_parent_removes_every_ancestor_it_made(
+    tmp_path, built_repo, monkeypatch, missing
+):
+    repo = Path(built_repo["repo"])
+    first = _task_start_commit(repo)
+    siblings = _lay_siblings(tmp_path)
+    before = _states(siblings)
+    present = _names(tmp_path)
+    dest = tmp_path.joinpath(*missing, "template")
+    _serve_archive(monkeypatch, _crafted_tar(MEMBERS))
+    injected = OSError(errno.EACCES, "injected mkdir failure", str(dest.parent))
+    reached = _fail_mkdir_of(monkeypatch, dest.parent, injected)
+
+    with pytest.raises((OSError, trees.TreeError)) as excinfo:
+        trees.build_template(repo, first, dest)
+
+    assert reached == [dest.parent], "the deepest missing level was never made"
+    assert "injected mkdir failure" in str(excinfo.value), "the injected failure was replaced"
+    # The old cleanup tripped over the never-made level: ENOENT rode along here.
+    assert not isinstance(excinfo.value.__context__, FileNotFoundError), excinfo.value.__context__
+    assert _names(tmp_path) == present, "a directory the build made was left behind"
+    assert _states(siblings) == before
+
+
+@pytest.mark.parametrize("held", [False, True], ids=["ancestors-empty", "ancestor-holds-a-file"])
+def test_discard_build_walks_past_a_parent_already_gone_up_to_the_ancestor_it_made(tmp_path, held):
+    base = tmp_path / "base"
+    made = base / "made"
+    (made / "mid").mkdir(parents=True)
+    (base / "made-kept").mkdir()
+    if held:
+        (made / "held.txt").write_bytes(b"held\n")
+    # `gone` was never made: the build failed before it existed.
+    staging = made / "mid" / "gone" / "template.staging-0"
+
+    trees._discard_build(staging, made)
+
+    # A non-empty ancestor stops the walk; nothing at or above `base` is touched.
+    assert _names(base) == ({"made", "made-kept"} if held else {"made-kept"})
+    if held:
+        assert _names(made) == {"held.txt"}
+
+
+def test_discard_build_surfaces_an_ancestor_removal_failure_other_than_gone_or_not_empty(
+    tmp_path, monkeypatch
+):
+    made = tmp_path / "made"
+    (made / "mid").mkdir(parents=True)
+    real = Path.rmdir
+    refused = OSError(errno.EACCES, "injected rmdir refusal")
+
+    def rmdir(self):
+        if self == made / "mid":
+            raise refused
+        return real(self)
+
+    monkeypatch.setattr(Path, "rmdir", rmdir)
+
+    with pytest.raises(OSError) as excinfo:
+        trees._discard_build(made / "mid" / "gone" / "template.staging-0", made)
+
+    assert excinfo.value is refused
+    assert _names(tmp_path) == {"made"}
+
+
+# -- R18: index modes keyed by the name git tracks --------------------------
+
+
+def _omit_from_tracked_listing(monkeypatch, omitted: str) -> list:
+    """Drop `omitted` from `ls-files -z` alone; every other git call runs for real.
+
+    Returns the args of each `ls-files --others` listing asked for.
+    """
+    real = trees._git_bytes
+    others = []
+
+    def fake(root, *args, **kwargs):
+        out = real(root, *args, **kwargs)
+        if "ls-files" in args and "--others" in args:
+            others.append(args)
+        elif "ls-files" in args and "-z" in args:
+            out = b"".join(name + b"\0" for name in out.split(b"\0") if name and name != omitted.encode())
+        return out
+
+    monkeypatch.setattr(trees, "_git_bytes", fake)
+    return others
+
+
+@pytest.mark.parametrize(
+    "filemode, omitted, refused",
+    [
+        pytest.param("false", "bin/run", True, id="executable-untracked"),
+        # Shares a prefix with the executable; a plain member needs no mode change.
+        pytest.param("false", "bin/run.txt", False, id="plain-untracked"),
+        # `git add -A` already recorded the exec bit: there is no mode to change.
+        pytest.param("true", "bin/run", False, id="executable-untracked-filemode-true"),
+    ],
+)
+def test_set_index_modes_refuses_an_executable_member_git_does_not_track_only_when_its_mode_must_change(
+    tmp_path, monkeypatch, filemode, omitted, refused
+):
+    files = {"bin/run": 0o755, "bin/run.txt": 0o644}
+    staging = tmp_path / "staging"
+    _staged_with_inverted_modes(staging, files)
+    _git_run(staging, "config", "core.filemode", filemode)
+    others = _omit_from_tracked_listing(monkeypatch, omitted)
+    members = _members(files, directories=["bin"])
+
+    if refused:
+        with pytest.raises(trees.TreeError) as excinfo:
+            trees._set_index_modes(staging, members)
+        assert str(excinfo.value) == "bin/run: no exact match among git's tracked names"
+    else:
+        trees._set_index_modes(staging, members)
+    # The ignored listing runs only when an untracked member needs a mode.
+    assert len(others) == (1 if refused else 0), others
+
+
+@pytest.mark.parametrize(
+    "extra, refused",
+    [
+        pytest.param("bin/run.log", False, id="ignored"),
+        # Same stem, not matched by `*.log`: untracked and not ignored.
+        pytest.param("bin/run.log.sh", True, id="untracked-not-ignored"),
+    ],
+)
+def test_set_index_modes_leaves_an_ignored_executable_member_alone(tmp_path, extra, refused):
+    files = {"bin/run": 0o755, "bin/run.txt": 0o644}
+    staging = tmp_path / "staging"
+    _staged_with_inverted_modes(staging, files)
+    (staging / ".gitignore").write_bytes(b"*.log\n")
+    (staging / extra).write_bytes(b"#!/bin/sh\n")
+    members = _members({**files, extra: 0o755}, directories=["bin"])
+
+    if refused:
+        with pytest.raises(trees.TreeError) as excinfo:
+            trees._set_index_modes(staging, members)
+        assert str(excinfo.value) == "%s: no exact match among git's tracked names" % extra
+    else:
+        trees._set_index_modes(staging, members)
+        # Never added, so never in the index: the tracked members still get their modes.
+        assert _index_modes(staging) == _expected_index(files)
+
+
+@SEAMS
+def test_build_template_seals_the_exec_bit_of_members_named_with_dot_or_double_slash(
+    tmp_path, built_repo, monkeypatch, filter_support
+):
+    # Git ignores the disk's mode, so each exec bit must reach the index under
+    # the name git tracks, not the spelling the archive used.
+    _ignore_filesystem_mode(monkeypatch)
+    bundle = _appended([("bin", DIRECTORY), ("pkg", DIRECTORY)], [
+        _file("./bin/run", TOOL, 0o755),
+        _file("bin//run.txt", TOOL, 0o644),
+        _file("pkg//build", TOOL, 0o700),
+        _file("./pkg/notes", TOOL, 0o644),
+    ])
+
+    dest = _seal_control(tmp_path, built_repo, monkeypatch, filter_support, bundle)
+
+    assert _sealed_modes(dest) == {
+        "bin/run": "100755", "bin/run.txt": "100644", "pkg/build": "100755", "pkg/notes": "100644",
+    }
+
+
+# -- R20: a truncated archive is a TreeError --------------------------------
+
+LONG = [("pkg", DIRECTORY), ("pkg/a.txt", ("file", bytes(range(256)) * 8)), ("b.txt", ("file", b"b" * 2048))]
+
+
+def _cut_inside(bundle: bytes, name: str) -> bytes:
+    """`bundle` cut 700 bytes into `name`'s data: mid-member, off any 512-byte header boundary."""
+    with tarfile.open(fileobj=io.BytesIO(bundle)) as archive:
+        start = archive.getmember(name).offset_data
+    return bundle[: start + 700]
+
+
+@SEAMS
+@pytest.mark.parametrize("cut", ["pkg/a.txt", "b.txt", None], ids=["inside-first", "inside-last", "whole"])
+def test_build_template_reports_an_archive_cut_short_inside_a_member_as_unreadable(
+    tmp_path, built_repo, monkeypatch, filter_support, cut
+):
+    _select_seam(monkeypatch, filter_support)
+    repo = Path(built_repo["repo"])
+    first = _task_start_commit(repo)
+    dest = tmp_path / "template"
+    present = _names(tmp_path)
+    whole = _crafted_tar(LONG)
+    _serve_archive(monkeypatch, whole if cut is None else _cut_inside(whole, cut))
+
+    if cut is None:
+        trees.build_template(repo, first, dest)
+        assert (dest / "b.txt").read_bytes() == LONG[2][1][1]
+        assert _names(tmp_path) == present | {dest.name}
+        return
+    with pytest.raises(trees.TreeError) as excinfo:
+        trees.build_template(repo, first, dest)
+
+    assert str(excinfo.value).startswith("archive unreadable: "), str(excinfo.value)
+    assert isinstance(excinfo.value.__cause__, tarfile.TarError), excinfo.value.__cause__
+    assert list(tmp_path.glob("template.staging-*")) == [], "staging was left behind"
+    assert _names(tmp_path) == present
+
+
+# -- R21: one tree remover --------------------------------------------------
+
+
+def test_evidence_removes_trees_with_the_trees_module_s_own_remover():
+    assert evidence._remove_tree is trees._remove_tree

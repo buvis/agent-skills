@@ -4,6 +4,7 @@ Split from test_eval_tree_archive_safety.py for size; the seams, the sentinel
 snapshot and the archive builders are that module's, so there is one spelling
 of each.
 """
+import hashlib
 import os
 import stat
 import subprocess
@@ -19,6 +20,7 @@ from eval_harness import trees
 # calls them. `built_repo` itself depends on `bare_ci` by name.
 from test_eval_tree_links import (
     DIRECTORY,
+    NEEDS_SYMLINKS,
     _outside_sentinel,
     _serve_archive,
     _task_start_commit,
@@ -521,3 +523,124 @@ def test_executable_bit_survives_a_seal_where_git_ignores_the_filesystem_mode(
         path: "100755" if mode & stat.S_IXUSR else "100644" for path, mode in files.items()
     }
     assert disk_inverted, "the staging disk was never inverted before `git add`"
+
+
+# -- R17: no group or other exec bit without the user's ---------------------
+
+# (archive mode, safe mode): the data filter's rule, with and without the user's exec bit.
+SAFE_MODES = [
+    (0o655, 0o644), (0o645, 0o644), (0o654, 0o644), (0o4655, 0o644), (0o6777, 0o755),
+    (0o1655, 0o644), (0o754, 0o754), (0o711, 0o711), (0o644, 0o644), (0o666, 0o644),
+]
+
+
+@pytest.mark.parametrize("mode, safe", SAFE_MODES, ids=[oct(mode) for mode, _ in SAFE_MODES])
+def test_safe_mode_drops_group_and_other_exec_when_the_user_cannot_execute(mode, safe):
+    assert trees._safe_mode(mode) == safe
+
+
+@SEAMS
+def test_build_template_lands_a_member_executable_only_by_group_or_other_as_plain(
+    tmp_path, built_repo, monkeypatch, filter_support
+):
+    # The fallback seam must land what `tarfile.data_filter` would.
+    files = {"pkg/a": 0o655, "pkg/b": 0o645, "bin/x/y": 0o754, "bin/z": 0o711}
+    bundle = _appended(
+        [(name, DIRECTORY) for name in ("pkg", "bin", "bin/x")],
+        [_file(name, TOOL, mode) for name, mode in files.items()],
+    )
+
+    dest = _seal_control(tmp_path, built_repo, monkeypatch, filter_support, bundle)
+
+    if hasattr(os, "getuid"):
+        landed = {name: stat.S_IMODE((dest / name).lstat().st_mode) for name in files}
+        assert landed == {"pkg/a": 0o644, "pkg/b": 0o644, "bin/x/y": 0o754, "bin/z": 0o711}
+    assert _sealed_modes(dest) == {
+        "pkg/a": "100644", "pkg/b": "100644", "bin/x/y": "100755", "bin/z": "100755",
+    }
+
+
+# -- R19: one walk of the tree per call --------------------------------------
+
+
+def _count_walks(monkeypatch) -> list:
+    """Each root `trees._walk` is asked to walk; every walk runs for real."""
+    real = trees._walk
+    roots = []
+
+    def counted(root, *args, **kwargs):
+        roots.append(Path(root))
+        return real(root, *args, **kwargs)
+
+    monkeypatch.setattr(trees, "_walk", counted)
+    return roots
+
+
+def _linked_tree(tmp_path: Path) -> Path:
+    root = tmp_path / "tree"
+    (root / "pkg").mkdir(parents=True)
+    (root / "passwd").write_bytes(b"inside\n")
+    (root / "pkg" / "calc.py").write_bytes(b"calc\n")
+    os.symlink("pkg", root / "alias", target_is_directory=True)
+    return root
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+@NEEDS_SYMLINKS
+def test_hash_paths_walks_the_tree_once_however_many_paths_it_hashes(tmp_path, monkeypatch):
+    root = _linked_tree(tmp_path)
+    roots = _count_walks(monkeypatch)
+
+    hashes = trees.hash_paths(root, ["passwd", "pkg/calc.py", "alias/calc.py"])
+
+    assert hashes == {"passwd": _sha(b"inside\n"), "pkg/calc.py": _sha(b"calc\n"), "alias/calc.py": _sha(b"calc\n")}
+    assert roots == [root]
+    roots.clear()
+    assert trees.hash_paths(root, []) == {}
+    assert len(roots) <= 1, roots
+
+
+@NEEDS_SYMLINKS
+def test_hash_paths_still_refuses_a_path_through_a_link_out_of_the_tree_after_one_walk(
+    tmp_path, monkeypatch
+):
+    root = _linked_tree(tmp_path)
+    outside = _outside_sentinel(tmp_path)
+    os.symlink(os.path.join("..", "outside"), root / "escape", target_is_directory=True)
+    roots = _count_walks(monkeypatch)
+
+    with pytest.raises(trees.TreeError):
+        trees.hash_paths(root, ["passwd", "escape/secret.txt"])
+
+    assert len(roots) <= 1, roots
+    assert (outside / "secret.txt").read_bytes() == b"outside\n"
+
+
+@NEEDS_SYMLINKS
+def test_contained_walks_the_tree_once(tmp_path, monkeypatch):
+    root = _linked_tree(tmp_path)
+    roots = _count_walks(monkeypatch)
+
+    landed = Path(trees.contained(root, "alias/calc.py"))
+
+    assert landed.read_bytes() == b"calc\n"
+    assert roots == [root]
+
+
+@NEEDS_SYMLINKS
+def test_overlay_oracle_walks_the_clone_once_however_many_paths_it_copies(tmp_path, monkeypatch):
+    clone = _linked_tree(tmp_path)
+    oracle = tmp_path / "evidence" / "oracle"
+    copies = {"passwd": b"oracle passwd\n", "pkg/calc.py": b"oracle calc\n", "tests/test_new.py": b"new\n"}
+    for name, data in copies.items():
+        (oracle / name).parent.mkdir(parents=True, exist_ok=True)
+        (oracle / name).write_bytes(data)
+    roots = _count_walks(monkeypatch)
+
+    trees.overlay_oracle(tmp_path / "evidence", clone, list(copies))
+
+    assert {name: (clone / name).read_bytes() for name in copies} == copies
+    assert roots == [clone]
