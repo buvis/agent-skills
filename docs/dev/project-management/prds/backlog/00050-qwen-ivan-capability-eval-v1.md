@@ -3,7 +3,7 @@ catchup: run
 design: run
 default_model: opus
 model_tier_rationale: experimental isolation, timed engine dispatch, evidence classification, and comparative analysis
-eligibility: test -f docs/dev/project-management/prds/done/00049-qwen-completion-status-v1.md && rg -q '^effort: (low|medium|xhigh)$' docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md
+eligibility: test -f docs/dev/project-management/prds/done/00049-qwen-completion-status-v1.md && rg -q '^effort: (low|medium|xhigh)$' docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md # link-ok: operator-written record
 ---
 
 # Qwen in the Ivan Implementation Role
@@ -110,7 +110,7 @@ Measure the complete attempted replacement, including unsuccessful work.
   (restarting the server with `--reasoning-effort <level>` between them),
   picks the highest level whose calibration attempt completed inside 1,200
   seconds, starts the server at that level, and writes the calibration record
-  `docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md`:
+  `docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md`: <!-- link-ok: operator-written record -->
   one line `effort: <level>`, the two calibration attempt directories, the
   server restart time, the launch command's effort value and an attestation
   that the current server is that instance. The `eligibility:` guard reads
@@ -205,7 +205,7 @@ from the harness. Task specs are source inputs, not fabricated run evidence.
 - [ ] Verify 00049, 00051 and 00052 landed, engine availability, and current
   role contracts; author six spec files, run `vet` over them, verify the
   operator's calibration record at
-  `docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md`,
+  `docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md`, <!-- link-ok: operator-written record -->
   and seal the bundle's `protocol.md` (depends on: PRD 00049, PRD 00051, PRD 00052).
   Acceptance: recorded preflights name both engines; the six `vetting.json`
   files confirm fresh tasks, both write-set strata and two languages/repos,
