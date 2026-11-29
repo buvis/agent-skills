@@ -117,9 +117,31 @@ Every row has consensus [1/3]. No finding was raised by two lenses.
 
 ## Deferred items
 
-All deferred rows above stay open in this file: R1, R3, R5, R7, R10-R16 and
-R17-R24. R1 is the only confirmed behavior gap. Give it its own fix and review
-cycle.
+Status of each deferred row above:
+
+- R1: owned by PRD 00180. R1 is the only confirmed behavior gap, with its own
+  fix and review cycle.
+- R3: fixed by PRD 00181.
+- R5: accepted.
+- R7: fixed by PRD 00181.
+- R10: fixed by PRD 00181.
+- R11: fixed by PRD 00181.
+- R12: fixed by PRD 00181.
+- R13: fixed by PRD 00181.
+- R14: fixed by PRD 00181.
+- R15: fixed by PRD 00181.
+- R16: fixed by PRD 00181.
+- R17: fixed by PRD 00181.
+- R18: fixed by PRD 00181.
+- R19: fixed by PRD 00181.
+- R20: fixed by PRD 00181.
+- R21: fixed by PRD 00181.
+- R22: fixed by PRD 00181.
+- R23: accepted.
+- R24: accepted.
+- Open, for the PRD 00181 review: `evidence._write_seal` still calls `contained`
+  once per oracle path (same pattern as R19, outside R19's scope), plus: R10's
+  store probe still runs outside docket's `(WriteError, OSError)` handler.
 
 ## Outcome
 
