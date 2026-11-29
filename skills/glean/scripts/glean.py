@@ -76,6 +76,9 @@ def validate_entries(data: dict, path: Path) -> list[dict]:
         if v in VOLATILE:
             if not (e.get("sha256") or e.get("count_mtime")):
                 sys.exit(f"glean: volatile entry {e.get('path')} in {path} needs sha256 or count_mtime")
+            sha = e.get("sha256")
+            if sha is not None and not (isinstance(sha, str) and sha):
+                sys.exit(f"glean: volatile entry {e.get('path')} in {path} has a non-string or empty sha256: {sha!r}")
             decided = e.get("decided")
             try:
                 date.fromisoformat(decided)

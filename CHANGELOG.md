@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-qwen**: a template build refuses an executable file whose name git tracks differently, instead of sealing it without its exec bit.
 - **use-qwen**: a truncated template archive now fails as an unreadable archive and leaves no staging directory behind.
 - **distil-memory**: `docket unpublished` now says `store <path> is not a directory` when `--store` names a file, and reads the queue once.
+- **glean**: a volatile ledger entry whose `sha256` is not a non-empty string is now refused with a message naming the ledger file.
 - **use-qwen**: a restarted pi run that ends without an answer of its own now fails the dispatch instead of returning the earlier run's answer.
 - **elicit-requirements**: an intake item created in a worktree or on a feature branch no longer reuses a number another branch holds. The skill merges the default branch in first, scans every ref, commits the item on the default branch and merges it back.
 - **create-prd**: a PRD created in a worktree or on a feature branch no longer reuses a number another branch holds. The skill merges the default branch in first, scans every ref, commits the PRD on the default branch and merges it back.
