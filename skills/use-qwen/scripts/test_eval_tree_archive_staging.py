@@ -677,22 +677,30 @@ def test_build_template_seals_the_exec_bit_of_members_named_with_dot_or_double_s
     # Git ignores the disk's mode, so each exec bit must reach the index under
     # the name git tracks, not the spelling the archive used.
     _ignore_filesystem_mode(monkeypatch)
-    bundle = _appended([("bin", DIRECTORY), ("pkg", DIRECTORY), ("v1.", DIRECTORY)], [
+    # Win32 drops the trailing dot of `v1.`, so `v1./run` lands at `v1/run`
+    # and the exec-bit check raises a TreeError; keep this case POSIX-only.
+    directories = [("bin", DIRECTORY), ("pkg", DIRECTORY)]
+    files = [
         _file("./bin/run", TOOL, 0o755),
         _file("bin//run.txt", TOOL, 0o644),
         _file("pkg//build", TOOL, 0o700),
         _file("./pkg/notes", TOOL, 0o644),
         # Names a plain string replace of `./` and `//` gets wrong: `pkg/deep`, `v1./run`.
         _file("pkg///deep", TOOL, 0o755),
-        _file("v1./run", TOOL, 0o755),
-    ])
+    ]
+    expected = {
+        "bin/run": "100755", "bin/run.txt": "100644", "pkg/build": "100755", "pkg/notes": "100644",
+        "pkg/deep": "100755",
+    }
+    if os.name != "nt":
+        directories.append(("v1.", DIRECTORY))
+        files.append(_file("v1./run", TOOL, 0o755))
+        expected["v1./run"] = "100755"
+    bundle = _appended(directories, files)
 
     dest = _seal_control(tmp_path, built_repo, monkeypatch, filter_support, bundle)
 
-    assert _sealed_modes(dest) == {
-        "bin/run": "100755", "bin/run.txt": "100644", "pkg/build": "100755", "pkg/notes": "100644",
-        "pkg/deep": "100755", "v1./run": "100755",
-    }
+    assert _sealed_modes(dest) == expected
 
 
 # -- R20: a truncated archive is a TreeError --------------------------------
