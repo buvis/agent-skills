@@ -386,6 +386,33 @@ def _decide_verb(args) -> int:
     return 0
 
 
+def _unpublished_verb(args) -> int:
+    import write
+
+    queue_path = _resolve_path(args.queue)
+    if not queue_path.exists():
+        print(f"warning: queue file {queue_path} does not exist", file=sys.stderr)
+    try:
+        data = load(path=args.queue)
+        ids = unpublished(args.store, data=data)
+    except (write.WriteError, OSError) as exc:
+        print(f"cannot check the store {args.store}: {exc}", file=sys.stderr)
+        return 1
+    store = Path(args.store)
+    if not store.exists():
+        print(f"warning: store {args.store} does not exist", file=sys.stderr)
+    elif not store.is_dir():
+        print(f"warning: store {args.store} is not a directory", file=sys.stderr)
+    elif not ids and _has_kept_entries_for_store(args.store, data) is False:
+        print(
+            f"warning: no kept queue entries belong to store {args.store}",
+            file=sys.stderr,
+        )
+    for entry_id in ids:
+        print(entry_id)
+    return 1 if ids else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
 
@@ -414,30 +441,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "decide":
             return _decide_verb(args)
         elif args.command == "unpublished":
-            import write
-
-            queue_path = _resolve_path(args.queue)
-            if not queue_path.exists():
-                print(f"warning: queue file {queue_path} does not exist", file=sys.stderr)
-            try:
-                data = load(path=args.queue)
-                ids = unpublished(args.store, data=data)
-            except (write.WriteError, OSError) as exc:
-                print(f"cannot check the store {args.store}: {exc}", file=sys.stderr)
-                return 1
-            store = Path(args.store)
-            if not store.exists():
-                print(f"warning: store {args.store} does not exist", file=sys.stderr)
-            elif not store.is_dir():
-                print(f"warning: store {args.store} is not a directory", file=sys.stderr)
-            elif not ids and _has_kept_entries_for_store(args.store, data) is False:
-                print(
-                    f"warning: no kept queue entries belong to store {args.store}",
-                    file=sys.stderr,
-                )
-            for entry_id in ids:
-                print(entry_id)
-            return 1 if ids else 0
+            return _unpublished_verb(args)
         elif args.command == "cursor":
             print(cursor(path=args.queue))
             return 0
