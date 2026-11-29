@@ -1,5 +1,4 @@
-"""Tests for docket.py: unpublished() and _has_kept_entries_for_store() on a
-queue dict already loaded, and `unpublished --store` reading the queue once."""
+"""Check the docket's loaded queue and store diagnostics."""
 
 import copy
 import os

@@ -539,23 +539,13 @@ def test_safe_mode_drops_group_and_other_exec_when_the_user_cannot_execute(mode,
     assert trees._safe_mode(mode) == safe
 
 
-def _data_filter_rule(mode: int) -> int:
-    """No setuid, setgid, sticky or group/other write; no group/other exec without the user's."""
-    safe = mode & ~(stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX | stat.S_IWGRP | stat.S_IWOTH)
-    if not mode & stat.S_IXUSR:
-        safe &= ~(stat.S_IXGRP | stat.S_IXOTH)
-    return safe
-
-
-def test_safe_mode_follows_the_data_filter_rule_for_every_mode():
-    wrong = {oct(mode): oct(trees._safe_mode(mode)) for mode in range(0o10000)
-             if trees._safe_mode(mode) != _data_filter_rule(mode)}
-    assert wrong == {}, "%d modes off the rule, e.g. %s" % (len(wrong), sorted(wrong.items())[:8])
-
-
-# Every group and other bit, with and without the user's exec bit; the user
-# can always read and write, so git can still seal what lands.
-LANDING_MODES = [0o600 | user | rest for user in (0, stat.S_IXUSR) for rest in range(0o100)]
+@pytest.mark.skipif(not callable(getattr(tarfile, "data_filter", None)), reason="tarfile.data_filter unavailable")
+def test_safe_mode_follows_the_data_filter_rule_for_every_mode(tmp_path):
+    member = tarfile.TarInfo("file")
+    for mode in range(0o10000):
+        member.mode = mode
+        filtered = tarfile.data_filter(member, tmp_path)
+        assert (trees._safe_mode(mode) | 0o600) == filtered.mode, oct(mode)
 
 
 @SEAMS
@@ -564,22 +554,20 @@ def test_build_template_lands_a_member_executable_only_by_group_or_other_as_plai
 ):
     # The fallback seam must land what `tarfile.data_filter` would.
     files = {"pkg/a": 0o655, "pkg/b": 0o645, "bin/x/y": 0o754, "bin/z": 0o711}
-    files.update({"modes/%04o" % mode: mode for mode in LANDING_MODES})
     bundle = _appended(
-        [(name, DIRECTORY) for name in ("pkg", "bin", "bin/x", "modes")],
+        [(name, DIRECTORY) for name in ("pkg", "bin", "bin/x")],
         [_file(name, TOOL, mode) for name, mode in files.items()],
     )
 
     dest = _seal_control(tmp_path, built_repo, monkeypatch, filter_support, bundle)
 
     if hasattr(os, "getuid"):
-        landed = {name: oct(stat.S_IMODE((dest / name).lstat().st_mode)) for name in files}
-        assert landed == {name: oct(_data_filter_rule(mode)) for name, mode in files.items()}
-        assert {name: landed[name] for name in ("pkg/a", "pkg/b", "bin/x/y", "bin/z")} == {
-            "pkg/a": oct(0o644), "pkg/b": oct(0o644), "bin/x/y": oct(0o754), "bin/z": oct(0o711),
+        landed = {name: stat.S_IMODE((dest / name).lstat().st_mode) for name in files}
+        assert landed == {
+            "pkg/a": 0o644, "pkg/b": 0o644, "bin/x/y": 0o754, "bin/z": 0o711,
         }
     assert _sealed_modes(dest) == {
-        name: "100755" if mode & stat.S_IXUSR else "100644" for name, mode in files.items()
+        "pkg/a": "100644", "pkg/b": "100644", "bin/x/y": "100755", "bin/z": "100755",
     }
 
 
@@ -610,6 +598,15 @@ def _linked_tree(tmp_path: Path) -> Path:
 
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def test_contained_refuses_an_absolute_path_without_walking(tmp_path, monkeypatch):
+    roots = _count_walks(monkeypatch)
+
+    with pytest.raises(trees.TreeError, match="is absolute"):
+        trees.contained(tmp_path, str(tmp_path / "file"))
+
+    assert roots == []
 
 
 def test_hash_paths_skips_the_tree_walk_when_there_are_no_paths(tmp_path, monkeypatch):

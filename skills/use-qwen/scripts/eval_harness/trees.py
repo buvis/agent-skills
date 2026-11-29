@@ -339,10 +339,9 @@ def _set_index_modes(staging: Path, members: Sequence[tarfile.TarInfo]) -> None:
     """
     listing = _git_bytes(staging, "ls-files", "-z").split(b"\0")
     tracked = {name.decode("utf-8", "surrogateescape") for name in listing}
+    regular = [(posixpath.normpath(member.name), member) for member in members if member.isfile()]
     untracked = [
-        member for member in members
-        if member.isfile() and member.mode & stat.S_IXUSR
-        and posixpath.normpath(member.name) not in tracked
+        (name, member) for name, member in regular if member.mode & stat.S_IXUSR and name not in tracked
     ]
     # With filemode true, `git add -A` already recorded the exec bit on disk.
     if untracked and _git(staging, "config", "--bool", "core.filemode") == "false":
@@ -350,13 +349,10 @@ def _set_index_modes(staging: Path, members: Sequence[tarfile.TarInfo]) -> None:
             staging, "ls-files", "-z", "--others", "--ignored", "--exclude-standard"
         ).split(b"\0")
         ignored = {name.decode("utf-8", "surrogateescape") for name in listing}
-        for member in untracked:
-            if posixpath.normpath(member.name) not in ignored:
+        for name, member in untracked:
+            if name not in ignored:
                 raise TreeError("%s: no exact match among git's tracked names" % member.name)
-    files = [
-        (posixpath.normpath(member.name), member.mode) for member in members
-        if member.isfile() and posixpath.normpath(member.name) in tracked
-    ]
+    files = [(name, member.mode) for name, member in regular if name in tracked]
     for flag, paths in (
         ("+x", [name for name, mode in files if mode & stat.S_IXUSR]),
         ("-x", [name for name, mode in files if not mode & stat.S_IXUSR]),
@@ -648,7 +644,7 @@ def contained(root: Path, relpath: str) -> Path:
     or UNC path `Path.resolve()` would leave untouched on a POSIX host) can
     walk straight past.
     """
-    return _place(Path(root), relpath, _links(Path(root)))
+    return _place(Path(root), relpath)
 
 
 def _links(root: Path) -> dict[str, str]:
@@ -656,10 +652,12 @@ def _links(root: Path) -> dict[str, str]:
     return {name: _read_link(path) for name, path in _walk(root) if path.is_symlink()}
 
 
-def _place(root: Path, relpath: str, links: dict[str, str]) -> Path:
-    """`contained`, judged against `links`, a walk of `root` already taken."""
+def _place(root: Path, relpath: str, links: dict[str, str] | None = None) -> Path:
+    """Land a relative path, reusing the caller's link map when given."""
     if os.path.isabs(relpath):
         raise TreeError("%s is absolute" % relpath)
+    if links is None:
+        links = _links(root)
     landing = _land(links, relpath)
     # A name-merging host also follows a link spelled in another case or form.
     _land(links, relpath, fold=True)

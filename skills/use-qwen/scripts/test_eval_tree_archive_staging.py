@@ -685,7 +685,7 @@ def test_build_template_seals_the_exec_bit_of_members_named_with_dot_or_double_s
         _file("bin//run.txt", TOOL, 0o644),
         _file("pkg//build", TOOL, 0o700),
         _file("./pkg/notes", TOOL, 0o644),
-        # Names a plain string replace of `./` and `//` gets wrong: `pkg/deep`, `v1./run`.
+        # A single replacement of `//` leaves an extra separator here.
         _file("pkg///deep", TOOL, 0o755),
     ]
     expected = {

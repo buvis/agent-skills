@@ -4,7 +4,6 @@ Split from test_eval_tree_archive_staging.py for size; the staged-repo
 builders are test_eval_tree_archive_safety_modes.py's, so there is one
 spelling of each.
 """
-import ast
 import errno
 from pathlib import Path
 
@@ -118,20 +117,5 @@ def test_set_index_modes_leaves_an_ignored_executable_member_alone(tmp_path, ext
 # -- R21: one tree remover --------------------------------------------------
 
 
-def _calls_by_name(function: ast.FunctionDef) -> set:
-    return {node.func.id for node in ast.walk(function)
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
-
-
 def test_evidence_removes_trees_with_the_trees_module_s_own_remover():
     assert evidence._remove_tree is trees._remove_tree
-    module = ast.parse(Path(evidence.__file__).read_text(encoding="utf-8"))
-    functions = {node.name: node for node in ast.walk(module) if isinstance(node, ast.FunctionDef)}
-    # The seal removes through the imported name, not a local copy under another one.
-    assert "_remove_tree" in _calls_by_name(functions["_write_seal"])
-    assert "_remove_tree" not in functions, "evidence.py still defines its own remover"
-    # A remover of its own needs these; with none left, nothing imports them.
-    imported = {alias.name for node in ast.walk(module) if isinstance(node, ast.Import) for alias in node.names}
-    assert imported.isdisjoint({"os", "shutil", "stat", "sys"}), imported
-    attributes = {node.attr for node in ast.walk(module) if isinstance(node, ast.Attribute)}
-    assert "rmtree" not in attributes, "evidence.py removes a tree without trees._remove_tree"

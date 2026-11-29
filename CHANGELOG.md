@@ -17,11 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **use-qwen**: a failed template build now removes every directory it created, even when one of them is already gone.
+- **use-qwen**: a failed template build now removes empty directories it created, even when an intermediate directory is already gone.
 - **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.
 - **use-qwen**: a template build refuses an executable file that needs an index mode change and has no matching tracked path.
+- **use-qwen**: hashing or overlaying a list of files walks the tree once, and empty lists skip the walk.
 - **use-qwen**: when the tar reader detects a truncated template archive, the build reports an unreadable archive and cleans up staging.
-- **distil-memory**: `docket unpublished` identifies a non-directory store, reports store probe errors, and reads the queue once.
+- **distil-memory**: `docket unpublished` identifies a non-directory store, reports store probe errors, and omits the unmatched-store warning when the queue has no kept entries.
 - **glean**: a volatile ledger entry with an invalid `sha256`, including `null`, now fails with a message naming the ledger file.
 - **sweep-fix**: cleanup checks that a timed-out search is still running before signaling its process group.
 - **use-qwen**: a restarted pi run that ends without an answer of its own now fails the dispatch instead of returning the earlier run's answer.
