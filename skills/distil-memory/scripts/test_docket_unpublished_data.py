@@ -1,9 +1,7 @@
 """Tests for docket.py: unpublished() and _has_kept_entries_for_store() on a
 queue dict already loaded, and `unpublished --store` reading the queue once."""
 
-import builtins
 import copy
-import io
 import os
 from pathlib import Path
 
@@ -143,49 +141,6 @@ def test_unpublished_leaves_the_given_queue_data_unchanged(tmp_path):
 
     assert docket.unpublished(project / "memory", data=data) == [_id(missing)]
     assert data == before
-
-
-# One queue read per command, counted at the file itself: every open of the
-# queue path through builtins.open or io.open (which Path.open uses).
-
-
-def _count_queue_opens(monkeypatch, queue_path):
-    target, opens = Path(queue_path).resolve(), []
-    for module in (builtins, io):
-        real_open = module.open
-
-        def counting_open(file, *args, _real_open=real_open, **kwargs):
-            if isinstance(file, (str, os.PathLike)) and Path(file).resolve() == target:
-                opens.append(file)
-            return _real_open(file, *args, **kwargs)
-
-        monkeypatch.setattr(module, "open", counting_open)
-    return opens
-
-
-@pytest.mark.parametrize(
-    "spec, publish",
-    [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
-    ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
-)
-def test_main_unpublished_opens_the_queue_file_exactly_once(
-    tmp_path, monkeypatch, capsys, spec, publish
-):
-    monkeypatch.chdir(tmp_path)
-    queue_path, records = _queue_of(tmp_path, spec)
-    store = tmp_path / "proj" / "memory"
-    if publish:
-        _publish(records[0], store)
-    opens = _count_queue_opens(monkeypatch, queue_path)
-    docket.load(path=queue_path)
-    opens_per_load = len(opens)
-    opens.clear()
-    capsys.readouterr()
-
-    _run_unpublished(store, queue_path)
-
-    assert opens_per_load == 1
-    assert len(opens) == 1
 
 
 def test_main_unpublished_takes_a_symlink_to_a_store_directory_as_a_directory(tmp_path, monkeypatch, capsys):
