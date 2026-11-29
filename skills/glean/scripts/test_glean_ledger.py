@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 import pytest
-from test_glean import TODAY, home, run_cli, write_ledger_with_public
+from test_glean import TODAY, glean, home, run_cli, write_ledger_with_public
 
 
 def write_raw(path: Path, data) -> Path:
@@ -49,7 +49,7 @@ def test_load_ledgers_rejects_non_object_entry_among_valid_ones(home):
     assert r.returncode == 1, r.stdout
     assert "Traceback" not in r.stderr
     assert ".ok" not in r.stderr  # the valid entries are not what's being blamed
-    assert str(ledger) in r.stderr or "entries" in r.stderr.lower()
+    assert str(ledger) in r.stderr
 
 
 @pytest.mark.parametrize("verdict", [["skip"], {"skip": 1}], ids=["list", "object"])
@@ -63,6 +63,74 @@ def test_load_ledgers_rejects_a_non_string_verdict_instead_of_crashing(home, ver
     assert "Traceback" not in r.stderr
     assert ".odd-verdict" in r.stderr
     assert str(ledger) in r.stderr
+
+
+@pytest.mark.parametrize("verdict", [["skip"], {"skip": 1}], ids=["list", "object"])
+def test_load_ledgers_rejects_a_non_string_verdict_in_public_ledger(home, verdict):
+    public = write_raw(home / "public.json", {
+        "entries": [{"path": ".pub-odd-verdict", "verdict": verdict, "decided": TODAY}],
+    })
+    ledger = write_ledger_with_public(home, public)
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "Traceback" not in r.stderr
+    assert ".pub-odd-verdict" in r.stderr
+    assert str(public) in r.stderr
+
+
+@pytest.mark.parametrize(
+    ("name", "verdict", "bad"),
+    [("ledger.json", "skip", 123), ("alt-ledger.json", "machine", ["abc123"])],
+    ids=["int-skip", "list-machine"],
+)
+def test_load_ledgers_rejects_a_non_string_sha256_naming_the_ledger(home, name, verdict, bad):
+    ledger = write_raw(home / name, {
+        "config": {"git_dir": str(home / ".dots")},
+        "entries": [
+            {"path": ".fine-sha", "verdict": verdict, "decided": TODAY, "sha256": "abc123"},
+            {"path": ".odd-sha", "verdict": verdict, "decided": TODAY, "sha256": bad},
+        ],
+    })
+    expected = f"glean: volatile entry .odd-sha in {ledger} has a non-string or empty sha256: {bad!r}"
+    with pytest.raises(SystemExit) as exc:
+        glean.load_ledgers(ledger)
+    assert str(exc.value.code) == expected
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "Traceback" not in r.stderr
+    assert expected in r.stderr
+    assert ".fine-sha" not in r.stderr  # the valid entry is not what's being blamed
+
+
+@pytest.mark.parametrize("bad", ["", 0], ids=["empty-string", "zero"])
+def test_load_ledgers_rejects_a_falsy_sha256_beside_a_count_mtime(home, bad):
+    # count_mtime satisfies the presence check, so the sha256 value itself is judged
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": str(home / ".dots")},
+        "entries": [{"path": ".empty-sha", "verdict": "skip", "decided": TODAY,
+                     "sha256": bad, "count_mtime": "5:1700000050"}],
+    })
+    with pytest.raises(SystemExit) as exc:
+        glean.load_ledgers(ledger)
+    assert str(exc.value.code) == (
+        f"glean: volatile entry .empty-sha in {ledger} has a non-string or empty sha256: {bad!r}"
+    )
+
+
+def test_load_ledgers_reads_a_null_sha256_beside_a_count_mtime_as_absent(home):
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": str(home / ".dots")},
+        "entries": [
+            {"path": ".null-sha", "verdict": "skip", "decided": TODAY,
+             "sha256": None, "count_mtime": "5:1700000050"},
+            {"path": ".string-sha", "verdict": "machine", "decided": TODAY, "sha256": "abc123"},
+        ],
+    })
+    _, entries = glean.load_ledgers(ledger)
+    assert {".null-sha", ".string-sha"} <= {e["path"] for e in entries}
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 0, r.stderr
+    assert "Traceback" not in r.stderr
 
 
 def test_load_ledgers_rejects_volatile_entry_missing_decided(home):
