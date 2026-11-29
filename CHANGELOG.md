@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **use-qwen**: a failed template build now removes every directory it created, even when one of them is already gone.
+- **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.
+- **use-qwen**: a template build refuses an executable file whose name git tracks differently, instead of sealing it without its exec bit.
+- **use-qwen**: a truncated template archive now fails as an unreadable archive and leaves no staging directory behind.
 - **use-qwen**: a restarted pi run that ends without an answer of its own now fails the dispatch instead of returning the earlier run's answer.
 - **elicit-requirements**: an intake item created in a worktree or on a feature branch no longer reuses a number another branch holds. The skill merges the default branch in first, scans every ref, commits the item on the default branch and merges it back.
 - **create-prd**: a PRD created in a worktree or on a feature branch no longer reuses a number another branch holds. The skill merges the default branch in first, scans every ref, commits the PRD on the default branch and merges it back.

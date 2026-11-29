@@ -8,12 +8,8 @@ proven intact or told exactly where it is not.
 """
 import hashlib
 import json
-import os
 import re
-import shutil
-import stat
 import subprocess
-import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
@@ -23,7 +19,7 @@ from eval_harness.evidence_verify import check_artifacts
 from eval_harness.prompts import SHAPES, load_dispatch_references, render_prompt
 from eval_harness.records import RecordError, validate_record
 from eval_harness.spec import Spec, classify_paths, load_spec
-from eval_harness.trees import _git_bytes, build_manifest, build_template, contained, hash_paths
+from eval_harness.trees import _git_bytes, _remove_tree, build_manifest, build_template, contained, hash_paths
 
 TDD_KEYS = ("architecture", "invariants", "read_anchors")
 
@@ -112,21 +108,6 @@ def _show(repo: Path, rev: str, relpath: str) -> bytes:
     except subprocess.CalledProcessError as exc:
         raise EvidenceError("%s: not in the tree at %s; fix `oracle` in spec.json"
                             % (relpath, rev)) from exc
-
-
-def _remove_tree(tree: Path) -> None:
-    """Delete a sealed tree, read-only files included.
-
-    Git writes its objects read-only, and Windows will not unlink a file that still carries
-    the bit, so a template sealed once could never be sealed again there.
-    """
-    def unlock_and_retry(function: Callable, path: str, _failure: object) -> None:
-        os.chmod(path, stat.S_IWRITE)
-        function(path)
-
-    # `onerror` is deprecated from Python 3.12, where `onexc` takes over with the same shape.
-    hook = "onexc" if sys.version_info >= (3, 12) else "onerror"
-    shutil.rmtree(tree, **{hook: unlock_and_retry})
 
 
 def _write_seal(task_dir: Path, spec: Spec, writable: list[str], oracle: list[str],

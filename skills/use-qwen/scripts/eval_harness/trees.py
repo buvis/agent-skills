@@ -331,11 +331,15 @@ def _refuse_colliding_landings(members: Sequence[tarfile.TarInfo], links: dict[s
 
 
 def _safe_mode(mode: int) -> int:
-    """Strip setuid, setgid, sticky, and group/other write from a file mode.
+    """Strip setuid, setgid, sticky, and group/other write from a file mode, and
+    group/other exec where the user cannot execute: `tarfile.data_filter`'s rule.
 
     Directory archive modes are ignored by the extractor.
     """
-    return mode & ~(stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX | stat.S_IWGRP | stat.S_IWOTH)
+    safe = mode & ~(stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX | stat.S_IWGRP | stat.S_IWOTH)
+    if not mode & stat.S_IXUSR:
+        safe &= ~(stat.S_IXGRP | stat.S_IXOTH)
+    return safe
 
 
 def _symlink_targets_a_directory(member: tarfile.TarInfo, members: Sequence[tarfile.TarInfo]) -> bool:
@@ -394,13 +398,34 @@ def _set_index_modes(staging: Path, members: Sequence[tarfile.TarInfo]) -> None:
     Only the user's exec bit decides. `--chmod` with no path is a usage error,
     so an empty group is skipped. A member the extracted `.gitignore` kept out
     of the index stays out: `--chmod` refuses an untracked path.
+
+    Each member is keyed by the name git tracks (`./pkg/a` and `pkg//a` are
+    `pkg/a`). An executable member that is neither tracked nor ignored, where
+    git ignores the filesystem mode, would lose its exec bit: it is refused.
     """
     listing = _git_bytes(staging, "ls-files", "-z").split(b"\0")
     tracked = {name.decode("utf-8", "surrogateescape") for name in listing}
-    files = [member for member in members if member.isfile() and member.name in tracked]
+    untracked = [
+        member for member in members
+        if member.isfile() and member.mode & stat.S_IXUSR
+        and posixpath.normpath(member.name) not in tracked
+    ]
+    # With filemode true, `git add -A` already recorded the exec bit on disk.
+    if untracked and _git(staging, "config", "--bool", "core.filemode") == "false":
+        listing = _git_bytes(
+            staging, "ls-files", "-z", "--others", "--ignored", "--exclude-standard"
+        ).split(b"\0")
+        ignored = {name.decode("utf-8", "surrogateescape") for name in listing}
+        for member in untracked:
+            if posixpath.normpath(member.name) not in ignored:
+                raise TreeError("%s: no exact match among git's tracked names" % member.name)
+    files = [
+        (posixpath.normpath(member.name), member.mode) for member in members
+        if member.isfile() and posixpath.normpath(member.name) in tracked
+    ]
     for flag, paths in (
-        ("+x", [m.name for m in files if m.mode & stat.S_IXUSR]),
-        ("-x", [m.name for m in files if not m.mode & stat.S_IXUSR]),
+        ("+x", [name for name, mode in files if mode & stat.S_IXUSR]),
+        ("-x", [name for name, mode in files if not mode & stat.S_IXUSR]),
     ):
         if paths:
             # NUL-terminated on stdin, never on the command line: Windows caps
@@ -443,22 +468,26 @@ def _extract_bundle(bundle: bytes, staging: Path) -> list[tarfile.TarInfo]:
     """Extract the tar `bundle` into `staging`, and answer its members.
 
     Files and directories first, through `filter="data"` where this tarfile
-    has one; the vetted links last, typed and in host-separator form.
+    has one; the vetted links last, typed and in host-separator form. An
+    archive cut short anywhere, in a header or inside a member, is unreadable.
     """
-    with tarfile.open(fileobj=io.BytesIO(bundle)) as archive:
-        # Read off the archive rather than off an extracted tree: a host that
-        # cannot create a symlink at all still has to refuse one that escapes,
-        # and refusing here leaves no half-built template behind.
-        members = archive.getmembers()
-        _refuse_duplicate_or_crossing_members(members)
-        ordinary = [member for member in members if not member.issym()]
-        if callable(getattr(tarfile, "data_filter", None)):
-            try:
-                archive.extractall(staging, members=ordinary, filter="data")
-            except (tarfile.FilterError, OSError) as cause:
-                raise TreeError("extraction failed: %s" % cause) from cause
-        else:
-            _extract_without_filter(archive, staging, ordinary)
+    try:
+        with tarfile.open(fileobj=io.BytesIO(bundle)) as archive:
+            # Read off the archive rather than off an extracted tree: a host that
+            # cannot create a symlink at all still has to refuse one that escapes,
+            # and refusing here leaves no half-built template behind.
+            members = archive.getmembers()
+            _refuse_duplicate_or_crossing_members(members)
+            ordinary = [member for member in members if not member.issym()]
+            if callable(getattr(tarfile, "data_filter", None)):
+                try:
+                    archive.extractall(staging, members=ordinary, filter="data")
+                except (tarfile.FilterError, OSError) as cause:
+                    raise TreeError("extraction failed: %s" % cause) from cause
+            else:
+                _extract_without_filter(archive, staging, ordinary)
+    except tarfile.TarError as cause:
+        raise TreeError("archive unreadable: %s" % cause) from cause
     _lay_links_typed(staging, members)
     return members
 
@@ -531,7 +560,8 @@ def build_template(repo: Path, first: str, dest: Path) -> str:
 def _discard_build(staging: Path, created_ancestor: Path | None) -> None:
     """Remove a failed build's staging, then each ancestor directory it created
     that is still empty. Another writer may have used a created ancestor
-    meanwhile; what it holds is not ours to delete."""
+    meanwhile; what it holds is not ours to delete. A level the build never
+    got to make is already gone, and the walk goes on past it."""
     if os.path.lexists(staging):
         _remove_tree(staging)
     if created_ancestor is None:
@@ -540,6 +570,8 @@ def _discard_build(staging: Path, created_ancestor: Path | None) -> None:
     while True:
         try:
             parent.rmdir()
+        except FileNotFoundError:
+            pass
         except OSError as cause:
             if cause.errno in (errno.ENOTEMPTY, errno.EEXIST):
                 return
@@ -617,7 +649,8 @@ def hash_paths(root: Path, paths: Sequence[str]) -> dict[str, str]:
     tree is refused, never dereferenced, so no outside bytes reach a digest.
     """
     root = Path(root)
-    return {Path(relpath).as_posix(): _digest(contained(root, relpath)) for relpath in paths}
+    links = _links(root)
+    return {Path(relpath).as_posix(): _digest(_place(root, relpath, links)) for relpath in paths}
 
 
 def _entry(path: Path) -> dict:
@@ -679,10 +712,18 @@ def contained(root: Path, relpath: str) -> Path:
     or UNC path `Path.resolve()` would leave untouched on a POSIX host) can
     walk straight past.
     """
+    return _place(Path(root), relpath, _links(Path(root)))
+
+
+def _links(root: Path) -> dict[str, str]:
+    """Every symlink under `root`, as slash-form relpath -> link text."""
+    return {name: _read_link(path) for name, path in _walk(root) if path.is_symlink()}
+
+
+def _place(root: Path, relpath: str, links: dict[str, str]) -> Path:
+    """`contained`, judged against `links`, a walk of `root` already taken."""
     if os.path.isabs(relpath):
         raise TreeError("%s is absolute" % relpath)
-    root = Path(root)
-    links = {name: _read_link(path) for name, path in _walk(root) if path.is_symlink()}
     landing = _land(links, relpath)
     # A name-merging host also follows a link spelled in another case or form.
     _land(links, relpath, fold=True)
@@ -690,9 +731,14 @@ def contained(root: Path, relpath: str) -> Path:
 
 
 def overlay_oracle(evidence_dir: Path, clone: Path, oracle: Sequence[str]) -> None:
-    """Copy the recorded oracle over the clone: the listed paths and no others."""
+    """Copy the recorded oracle over the clone: the listed paths and no others.
+
+    The copies write regular files only, never links, so one walk serves them all.
+    """
+    clone = Path(clone)
+    links = _links(clone)
     for relpath in oracle:
-        destination = contained(clone, relpath)
+        destination = _place(clone, relpath, links)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(Path(evidence_dir) / "oracle" / relpath, destination)
 
