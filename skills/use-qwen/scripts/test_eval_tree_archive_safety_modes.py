@@ -539,24 +539,47 @@ def test_safe_mode_drops_group_and_other_exec_when_the_user_cannot_execute(mode,
     assert trees._safe_mode(mode) == safe
 
 
+def _data_filter_rule(mode: int) -> int:
+    """No setuid, setgid, sticky or group/other write; no group/other exec without the user's."""
+    safe = mode & ~(stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX | stat.S_IWGRP | stat.S_IWOTH)
+    if not mode & stat.S_IXUSR:
+        safe &= ~(stat.S_IXGRP | stat.S_IXOTH)
+    return safe
+
+
+def test_safe_mode_follows_the_data_filter_rule_for_every_mode():
+    wrong = {oct(mode): oct(trees._safe_mode(mode)) for mode in range(0o10000)
+             if trees._safe_mode(mode) != _data_filter_rule(mode)}
+    assert wrong == {}, "%d modes off the rule, e.g. %s" % (len(wrong), sorted(wrong.items())[:8])
+
+
+# Every group and other bit, with and without the user's exec bit; the user
+# can always read and write, so git can still seal what lands.
+LANDING_MODES = [0o600 | user | rest for user in (0, stat.S_IXUSR) for rest in range(0o100)]
+
+
 @SEAMS
 def test_build_template_lands_a_member_executable_only_by_group_or_other_as_plain(
     tmp_path, built_repo, monkeypatch, filter_support
 ):
     # The fallback seam must land what `tarfile.data_filter` would.
     files = {"pkg/a": 0o655, "pkg/b": 0o645, "bin/x/y": 0o754, "bin/z": 0o711}
+    files.update({"modes/%04o" % mode: mode for mode in LANDING_MODES})
     bundle = _appended(
-        [(name, DIRECTORY) for name in ("pkg", "bin", "bin/x")],
+        [(name, DIRECTORY) for name in ("pkg", "bin", "bin/x", "modes")],
         [_file(name, TOOL, mode) for name, mode in files.items()],
     )
 
     dest = _seal_control(tmp_path, built_repo, monkeypatch, filter_support, bundle)
 
     if hasattr(os, "getuid"):
-        landed = {name: stat.S_IMODE((dest / name).lstat().st_mode) for name in files}
-        assert landed == {"pkg/a": 0o644, "pkg/b": 0o644, "bin/x/y": 0o754, "bin/z": 0o711}
+        landed = {name: oct(stat.S_IMODE((dest / name).lstat().st_mode)) for name in files}
+        assert landed == {name: oct(_data_filter_rule(mode)) for name, mode in files.items()}
+        assert {name: landed[name] for name in ("pkg/a", "pkg/b", "bin/x/y", "bin/z")} == {
+            "pkg/a": oct(0o644), "pkg/b": oct(0o644), "bin/x/y": oct(0o754), "bin/z": oct(0o711),
+        }
     assert _sealed_modes(dest) == {
-        "pkg/a": "100644", "pkg/b": "100644", "bin/x/y": "100755", "bin/z": "100755",
+        name: "100755" if mode & stat.S_IXUSR else "100644" for name, mode in files.items()
     }
 
 
@@ -598,9 +621,14 @@ def test_hash_paths_walks_the_tree_once_however_many_paths_it_hashes(tmp_path, m
 
     assert hashes == {"passwd": _sha(b"inside\n"), "pkg/calc.py": _sha(b"calc\n"), "alias/calc.py": _sha(b"calc\n")}
     assert roots == [root]
+    # A second call on the same root walks again: a link made since is seen.
     roots.clear()
-    assert trees.hash_paths(root, []) == {}
-    assert len(roots) <= 1, roots
+    outside = _outside_sentinel(tmp_path)
+    os.symlink(os.path.join("..", "outside"), root / "escape", target_is_directory=True)
+    with pytest.raises(trees.TreeError):
+        trees.hash_paths(root, ["passwd", "escape/secret.txt"])
+    assert roots == [root]
+    assert (outside / "secret.txt").read_bytes() == b"outside\n"
 
 
 @NEEDS_SYMLINKS
@@ -644,3 +672,25 @@ def test_overlay_oracle_walks_the_clone_once_however_many_paths_it_copies(tmp_pa
 
     assert {name: (clone / name).read_bytes() for name in copies} == copies
     assert roots == [clone]
+
+
+@NEEDS_SYMLINKS
+def test_overlay_oracle_refuses_a_later_path_through_a_link_out_of_the_clone_after_one_walk(
+    tmp_path, monkeypatch
+):
+    clone = _linked_tree(tmp_path)
+    outside = _outside_sentinel(tmp_path)
+    before = _snapshot(outside)
+    os.symlink(os.path.join("..", "outside"), clone / "escape", target_is_directory=True)
+    oracle = tmp_path / "evidence" / "oracle"
+    copies = {"passwd": b"oracle passwd\n", "escape/secret.txt": b"overwritten\n"}
+    for name, data in copies.items():
+        (oracle / name).parent.mkdir(parents=True, exist_ok=True)
+        (oracle / name).write_bytes(data)
+    roots = _count_walks(monkeypatch)
+
+    with pytest.raises(trees.TreeError):
+        trees.overlay_oracle(tmp_path / "evidence", clone, list(copies))
+
+    assert roots == [clone]
+    assert _snapshot(outside) == before

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from eval_harness import evidence, trees
+from eval_harness import trees
 
 # `bare_ci` and `built_repo` are fixtures: pytest resolves them from this
 # module's own namespace, so they have to be imported even though nothing here
@@ -42,8 +42,7 @@ from test_eval_tree_archive_safety import (
     OTHER, SEAMS, _appended, _file, _seal_control, _sealed_modes, _select_seam, _snapshot,
 )
 from test_eval_tree_archive_safety_modes import (
-    TOOL, _directory, _expected_index, _git_run, _ignore_filesystem_mode, _index_modes,
-    _members, _staged_with_inverted_modes,
+    TOOL, _directory, _git_run, _ignore_filesystem_mode, _members, _staged_with_inverted_modes,
 )
 
 MEMBERS = [("pkg", DIRECTORY), ("pkg/a.txt", PAYLOAD), ("b.txt", OTHER)]
@@ -612,45 +611,7 @@ def test_build_template_that_cannot_make_dest_s_parent_removes_every_ancestor_it
     assert _states(siblings) == before
 
 
-@pytest.mark.parametrize("held", [False, True], ids=["ancestors-empty", "ancestor-holds-a-file"])
-def test_discard_build_walks_past_a_parent_already_gone_up_to_the_ancestor_it_made(tmp_path, held):
-    base = tmp_path / "base"
-    made = base / "made"
-    (made / "mid").mkdir(parents=True)
-    (base / "made-kept").mkdir()
-    if held:
-        (made / "held.txt").write_bytes(b"held\n")
-    # `gone` was never made: the build failed before it existed.
-    staging = made / "mid" / "gone" / "template.staging-0"
-
-    trees._discard_build(staging, made)
-
-    # A non-empty ancestor stops the walk; nothing at or above `base` is touched.
-    assert _names(base) == ({"made", "made-kept"} if held else {"made-kept"})
-    if held:
-        assert _names(made) == {"held.txt"}
-
-
-def test_discard_build_surfaces_an_ancestor_removal_failure_other_than_gone_or_not_empty(
-    tmp_path, monkeypatch
-):
-    made = tmp_path / "made"
-    (made / "mid").mkdir(parents=True)
-    real = Path.rmdir
-    refused = OSError(errno.EACCES, "injected rmdir refusal")
-
-    def rmdir(self):
-        if self == made / "mid":
-            raise refused
-        return real(self)
-
-    monkeypatch.setattr(Path, "rmdir", rmdir)
-
-    with pytest.raises(OSError) as excinfo:
-        trees._discard_build(made / "mid" / "gone" / "template.staging-0", made)
-
-    assert excinfo.value is refused
-    assert _names(tmp_path) == {"made"}
+# `_discard_build` itself: test_eval_tree_archive_cleanup.py.
 
 
 # -- R18: index modes keyed by the name git tracks --------------------------
@@ -706,30 +667,7 @@ def test_set_index_modes_refuses_an_executable_member_git_does_not_track_only_wh
     assert len(others) == (1 if refused else 0), others
 
 
-@pytest.mark.parametrize(
-    "extra, refused",
-    [
-        pytest.param("bin/run.log", False, id="ignored"),
-        # Same stem, not matched by `*.log`: untracked and not ignored.
-        pytest.param("bin/run.log.sh", True, id="untracked-not-ignored"),
-    ],
-)
-def test_set_index_modes_leaves_an_ignored_executable_member_alone(tmp_path, extra, refused):
-    files = {"bin/run": 0o755, "bin/run.txt": 0o644}
-    staging = tmp_path / "staging"
-    _staged_with_inverted_modes(staging, files)
-    (staging / ".gitignore").write_bytes(b"*.log\n")
-    (staging / extra).write_bytes(b"#!/bin/sh\n")
-    members = _members({**files, extra: 0o755}, directories=["bin"])
-
-    if refused:
-        with pytest.raises(trees.TreeError) as excinfo:
-            trees._set_index_modes(staging, members)
-        assert str(excinfo.value) == "%s: no exact match among git's tracked names" % extra
-    else:
-        trees._set_index_modes(staging, members)
-        # Never added, so never in the index: the tracked members still get their modes.
-        assert _index_modes(staging) == _expected_index(files)
+# An ignored member: test_eval_tree_archive_cleanup.py.
 
 
 @SEAMS
@@ -739,17 +677,21 @@ def test_build_template_seals_the_exec_bit_of_members_named_with_dot_or_double_s
     # Git ignores the disk's mode, so each exec bit must reach the index under
     # the name git tracks, not the spelling the archive used.
     _ignore_filesystem_mode(monkeypatch)
-    bundle = _appended([("bin", DIRECTORY), ("pkg", DIRECTORY)], [
+    bundle = _appended([("bin", DIRECTORY), ("pkg", DIRECTORY), ("v1.", DIRECTORY)], [
         _file("./bin/run", TOOL, 0o755),
         _file("bin//run.txt", TOOL, 0o644),
         _file("pkg//build", TOOL, 0o700),
         _file("./pkg/notes", TOOL, 0o644),
+        # Names a plain string replace of `./` and `//` gets wrong: `pkg/deep`, `v1./run`.
+        _file("pkg///deep", TOOL, 0o755),
+        _file("v1./run", TOOL, 0o755),
     ])
 
     dest = _seal_control(tmp_path, built_repo, monkeypatch, filter_support, bundle)
 
     assert _sealed_modes(dest) == {
         "bin/run": "100755", "bin/run.txt": "100644", "pkg/build": "100755", "pkg/notes": "100644",
+        "pkg/deep": "100755", "v1./run": "100755",
     }
 
 
@@ -758,15 +700,21 @@ def test_build_template_seals_the_exec_bit_of_members_named_with_dot_or_double_s
 LONG = [("pkg", DIRECTORY), ("pkg/a.txt", ("file", bytes(range(256)) * 8)), ("b.txt", ("file", b"b" * 2048))]
 
 
-def _cut_inside(bundle: bytes, name: str) -> bytes:
-    """`bundle` cut 700 bytes into `name`'s data: mid-member, off any 512-byte header boundary."""
+def _cut_inside(bundle: bytes, name: str, into: int) -> bytes:
+    """`bundle` cut `into` bytes into `name`'s data, which runs on past the cut."""
     with tarfile.open(fileobj=io.BytesIO(bundle)) as archive:
-        start = archive.getmember(name).offset_data
-    return bundle[: start + 700]
+        member = archive.getmember(name)
+    assert 0 < into < member.size
+    return bundle[: member.offset_data + into]
 
 
 @SEAMS
-@pytest.mark.parametrize("cut", ["pkg/a.txt", "b.txt", None], ids=["inside-first", "inside-last", "whole"])
+@pytest.mark.parametrize(
+    "cut",
+    [("pkg/a.txt", 700), ("b.txt", 700), ("pkg/a.txt", 512), ("b.txt", 1024), None],
+    # A cut 512 bytes at a time leaves a length a whole number of blocks long.
+    ids=["inside-first", "inside-last", "inside-first-on-a-block", "inside-last-on-a-block", "whole"],
+)
 def test_build_template_reports_an_archive_cut_short_inside_a_member_as_unreadable(
     tmp_path, built_repo, monkeypatch, filter_support, cut
 ):
@@ -776,7 +724,7 @@ def test_build_template_reports_an_archive_cut_short_inside_a_member_as_unreadab
     dest = tmp_path / "template"
     present = _names(tmp_path)
     whole = _crafted_tar(LONG)
-    _serve_archive(monkeypatch, whole if cut is None else _cut_inside(whole, cut))
+    _serve_archive(monkeypatch, whole if cut is None else _cut_inside(whole, *cut))
 
     if cut is None:
         trees.build_template(repo, first, dest)
@@ -790,10 +738,3 @@ def test_build_template_reports_an_archive_cut_short_inside_a_member_as_unreadab
     assert isinstance(excinfo.value.__cause__, tarfile.TarError), excinfo.value.__cause__
     assert list(tmp_path.glob("template.staging-*")) == [], "staging was left behind"
     assert _names(tmp_path) == present
-
-
-# -- R21: one tree remover --------------------------------------------------
-
-
-def test_evidence_removes_trees_with_the_trees_module_s_own_remover():
-    assert evidence._remove_tree is trees._remove_tree
