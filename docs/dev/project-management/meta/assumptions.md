@@ -4,15 +4,15 @@
 
 - Tess: R3 error text carries the injected message; `_discard_build` accepts a never-created staging path.
 - Tess: R18 with `core.filemode=true` or a plain member asserts only "no raise" and no `--others` listing; ignored members set up with a real `.gitignore`.
-- Tess: R19 `hash_paths(root, [])` allows at most one walk; R20 message checked by prefix `archive unreadable: ` with a `TarError` cause.
-- Tess (strengthen): R17 expected mode follows the contract formula; R21 means no import of `os`, `shutil`, `stat`, `sys` anywhere in evidence.py.
+- Tess: R19 `hash_paths(root, [])` makes zero walks (task 12 tightened the earlier "at most one"); R20 message checked by prefix `archive unreadable: ` with a `TarError` cause.
+- Tess (strengthen): R17 expected mode is checked against `tarfile.data_filter` itself (task 12 replaced the copied-rule oracle); R21 is pinned by `evidence._remove_tree is trees._remove_tree` (task 12 deleted the AST import check).
 - Ivan: the `+x`/`-x` update-index passes for tracked files run whatever `core.filemode` says; `core.filemode` read via `git config --bool`; `_lay_links_typed` stays outside the `TarError` wrap.
 - Ivan (style split): new module named `trees_names.py`, holding `_fold`, `_archive_name_escapes`, `_names_a_git_directory` (no test patches them).
 
 ## 2: Docket CLI: R7, R10, R11
 
 - Tess: warnings compared exactly by stderr line; for an absent or non-directory store only that one warning prints.
-- Tess: queue reads counted via docket.load and via open of the queue file.
+- Tess: queue reads counted via docket.load (task 9 deleted the open-count test: it failed on Python 3.10 and duplicated the load count).
 - Ivan: store warnings now sit INSIDE the `(WriteError, OSError)` handler (moved there by task 7's `_unpublished_verb` fix), satisfying PRD R10.
 
 ## 3: Glean ledger: R12, R14, R15

@@ -61,10 +61,11 @@ All edits to existing files; no new files.
   `build_template` discards staging on any exception.
 - **R19** new private `_links(root: Path) -> dict[str, str]` =
   `{name: _read_link(path) for name, path in _walk(root) if path.is_symlink()}`
-  and private `_place(root: Path, relpath: str, links: dict[str, str]) -> Path`
-  holding today's body of `contained` after the walk (abs check, `_land`,
-  folded `_land`, `root / landing`). Public signatures unchanged:
-  `contained(root, relpath)` = `_place(Path(root), relpath, _links(Path(root)))`;
+  and private `_place(root: Path, relpath: str, links: dict[str, str] | None = None) -> Path`
+  holding today's body of `contained`: the abs check first, then `_links(root)`
+  only when `links` is None, then `_land`, folded `_land`, `root / landing`.
+  Public signatures unchanged: `contained(root, relpath)` =
+  `_place(Path(root), relpath)`, so an absolute path is refused before any walk;
   `hash_paths(root, paths)` computes `links = _links(root)` once and calls
   `_place` per path; `overlay_oracle(evidence_dir, clone, oracle)` computes
   `links = _links(clone)` once before its loop. Each makes at most one `_walk`
