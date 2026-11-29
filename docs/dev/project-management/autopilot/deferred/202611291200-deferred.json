@@ -8,6 +8,7 @@
       "severity": "low",
       "consensus": "2/4",
       "reason": "pre-existing suite size; splitting it falls outside this one-line regression fix, as Bob own KNOWN bucket states",
+      "resolved": {"at": "2026-11-29", "by": "R5 file-size exception accepted in the 2026-11-28 closeout handoff"},
       "prd": "00180-qwen-restart-keeps-stale-answer-v1.md"
     },
     {
@@ -18,6 +19,7 @@
       "file": "skills/use-qwen/scripts/test_qwen_run.sh:1523",
       "action": "deferred",
       "reason": "deferred by review-close",
+      "resolved": {"at": "2026-11-29", "by": "R5 file-size exception accepted in the 2026-11-28 closeout handoff"},
       "prd": "00180-qwen-restart-keeps-stale-answer-v1.md"
     },
     {
@@ -28,6 +30,7 @@
       "severity": "high",
       "consensus": "1/5",
       "reason": "needs a push and a user-dispatched CI run, which an unattended session cannot do",
+      "resolved": {"at": "2026-11-29", "by": "CI run 46247367180 on e2a2fa6 passed all eight jobs, including Python 3.10, Python 3.13 and Windows"},
       "prd": "00181-drain-rework-low-severity-followups-v1.md"
     },
     {
@@ -37,7 +40,8 @@
       "issue": "Glean R12 now rejects a present sha256: null even when count_mtime is set, reversing the design review log decision that null reads as absent. PRD R12 (when present) fits both readings and does not name the effect on hand-written ledgers that carry an explicit null.",
       "severity": "low",
       "consensus": "2/5",
-      "reason": "resolved in cycle 2: task 12 amended PRD R12 to say an explicit null is invalid, matching the code; confirm or revert that PRD amendment at batch end",
+      "reason": "the original non-empty string requirement applies whenever the sha256 key is present",
+      "resolved": {"at": "2026-11-29", "by": "PRD 00181 now states explicitly that null is invalid, matching the code and regression tests"},
       "prd": "00181-drain-rework-low-severity-followups-v1.md"
     }
   ]
