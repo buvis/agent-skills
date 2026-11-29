@@ -3298,3 +3298,6 @@
 {"id":"d0c75c95","ended_at":1795921963,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; Pat noted a stale test comment, corrected in cac468d"}
 {"id":"2168cfa6","ended_at":1795921963,"elapsed_s":90,"outcome":"ok","detail":"Pat returned no findings for cac468d"}
 {"kind":"handoff","site":"review","edge":"leave","at":1795921963,"phase":"review","prd":"00181-drain-rework-low-severity-followups-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1795922003,"phase":"review","prd":"00181-drain-rework-low-severity-followups-v1.md"}
+{"id":"0fe4be69","kind":"bob","task":"review-20261129-c2","queued_at":1795922526,"prompt_bytes":39302}
+{"id":"c1dbd3e8","kind":"carl","task":"review-20261129-c2","queued_at":1795922526,"prompt_bytes":32672}
