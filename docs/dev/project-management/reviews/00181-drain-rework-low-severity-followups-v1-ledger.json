@@ -99,7 +99,7 @@
     "cycle": 1,
     "disposition": "discarded",
     "severity": "⚪",
-    "issue": "Unrequested edits to done PRDs and an audit file replace `-Users-you--claude` with `<encoded-claude-home>`.",
+    "issue": "Unrequested edits to done PRDs and an audit file replace the encoded Claude home example with `<encoded-claude-home>`.",
     "file": "docs/dev/project-management/audit-results/agoge-2026-09-05.md:718",
     "reason": "single-voice: the edits keep the stricter R13 scrub test green and are benign"
   },
