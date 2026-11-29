@@ -767,7 +767,7 @@ def test_kill_all_kills_every_process_at_once_so_stalled_kills_do_not_add_up(mon
     # Each fake kill waits until all three are in flight. Kills taken in turn
     # never meet: the barrier times out and nothing is recorded.
     procs = [object(), object(), object()]
-    together = threading.Barrier(len(procs), timeout=5)
+    together = threading.Barrier(len(procs), timeout=1)
     killed = []
 
     def _fake_kill_tree(proc):
