@@ -212,18 +212,20 @@ def _check_entry(index, entry, path):
         raise QueueError(f"invalid review queue entry {label} in {path}: transcript must be a string")
 
 
-def unpublished(store, path=None) -> list[str]:
+def unpublished(store, path=None, data=None) -> list[str]:
     """Ids, in queue order, of the kept entries that own a target in the store
     at `store` and that write.published() does not confirm there.
 
-    Only the last kept entry for a target owns it. An entry whose envelope
-    cannot be read is listed. Store and index read failures propagate.
+    Reads the queue at `path` unless the loaded queue `data` is given. Only
+    the last kept entry for a target owns it. An entry whose envelope cannot
+    be read is listed. Store and index read failures propagate.
     """
     import proposal
     import write
 
     envelope_faults = (KeyError, TypeError, AttributeError, proposal.ProposalError)
-    data = load(path=path)
+    if data is None:
+        data = load(path=path)
     store = Path(store)
     if (store / "MEMORY.md").exists():
         write._readable_bytes(store / "MEMORY.md")
@@ -251,16 +253,14 @@ def unpublished(store, path=None) -> list[str]:
     return ids
 
 
-def _has_kept_entries_for_store(store, path=None) -> bool:
-    """True if any kept queue entry's transcript resolves to `store`."""
-    data = load(path=path)
+def _has_kept_entries_for_store(store, data) -> bool | None:
+    """None if the loaded queue `data` has no kept entries, else whether any
+    kept entry's transcript resolves to `store`."""
     own_store = Path(store).resolve()
-    for entry in data["entries"]:
-        if entry["decision"] != "kept":
-            continue
-        if (portable.local_path(entry["transcript"]).parent / "memory").resolve() == own_store:
-            return True
-    return False
+    kept = [entry for entry in data["entries"] if entry["decision"] == "kept"]
+    if not kept:
+        return None
+    return any((portable.local_path(entry["transcript"]).parent / "memory").resolve() == own_store for entry in kept)
 
 
 def _parse_args(argv):
@@ -420,13 +420,17 @@ def main(argv: list[str] | None = None) -> int:
             if not queue_path.exists():
                 print(f"warning: queue file {queue_path} does not exist", file=sys.stderr)
             try:
-                ids = unpublished(args.store, path=args.queue)
+                data = load(path=args.queue)
+                ids = unpublished(args.store, data=data)
             except (write.WriteError, OSError) as exc:
                 print(f"cannot check the store {args.store}: {exc}", file=sys.stderr)
                 return 1
-            if not Path(args.store).exists():
+            store = Path(args.store)
+            if not store.exists():
                 print(f"warning: store {args.store} does not exist", file=sys.stderr)
-            elif not ids and not _has_kept_entries_for_store(args.store, path=args.queue):
+            elif not store.is_dir():
+                print(f"warning: store {args.store} is not a directory", file=sys.stderr)
+            elif not ids and _has_kept_entries_for_store(args.store, data) is False:
                 print(
                     f"warning: no kept queue entries belong to store {args.store}",
                     file=sys.stderr,
