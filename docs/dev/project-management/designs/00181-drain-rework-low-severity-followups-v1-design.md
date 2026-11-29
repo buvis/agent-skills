@@ -109,8 +109,7 @@ All edits to existing files; no new files.
 - **R12** in `validate_entries`, for a VOLATILE entry, AFTER the existing
   sha256/count_mtime presence check (so `{"sha256": ""}` alone keeps the
   pinned `needs sha256 or count_mtime` message in `test_glean.py:677-691`):
-  if `"sha256" in e and e["sha256"] is not
-  None and not (isinstance(e["sha256"], str) and e["sha256"])`, exit with
+  if `"sha256" in e and not (isinstance(e["sha256"], str) and e["sha256"])`, exit with
   `glean: volatile entry {path} in {ledger path} has a non-string or empty sha256: {value!r}`.
 
 ### test_public_doc_paths.py
@@ -118,21 +117,16 @@ All edits to existing files; no new files.
 - **R13** `ENCODED_HOME_PREFIX` keeps its pattern
   `(?<![\w.~])-(?:Users|home)-(?P<name>\w+)`. `find_home_prefixes` treats an
   encoded match whose name is `you` as generic only when
-  `rest = line[match.end():]` starts with `-git-`, `--` (an encoded
-  dot-directory such as `/Users/you/.claude`) or `-...`, or is empty, or its
-  first character is not in `[\w-]`; otherwise that match counts as personal.
+  `rest = line[match.end():]` starts with `-git-` or the token ends there.
   `HOME_PREFIX` handling unchanged.
 - **R13 tracked-doc rewrite.** The PRD's own R13 line (wip PRD line 30) holds
   the personal-looking example token, which the new rule flags. The R13 task
   rewrites that example as two backtick spans, `` `-Users-you` `` followed by
   `` `-alice-git-src` ``, which the rule reads as generic, and re-runs the
-  tracked-docs test over every tracked file. Verified by replay (dispatch 1):
-  with the `--` and `-...` cases the only other hits were this PRD line and
-  this design doc, which now uses the split form too. The test file gains
-  generic cases `-Users-you--claude/x` and `-Users-you-...`. The same task
-  restates PRD R13's rule to list all generic cases (`-git-`, `--`, `-...`,
-  end of token, next character outside `[\w-]`). Any later doc (review
-  file, reports) that cites the example uses the split two-span form.
+  tracked-docs test over every tracked file. Replace older dot-directory
+  and ellipsis examples with generic placeholders so the scanner follows
+  the original PRD rule. Later records that cite the example use the same
+  split form.
 
 ### sweep.py
 

@@ -205,3 +205,21 @@ def test_main_unpublished_takes_a_symlink_to_a_store_directory_as_a_directory(tm
     assert "is not a directory" not in err
     assert "does not exist" not in err
     assert "Traceback" not in err
+
+
+@pytest.mark.parametrize("probe", ["exists", "is_dir"])
+def test_unpublished_handles_a_store_probe_error(tmp_path, monkeypatch, capsys, probe):
+    queue_path, _ = _queue_of(tmp_path, [])
+    store = tmp_path / "store"
+    store.mkdir()
+    real_probe = getattr(Path, probe)
+
+    def fail_store_probe(path: Path) -> bool:
+        if path == store:
+            raise OSError("probe denied")
+        return real_probe(path)
+
+    monkeypatch.setattr(Path, probe, fail_store_probe)
+
+    assert _run_unpublished(store, queue_path) == 1
+    assert f"cannot check the store {store}: probe denied" in capsys.readouterr().err

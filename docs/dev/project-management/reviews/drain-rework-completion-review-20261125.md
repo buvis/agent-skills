@@ -119,8 +119,7 @@ Every row has consensus [1/3]. No finding was raised by two lenses.
 
 Status of each deferred row above:
 
-- R1: owned by PRD 00180. R1 is the only confirmed behavior gap, with its own
-  fix and review cycle.
+- R1: fixed by PRD 00180 and verified in its separate review cycle.
 - R3: fixed by PRD 00181.
 - R5: accepted.
 - R7: fixed by PRD 00181.
@@ -139,9 +138,9 @@ Status of each deferred row above:
 - R22: fixed by PRD 00181.
 - R23: accepted.
 - R24: accepted.
-- Open, for the PRD 00181 review: `evidence._write_seal` still calls `contained`
-  once per oracle path (same pattern as R19, outside R19's scope), plus: R10's
-  store probe still runs outside docket's `(WriteError, OSError)` handler.
+- Outside R19, `evidence._write_seal` still calls `contained` once per oracle
+  path. The PRD applies the single-walk rule to `contained`, `hash_paths`, and
+  `overlay_oracle`.
 
 ## Outcome
 

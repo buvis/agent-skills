@@ -402,8 +402,8 @@ def _extract_bundle(bundle: bytes, staging: Path) -> list[tarfile.TarInfo]:
     """Extract the tar `bundle` into `staging`, and answer its members.
 
     Files and directories first, through `filter="data"` where this tarfile
-    has one; the vetted links last, typed and in host-separator form. An
-    archive cut short anywhere, in a header or inside a member, is unreadable.
+    has one; the vetted links last, typed and in host-separator form. Tar
+    reader errors during listing or extraction become `TreeError`.
     """
     try:
         with tarfile.open(fileobj=io.BytesIO(bundle)) as archive:
@@ -582,6 +582,8 @@ def hash_paths(root: Path, paths: Sequence[str]) -> dict[str, str]:
     Each path is contained before it is read: a link that resolves outside the
     tree is refused, never dereferenced, so no outside bytes reach a digest.
     """
+    if not paths:
+        return {}
     root = Path(root)
     links = _links(root)
     return {Path(relpath).as_posix(): _digest(_place(root, relpath, links)) for relpath in paths}
@@ -669,6 +671,8 @@ def overlay_oracle(evidence_dir: Path, clone: Path, oracle: Sequence[str]) -> No
 
     The copies write regular files only, never links, so one walk serves them all.
     """
+    if not oracle:
+        return
     clone = Path(clone)
     links = _links(clone)
     for relpath in oracle:

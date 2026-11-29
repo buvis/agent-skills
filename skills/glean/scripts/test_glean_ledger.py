@@ -136,7 +136,7 @@ def test_load_ledgers_rejects_a_non_string_sha256_in_public_ledger(home):
     )
 
 
-@pytest.mark.parametrize("bad", ["", 0, {"a": 1}, 1.5], ids=["empty-string", "zero", "object", "float"])
+@pytest.mark.parametrize("bad", [None, "", 0, {"a": 1}, 1.5], ids=["null", "empty-string", "zero", "object", "float"])
 def test_load_ledgers_rejects_a_falsy_or_non_string_sha256_beside_a_count_mtime(home, bad):
     # count_mtime satisfies the presence check, so the sha256 value itself is judged
     ledger = write_raw(home / "ledger.json", {
@@ -151,17 +151,17 @@ def test_load_ledgers_rejects_a_falsy_or_non_string_sha256_beside_a_count_mtime(
     )
 
 
-def test_load_ledgers_reads_a_null_sha256_beside_a_count_mtime_as_absent(home):
+def test_load_ledgers_accepts_count_mtime_without_sha256(home):
     ledger = write_raw(home / "ledger.json", {
         "config": {"git_dir": str(home / ".dots")},
         "entries": [
-            {"path": ".null-sha", "verdict": "skip", "decided": TODAY,
-             "sha256": None, "count_mtime": "5:1700000050"},
+            {"path": ".count-only", "verdict": "skip", "decided": TODAY,
+             "count_mtime": "5:1700000050"},
             {"path": ".string-sha", "verdict": "machine", "decided": TODAY, "sha256": "abc123"},
         ],
     })
     _, entries = glean.load_ledgers(ledger)
-    assert {".null-sha", ".string-sha"} <= {e["path"] for e in entries}
+    assert {".count-only", ".string-sha"} <= {e["path"] for e in entries}
     r = run_cli(home, ledger, "scan")
     assert r.returncode == 0, r.stderr
     assert "Traceback" not in r.stderr

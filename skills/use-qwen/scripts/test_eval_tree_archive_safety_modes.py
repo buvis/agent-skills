@@ -612,6 +612,21 @@ def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def test_hash_paths_skips_the_tree_walk_when_there_are_no_paths(tmp_path, monkeypatch):
+    roots = _count_walks(monkeypatch)
+
+    assert trees.hash_paths(tmp_path, []) == {}
+    assert roots == []
+
+
+def test_overlay_oracle_skips_the_tree_walk_when_there_are_no_paths(tmp_path, monkeypatch):
+    roots = _count_walks(monkeypatch)
+
+    trees.overlay_oracle(tmp_path / "evidence", tmp_path / "clone", [])
+
+    assert roots == []
+
+
 @NEEDS_SYMLINKS
 def test_hash_paths_walks_the_tree_once_however_many_paths_it_hashes(tmp_path, monkeypatch):
     root = _linked_tree(tmp_path)

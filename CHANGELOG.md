@@ -19,11 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **use-qwen**: a failed template build now removes every directory it created, even when one of them is already gone.
 - **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.
-- **use-qwen**: a template build refuses an executable file whose name git tracks differently, instead of sealing it without its exec bit.
-- **use-qwen**: a truncated template archive now fails as an unreadable archive and leaves no staging directory behind.
-- **distil-memory**: `docket unpublished` now says `store <path> is not a directory` when `--store` names a file, and reads the queue once.
-- **glean**: a volatile ledger entry whose `sha256` is not a non-empty string is now refused with a message naming the ledger file.
-- **sweep-fix**: a timed-out search that has already exited is no longer signalled by process group, so a reused group id cannot be killed.
+- **use-qwen**: a template build refuses an executable file that needs an index mode change and has no matching tracked path.
+- **use-qwen**: when the tar reader detects a truncated template archive, the build reports an unreadable archive and cleans up staging.
+- **distil-memory**: `docket unpublished` identifies a non-directory store, reports store probe errors, and reads the queue once.
+- **glean**: a volatile ledger entry with an invalid `sha256`, including `null`, now fails with a message naming the ledger file.
+- **sweep-fix**: cleanup checks that a timed-out search is still running before signaling its process group.
 - **use-qwen**: a restarted pi run that ends without an answer of its own now fails the dispatch instead of returning the earlier run's answer.
 - **elicit-requirements**: an intake item created in a worktree or on a feature branch no longer reuses a number another branch holds. The skill merges the default branch in first, scans every ref, commits the item on the default branch and merges it back.
 - **create-prd**: a PRD created in a worktree or on a feature branch no longer reuses a number another branch holds. The skill merges the default branch in first, scans every ref, commits the PRD on the default branch and merges it back.

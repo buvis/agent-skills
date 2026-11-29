@@ -34,12 +34,11 @@ def _is_personal(name: str) -> bool:
 
 
 def _is_personal_encoded(match: re.Match[str], line: str) -> bool:
-    # `-Users-you` is generic only when the encoded path visibly ends or goes
-    # on to `git`, a dot-directory (`--`) or `...`; `-Users-you-alice` is not.
+    # The generic token ends after `you` or continues with the `-git-` segment.
     if match.group("name") != "you":
         return _is_personal(match.group("name"))
-    rest = line[match.end():]
-    generic = rest.startswith(("-git-", "--", "-...")) or not re.match(r"[\w-]", rest)
+    rest = line[match.end() :]
+    generic = rest.startswith("-git-") or not re.match(r"[\w-]", rest)
     return not generic
 
 
@@ -47,11 +46,8 @@ def find_home_prefixes(text: str) -> list[int]:
     """Line numbers in `text` that carry a personal home prefix."""
     hits = []
     for line_no, line in enumerate(text.splitlines(), 1):
-        if any(
-            _is_personal(match.group("name")) for match in HOME_PREFIX.finditer(line)
-        ) or any(
-            _is_personal_encoded(match, line)
-            for match in ENCODED_HOME_PREFIX.finditer(line)
+        if any(_is_personal(match.group("name")) for match in HOME_PREFIX.finditer(line)) or any(
+            _is_personal_encoded(match, line) for match in ENCODED_HOME_PREFIX.finditer(line)
         ):
             hits.append(line_no)
     return hits
@@ -120,14 +116,17 @@ def test_encoded_you_followed_by_a_personal_name_is_flagged():
     assert find_home_prefixes(text) == [1]
 
 
+@pytest.mark.parametrize("suffix", ["--claude/x", "-..."])
+def test_encoded_you_only_allows_the_documented_continuation(suffix):
+    assert find_home_prefixes("-Users-you" + suffix) == [1]
+
+
 @pytest.mark.parametrize(
     "text",
     [
         "~/.claude/projects/-Users-you-git-src-example/session.jsonl",
-        "/private/tmp/-Users-you--claude/x",
-        "`~/.claude/projects/-Users-you-...`",
         "the encoded home is -Users-you",
     ],
 )
-def test_encoded_you_stays_generic_before_git_dot_ellipsis_or_end(text):
+def test_encoded_you_stays_generic_before_git_or_end(text):
     assert find_home_prefixes(text) == []
