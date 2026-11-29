@@ -54,9 +54,19 @@ Generated: 2026-11-16 (catchup on master; Key Invariants and Architecture unchan
 
 ## Active Work
 
-### Batch 202611271200
-- [x] 00159-retire-bundled-braid-v1 (1 cycle, fast-track lane)
+### Batch 202611291200
+- [x] 00180-qwen-restart-keeps-stale-answer-v1 (1 cycle, fast-track lane)
 - [ ] 00050-qwen-ivan-capability-eval-v1 (backlog; eligibility fails, see below)
+- [ ] 00181-drain-rework-low-severity-followups-v1 (backlog)
+
+Observations: 00180 fixed qwen-run.sh dropping a restarted run's stale
+answer (COMPLETION_JQ now clears `.last` on `agent_start`); tail-sweep task 3
+recorded the resulting reason-order deviation (truncated vs no-assistant-message)
+rather than reverting it, since T51b needs the new order. One low-severity
+deferred item remains (test_qwen_run.sh exceeds the 800-line file-size cap).
+
+### Batch 202611271200 (prior)
+- [x] 00159-retire-bundled-braid-v1 (1 cycle, fast-track lane)
 
 Observations: 00159 lives on `feature/retire-braid` in worktree
 `~/git/src/worktrees/agent-skills/retire-braid`, open as PR #43 with all CI

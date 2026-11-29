@@ -9,6 +9,16 @@
       "consensus": "2/4",
       "reason": "pre-existing suite size; splitting it falls outside this one-line regression fix, as Bob own KNOWN bucket states",
       "prd": "00180-qwen-restart-keeps-stale-answer-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The existing shell test file exceeds the 800-line limit.",
+      "severity": "\u26aa",
+      "file": "skills/use-qwen/scripts/test_qwen_run.sh:1523",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00180-qwen-restart-keeps-stale-answer-v1.md"
     }
   ]
 }
