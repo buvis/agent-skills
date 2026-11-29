@@ -135,5 +135,20 @@ D5: pass
 - No verification-check queue was written: the only VERIFY item naming no runnable project command is R6, and Bob is not a queue source by design.
 - No carry-forward findings: this is cycle 1.
 
+## Rework verification
+
+- Tasks 8–11 fixed the Python 3.10 test instrumentation, the OS-specific
+  archive case, the unavailable `os.waitid` test, and the assumptions ledger.
+  The earlier ledger sections are present in full.
+- Pat reviewed tasks 8–10 separately on Claude Sonnet at high effort. The
+  two stale comments found in that review were corrected in `cac468d`.
+  Pat found no issues in the subsequent review of that commit.
+- The absolute-path regression failed before `cac468d` and passed afterward.
+  The encoded-name test failed with the original scanner and passed with
+  the candidate scanner. The candidate's full gate passed on Python 3.15
+  with 4,997 passed and 12 skipped, and on Python 3.10 with 4,996 passed
+  and 13 skipped. The additional skip is the unavailable `os.waitid` case.
+- The PRD now states explicitly that a present null hash is invalid.
+
 Verdict: 32 findings
 Tests: 5000 passed, 0 failed, 12 skipped (suite run this cycle)

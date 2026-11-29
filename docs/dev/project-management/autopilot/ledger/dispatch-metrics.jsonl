@@ -3292,3 +3292,9 @@
 {"id":"9adbd09d","ended_at":1795921258,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"id":"d0c75c95","ended_at":1795921258,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"review","edge":"leave","at":1795921258,"phase":"review","prd":"00181-drain-rework-low-severity-followups-v1.md"}
+{"id":"2168cfa6","kind":"pat","task":"12","queued_at":1795921873,"prompt_bytes":19365}
+{"id":"9adbd09d","ended_at":1795921963,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; Pat returned no findings for the sweep portability fix"}
+{"id":"181e6702","ended_at":1795921963,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; Pat noted a stale docstring, corrected in cac468d"}
+{"id":"d0c75c95","ended_at":1795921963,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; Pat noted a stale test comment, corrected in cac468d"}
+{"id":"2168cfa6","ended_at":1795921963,"elapsed_s":90,"outcome":"ok","detail":"Pat returned no findings for cac468d"}
+{"kind":"handoff","site":"review","edge":"leave","at":1795921963,"phase":"review","prd":"00181-drain-rework-low-severity-followups-v1.md"}
