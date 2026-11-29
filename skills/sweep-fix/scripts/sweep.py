@@ -240,7 +240,7 @@ def _kill_tree(proc):
                 capture_output=True,
                 timeout=KILL_TREE_TIMEOUT,
             )
-        else:
+        elif proc.poll() is None:
             os.killpg(proc.pid, signal.SIGKILL)
     except (OSError, subprocess.SubprocessError):
         pass
