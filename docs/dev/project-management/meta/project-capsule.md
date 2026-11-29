@@ -56,15 +56,18 @@ Generated: 2026-11-16 (catchup on master; Key Invariants and Architecture unchan
 
 ### Batch 202611291200
 - [x] 00180-qwen-restart-keeps-stale-answer-v1 (1 cycle, fast-track lane)
+- [x] 00181-drain-rework-low-severity-followups-v1 (2 cycles, full lane)
 - [ ] 00050-qwen-ivan-capability-eval-v1 (backlog; eligibility fails, see below)
-- [ ] 00181-drain-rework-low-severity-followups-v1 (wip, full lane, branch
-  `bugfix/closeout-verified`; 2026-11-29)
 
 Observations: 00180 fixed qwen-run.sh dropping a restarted run's stale
 answer (COMPLETION_JQ now clears `.last` on `agent_start`); tail-sweep task 3
 recorded the resulting reason-order deviation (truncated vs no-assistant-message)
 rather than reverting it, since T51b needs the new order. One low-severity
 deferred item remains (test_qwen_run.sh exceeds the 800-line file-size cap).
+00181 converged at cycle 2 (15 findings, no CRITICAL/HIGH); both prior
+deferred decisions (R12 null-hash wording, CI lane confirmation) were
+resolved before batch close. Branch `bugfix/closeout-verified`, commits
+local, not pushed.
 
 ### Batch 202611271200 (prior)
 - [x] 00159-retire-bundled-braid-v1 (1 cycle, fast-track lane)
