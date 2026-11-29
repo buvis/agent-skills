@@ -37,7 +37,7 @@
       "issue": "Glean R12 now rejects a present sha256: null even when count_mtime is set, reversing the design review log decision that null reads as absent. PRD R12 (when present) fits both readings and does not name the effect on hand-written ledgers that carry an explicit null.",
       "severity": "low",
       "consensus": "2/5",
-      "reason": "requirements ambiguity in PRD R12; the behavior change is tested and deliberate, so the wording call is deferred to batch end",
+      "reason": "resolved in cycle 2: task 12 amended PRD R12 to say an explicit null is invalid, matching the code; confirm or revert that PRD amendment at batch end",
       "prd": "00181-drain-rework-low-severity-followups-v1.md"
     }
   ]
