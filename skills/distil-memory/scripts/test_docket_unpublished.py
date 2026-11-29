@@ -667,3 +667,132 @@ def test_main_unpublished_prints_no_warning_for_an_alternately_spelled_matching_
     assert captured.out == f"{_id(missing)}\n"
     assert captured.err == ""
     assert _snapshot_queue_and_store(queue_path, store) == before
+
+
+# One queue load per command; the store warnings form one if/elif chain. Each
+# spec item is (project name, decision); "proj-other" shares a prefix with
+# "proj", whose `memory` directory is the store under test.
+
+_OWN_STORE_SPECS = {
+    "empty queue": [],
+    "undecided and dropped only": [("proj", None), ("proj", "dropped")],
+    "kept for a prefix-sharing store": [("proj-other", "kept")],
+    "kept for this store after another": [("proj-other", "kept"), ("proj", "kept")],
+}
+
+
+def _queue_of(tmp_path, spec):
+    queue_path = tmp_path / "q.json"
+    (tmp_path / "proj" / "memory").mkdir(parents=True, exist_ok=True)
+    records = []
+    for index, (project_name, _) in enumerate(spec):
+        (tmp_path / project_name / "memory").mkdir(parents=True, exist_ok=True)
+        records.append(_kept(tmp_path / project_name, index + 1, f"fact-{index}"))
+    if records:
+        docket.save(records, path=queue_path)
+    else:
+        queue_path.write_text(json.dumps({"cursor": 0, "entries": []}))
+    for record, (_, decision) in zip(records, spec):
+        if decision:
+            docket.decide(_id(record), decision, path=queue_path)
+    return queue_path, records
+
+
+def _count_loads(monkeypatch):
+    real_load, calls = docket.load, []
+
+    def counting_load(*args, **kwargs):
+        calls.append(kwargs.get("path", args[0] if args else None))
+        return real_load(*args, **kwargs)
+
+    monkeypatch.setattr(docket, "load", counting_load)
+    return calls
+
+
+@pytest.mark.parametrize(
+    "spec, expected", list(zip(_OWN_STORE_SPECS.values(), [None, None, False, True])), ids=list(_OWN_STORE_SPECS)
+)
+def test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores(
+    tmp_path, spec, expected
+):
+    queue_path, _ = _queue_of(tmp_path, spec)
+    data = docket.load(path=queue_path)
+
+    assert docket._has_kept_entries_for_store(str(tmp_path / "proj" / "memory"), data) is expected
+
+
+def test_unpublished_uses_the_given_queue_data_and_loads_no_queue(tmp_path, monkeypatch):
+    queue_path, records = _queue_of(tmp_path, [("proj", "kept"), ("proj-other", "kept"), ("proj", "kept")])
+    empty_path, _ = _queue_of(tmp_path / "empty", [])
+    data, empty_data = docket.load(path=queue_path), docket.load(path=empty_path)
+    calls = _count_loads(monkeypatch)
+    store = tmp_path / "proj" / "memory"
+
+    assert docket.unpublished(store, data=data) == [_id(records[0]), _id(records[2])]
+    assert docket.unpublished(store, data=empty_data) == []
+    assert calls == []
+
+
+@pytest.mark.parametrize("spec", list(_OWN_STORE_SPECS.values())[:3], ids=list(_OWN_STORE_SPECS)[:3])
+def test_main_unpublished_warns_of_no_matching_kept_entries_only_when_the_queue_has_kept_ones(
+    tmp_path, monkeypatch, capsys, spec
+):
+    monkeypatch.chdir(tmp_path)
+    queue_path, _ = _queue_of(tmp_path, spec)
+    store = tmp_path / "proj" / "memory"
+    capsys.readouterr()
+
+    exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+
+    assert exit_code == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    has_kept = any(decision == "kept" for _, decision in spec)
+    expected = [f"warning: no kept queue entries belong to store {store}"] if has_kept else []
+    assert captured.err.splitlines() == expected
+
+
+@pytest.mark.parametrize("store_name, reason", [("plain-file", "is not a directory"), ("absent", "does not exist")])
+def test_main_unpublished_names_why_a_store_path_is_not_a_store_and_gives_only_that_warning(
+    tmp_path, monkeypatch, capsys, store_name, reason
+):
+    monkeypatch.chdir(tmp_path)
+    queue_path, _ = _queue_of(tmp_path, [("proj-other", "kept")])
+    store = tmp_path / store_name
+    if store_name == "plain-file":
+        store.write_text("not a store\n")
+    before = _snapshot_queue_and_store(queue_path, tmp_path / "proj-other" / "memory")
+    capsys.readouterr()
+
+    exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+
+    assert exit_code == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.splitlines() == [f"warning: store {store} {reason}"]
+    assert (store.read_text() if store_name == "plain-file" else store.exists()) == (
+        "not a store\n" if store_name == "plain-file" else False
+    )
+    assert _snapshot_queue_and_store(queue_path, tmp_path / "proj-other" / "memory") == before
+
+
+@pytest.mark.parametrize(
+    "spec, publish",
+    [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
+    ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
+)
+def test_main_unpublished_loads_the_given_queue_exactly_once(tmp_path, monkeypatch, capsys, spec, publish):
+    monkeypatch.chdir(tmp_path)
+    queue_path, records = _queue_of(tmp_path, spec)
+    store = tmp_path / "proj" / "memory"
+    if publish:
+        _publish(records[0], store)
+    expected_out = "" if publish or spec != [("proj", "kept")] else f"{_id(records[0])}\n"
+    calls = _count_loads(monkeypatch)
+    capsys.readouterr()
+
+    exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+
+    assert exit_code == (1 if expected_out else 0)
+    assert capsys.readouterr().out == expected_out
+    assert [str(path) for path in calls] == [str(queue_path)]

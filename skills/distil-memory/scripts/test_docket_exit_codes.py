@@ -794,11 +794,11 @@ def test_main_unpublished_warns_on_stderr_and_creates_neither_queue_nor_store_wh
 def test_main_unpublished_does_not_mention_the_queue_path_when_the_queue_file_exists_and_is_valid(
     tmp_path, monkeypatch, capsys
 ):
-    # A valid, merely-empty queue still has nothing unpublished and no kept
-    # entries for the store, so the pre-existing "no kept queue entries
-    # belong to store" notice is expected and is not what this test is about.
-    # What must NOT appear is any mention of the queue file's own path - that
-    # is the missing-queue notice, and the queue here was never missing.
+    # A valid, merely-empty queue has no kept entries at all, so the "no kept
+    # queue entries belong to store" notice does not fire either (R7): no
+    # store can own entries that were never kept. What must also NOT appear
+    # is any mention of the queue file's own path - that is the
+    # missing-queue notice, and the queue here was never missing.
     monkeypatch.chdir(tmp_path)
     store_dir = tmp_path / "store"
     store_dir.mkdir()
@@ -812,6 +812,7 @@ def test_main_unpublished_does_not_mention_the_queue_path_when_the_queue_file_ex
     captured = capsys.readouterr()
     assert captured.out == ""
     assert str(queue_path) not in captured.err
+    assert "no kept queue entries belong to store" not in captured.err
 
 
 def test_main_start_warns_on_stderr_but_still_creates_the_queue_when_it_does_not_exist_yet(
