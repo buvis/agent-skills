@@ -117,7 +117,9 @@ All edits to existing files; no new files.
 - **R13** `ENCODED_HOME_PREFIX` keeps its pattern
   `(?<![\w.~])-(?:Users|home)-(?P<name>\w+)`. `find_home_prefixes` treats an
   encoded match whose name is `you` as generic only when
-  `rest = line[match.end():]` starts with `-git-` or the token ends there.
+  `rest = line[match.end():]` starts with `-git-`, or its first character is
+  not in `[\w-]` (an empty `rest` counts, since the token then ends
+  immediately); otherwise that match counts as personal.
   `HOME_PREFIX` handling unchanged.
 - **R13 tracked-doc rewrite.** The PRD's own R13 line (wip PRD line 30) holds
   the personal-looking example token, which the new rule flags. The R13 task
