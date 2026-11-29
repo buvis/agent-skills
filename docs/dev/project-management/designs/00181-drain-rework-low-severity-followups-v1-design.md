@@ -249,6 +249,6 @@ dispatch 3: codex unavailable, Claude fallback (same nested-dispatch guard)
 - [non-blocker, fixed inline] R3 repro could pass on old code; now fails only the post-ancestor mkdir call and checks `__context__`.
 - [non-blocker, fixed inline] R18 `./bin/run` case runs under `core.filemode=false`.
 - [non-blocker, fixed inline] R13 PRD edit added to Module placement.
-- [non-blocker] R13 rule flags a bare trailing `-Users-you-` or `-Users-you-git`; no tracked hit today; accepted.
+- [non-blocker] R13 rule flags a bare trailing dash after `-Users-you`, or a `-git` suffix with no closing dash; no tracked hit today; accepted.
 - [question] R18 normpath on climbing names: `_ancestor_crossing` refuses link hops; likely moot.
 dispatch 3 (claude-fallback): cardinal-sin 0, blocker 0, non-blocker 4, question 1
