@@ -1,0 +1,824 @@
+........................................................................ [ 48%]
+.......F..........................................FFFFFFF.F.FFF.FFF.FFF. [ 96%]
+FFFF..                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_main_unpublished_does_not_mention_the_queue_path_when_the_queue_file_exists_and_is_valid _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_does_not0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3b4f30>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b54c1d0>
+
+    def test_main_unpublished_does_not_mention_the_queue_path_when_the_queue_file_exists_and_is_valid(
+        tmp_path, monkeypatch, capsys
+    ):
+        # A valid, merely-empty queue has no kept entries at all, so the "no kept
+        # queue entries belong to store" notice does not fire either (R7): no
+        # store can own entries that were never kept. What must also NOT appear
+        # is any mention of the queue file's own path - that is the
+        # missing-queue notice, and the queue here was never missing.
+        monkeypatch.chdir(tmp_path)
+        store_dir = tmp_path / "store"
+        store_dir.mkdir()
+        queue_path = _the_working_directory_queue_path(tmp_path)
+        queue_path.parent.mkdir(parents=True, exist_ok=True)
+        queue_path.write_text(json.dumps({"cursor": 0, "entries": []}))
+    
+        exit_code = docket.main(["unpublished", "--store", str(store_dir)])
+    
+        assert exit_code == 0
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        assert str(queue_path) not in captured.err
+>       assert "no kept queue entries belong to store" not in captured.err
+E       AssertionError: assert 'no kept que...ong to store' not in 'warning: no...not0/store\n'
+E         
+E         'no kept queue entries belong to store' is contained here:
+E           warning: no kept queue entries belong to store /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_does_not0/store
+E         ?          +++++++++++++++++++++++++++++++++++++
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_exit_codes.py:815: AssertionError
+_ test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[empty queue] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_has_kept_entries_for_stor0')
+spec = [], expected = None
+
+    @pytest.mark.parametrize(
+        "spec, expected", list(zip(_OWN_STORE_SPECS.values(), [None, None, False, True])), ids=list(_OWN_STORE_SPECS)
+    )
+    def test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores(
+        tmp_path, spec, expected
+    ):
+        queue_path, _ = _queue_of(tmp_path, spec)
+        data = docket.load(path=queue_path)
+    
+>       assert docket._has_kept_entries_for_store(str(tmp_path / "proj" / "memory"), data) is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+skills/distil-memory/scripts/test_docket_unpublished.py:721: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+skills/distil-memory/scripts/docket.py:256: in _has_kept_entries_for_store
+    data = load(path=path)
+           ^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:60: in load
+    p = _resolve_path(path)
+        ^^^^^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:29: in _resolve_path
+    return Path(path) if path is not None else _report_dir() / "distil-memory-queue.json"
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'pathlib.PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x10b529460>
+args = ({'cursor': 0, 'entries': []},)
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg.parser is not self.parser:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+>                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'
+
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pathlib/__init__.py:153: TypeError
+_ test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[undecided and dropped only] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_has_kept_entries_for_stor1')
+spec = [('proj', None), ('proj', 'dropped')], expected = None
+
+    @pytest.mark.parametrize(
+        "spec, expected", list(zip(_OWN_STORE_SPECS.values(), [None, None, False, True])), ids=list(_OWN_STORE_SPECS)
+    )
+    def test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores(
+        tmp_path, spec, expected
+    ):
+        queue_path, _ = _queue_of(tmp_path, spec)
+        data = docket.load(path=queue_path)
+    
+>       assert docket._has_kept_entries_for_store(str(tmp_path / "proj" / "memory"), data) is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+skills/distil-memory/scripts/test_docket_unpublished.py:721: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+skills/distil-memory/scripts/docket.py:256: in _has_kept_entries_for_store
+    data = load(path=path)
+           ^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:60: in load
+    p = _resolve_path(path)
+        ^^^^^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:29: in _resolve_path
+    return Path(path) if path is not None else _report_dir() / "distil-memory-queue.json"
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'pathlib.PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x10b68b920>
+args = ({'cursor': 1, 'entries': [{'name': 'fact-0', 'kind': 'new', 'transcript': '/private/var/folders/m6/1mnc9pdn28d5vdxy4h...st-of-you/pytest-6611/test_has_kept_entries_for_stor1/proj/session.jsonl', 'line_no': 2, ...}], 'session_decided': 1},)
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg.parser is not self.parser:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+>                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'
+
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pathlib/__init__.py:153: TypeError
+_ test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[kept for a prefix-sharing store] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_has_kept_entries_for_stor2')
+spec = [('proj-other', 'kept')], expected = False
+
+    @pytest.mark.parametrize(
+        "spec, expected", list(zip(_OWN_STORE_SPECS.values(), [None, None, False, True])), ids=list(_OWN_STORE_SPECS)
+    )
+    def test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores(
+        tmp_path, spec, expected
+    ):
+        queue_path, _ = _queue_of(tmp_path, spec)
+        data = docket.load(path=queue_path)
+    
+>       assert docket._has_kept_entries_for_store(str(tmp_path / "proj" / "memory"), data) is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+skills/distil-memory/scripts/test_docket_unpublished.py:721: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+skills/distil-memory/scripts/docket.py:256: in _has_kept_entries_for_store
+    data = load(path=path)
+           ^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:60: in load
+    p = _resolve_path(path)
+        ^^^^^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:29: in _resolve_path
+    return Path(path) if path is not None else _report_dir() / "distil-memory-queue.json"
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'pathlib.PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x10b7cbd10>
+args = ({'cursor': 1, 'entries': [{'name': 'fact-0', 'kind': 'new', 'transcript': '/private/var/folders/m6/1mnc9pdn28d5vdxy4h...you/pytest-6611/test_has_kept_entries_for_stor2/proj-other/session.jsonl', 'line_no': 1, ...}], 'session_decided': 1},)
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg.parser is not self.parser:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+>                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'
+
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pathlib/__init__.py:153: TypeError
+_ test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[kept for this store after another] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_has_kept_entries_for_stor3')
+spec = [('proj-other', 'kept'), ('proj', 'kept')], expected = True
+
+    @pytest.mark.parametrize(
+        "spec, expected", list(zip(_OWN_STORE_SPECS.values(), [None, None, False, True])), ids=list(_OWN_STORE_SPECS)
+    )
+    def test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores(
+        tmp_path, spec, expected
+    ):
+        queue_path, _ = _queue_of(tmp_path, spec)
+        data = docket.load(path=queue_path)
+    
+>       assert docket._has_kept_entries_for_store(str(tmp_path / "proj" / "memory"), data) is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+skills/distil-memory/scripts/test_docket_unpublished.py:721: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+skills/distil-memory/scripts/docket.py:256: in _has_kept_entries_for_store
+    data = load(path=path)
+           ^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:60: in load
+    p = _resolve_path(path)
+        ^^^^^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:29: in _resolve_path
+    return Path(path) if path is not None else _report_dir() / "distil-memory-queue.json"
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'pathlib.PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x10b7cbc30>
+args = ({'cursor': 2, 'entries': [{'name': 'fact-0', 'kind': 'new', 'transcript': '/private/var/folders/m6/1mnc9pdn28d5vdxy4h...st-of-you/pytest-6611/test_has_kept_entries_for_stor3/proj/session.jsonl', 'line_no': 2, ...}], 'session_decided': 2},)
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg.parser is not self.parser:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+>                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'
+
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pathlib/__init__.py:153: TypeError
+________ test_unpublished_uses_the_given_queue_data_and_loads_no_queue _________
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_unpublished_uses_the_give0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b529470>
+
+    def test_unpublished_uses_the_given_queue_data_and_loads_no_queue(tmp_path, monkeypatch):
+        queue_path, records = _queue_of(tmp_path, [("proj", "kept"), ("proj-other", "kept"), ("proj", "kept")])
+        empty_path, _ = _queue_of(tmp_path / "empty", [])
+        data, empty_data = docket.load(path=queue_path), docket.load(path=empty_path)
+        calls = _count_loads(monkeypatch)
+        store = tmp_path / "proj" / "memory"
+    
+>       assert docket.unpublished(store, data=data) == [_id(records[0]), _id(records[2])]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unpublished() got an unexpected keyword argument 'data'
+
+skills/distil-memory/scripts/test_docket_unpublished.py:731: TypeError
+_ test_main_unpublished_warns_of_no_matching_kept_entries_only_when_the_queue_has_kept_ones[empty queue] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_warns_of0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b68ba80>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b7b1150>, spec = []
+
+    @pytest.mark.parametrize("spec", list(_OWN_STORE_SPECS.values())[:3], ids=list(_OWN_STORE_SPECS)[:3])
+    def test_main_unpublished_warns_of_no_matching_kept_entries_only_when_the_queue_has_kept_ones(
+        tmp_path, monkeypatch, capsys, spec
+    ):
+        monkeypatch.chdir(tmp_path)
+        queue_path, _ = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        capsys.readouterr()
+    
+        exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+    
+        assert exit_code == 0
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        has_kept = any(decision == "kept" for _, decision in spec)
+        expected = [f"warning: no kept queue entries belong to store {store}"] if has_kept else []
+>       assert captured.err.splitlines() == expected
+E       AssertionError: assert ['warning: no.../proj/memory'] == []
+E         
+E         Left contains one more item: 'warning: no kept queue entries belong to store /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_warns_of0/proj/memory'
+E         Use -v to get more diff
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished.py:752: AssertionError
+_ test_main_unpublished_warns_of_no_matching_kept_entries_only_when_the_queue_has_kept_ones[undecided and dropped only] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_warns_of1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b689320>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b8106d0>
+spec = [('proj', None), ('proj', 'dropped')]
+
+    @pytest.mark.parametrize("spec", list(_OWN_STORE_SPECS.values())[:3], ids=list(_OWN_STORE_SPECS)[:3])
+    def test_main_unpublished_warns_of_no_matching_kept_entries_only_when_the_queue_has_kept_ones(
+        tmp_path, monkeypatch, capsys, spec
+    ):
+        monkeypatch.chdir(tmp_path)
+        queue_path, _ = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        capsys.readouterr()
+    
+        exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+    
+        assert exit_code == 0
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        has_kept = any(decision == "kept" for _, decision in spec)
+        expected = [f"warning: no kept queue entries belong to store {store}"] if has_kept else []
+>       assert captured.err.splitlines() == expected
+E       AssertionError: assert ['warning: no.../proj/memory'] == []
+E         
+E         Left contains one more item: 'warning: no kept queue entries belong to store /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_warns_of1/proj/memory'
+E         Use -v to get more diff
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished.py:752: AssertionError
+_ test_main_unpublished_names_why_a_store_path_is_not_a_store_and_gives_only_that_warning[plain-file-is not a directory] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_names_wh0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b676970>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b57afd0>
+store_name = 'plain-file', reason = 'is not a directory'
+
+    @pytest.mark.parametrize("store_name, reason", [("plain-file", "is not a directory"), ("absent", "does not exist")])
+    def test_main_unpublished_names_why_a_store_path_is_not_a_store_and_gives_only_that_warning(
+        tmp_path, monkeypatch, capsys, store_name, reason
+    ):
+        monkeypatch.chdir(tmp_path)
+        queue_path, _ = _queue_of(tmp_path, [("proj-other", "kept")])
+        store = tmp_path / store_name
+        if store_name == "plain-file":
+            store.write_text("not a store\n")
+        before = _snapshot_queue_and_store(queue_path, tmp_path / "proj-other" / "memory")
+        capsys.readouterr()
+    
+        exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+    
+        assert exit_code == 0
+        captured = capsys.readouterr()
+        assert captured.out == ""
+>       assert captured.err.splitlines() == [f"warning: store {store} {reason}"]
+E       AssertionError: assert ['warning: no...0/plain-file'] == ['warning: st... a directory']
+E         
+E         At index 0 diff: 'warning: no kept queue entries belong to store /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_names_wh0/plain-file' != 'warning: store /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_names_wh0/plain-file is not a directory'
+E         Use -v to get more diff
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished.py:772: AssertionError
+__ test_main_unpublished_loads_the_given_queue_exactly_once[no-kept-entries] ___
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_loads_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b677070>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b57b3d0>, spec = []
+publish = False
+
+    @pytest.mark.parametrize(
+        "spec, publish",
+        [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
+        ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
+    )
+    def test_main_unpublished_loads_the_given_queue_exactly_once(tmp_path, monkeypatch, capsys, spec, publish):
+        monkeypatch.chdir(tmp_path)
+        queue_path, records = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        if publish:
+            _publish(records[0], store)
+        expected_out = "" if publish or spec != [("proj", "kept")] else f"{_id(records[0])}\n"
+        calls = _count_loads(monkeypatch)
+        capsys.readouterr()
+    
+        exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+    
+        assert exit_code == (1 if expected_out else 0)
+        assert capsys.readouterr().out == expected_out
+>       assert [str(path) for path in calls] == [str(queue_path)]
+E       AssertionError: assert ['/private/va...s_th0/q.json'] == ['/private/va...s_th0/q.json']
+E         
+E         Left contains one more item: '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_loads_th0/q.json'
+E         Use -v to get more diff
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished.py:798: AssertionError
+_ test_main_unpublished_loads_the_given_queue_exactly_once[kept-for-another-store] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_loads_th1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b6772a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b54f450>
+spec = [('proj-other', 'kept')], publish = False
+
+    @pytest.mark.parametrize(
+        "spec, publish",
+        [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
+        ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
+    )
+    def test_main_unpublished_loads_the_given_queue_exactly_once(tmp_path, monkeypatch, capsys, spec, publish):
+        monkeypatch.chdir(tmp_path)
+        queue_path, records = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        if publish:
+            _publish(records[0], store)
+        expected_out = "" if publish or spec != [("proj", "kept")] else f"{_id(records[0])}\n"
+        calls = _count_loads(monkeypatch)
+        capsys.readouterr()
+    
+        exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+    
+        assert exit_code == (1 if expected_out else 0)
+        assert capsys.readouterr().out == expected_out
+>       assert [str(path) for path in calls] == [str(queue_path)]
+E       AssertionError: assert ['/private/va...s_th1/q.json'] == ['/private/va...s_th1/q.json']
+E         
+E         Left contains one more item: '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_loads_th1/q.json'
+E         Use -v to get more diff
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished.py:798: AssertionError
+___ test_main_unpublished_loads_the_given_queue_exactly_once[own-published] ____
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_loads_th2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b676cf0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b54ead0>
+spec = [('proj', 'kept')], publish = True
+
+    @pytest.mark.parametrize(
+        "spec, publish",
+        [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
+        ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
+    )
+    def test_main_unpublished_loads_the_given_queue_exactly_once(tmp_path, monkeypatch, capsys, spec, publish):
+        monkeypatch.chdir(tmp_path)
+        queue_path, records = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        if publish:
+            _publish(records[0], store)
+        expected_out = "" if publish or spec != [("proj", "kept")] else f"{_id(records[0])}\n"
+        calls = _count_loads(monkeypatch)
+        capsys.readouterr()
+    
+        exit_code = docket.main(["unpublished", "--store", str(store), "--queue", str(queue_path)])
+    
+        assert exit_code == (1 if expected_out else 0)
+        assert capsys.readouterr().out == expected_out
+>       assert [str(path) for path in calls] == [str(queue_path)]
+E       AssertionError: assert ['/private/va...s_th2/q.json'] == ['/private/va...s_th2/q.json']
+E         
+E         Left contains one more item: '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_loads_th2/q.json'
+E         Use -v to get more diff
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished.py:798: AssertionError
+_ test_has_kept_entries_for_store_is_true_when_this_stores_kept_entry_precedes_another_stores _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_has_kept_entries_for_stor4')
+
+    def test_has_kept_entries_for_store_is_true_when_this_stores_kept_entry_precedes_another_stores(tmp_path):
+        queue_path, _ = _queue_of(tmp_path, [("proj", "kept"), ("proj-other", "kept")])
+        data = docket.load(path=queue_path)
+    
+>       assert docket._has_kept_entries_for_store(str(tmp_path / "proj" / "memory"), data) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+skills/distil-memory/scripts/test_docket_unpublished_data.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+skills/distil-memory/scripts/docket.py:256: in _has_kept_entries_for_store
+    data = load(path=path)
+           ^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:60: in load
+    p = _resolve_path(path)
+        ^^^^^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:29: in _resolve_path
+    return Path(path) if path is not None else _report_dir() / "distil-memory-queue.json"
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'pathlib.PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x10b675380>
+args = ({'cursor': 2, 'entries': [{'name': 'fact-0', 'kind': 'new', 'transcript': '/private/var/folders/m6/1mnc9pdn28d5vdxy4h...you/pytest-6611/test_has_kept_entries_for_stor4/proj-other/session.jsonl', 'line_no': 2, ...}], 'session_decided': 2},)
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg.parser is not self.parser:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+>                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'
+
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pathlib/__init__.py:153: TypeError
+____ test_has_kept_entries_for_store_matches_this_store_spelled_another_way ____
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_has_kept_entries_for_stor5')
+
+    def test_has_kept_entries_for_store_matches_this_store_spelled_another_way(tmp_path):
+        queue_path, _ = _queue_of(tmp_path, [("proj-other", "kept"), ("proj", "kept"), ("proj-other", "kept")])
+        (tmp_path / "proj" / "sub").mkdir()
+        data = docket.load(path=queue_path)
+    
+>       assert docket._has_kept_entries_for_store(str(tmp_path / "proj" / "sub" / ".." / "memory"), data) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+skills/distil-memory/scripts/test_docket_unpublished_data.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+skills/distil-memory/scripts/docket.py:256: in _has_kept_entries_for_store
+    data = load(path=path)
+           ^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:60: in load
+    p = _resolve_path(path)
+        ^^^^^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:29: in _resolve_path
+    return Path(path) if path is not None else _report_dir() / "distil-memory-queue.json"
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'pathlib.PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x10b675c40>
+args = ({'cursor': 3, 'entries': [{'name': 'fact-0', 'kind': 'new', 'transcript': '/private/var/folders/m6/1mnc9pdn28d5vdxy4h...you/pytest-6611/test_has_kept_entries_for_stor5/proj-other/session.jsonl', 'line_no': 3, ...}], 'session_decided': 3},)
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg.parser is not self.parser:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+>                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'
+
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pathlib/__init__.py:153: TypeError
+_ test_has_kept_entries_for_store_matches_a_home_relative_transcript_to_the_store_beside_it _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_has_kept_entries_for_stor6')
+isolate_home = <function isolate_home.<locals>.isolate at 0x10b660670>
+
+    def test_has_kept_entries_for_store_matches_a_home_relative_transcript_to_the_store_beside_it(
+        tmp_path, isolate_home
+    ):
+        home = tmp_path / "fake-operator-7f3"
+        isolate_home(home)
+        queue_path = tmp_path / "queue.json"
+        project = _project(home / ".claude" / "projects")
+        other = _project(tmp_path, "elsewhere")
+        entry = _kept(project, 4, "home-fact")
+        entry["transcript"] = "~/.claude/projects/proj/session.jsonl"
+        _queue_kept(queue_path, [entry])
+        data = docket.load(path=queue_path)
+    
+>       assert docket._has_kept_entries_for_store(str(project / "memory"), data) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+skills/distil-memory/scripts/test_docket_unpublished_data.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+skills/distil-memory/scripts/docket.py:256: in _has_kept_entries_for_store
+    data = load(path=path)
+           ^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:60: in load
+    p = _resolve_path(path)
+        ^^^^^^^^^^^^^^^^^^^
+skills/distil-memory/scripts/docket.py:29: in _resolve_path
+    return Path(path) if path is not None else _report_dir() / "distil-memory-queue.json"
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'pathlib.PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x10b674190>
+args = ({'cursor': 1, 'entries': [{'name': 'home-fact', 'kind': 'new', 'transcript': '~/.claude/projects/proj/session.jsonl', 'line_no': 4, ...}], 'session_decided': 1},)
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg.parser is not self.parser:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+>                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'
+
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pathlib/__init__.py:153: TypeError
+_ test_unpublished_with_given_data_lists_a_superseding_owner_at_its_own_queue_position _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_unpublished_with_given_da0')
+
+    def test_unpublished_with_given_data_lists_a_superseding_owner_at_its_own_queue_position(tmp_path):
+        queue_path = tmp_path / "queue.json"
+        project = _project(tmp_path)
+        a1 = _kept(project, 3, "widget-fact", file_text=V1)
+        b1 = _kept(project, 2, "other-fact")
+        a2 = _update(project, 1, V2, V1)
+        _queue_kept(queue_path, [a1, b1, a2])
+        data = docket.load(path=queue_path)
+    
+>       assert docket.unpublished(project / "memory", data=data) == [_id(b1), _id(a2)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unpublished() got an unexpected keyword argument 'data'
+
+skills/distil-memory/scripts/test_docket_unpublished_data.py:90: TypeError
+_ test_unpublished_with_given_data_lists_a_kept_entry_with_a_faulty_envelope_without_raising[kindless] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_unpublished_with_given_da1')
+fault = 'kindless'
+
+    @pytest.mark.parametrize("fault", ["kindless", "bad-frontmatter"])
+    def test_unpublished_with_given_data_lists_a_kept_entry_with_a_faulty_envelope_without_raising(
+        tmp_path, fault
+    ):
+        queue_path, store, faulty_id = _queue_with_a_published_and_a_faulty_kept_entry(tmp_path, fault)
+        data = docket.load(path=queue_path)
+    
+>       assert docket.unpublished(store, data=data) == [faulty_id]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unpublished() got an unexpected keyword argument 'data'
+
+skills/distil-memory/scripts/test_docket_unpublished_data.py:116: TypeError
+_ test_unpublished_with_given_data_lists_a_kept_entry_with_a_faulty_envelope_without_raising[bad-frontmatter] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_unpublished_with_given_da2')
+fault = 'bad-frontmatter'
+
+    @pytest.mark.parametrize("fault", ["kindless", "bad-frontmatter"])
+    def test_unpublished_with_given_data_lists_a_kept_entry_with_a_faulty_envelope_without_raising(
+        tmp_path, fault
+    ):
+        queue_path, store, faulty_id = _queue_with_a_published_and_a_faulty_kept_entry(tmp_path, fault)
+        data = docket.load(path=queue_path)
+    
+>       assert docket.unpublished(store, data=data) == [faulty_id]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unpublished() got an unexpected keyword argument 'data'
+
+skills/distil-memory/scripts/test_docket_unpublished_data.py:116: TypeError
+____________ test_unpublished_leaves_the_given_queue_data_unchanged ____________
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_unpublished_leaves_the_gi0')
+
+    def test_unpublished_leaves_the_given_queue_data_unchanged(tmp_path):
+        queue_path = tmp_path / "queue.json"
+        project = _project(tmp_path)
+        published = _kept(project, 1, "published-fact")
+        missing = _kept(project, 2, "missing-fact")
+        _queue_kept(queue_path, [published, missing])
+        _publish(published, project / "memory")
+        data = docket.load(path=queue_path)
+        before = copy.deepcopy(data)
+    
+>       assert docket.unpublished(project / "memory", data=data) == [_id(missing)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unpublished() got an unexpected keyword argument 'data'
+
+skills/distil-memory/scripts/test_docket_unpublished_data.py:144: TypeError
+___ test_main_unpublished_opens_the_queue_file_exactly_once[no-kept-entries] ___
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b6748a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b57b250>, spec = []
+publish = False
+
+    @pytest.mark.parametrize(
+        "spec, publish",
+        [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
+        ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
+    )
+    def test_main_unpublished_opens_the_queue_file_exactly_once(
+        tmp_path, monkeypatch, capsys, spec, publish
+    ):
+        monkeypatch.chdir(tmp_path)
+        queue_path, records = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        if publish:
+            _publish(records[0], store)
+        opens = _count_queue_opens(monkeypatch, queue_path)
+        docket.load(path=queue_path)
+        opens_per_load = len(opens)
+        opens.clear()
+        capsys.readouterr()
+    
+        _run_unpublished(store, queue_path)
+    
+        assert opens_per_load == 1
+>       assert len(opens) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_o...ate/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th0/q.json')])
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished_data.py:188: AssertionError
+----------------------------- Captured stderr call -----------------------------
+warning: no kept queue entries belong to store /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th0/proj/memory
+_ test_main_unpublished_opens_the_queue_file_exactly_once[kept-for-another-store] _
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b676970>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b57af50>
+spec = [('proj-other', 'kept')], publish = False
+
+    @pytest.mark.parametrize(
+        "spec, publish",
+        [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
+        ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
+    )
+    def test_main_unpublished_opens_the_queue_file_exactly_once(
+        tmp_path, monkeypatch, capsys, spec, publish
+    ):
+        monkeypatch.chdir(tmp_path)
+        queue_path, records = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        if publish:
+            _publish(records[0], store)
+        opens = _count_queue_opens(monkeypatch, queue_path)
+        docket.load(path=queue_path)
+        opens_per_load = len(opens)
+        opens.clear()
+        capsys.readouterr()
+    
+        _run_unpublished(store, queue_path)
+    
+        assert opens_per_load == 1
+>       assert len(opens) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_o...ate/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th1/q.json')])
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished_data.py:188: AssertionError
+----------------------------- Captured stderr call -----------------------------
+warning: no kept queue entries belong to store /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th1/proj/memory
+____ test_main_unpublished_opens_the_queue_file_exactly_once[own-published] ____
+
+tmp_path = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b676f20>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b54d1d0>
+spec = [('proj', 'kept')], publish = True
+
+    @pytest.mark.parametrize(
+        "spec, publish",
+        [([], False), ([("proj-other", "kept")], False), ([("proj", "kept")], True), ([("proj", "kept")], False)],
+        ids=["no-kept-entries", "kept-for-another-store", "own-published", "own-unpublished"],
+    )
+    def test_main_unpublished_opens_the_queue_file_exactly_once(
+        tmp_path, monkeypatch, capsys, spec, publish
+    ):
+        monkeypatch.chdir(tmp_path)
+        queue_path, records = _queue_of(tmp_path, spec)
+        store = tmp_path / "proj" / "memory"
+        if publish:
+            _publish(records[0], store)
+        opens = _count_queue_opens(monkeypatch, queue_path)
+        docket.load(path=queue_path)
+        opens_per_load = len(opens)
+        opens.clear()
+        capsys.readouterr()
+    
+        _run_unpublished(store, queue_path)
+    
+        assert opens_per_load == 1
+>       assert len(opens) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_o...ate/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6611/test_main_unpublished_opens_th2/q.json')])
+
+/private/tmp/qwen-ivan-calibration-run/runs/calib-xhigh/1-qwen-a1/gate-clone/skills/distil-memory/scripts/test_docket_unpublished_data.py:188: AssertionError
+=========================== short test summary info ============================
+FAILED skills/distil-memory/scripts/test_docket_exit_codes.py::test_main_unpublished_does_not_mention_the_queue_path_when_the_queue_file_exists_and_is_valid
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[empty queue]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[undecided and dropped only]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[kept for a prefix-sharing store]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_has_kept_entries_for_store_is_none_without_kept_entries_else_whether_one_is_this_stores[kept for this store after another]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_unpublished_uses_the_given_queue_data_and_loads_no_queue
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_main_unpublished_warns_of_no_matching_kept_entries_only_when_the_queue_has_kept_ones[empty queue]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_main_unpublished_warns_of_no_matching_kept_entries_only_when_the_queue_has_kept_ones[undecided and dropped only]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_main_unpublished_names_why_a_store_path_is_not_a_store_and_gives_only_that_warning[plain-file-is not a directory]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_main_unpublished_loads_the_given_queue_exactly_once[no-kept-entries]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_main_unpublished_loads_the_given_queue_exactly_once[kept-for-another-store]
+FAILED skills/distil-memory/scripts/test_docket_unpublished.py::test_main_unpublished_loads_the_given_queue_exactly_once[own-published]
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_has_kept_entries_for_store_is_true_when_this_stores_kept_entry_precedes_another_stores
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_has_kept_entries_for_store_matches_this_store_spelled_another_way
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_has_kept_entries_for_store_matches_a_home_relative_transcript_to_the_store_beside_it
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_unpublished_with_given_data_lists_a_superseding_owner_at_its_own_queue_position
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_unpublished_with_given_data_lists_a_kept_entry_with_a_faulty_envelope_without_raising[kindless]
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_unpublished_with_given_data_lists_a_kept_entry_with_a_faulty_envelope_without_raising[bad-frontmatter]
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_unpublished_leaves_the_given_queue_data_unchanged
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_main_unpublished_opens_the_queue_file_exactly_once[no-kept-entries]
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_main_unpublished_opens_the_queue_file_exactly_once[kept-for-another-store]
+FAILED skills/distil-memory/scripts/test_docket_unpublished_data.py::test_main_unpublished_opens_the_queue_file_exactly_once[own-published]
+22 failed, 128 passed in 0.55s

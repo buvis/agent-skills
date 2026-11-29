@@ -1,0 +1,12 @@
+{
+  "1-docket-single-queue-read": {
+    "canonical_patch": "876c60e7a0b838027bb65a511ea32e53d8cba198cd68becdfe38203ad4015005",
+    "dispatch_references": "ce7ae67b0a3141862d1a32e96c4cfb24bcc75fec77ce2b979d4114f83e7b3e70",
+    "manifest": "cc08d14d9512c882aff94c59eac89118d45364426f113be0254ad51d3a470d16",
+    "oracle": "4eb59d1f78d80b3773aacb84b04c81b80649f0f559bd4f849f677d5ea6cbd72a",
+    "pretask": "3658bdea6fdca6c8243533fb31952e68181d247389ca288f3c3144708d4fa4f0",
+    "prompt:description": "798114da488dd4f698ab23d9f75fe0854103ba01a28ebec811e6fcf26f1921ff",
+    "prompt:tdd": "571ded9740fcb20960be898823fe32a2ac19c2ef8babbf6e0a7fa7aad7da8a9e",
+    "spec": "a999a78e49ccd98ec19c85260e1671cb86786f64ba704c5ad91f39d50ddb84ba"
+  }
+}

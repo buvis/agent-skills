@@ -1,0 +1,41 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "736428e",
+  "last": "92575e5",
+  "kind": "single-file",
+  "writable": [
+    "skills/distil-memory/scripts/docket.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --no-project --with pytest --with pyyaml python -m pytest -q -p no:cacheprovider skills/distil-memory/scripts/test_docket_exit_codes.py skills/distil-memory/scripts/test_docket_unpublished.py skills/distil-memory/scripts/test_docket_unpublished_data.py"
+  ],
+  "task_text": "In skills/distil-memory/scripts/docket.py, make the `unpublished` command read the review queue exactly once and report a store path that is not a directory. `unpublished(store, path=None)` must also accept an already loaded queue as an optional `data` argument and use it instead of loading the queue again. The `unpublished` CLI verb must load the queue once and hand it to `unpublished`, and the helper that decides whether any kept queue entry belongs to the store must work from that loaded queue. When the store path exists but is not a directory, the verb must print a warning saying so on stderr instead of the 'no kept queue entries' warning. Existing behavior and exit codes otherwise stay the same.",
+  "architecture": "docket.py holds the review-queue API (load, unpublished) and the CLI `main`. The `unpublished` verb in `main` loads the queue, asks `unpublished` which kept entries are not confirmed in the store, prints warnings on stderr and the ids on stdout, and exits 1 when any id is listed. The implementation edits only docket.py; write.py `published` and portable.py `local_path` are read-only collaborators it calls.",
+  "invariants": [
+    "Ids are printed in queue order, one per line, on stdout.",
+    "Exit code is 1 when any id is listed and 0 otherwise.",
+    "A store or index read failure still exits 1 with a 'cannot check the store' message.",
+    "A missing store still warns that the store does not exist."
+  ],
+  "read_anchors": [
+    {
+      "path": "skills/distil-memory/scripts/write.py",
+      "symbol": "published",
+      "start_line": 171,
+      "end_line": 187
+    },
+    {
+      "path": "skills/distil-memory/scripts/write.py",
+      "symbol": "_readable_bytes",
+      "start_line": 44,
+      "end_line": 60
+    },
+    {
+      "path": "skills/distil-memory/scripts/portable.py",
+      "symbol": "local_path",
+      "start_line": 36,
+      "end_line": 42
+    }
+  ],
+  "reading_budget_tokens": 30000
+}

@@ -1,0 +1,75 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 1.2393714999780059
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "skills/distil-memory/scripts/docket.py",
+      "status": "M"
+    }
+  ],
+  "class": null,
+  "clone": "/private/tmp/qwen-ivan-calibration-run/runs/calib-medium/1-qwen-a1/clone",
+  "dropped": [],
+  "engine": "qwen",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-qwen/scripts/qwen-run.sh",
+      "--approved-only",
+      "-P",
+      "llamacpp8002",
+      "-m",
+      "unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL",
+      "-f",
+      "/private/tmp/qwen-ivan-calibration-run/runs/calib-medium/1-qwen-a1/prompt.txt",
+      "-o",
+      "/private/tmp/qwen-ivan-calibration-run/runs/calib-medium/1-qwen-a1/out.txt"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 1094,
+    "first_edit_s": 1029.342,
+    "identity": "Using provider 'llamacpp8002' model 'unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL'",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 650323,
+      "cache_write_tokens": 0,
+      "cost_usd": null,
+      "input_tokens": 55397,
+      "output_tokens": 12146
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 1117.154606834054
+  },
+  "finished": "2026-11-29T13:51:32Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "........................................................................ [ 48%]",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.490425375290215
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "PASS",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-11-29T13:32:47Z",
+  "stray": [],
+  "task": 1,
+  "validity": "VALID"
+}

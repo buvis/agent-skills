@@ -1,0 +1,74 @@
+diff --git a/skills/distil-memory/scripts/docket.py b/skills/distil-memory/scripts/docket.py
+index 1096239..2a9596a 100644
+--- a/skills/distil-memory/scripts/docket.py
++++ b/skills/distil-memory/scripts/docket.py
+@@ -212,10 +212,13 @@ def _check_entry(index, entry, path):
+         raise QueueError(f"invalid review queue entry {label} in {path}: transcript must be a string")
+ 
+ 
+-def unpublished(store, path=None) -> list[str]:
++def unpublished(store, path=None, data=None) -> list[str]:
+     """Ids, in queue order, of the kept entries that own a target in the store
+     at `store` and that write.published() does not confirm there.
+ 
++    Pass `data` to check against a queue the caller has already read, so the
++    read and the check cannot report different failures for one command.
++
+     Only the last kept entry for a target owns it. An entry whose envelope
+     cannot be read is listed. Store and index read failures propagate.
+     """
+@@ -223,7 +226,8 @@ def unpublished(store, path=None) -> list[str]:
+     import write
+ 
+     envelope_faults = (KeyError, TypeError, AttributeError, proposal.ProposalError)
+-    data = load(path=path)
++    if data is None:
++        data = load(path=path)
+     store = Path(store)
+     if (store / "MEMORY.md").exists():
+         write._readable_bytes(store / "MEMORY.md")
+@@ -251,16 +255,18 @@ def unpublished(store, path=None) -> list[str]:
+     return ids
+ 
+ 
+-def _has_kept_entries_for_store(store, path=None) -> bool:
+-    """True if any kept queue entry's transcript resolves to `store`."""
+-    data = load(path=path)
++def _has_kept_entries_for_store(store, data):
++    """None if the queue holds no kept entries at all; else True if any kept
++    entry's transcript resolves to `store`, else False."""
+     own_store = Path(store).resolve()
++    has_kept = False
+     for entry in data["entries"]:
+         if entry["decision"] != "kept":
+             continue
++        has_kept = True
+         if (portable.local_path(entry["transcript"]).parent / "memory").resolve() == own_store:
+             return True
+-    return False
++    return False if has_kept else None
+ 
+ 
+ def _parse_args(argv):
+@@ -419,14 +425,18 @@ def main(argv: list[str] | None = None) -> int:
+             queue_path = _resolve_path(args.queue)
+             if not queue_path.exists():
+                 print(f"warning: queue file {queue_path} does not exist", file=sys.stderr)
++            data = load(path=args.queue)
+             try:
+-                ids = unpublished(args.store, path=args.queue)
++                ids = unpublished(args.store, data=data)
+             except (write.WriteError, OSError) as exc:
+                 print(f"cannot check the store {args.store}: {exc}", file=sys.stderr)
+                 return 1
+-            if not Path(args.store).exists():
++            store_path = Path(args.store)
++            if not store_path.exists():
+                 print(f"warning: store {args.store} does not exist", file=sys.stderr)
+-            elif not ids and not _has_kept_entries_for_store(args.store, path=args.queue):
++            elif not store_path.is_dir():
++                print(f"warning: store {args.store} is not a directory", file=sys.stderr)
++            elif not ids and _has_kept_entries_for_store(args.store, data) is False:
+                 print(
+                     f"warning: no kept queue entries belong to store {args.store}",
+                     file=sys.stderr,

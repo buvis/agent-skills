@@ -1,0 +1,64 @@
+{
+  "config": {
+    "alternate": false,
+    "bound": 1200.0,
+    "engines": [
+      "qwen"
+    ],
+    "gate_bound": 1800.0,
+    "qwen_model": "unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL",
+    "qwen_provider": "llamacpp8002",
+    "retry_discarded": "none",
+    "run_id": "calib-medium",
+    "server_reasoning_effort": "medium",
+    "shape": "tdd",
+    "sonnet_model": null,
+    "usage_limit_cmd": null
+  },
+  "engines": [
+    {
+      "command": "qwen",
+      "id": "qwen"
+    }
+  ],
+  "run_id": "calib-medium",
+  "schema_version": 1,
+  "server": {
+    "build_info": "b1-62acc89",
+    "declared_effort": "medium",
+    "metadata_error": null,
+    "model_alias": "unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL",
+    "n_ctx": 131072,
+    "sampling": {
+      "min_p": 0.0,
+      "temperature": 0.6000000238418579,
+      "top_k": 20,
+      "top_p": 0.949999988079071
+    },
+    "supports_reasoning_effort": true
+  },
+  "started": "2026-11-29T13:32:46Z",
+  "tasks": [
+    {
+      "id": 1,
+      "kind": "single-file",
+      "oracle": [
+        "skills/distil-memory/scripts/test_docket_exit_codes.py",
+        "skills/distil-memory/scripts/test_docket_unpublished.py",
+        "skills/distil-memory/scripts/test_docket_unpublished_data.py"
+      ],
+      "prompt_sha256": "571ded9740fcb20960be898823fe32a2ac19c2ef8babbf6e0a7fa7aad7da8a9e",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "docket-single-queue-read",
+      "writable": [
+        "skills/distil-memory/scripts/docket.py"
+      ]
+    }
+  ],
+  "versions": {
+    "claude": null,
+    "ivan": "0.9.0",
+    "pi": "1.7.0",
+    "subagent-dispatch": "0.9.0"
+  }
+}

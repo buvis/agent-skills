@@ -1,0 +1,8 @@
+started 2026-11-29T13:32:47Z; prompt.txt copied from /private/tmp/qwen-ivan-calibration-run/runs/calib-medium/1-docket-single-queue-read.prompt.txt
+clone proved against pretask.json: ok []
+baseline: running
+clone proved against sealed.json: ok []
+engine: running
+observed 1 changed path(s), stray [], dropped []
+gate: running
+finished 2026-11-29T13:51:32Z: PASS (VALID)

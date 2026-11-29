@@ -1,0 +1,11 @@
+{
+  "head_sha": "f988bac4dc3b20645fd207536a932e454cb3e322",
+  "oracle": {
+    "skills/distil-memory/scripts/test_docket_exit_codes.py": "0191831a3c715d9f8d0d9bf43ebc3cee837b5d91dc8140613354de3ea58b9a0c",
+    "skills/distil-memory/scripts/test_docket_unpublished.py": "2a06d69641287bc4536bd19b65f28cf789a6ebfaae558ccbdd3979a936b3c777",
+    "skills/distil-memory/scripts/test_docket_unpublished_data.py": "72f20d809f45d84ae1f7c3afca1e7a87c1dc079d34376fc6f8f215d780b9aab6"
+  },
+  "writable": {
+    "skills/distil-memory/scripts/docket.py": "97ad50c2e7082383b76e19769070b490acea2d74a9e1c0de87bb81c9c6c187b2"
+  }
+}

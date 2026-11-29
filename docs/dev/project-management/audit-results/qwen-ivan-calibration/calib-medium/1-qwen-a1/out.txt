@@ -1,0 +1,11 @@
+Done. All 22 failing tests now pass (150/150 in the three named files), and the other five docket test modules still pass (120/120).
+
+Changes in `skills/distil-memory/scripts/docket.py`, all in the review-queue API and the `unpublished` verb:
+
+1. `unpublished(store, path=None, data=None)` — accepts an already-loaded queue dict via `data=`; only calls `load()` when `data` is None.
+2. `_has_kept_entries_for_store(store, data)` — now takes the loaded queue dict instead of a path, and returns `None` when the queue has no kept entries at all, else `True`/`False` for whether any kept entry resolves to `store`.
+3. `main`'s `unpublished` branch — loads the queue exactly once and passes `data` to both collaborators (closes the double-read); the store warnings are now one if/elif chain: `does not exist` → `is not a directory` (new) → `no kept queue entries belong to store`, the last firing only when the check returns `False` (kept entries exist, none for this store), so a kept-free queue gets no warning.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+- skills/distil-memory/scripts/docket.py
