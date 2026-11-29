@@ -232,7 +232,9 @@ def _build_hit(repo, file, line, snippet):
 
 def _kill_tree(proc):
     """Terminate `proc` and its descendants (its process group on POSIX,
-    `taskkill /T` on Windows), falling back to `proc.kill()`. Never raises."""
+    `taskkill /T` on Windows), falling back to `proc.kill()`. Never raises.
+    On POSIX, `os.killpg` runs only while `proc.poll()` reports the process
+    is still running; an already-exited leader skips the group kill."""
     try:
         if os.name == "nt":
             subprocess.run(

@@ -81,6 +81,7 @@ def test_kill_tree_never_signals_the_group_of_a_reaped_process(killpg_calls, kil
 
 
 @_POSIX_ONLY
+@pytest.mark.skipif(not hasattr(os, "waitid"), reason="os.waitid unavailable")
 def test_kill_tree_does_not_signal_an_exited_but_unreaped_process(killpg_calls, kill_calls):
     proc = _spawn_dead_sleeper()
     try:
