@@ -57,7 +57,8 @@ Generated: 2026-11-16 (catchup on master; Key Invariants and Architecture unchan
 ### Batch 202611291200
 - [x] 00180-qwen-restart-keeps-stale-answer-v1 (1 cycle, fast-track lane)
 - [ ] 00050-qwen-ivan-capability-eval-v1 (backlog; eligibility fails, see below)
-- [ ] 00181-drain-rework-low-severity-followups-v1 (backlog)
+- [ ] 00181-drain-rework-low-severity-followups-v1 (wip, full lane, branch
+  `bugfix/closeout-verified`; 2026-11-29)
 
 Observations: 00180 fixed qwen-run.sh dropping a restarted run's stale
 answer (COMPLETION_JQ now clears `.last` on `agent_start`); tail-sweep task 3
@@ -106,13 +107,16 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
-- No topic this session: on master with no wip PRD, so engram queries were
-  skipped. Review harvest ran: most review files upserted; many `*-audit.md`
-  logs reported `parse_failed` (no decision blocks).
+- 2026-11-29, topic "closeout verified drain rework low severity
+  followups", repo scope only (portfolio query and harvest skipped):
+  00181 PRD itself (0.016); `reviews/00160-...-recovery-review-20261108.md:27`
+  (0.016, prior trees.py archive containment work); 00164 done PRD (0.015,
+  Windows disk-mode check, relevant to R17 mode parity).
 
 ## GitHub State
 
-- Measured 2026-11-16: 0 open issues, 0 open PRs.
+- Measured 2026-11-29: 0 open issues; 1 open PR (#38 Renovate svelte
+  5.59.2, its CI failed 2026-11-28). 479 commits since v0.2.0.
 - Releases v0.1.0 and v0.2.0 (both 2026-11-10); 431 commits on master since
   v0.2.0, unreleased.
 - Master CI: last 8 runs success or cancelled (superseded by later pushes).
