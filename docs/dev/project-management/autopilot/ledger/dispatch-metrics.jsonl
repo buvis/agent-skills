@@ -3308,3 +3308,5 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1795944307,"phase":"done","prd":"00181-drain-rework-low-severity-followups-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1795945440,"phase":"done","prd":"00181-drain-rework-low-severity-followups-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1795945529,"phase":"done","prd":"00181-drain-rework-low-severity-followups-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796025232,"phase":"build","prd":"00050-qwen-ivan-capability-eval-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796025258,"phase":"build","prd":"00050-qwen-ivan-capability-eval-v1.md"}

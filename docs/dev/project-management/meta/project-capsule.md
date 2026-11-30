@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-11-16 (catchup on master; Key Invariants and Architecture unchanged)
+Generated: 2026-11-30 (catchup on master for 00050; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -57,7 +57,9 @@ Generated: 2026-11-16 (catchup on master; Key Invariants and Architecture unchan
 ### Batch 202611291200
 - [x] 00180-qwen-restart-keeps-stale-answer-v1 (1 cycle, fast-track lane)
 - [x] 00181-drain-rework-low-severity-followups-v1 (2 cycles, full lane)
-- [ ] 00050-qwen-ivan-capability-eval-v1 (backlog; eligibility fails, see below)
+- [ ] 00050-qwen-ivan-capability-eval-v1 (wip since 2026-11-30; calibration
+  record landed in `8cbc527`, effort `medium`, server PID 23805 on port 8002
+  must not be restarted)
 
 Observations: 00180 fixed qwen-run.sh dropping a restarted run's stale
 answer (COMPLETION_JQ now clears `.last` on `agent_start`); tail-sweep task 3
@@ -98,8 +100,7 @@ jobs green (Windows included), not yet merged to master.
   4,905 passed and 46 skipped. V5 is resolved for `5be3433`; V1-V4 remain.
 - 00111 has no branch of its own: PRD 00159 (task 3) closes it, since
   deleting the bundled braid deletes the defect.
-- 00050 waits on an operator calibration record
-  (`audit-results/qwen-ivan-calibration/protocol.md`); its eligibility fails.
+- 00050's operator calibration record exists (2026-11-29); eligibility passes.
 - Autocodex is retired here (2026-11-15); Claude autopilot stays.
 - Branches as of 2026-11-18: origin holds `master` only. Local-only, kept on
   purpose: `custody/00111-*` (defective 00111 attempt; delete once 00159
@@ -110,16 +111,16 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
-- 2026-11-29, topic "closeout verified drain rework low severity
-  followups", repo scope only (portfolio query and harvest skipped):
-  00181 PRD itself (0.016); `reviews/00160-...-recovery-review-20261108.md:27`
-  (0.016, prior trees.py archive containment work); 00164 done PRD (0.015,
-  Windows disk-mode check, relevant to R17 mode parity).
+- 2026-11-30, topic "qwen ivan capability eval harness", repo scope only
+  (portfolio query and harvest skipped): 00050 PRD itself (0.016); done
+  PRDs 00051 harness core and 00052 harness report (0.016); 00052 review-2
+  (0.016).
 
 ## GitHub State
 
-- Measured 2026-11-29: 0 open issues; 1 open PR (#38 Renovate svelte
-  5.59.2, its CI failed 2026-11-28). 479 commits since v0.2.0.
+- Measured 2026-11-30: 0 open issues; 3 open Renovate PRs (#44 vite 8.4.0,
+  #45/#46 lock maintenance), all with failing CI; master CI green
+  (2026-11-29). 520 commits since v0.2.0.
 - Releases v0.1.0 and v0.2.0 (both 2026-11-10); 431 commits on master since
   v0.2.0, unreleased.
 - Master CI: last 8 runs success or cancelled (superseded by later pushes).
