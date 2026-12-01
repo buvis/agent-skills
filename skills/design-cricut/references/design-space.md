@@ -1,0 +1,11 @@
+# Design Space handoff
+
+For an existing project, open My Stuff > My Projects and match its full name. A desktop project may be cloud-only or saved offline. On macOS an observed offline layout is `~/.cricut-design-space/LocalData/<account>/Canvas/<id>/`, with `Details`, `JSON` and `Preview.png`. Read the matching record locally. Treat its structure as version-specific. The documented authoring route is SVG upload followed by a save in Design Space. Editing the cache can interfere with sync. [Offline projects](https://help.cricut.com/hc/en-us/articles/360033894014-Design-Space-Offline-Feature) · [Upload images](https://help.cricut.com/hc/en-us/articles/360009556313-How-to-upload-images-into-Design-Space)
+
+Where available, compare the saved source name, layer IDs, operation assignments, visible and active contours, contour counts, per-layer bounds, scale, mirror and attachment to the export. An edited, resized or untraceable source needs a fresh check. Say exactly which geometry was measured and which facts the saved record corroborates.
+
+1. Select Maker 5 on the Canvas. Upload the approved SVG and confirm its finished outline size. Record the actual import size.
+2. Identify layers by name, shape and intended operation. Assign each cut, pen or score operation and its tool or pen colour. Inspect the thumbnails and count the layers.
+3. Attach each set of draw and score lines to the matching cut piece. Keep different materials separate. Inspect the mat layout, sheet orientation, operation order and number of loads. [Use Attach](https://help.cricut.com/hc/en-us/articles/360009380514-How-to-use-Attach-in-Design-Space)
+4. Save the named project. For a revision, keep the old version until the replacement checks out.
+5. Hand off the same-stock coupon and the tool list. The operator selects material, loads tools and starts the cut. Maker 5 Load & Go can start cutting on its first button press. [Maker 5 FAQ](https://help.cricut.com/hc/en-us/articles/42954702029207)
