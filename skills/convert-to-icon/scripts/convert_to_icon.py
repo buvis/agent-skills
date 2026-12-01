@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10,<3.14"
-# dependencies = ["numpy", "pillow>=10.1", "potracer", "resvg-py", "scikit-image", "scipy", "vtracer"]
+# dependencies = ["numpy", "pillow>=10.1", "potracer", "resvg-py", "scikit-image", "scipy", "vtracer<1"]
 # ///
 """Turn an image into a master SVG and a bundle of platform icons.
 
@@ -10,7 +10,9 @@
     build SVG                  write every missing icon file, then verify the set
 
 Python is capped below 3.14: vtracer 0.6.15 segfaults there inside
-convert_image_to_svg_py.
+convert_image_to_svg_py. vtracer is capped below 1.0: that release
+(2026-11-30) dropped convert_image_to_svg_py for a new API (Config,
+convert_pixels). Port icon_trace.trace_shaded to it, then lift both caps.
 """
 
 from __future__ import annotations
