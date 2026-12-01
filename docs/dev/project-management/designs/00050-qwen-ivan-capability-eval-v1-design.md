@@ -361,7 +361,7 @@ Exactly the keys of `report.py` `_AUDIT_ROW_KEYS`:
 Privacy pass (on the copy, before any commit; fails the step on any hit):
 
 1. Replace the username in every form: `/Users/<user>` → `/Users/you`,
-   `-Users-<user>-` → `-Users-you-`, then any remaining bare `<user>` token
+   `-Users-<user>` → `-Users-you`, then any remaining bare `<user>` token
    → `you`.
 2. Transcripts are not exported (Module placement). `out.txt`,
    `wrapper.txt`, `gate.txt` and `evidence.md` (which embeds engine and gate
