@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **catchup-herdr-gallery**: new skill. Checks the herdr.dev mod gallery against a Herdr setup and asks only about mods that fit. Every mod seen gets a verdict in `gallery-ledger.jsonl` in the Herdr home, so a decided mod is not asked about again; a skipped mod returns only after strong star growth, a deferred one on its date.
 - **use-herdr**: new skill grounded in Herdr's installed guide and CLI manuals, with worktree spaces, terminal routing, customization checks, and observed tab-versus-space behavior.
 - **create-adr**, **build-mcp-server**, **explore-abap-solution**, **document-abap-solution**, **review-abap-solution-documentation**, **write-abap-specs**, **publish-confluence-docs**: seven new skills. Fixtures use neutral `ZEXAMPLE_*` names; SAP, Jira, and Confluence access is caller-supplied.
 - **copy-rich-text**: new skill. Copies Markdown or HTML to the macOS clipboard as rich text (HTML plus an RTF fallback) so links, lists, images, tables, and Teams-native code blocks survive a paste into Microsoft Teams or Outlook. Set `JIRA_BASE_URL` to auto-link bare issue keys.
