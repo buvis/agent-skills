@@ -88,7 +88,7 @@ async def my_tool(x: int, ctx: Context) -> str:
 dependencies = ["mcp>=1.28,<2", "httpx>=0.27"]
 
 # v2
-dependencies = ["mcp==2.3.0", "httpx2==2.17.0"]  # httpx2 replaces httpx; needs Python 3.11+
+dependencies = ["mcp==2.3.0", "httpx2==2.17.1"]  # httpx2 replaces httpx; needs Python 3.11+
 ```
 
 New required deps: `opentelemetry-api>=1.28.0`, `mcp-types` (exact-pinned), `httpx2` (`mcp` 2.3.0 requires `>=2.10.0`)

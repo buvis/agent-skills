@@ -26,7 +26,7 @@ jobs:
 
       # enable-cache defaults to "auto", which caches on GitHub-hosted runners
       # for every event this workflow triggers on.
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       # sweep-fix shells out to rg and ast-grep, and the hosted runner ships
       # neither, so 21 of its tests fail. Both come from mise, but they need
@@ -63,7 +63,7 @@ jobs:
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # Keep the SDK and converters out of the suite's Python 3.10 environment,
       # while exercising the tests that otherwise skip without these extras.
       # The pins live only in the skills' pyproject files, where Renovate bumps
@@ -90,7 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       # The ubuntu `test` job's two OPPOSITE placement rules, in their Windows
       # spelling: `rg` is COPIED onto PATH (a symlink is the wrong tool on a
@@ -174,7 +174,7 @@ jobs:
 
       # enable-cache defaults to "auto", which caches on GitHub-hosted runners
       # for every event this workflow triggers on.
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Lint
         run: uv run ruff check
