@@ -1,0 +1,11 @@
+{
+  "head_sha": "7138bfad2453b08cc746fa4a590995c68eecbee0",
+  "oracle": {
+    "skills/debrief-meeting/scripts/test_debrief_build.py": "ae79926ccdcbf385246b2025b23e3e768125be3a5a827545d86481a8c5aa6215",
+    "skills/debrief-meeting/scripts/test_parse.py": "e51d66e7920dfc9977e12b1c57aadb4793940cc7c3ef26fd8f9b29f4f4170ec2"
+  },
+  "writable": {
+    "skills/debrief-meeting/scripts/build.py": "79b5961ed88e019de19255b0cf81cf8f6fdecaa74f5df84869a0f579e75b3cb4",
+    "skills/debrief-meeting/scripts/parse.py": "80c5f39ac2aead4bfa9d4334b303e37ad3c00f59c3b413b56bcf52fe0a492e6a"
+  }
+}

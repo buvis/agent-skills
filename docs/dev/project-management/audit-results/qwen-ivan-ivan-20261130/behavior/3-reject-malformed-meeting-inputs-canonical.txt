@@ -1,0 +1,84 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q -rA -p no:cacheprovider skills/debrief-meeting/scripts/test_parse.py skills/debrief-meeting/scripts/test_debrief_build.py
+.............................................                            [100%]
+==================================== PASSES ====================================
+______ test_reports_extract_ran_false_and_warns_when_extract_json_missing ______
+----------------------------- Captured stdout call -----------------------------
+wrote /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6836/test_reports_extract_ran_false0/out/debrief.html (0 kB)
+----------------------------- Captured stderr call -----------------------------
+WARN: the extraction step (extract.json) hasn't run — building the transcript view only
+_____________ test_creates_missing_parent_directories_for_out_path _____________
+----------------------------- Captured stdout call -----------------------------
+wrote /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6836/test_creates_missing_parent_di0/nested/sub/debrief.html (0 kB)
+----------------------------- Captured stderr call -----------------------------
+WARN: the extraction step (extract.json) hasn't run — building the transcript view only
+__________________ test_warns_about_unknown_extract_json_key ___________________
+----------------------------- Captured stdout call -----------------------------
+wrote /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6836/test_warns_about_unknown_extra0/out.html (0 kB)
+----------------------------- Captured stderr call -----------------------------
+WARN: extract.json has unknown key 'bogus_key' — the page will ignore it
+_________________ test_warns_about_correction_matching_nothing _________________
+----------------------------- Captured stdout call -----------------------------
+wrote /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6836/test_warns_about_correction_ma0/out.html (0 kB)
+----------------------------- Captured stderr call -----------------------------
+WARN: correction 'zzz_no_match_zzz' -> 'replacement' matched nothing
+_____________ test_no_transcript_text_can_reach_the_html_tokenizer _____________
+----------------------------- Captured stdout call -----------------------------
+wrote /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6836/test_no_transcript_text_can_re0/out.html (0 kB)
+----------------------------- Captured stderr call -----------------------------
+WARN: the extraction step (extract.json) hasn't run — building the transcript view only
+_________ test_backslash_correction_produces_page_without_regex_error __________
+----------------------------- Captured stdout call -----------------------------
+wrote /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6836/test_backslash_correction_prod0/out.html (0 kB)
+__ test_valid_correction_entry_still_applies_when_extract_json_is_well_formed __
+----------------------------- Captured stdout call -----------------------------
+wrote /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6836/test_valid_correction_entry_st0/out.html (0 kB)
+=========================== short test summary info ============================
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_reads_voice_tag_speaker_and_timecodes
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_reads_colon_speaker_when_no_voice_tag
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_sentence_with_colon_as_speech_not_speaker
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_parses_hour_and_millisecond_stamps
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_merges_comma_swapped_and_abbreviated_names
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_distinct_people_apart
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_strips_role_suffix_from_speaker_name
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_collapses_growing_live_caption_lines
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_repeated_but_different_lines
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_speaking_share_sums_to_one_hundred
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_counts_overlapping_start_as_interruption
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_reads_teams_copied_header_layout
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_reads_bracketed_timestamp_layout
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_warns_when_transcript_has_no_timecodes
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_returns_none_for_empty_input
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_reads_teams_header_with_role_suffix_as_its_own_turn
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_reads_bracketed_timestamp_header_with_role_suffix
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_reads_role_suffixed_header_from_docx
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_normalizes_guest_header_without_false_single_speaker_warning
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_parenthetical_remark_in_speech_as_text_not_header
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_lowercase_prose_with_parenthetical_as_speech_not_header
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_numbered_speakers_with_different_numbers_apart
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_similar_last_names_apart
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_similar_first_names_apart
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_numbered_speakers_as_separate_turns_in_transcript
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_keeps_similar_names_as_separate_turns_in_transcript
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_exits_one_line_no_traceback_for_text_file_named_docx
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_exits_one_line_no_traceback_for_docx_zip_missing_document_xml
+PASSED skills/debrief-meeting/scripts/test_parse.py::test_still_parses_valid_docx_zip_with_document_xml_present
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_applies_windows_path_replacement_without_regex_error
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_returns_zero_applied_count_when_from_text_matches_nothing
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_reports_extract_ran_false_and_warns_when_extract_json_missing
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_truncated_extract_json_exits_with_single_line_message_naming_file
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_creates_missing_parent_directories_for_out_path
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_warns_about_unknown_extract_json_key
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_warns_about_correction_matching_nothing
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_no_transcript_text_can_reach_the_html_tokenizer
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_backslash_correction_produces_page_without_regex_error
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_truncated_transcript_json_exits_with_single_line_message_naming_file
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_transcript_json_missing_turns_key_exits_with_single_line_message
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_extract_json_as_list_exits_with_single_line_message
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_extract_json_as_null_exits_with_single_line_message
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_extract_json_corrections_as_string_exits_with_single_line_message
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_corrections_list_with_non_dict_entry_exits_with_single_line_message
+PASSED skills/debrief-meeting/scripts/test_debrief_build.py::test_valid_correction_entry_still_applies_when_extract_json_is_well_formed
+45 passed in 0.20s
+
+
+exit: 0

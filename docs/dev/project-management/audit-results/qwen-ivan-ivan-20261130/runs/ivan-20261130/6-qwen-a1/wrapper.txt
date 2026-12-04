@@ -1,0 +1,20 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL'
+All 78 tests pass (72 in `test_state_db.py`, 6 in `test_settings_models.py`... actually 78 combined across both files), 0 failures.
+
+Changes:
+
+**`src/tools/bim/commands/doc/shared/settings_models.py`**
+- Added `claim_max_age_minutes: int = 60` to `DocSettings`. Pydantic's int typing rejects non-int values at load; `extra="forbid"` unchanged.
+
+**`src/tools/bim/commands/doc/shared/state_db.py`**
+- `claim(sha256, max_age=None)`: single-statement upsert. The `INSERT ... SELECT` stays guarded by `NOT EXISTS` on `processed` and by `NOT EXISTS` on `claims` (a claim blocks when `max_age is None` or its `claimed_at > cutoff`); when a stale claim exists the `ON CONFLICT DO UPDATE` branch refreshes `claimed_at`, with its own `WHERE claimed_at <= cutoff` so racing reclaimers can't both win. `max_age=None` never touches timestamps.
+- New `is_claim_stale(sha256, max_age, now=None)`: returns False for a missing claim row; naive `now` treated as UTC, aware `now` converted via `astimezone(utc)`; strict `>` comparison so exactly-max-age claims are not stale.
+- Added `timedelta` import.
+
+`release_claim` and `record_processed` untouched.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+- src/tools/bim/commands/doc/shared/settings_models.py
+- src/tools/bim/commands/doc/shared/state_db.py

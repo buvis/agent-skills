@@ -1,0 +1,27 @@
+diff --git a/skills/review-deps-prs/scripts/list-dep-prs.sh b/skills/review-deps-prs/scripts/list-dep-prs.sh
+index cca55da..e4970f6 100755
+--- a/skills/review-deps-prs/scripts/list-dep-prs.sh
++++ b/skills/review-deps-prs/scripts/list-dep-prs.sh
+@@ -17,13 +17,14 @@ fi
+ echo "=== Dependency Update PRs ==="
+ echo ""
+ 
++FAILED=0
+ for REPO in $REPOS; do
+     PRS=$(gh pr list --repo "$REPO" --state open --json number,title,author,labels,createdAt,url \
+         --jq '.[] | select(
+             (.author.login | test("^(app/)?(renovate|dependabot)(\\[bot\\])?$")) or
+             (.title | test("^(chore\\(deps\\)|bump |update |\\[security\\])"; "i")) or
+             (.title | test("^fix\\(deps\\)"; "i"))
+-        )' 2>/dev/null) || continue
++        )' 2>/dev/null) || { echo "PR lookup failed for $REPO" >&2; FAILED=1; continue; }
+ 
+     if [ -n "$PRS" ]; then
+         echo "--- $REPO ---"
+@@ -31,3 +32,6 @@ for REPO in $REPOS; do
+         echo ""
+     fi
+ done
++
++# Exit 2: results are incomplete because at least one lookup failed.
++exit "$((FAILED ? 2 : 0))"

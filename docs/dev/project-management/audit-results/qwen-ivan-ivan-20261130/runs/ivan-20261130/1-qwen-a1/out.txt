@@ -1,0 +1,7 @@
+All 26 tests pass.
+
+The fix: in `load_ledgers`, when a `public_ledger` path is configured, verify it exists before reading. Previously `load_json` silently returned `{}` on a missing file, so a typo'd or deleted public ledger contributed zero entries and let `check-staged`/`scan` report success. Now it exits non-zero with a message naming the path (no traceback), which the failing tests require.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+skills/glean/scripts/glean.py

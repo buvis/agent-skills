@@ -1,0 +1,67 @@
+diff --git a/skills/debrief-meeting/scripts/build.py b/skills/debrief-meeting/scripts/build.py
+index fd60016..1026f16 100644
+--- a/skills/debrief-meeting/scripts/build.py
++++ b/skills/debrief-meeting/scripts/build.py
+@@ -91,6 +91,8 @@ def load_extract(extract_file: Path, transcript: dict) -> tuple[dict, bool]:
+             extract = json.loads(extract_file.read_text(encoding="utf-8"))
+         except json.JSONDecodeError as exc:
+             sys.exit(f"{extract_file} is not valid JSON: {exc}")
++        if not isinstance(extract, dict):
++            sys.exit(f"{extract_file} must contain a JSON object")
+     else:
+         warn(
+             transcript,
+@@ -117,11 +119,22 @@ def main() -> None:
+     source = workdir / "transcript.json"
+     if not source.is_file():
+         sys.exit(f"missing {source} — run parse.py first")
+-    transcript = json.loads(source.read_text(encoding="utf-8"))
++    try:
++        transcript = json.loads(source.read_text(encoding="utf-8"))
++    except json.JSONDecodeError as exc:
++        sys.exit(f"{source} is not valid JSON: {exc}")
++    if not isinstance(transcript, dict) or "turns" not in transcript:
++        sys.exit(f"{source} is missing a 'turns' key")
+ 
+     extract, extract_ran = load_extract(workdir / "extract.json", transcript)
+ 
+-    fixes = apply_corrections(transcript["turns"], extract.get("corrections") or [])
++    corrections = extract.get("corrections") or []
++    if not isinstance(corrections, list) or any(
++        not isinstance(c, dict) for c in corrections
++    ):
++        sys.exit(f"{workdir / 'extract.json'} has a malformed 'corrections' value")
++
++    fixes = apply_corrections(transcript["turns"], corrections)
+     for fix in fixes:
+         if not fix["applied"]:
+             warn(
+diff --git a/skills/debrief-meeting/scripts/parse.py b/skills/debrief-meeting/scripts/parse.py
+index 04070a5..a85844c 100644
+--- a/skills/debrief-meeting/scripts/parse.py
++++ b/skills/debrief-meeting/scripts/parse.py
+@@ -50,8 +50,11 @@ def read_source(path: Path) -> tuple[str, str]:
+     """Return (text, format). DOCX is unzipped with the stdlib, no dependency."""
+     suffix = path.suffix.lower()
+     if suffix == ".docx":
+-        with zipfile.ZipFile(path) as archive:
+-            xml = archive.read("word/document.xml").decode("utf-8", "replace")
++        try:
++            with zipfile.ZipFile(path) as archive:
++                xml = archive.read("word/document.xml").decode("utf-8", "replace")
++        except (zipfile.BadZipFile, KeyError) as exc:
++            sys.exit(f"{path} is not a readable .docx file: {exc}")
+         xml = re.sub(r"</w:p>", "\n", xml)
+         xml = re.sub(r"<w:tab[^>]*/>", "  ", xml)
+         return TAG_RE.sub("", xml), "docx"
+@@ -443,9 +446,8 @@ def main() -> None:
+         if args.out
+         else path.parent / f"{path.stem}-debrief"
+     )
+-    outdir.mkdir(parents=True, exist_ok=True)
+-
+     data = normalize(path)
++    outdir.mkdir(parents=True, exist_ok=True)
+     (outdir / "transcript.json").write_text(
+         json.dumps(data, ensure_ascii=False, indent=1),
+     )

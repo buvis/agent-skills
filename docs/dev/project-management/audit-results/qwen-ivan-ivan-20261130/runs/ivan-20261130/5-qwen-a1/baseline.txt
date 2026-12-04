@@ -1,0 +1,77 @@
+........................................................................ [ 78%]
+................FFF.                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_main_refuses_a_directory_holding_protected_files _____________
+
+repo = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6948/test_main_refuses_a_directory_0/r')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107a89b00>
+capsys = <_pytest.capture.CaptureFixture object at 0x1079a4ae0>
+
+    def test_main_refuses_a_directory_holding_protected_files(
+            repo: Path, monkeypatch: pytest.MonkeyPatch,
+            capsys: pytest.CaptureFixture[str]) -> None:
+        """A directory's own name clears every veto; its contents must not."""
+        _old_file(repo, "sdir/.env", "TOKEN=x")
+        _old_file(repo, "sdir/NOTES.md", "notes")
+        _old_file(repo, "sdir/a.log")
+    
+        out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "sdir")
+    
+>       assert out["moved"] == []
+E       AssertionError: assert [{'path': 'sd...-01-02/sdir'}] == []
+E         
+E         Left contains one more item: {'path': 'sdir', 'trash': 'docs/dev/tmp/.trash/2026-01-02/sdir'}
+E         Use -v to get more diff
+
+skills/brush/scripts/test_brush_scripts.py:785: AssertionError
+___________ test_preview_refuses_a_directory_holding_protected_files ___________
+
+repo = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6948/test_preview_refuses_a_directo0/r')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107a297f0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10751b650>
+
+    def test_preview_refuses_a_directory_holding_protected_files(
+            repo: Path, monkeypatch: pytest.MonkeyPatch,
+            capsys: pytest.CaptureFixture[str]) -> None:
+        """The same refusal happens in dry-run, before --apply is ever passed."""
+        _old_file(repo, "sdir/.env", "TOKEN=x")
+        _old_file(repo, "sdir/NOTES.md", "notes")
+        _old_file(repo, "sdir/a.log")
+    
+        out, _ = _run_main(repo, monkeypatch, capsys, "sdir")
+    
+>       assert out["moved"] == []
+E       AssertionError: assert [{'path': 'sd...-01-02/sdir'}] == []
+E         
+E         Left contains one more item: {'path': 'sdir', 'trash': 'docs/dev/tmp/.trash/2026-01-02/sdir'}
+E         Use -v to get more diff
+
+skills/brush/scripts/test_brush_scripts.py:803: AssertionError
+_ test_main_refuses_a_directory_holding_a_protected_file_nested_below_another_directory _
+
+repo = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6948/test_main_refuses_a_directory_1/r')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107a29400>
+capsys = <_pytest.capture.CaptureFixture object at 0x10751b110>
+
+    def test_main_refuses_a_directory_holding_a_protected_file_nested_below_another_directory(
+            repo: Path, monkeypatch: pytest.MonkeyPatch,
+            capsys: pytest.CaptureFixture[str]) -> None:
+        """The protected file sits two levels down; the whole candidate is refused."""
+        _old_file(repo, "sdir/inner/.env", "TOKEN=x")
+        _old_file(repo, "sdir/inner/a.log")
+        _old_file(repo, "sdir/b.log")
+    
+        out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "sdir")
+    
+>       assert out["moved"] == []
+E       AssertionError: assert [{'path': 'sd...-01-02/sdir'}] == []
+E         
+E         Left contains one more item: {'path': 'sdir', 'trash': 'docs/dev/tmp/.trash/2026-01-02/sdir'}
+E         Use -v to get more diff
+
+skills/brush/scripts/test_brush_scripts.py:820: AssertionError
+=========================== short test summary info ============================
+FAILED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_directory_holding_protected_files
+FAILED skills/brush/scripts/test_brush_scripts.py::test_preview_refuses_a_directory_holding_protected_files
+FAILED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_directory_holding_a_protected_file_nested_below_another_directory
+3 failed, 89 passed in 4.24s

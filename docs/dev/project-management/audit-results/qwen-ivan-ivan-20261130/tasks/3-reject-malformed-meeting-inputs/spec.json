@@ -1,0 +1,23 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "6a9ce49",
+  "last": "832d2a9",
+  "kind": "multi-file",
+  "writable": [
+    "skills/debrief-meeting/scripts/build.py",
+    "skills/debrief-meeting/scripts/parse.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q -p no:cacheprovider skills/debrief-meeting/scripts/test_parse.py skills/debrief-meeting/scripts/test_debrief_build.py"
+  ],
+  "task_text": "Make the two debrief-meeting scripts refuse malformed input with a clear message instead of a traceback. parse.py: a .docx source that is not a zip archive, or a zip without word/document.xml, must exit non-zero naming the file, and no output directory may be created for a source that cannot be read. build.py: a transcript.json that is not valid JSON, or that is not an object with a 'turns' key, must exit non-zero with a message naming the file; an extract.json that is not a JSON object, or whose 'corrections' value is not a list of objects, must exit non-zero with a message naming extract.json.",
+  "architecture": "parse.py turns a meeting transcript (.docx, .vtt, .txt and similar) into <stem>-debrief/transcript.json: `read_source` reads the text, `normalize` builds the transcript dict and `main` writes it. build.py reads transcript.json and the optional extract.json from that work directory (`load_extract`), applies speaker corrections (`apply_corrections`) and renders the debrief page in `main`. Both scripts report fatal input errors with `sys.exit(<message>)`. The implementation edits parse.py and build.py.",
+  "invariants": [
+    "Valid .docx, .vtt and text transcripts still parse to the same transcript.json.",
+    "A valid transcript.json with a valid or absent extract.json still builds the same page.",
+    "A missing transcript.json still exits with the existing 'run parse.py first' message.",
+    "An extract.json that is not valid JSON still exits with the existing 'is not valid JSON' message."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000
+}

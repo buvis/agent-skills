@@ -1,0 +1,7 @@
+Done. All 14 tests in `test_list_dep_prs.sh` pass (0 failed).
+
+A failed `gh pr list` for one repository no longer disappears silently. The script now prints `PR lookup failed for <repo>` on stderr, keeps looping, and exits 2 at the end. The failed repository gets no heading, and a run where every lookup fails prints no PR results. A fully successful run still exits 0, and the jq filter is untouched.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+skills/review-deps-prs/scripts/list-dep-prs.sh

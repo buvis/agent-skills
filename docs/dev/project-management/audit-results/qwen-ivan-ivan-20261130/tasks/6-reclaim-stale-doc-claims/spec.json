@@ -1,0 +1,23 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "5ab14034",
+  "last": "bf65b447",
+  "kind": "multi-file",
+  "writable": [
+    "src/tools/bim/commands/doc/shared/settings_models.py",
+    "src/tools/bim/commands/doc/shared/state_db.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal python -m pytest -q --tb=short -p no:cacheprovider tests/tools/bim/doc/test_settings_models.py tests/tools/bim/doc/test_state_db.py"
+  ],
+  "task_text": "Let a bim doc ingest take over a claim whose worker died. DocSettings gains an integer `claim_max_age_minutes` setting, default 60, that accepts an override. StateDB gains `is_claim_stale(sha256, max_age, now=None)`: False when the sha has no claim row, True only when that sha's own claim is strictly older than max_age (a claim exactly max_age old is still live); `now` defaults to the current UTC time, a naive `now` means UTC and an aware `now` in another offset names the same instant. `StateDB.claim(sha256, max_age=None)` keeps today's behavior when max_age is None; with a max_age, a stale claim on that sha is taken over with a refreshed timestamp and True, other shas' claims are untouched, a fresh claim still blocks, and an already-processed sha is never reclaimed.",
+  "architecture": "bim doc keeps its ingest state in SQLite through `StateDB` in src/tools/bim/commands/doc/shared/state_db.py: `claim` inserts a row into the `claims` table (sha256, claimed_at as a tz-aware ISO string) atomically when no claim and no `processed` row exists, `release_claim` drops it, and `record_processed` writes the processed row without removing the claim. Settings are frozen pydantic models with extra='forbid' in settings_models.py (`DocSettings`). The implementation edits settings_models.py and state_db.py; the pipeline that calls `claim` is a read-only collaborator.",
+  "invariants": [
+    "claim(sha) without max_age still returns False while any claim or processed row exists for that sha.",
+    "The claim check-and-insert stays atomic (one statement guarded by NOT EXISTS).",
+    "release_claim and record_processed behave as before.",
+    "DocSettings still rejects unknown keys, and a non-integer claim_max_age_minutes fails validation at load."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000
+}

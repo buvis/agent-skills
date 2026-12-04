@@ -1,0 +1,17 @@
+Both test files pass: 78 passed, exit 0. I ran `test_settings_models.py` and `test_state_db.py` only, not the full suite. The first `uv run pytest` hit a mise shim error, so I re-ran it as `uv run --all-groups python -m pytest`.
+
+- **`settings_models.py`:** `DocSettings` gets `claim_max_age_minutes: int = 60`. A non-integer value still fails validation, and `extra='forbid'` is unchanged.
+- **`state_db.py`:** added `is_claim_stale(sha, max_age, now=None)`. A missing row returns False. A naive `now` is read as UTC and an aware one is converted. Staleness is strictly greater than `max_age`.
+- **`state_db.py`:** `claim(sha, max_age=None)` takes the same path as before when `max_age` is None. With `max_age`, it is one `INSERT OR REPLACE ... WHERE NOT EXISTS` statement, so the check and insert stay atomic. It replaces only that sha's own claim, and only when no `processed` row exists and the claim is older than the cutoff. It compares `claimed_at` with `julianday()`, so mixed UTC offsets still compare correctly.
+
+The Pyright "not accessed" warnings on `__exit__` came from code I didn't touch, so I left them.
+
+I did not wire `claim_max_age_minutes` into the pipeline. It is a read-only collaborator here, so nothing calls `claim(max_age=...)` yet.
+
+ASSUMPTIONS:
+- `claim_max_age_minutes` is a plain `int` with no minimum, since the tests only cover the default, overrides and a non-integer value.
+- `is_claim_stale` takes `now` as an optional third parameter, as the tests call it.
+
+FILES_TOUCHED:
+src/tools/bim/commands/doc/shared/state_db.py
+src/tools/bim/commands/doc/shared/settings_models.py

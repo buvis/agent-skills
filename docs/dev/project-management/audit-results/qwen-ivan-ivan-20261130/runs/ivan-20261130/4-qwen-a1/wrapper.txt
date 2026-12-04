@@ -1,0 +1,16 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL'
+All 54 tests pass (was 46 passed, 8 failed).
+
+Changes:
+- `src/tools/sysup/config.py`: added `sudo: bool = False` field to `SysupCommand` (frozen model, `extra="forbid"` already in place, so no other change needed; legacy configs without the key keep validating via the default).
+- `src/tools/sysup/default.yaml`: set `sudo: true` on the `brew` entry; apt/snap untouched (they keep invoking sudo via argv, flag stays default `False`).
+- `src/tools/sysup/capabilities/sudo.py`: imported `console` from `buvis.pybase.adapters`; `prime()` now prints an info banner before spawning the prime and passes a custom prompt: `sudo -p "sysup needs your password: " -v`. Missing-sudo and failed-prime paths still return a no-op stop callback with no banner and no keep-alive thread.
+
+Invariants held: no-op returns preserved, existing command fields/defaults unchanged, apt/snap argv steps unchanged.
+
+ASSUMPTIONS: banner wording ("Caching sudo credentials for this session (press Ctrl-D to skip).") — tests only require it to contain "Ctrl-D" and not "Ctrl-C".
+
+FILES_TOUCHED:
+- src/tools/sysup/config.py
+- src/tools/sysup/default.yaml
+- src/tools/sysup/capabilities/sudo.py

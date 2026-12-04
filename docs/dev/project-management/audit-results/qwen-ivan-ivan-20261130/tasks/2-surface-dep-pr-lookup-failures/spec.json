@@ -1,0 +1,31 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "ea5ee3b",
+  "last": "8b2546f",
+  "kind": "single-file",
+  "writable": [
+    "skills/review-deps-prs/scripts/list-dep-prs.sh"
+  ],
+  "raw_test_cmd": [
+    "set -o pipefail; bash skills/review-deps-prs/scripts/test_list_dep_prs.sh 2>&1 | sed -e 's/^FAIL: /not ok - /' -e 's/^PASS: /ok - /'"
+  ],
+  "task_text": "In skills/review-deps-prs/scripts/list-dep-prs.sh, a failed per-repository `gh pr list` lookup must no longer be skipped silently. For each repository whose lookup fails, print a line on stderr that names the repository. When one lookup fails among several, the script exits 2 after the loop; when every lookup fails it also exits 2 and names every failed repository on stderr.",
+  "architecture": "list-dep-prs.sh enumerates the account's repositories with `gh api user/repos`, then runs one `gh pr list --repo <repo> --jq <filter>` per repository and prints a `--- <repo> ---` heading plus the matching PRs for each repository with results. The jq filter that selects dependency PRs is unchanged. The implementation edits only list-dep-prs.sh; `gh` is an external command.",
+  "invariants": [
+    "When every lookup succeeds, output and exit code 0 are unchanged.",
+    "A failed `gh api user/repos` enumeration still exits non-zero with its existing stderr message.",
+    "The jq selection of renovate and dependabot PRs by author login and title is unchanged.",
+    "A non-dependency PR is still left out of the output.",
+    "After a failed lookup the loop keeps going: results of repositories queried before and after it stay in the output.",
+    "A failed repository gets no `--- <repo> ---` heading, and when every lookup fails no PR results are printed."
+  ],
+  "read_anchors": [
+    {
+      "path": "skills/review-deps-prs/SKILL.md",
+      "symbol": "Error Handling",
+      "start_line": 77,
+      "end_line": 84
+    }
+  ],
+  "reading_budget_tokens": 30000
+}

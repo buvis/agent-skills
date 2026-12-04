@@ -1,0 +1,20 @@
+$ set -o pipefail; bash skills/review-deps-prs/scripts/test_list_dep_prs.sh 2>&1 | sed -e 's/^FAIL: /not ok - /' -e 's/^PASS: /ok - /'
+ok - lists dependency PRs from an organization repo
+ok - detects a renovate PR by the app/renovate author login
+ok - detects a dependabot PR by the dependabot[bot] author login
+ok - skips a non-dependency PR
+ok - exits 0 when repos are found
+ok - a failed gh api call exits non-zero with a message on stderr
+not ok - exits 2 when one repository's PR lookup fails -- exit: 0 -- stderr: 
+not ok - names the failed repository on stderr in the partial-failure case -- stderr: 
+ok - retains the earlier successful repository's results in the partial-failure case
+ok - keeps querying and keeps results for repositories after the failed one
+ok - omits the failed repository's own heading from the partial-failure output
+not ok - exits 2 when every repository's PR lookup fails -- exit: 0 -- stderr: 
+not ok - names every failed repository on stderr in the all-failed case -- stderr: 
+ok - produces no PR results when every repository's lookup failed
+
+SUMMARY: 10 passed, 4 failed
+
+
+exit: 1

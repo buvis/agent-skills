@@ -1,0 +1,35 @@
+diff --git a/skills/review-deps-prs/scripts/list-dep-prs.sh b/skills/review-deps-prs/scripts/list-dep-prs.sh
+index cca55da..2c37fb8 100755
+--- a/skills/review-deps-prs/scripts/list-dep-prs.sh
++++ b/skills/review-deps-prs/scripts/list-dep-prs.sh
+@@ -17,13 +17,19 @@ fi
+ echo "=== Dependency Update PRs ==="
+ echo ""
+ 
++FAILED_REPOS=()
++
+ for REPO in $REPOS; do
+-    PRS=$(gh pr list --repo "$REPO" --state open --json number,title,author,labels,createdAt,url \
++    if ! PRS=$(gh pr list --repo "$REPO" --state open --json number,title,author,labels,createdAt,url \
+         --jq '.[] | select(
+             (.author.login | test("^(app/)?(renovate|dependabot)(\\[bot\\])?$")) or
+             (.title | test("^(chore\\(deps\\)|bump |update |\\[security\\])"; "i")) or
+             (.title | test("^fix\\(deps\\)"; "i"))
+-        )' 2>/dev/null) || continue
++        )' 2>/dev/null); then
++        echo "gh pr list failed for $REPO" >&2
++        FAILED_REPOS+=("$REPO")
++        continue
++    fi
+ 
+     if [ -n "$PRS" ]; then
+         echo "--- $REPO ---"
+@@ -31,3 +37,8 @@ for REPO in $REPOS; do
+         echo ""
+     fi
+ done
++
++if [ ${#FAILED_REPOS[@]} -gt 0 ]; then
++    echo "PR lookups failed for: ${FAILED_REPOS[*]}" >&2
++    exit 2
++fi

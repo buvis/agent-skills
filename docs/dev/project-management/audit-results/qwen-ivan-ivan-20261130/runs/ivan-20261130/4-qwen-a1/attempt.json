@@ -1,0 +1,193 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.5354106249287724
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/BS5_8q78.js",
+      "status": "A"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DTOOCV-j.js",
+      "status": "D"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/C4Gkt4Yk.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DtcmApA9.js",
+      "status": "R078"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.CxmGt28I.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.u3hz6AnB.js",
+      "status": "R085"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.6XuJYizg.js",
+      "status": "A"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.CW9wgxY4.js",
+      "status": "D"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.BXmRvshU.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.C92Bw8G3.js",
+      "status": "R098"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.BgFjtZgP.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.DCDmU3qQ.js",
+      "status": "R081"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.DkYD3WqG.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.i3tb7jyu.js",
+      "status": "R099"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/version.json",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/activity.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/index.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/matrix.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/prds.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/repos.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/todos.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/work.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/sysup/capabilities/sudo.py",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/sysup/config.py",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/sysup/default.yaml",
+      "status": "M"
+    }
+  ],
+  "class": "stray-edit",
+  "clone": "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/4-qwen-a1/clone",
+  "dropped": [],
+  "engine": "qwen",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-qwen/scripts/qwen-run.sh",
+      "--approved-only",
+      "-P",
+      "llamacpp8002",
+      "-m",
+      "unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/4-qwen-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/4-qwen-a1/out.txt"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 1165,
+    "first_edit_s": 301.87,
+    "identity": "Using provider 'llamacpp8002' model 'unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL'",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 271230,
+      "cache_write_tokens": 0,
+      "cost_usd": null,
+      "input_tokens": 40670,
+      "output_tokens": 2721
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 357.9596190000884
+  },
+  "finished": "2026-11-30T11:34:23Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "......................................................                   [100%]",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.8078095000237226
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "FAIL",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-11-30T11:28:20Z",
+  "stray": [
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/BS5_8q78.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/C4Gkt4Yk.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DTOOCV-j.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DtcmApA9.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.CxmGt28I.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.u3hz6AnB.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.6XuJYizg.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.CW9wgxY4.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.BXmRvshU.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.C92Bw8G3.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.BgFjtZgP.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.DCDmU3qQ.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.DkYD3WqG.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.i3tb7jyu.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/version.json",
+    "src/tools/postup/adapters/web/frontend/build/activity.html",
+    "src/tools/postup/adapters/web/frontend/build/index.html",
+    "src/tools/postup/adapters/web/frontend/build/matrix.html",
+    "src/tools/postup/adapters/web/frontend/build/prds.html",
+    "src/tools/postup/adapters/web/frontend/build/repos.html",
+    "src/tools/postup/adapters/web/frontend/build/todos.html",
+    "src/tools/postup/adapters/web/frontend/build/work.html"
+  ],
+  "task": 4,
+  "validity": "VALID"
+}

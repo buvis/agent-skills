@@ -1,0 +1,75 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 2.527876707725227
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "skills/glean/scripts/glean.py",
+      "status": "M"
+    }
+  ],
+  "class": null,
+  "clone": "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/1-qwen-a1/clone",
+  "dropped": [],
+  "engine": "qwen",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-qwen/scripts/qwen-run.sh",
+      "--approved-only",
+      "-P",
+      "llamacpp8002",
+      "-m",
+      "unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/1-qwen-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/1-qwen-a1/out.txt"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 462,
+    "first_edit_s": 151.291,
+    "identity": "Using provider 'llamacpp8002' model 'unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL'",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 165483,
+      "cache_write_tokens": 0,
+      "cost_usd": null,
+      "input_tokens": 33903,
+      "output_tokens": 1383
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 211.9432795001194
+  },
+  "finished": "2026-11-30T11:11:28Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "..........................                                               [100%]",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 8.305684457998723
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "PASS",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-11-30T11:07:43Z",
+  "stray": [],
+  "task": 1,
+  "validity": "VALID"
+}

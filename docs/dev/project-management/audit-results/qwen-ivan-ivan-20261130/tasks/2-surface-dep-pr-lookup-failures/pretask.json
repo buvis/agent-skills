@@ -1,0 +1,9 @@
+{
+  "head_sha": "12f5b1f74d058e90dcaaeffce3177f3947e12f6a",
+  "oracle": {
+    "skills/review-deps-prs/scripts/test_list_dep_prs.sh": "109ea13e9cb0d2d2857f53ea91cc6f95ca3616f6f137872ddcf0080696df2db1"
+  },
+  "writable": {
+    "skills/review-deps-prs/scripts/list-dep-prs.sh": "27cf7fbb662b704a86ae04b0f0ad82b15a09d6670c80831da391f731d70b9058"
+  }
+}

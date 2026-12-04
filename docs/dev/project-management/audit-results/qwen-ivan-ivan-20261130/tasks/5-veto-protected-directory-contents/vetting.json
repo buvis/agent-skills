@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 3.9973715832456946
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "........................................................................ [ 78%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 4.3028920837678015
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "0eb54497e1f28f63964692099d92b087c7e095dea733d8ffdb4af0fc620069df",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "1506a4855c431dfa0a8e07fa54e66a13113a4d6faf9fd349378819290c080403",
+    "oracle": "0ba5430b02cfcd5fe1ef589ee91b8cd7740a3c9b9e7a714187bf5cbd368ec0f4",
+    "pretask": "961e854b81925d1fe08f4d7effbe3d1739a8eac75b7e0d03868693e6888fbe4e",
+    "prompt:tdd": "832c1b4fa0f44b7ff70b3d2f5e0186e9def93cd2903e4e7aa890ce4bdb305be1",
+    "spec": "242cfa13a6754b54c0ed517e2c4f2ba80f5621c9db2206a403f4ce727c4e76e0"
+  },
+  "necessity": {
+    "skills/brush/scripts/trash_untracked.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 4.099725458305329
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "template_sha": "9b9d50f1dfdbc945bc6ed84bc9c36658c2e0e305",
+  "warmup": []
+}

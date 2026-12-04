@@ -1,0 +1,31 @@
+diff --git a/skills/brush/scripts/trash_untracked.py b/skills/brush/scripts/trash_untracked.py
+index 0f7367d..3d94d49 100755
+--- a/skills/brush/scripts/trash_untracked.py
++++ b/skills/brush/scripts/trash_untracked.py
+@@ -67,6 +67,10 @@ def normalise_rel(rel: str) -> str:
+     return posixpath.normpath(text)
+ 
+ 
++def _protected_name(name: str) -> bool:
++    return any(fnmatch.fnmatch(name.lower(), g) for g in PROTECT_GLOBS)
++
++
+ def veto_reason(rel: str, p: Path, tracked: set[str],
+                 min_age_days: int) -> str | None:
+     rel = normalise_rel(rel)
+@@ -78,9 +82,13 @@ def veto_reason(rel: str, p: Path, tracked: set[str],
+         return "protected path (docs/dev/project-management, docs, .git)"
+     if PurePosixPath(rel).suffix in PROTECT_SUFFIXES:
+         return "documentation suffix - never auto-trashed"
+-    if any(fnmatch.fnmatch(PurePosixPath(rel).name.lower(), g)
+-           for g in PROTECT_GLOBS):
++    if _protected_name(PurePosixPath(rel).name):
+         return "protected name"
++    if p.is_dir() and any(
++            PurePosixPath(f.name).suffix in PROTECT_SUFFIXES
++            or _protected_name(f.name)
++            for f in p.rglob("*") if f.is_file()):
++        return "contains protected file"
+     age = (datetime.datetime.now().timestamp() - newest_mtime(p)) / 86400
+     if age < min_age_days:
+         return f"too fresh ({age:.1f}d < {min_age_days}d)"

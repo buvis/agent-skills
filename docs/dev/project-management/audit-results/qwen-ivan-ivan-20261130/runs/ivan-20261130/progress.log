@@ -1,0 +1,13 @@
+run ivan-20261130: 12 attempt(s) planned
+1-qwen-a1: VALID PASS
+1-sonnet-a1: VALID PASS
+2-sonnet-a1: VALID PASS
+2-qwen-a1: VALID PASS
+3-qwen-a1: VALID PASS
+3-sonnet-a1: VALID PASS
+4-sonnet-a1: VALID FAIL
+4-qwen-a1: VALID FAIL
+5-qwen-a1: VALID PASS
+5-sonnet-a1: VALID PASS
+6-sonnet-a1: VALID PASS
+6-qwen-a1: VALID PASS

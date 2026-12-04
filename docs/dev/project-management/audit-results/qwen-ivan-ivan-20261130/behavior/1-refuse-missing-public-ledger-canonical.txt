@@ -1,0 +1,34 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q -rA -p no:cacheprovider skills/glean/scripts/test_glean.py
+..........................                                               [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED skills/glean/scripts/test_glean.py::test_stable_verdict_silences_whole_directory
+PASSED skills/glean/scripts/test_glean.py::test_unsettled_untracked_config_is_a_candidate
+PASSED skills/glean/scripts/test_glean.py::test_new_tool_dir_is_one_decision
+PASSED skills/glean/scripts/test_glean.py::test_skip_on_new_dir_resurfaces_when_any_file_changes
+PASSED skills/glean/scripts/test_glean.py::test_dir_prescreen_counts_soft_hits_and_lists_hard_ones
+PASSED skills/glean/scripts/test_glean.py::test_skip_stays_quiet_while_content_unchanged
+PASSED skills/glean/scripts/test_glean.py::test_skip_resurfaces_when_content_changes
+PASSED skills/glean/scripts/test_glean.py::test_skip_resurfaces_after_180_days
+PASSED skills/glean/scripts/test_glean.py::test_symlink_into_a_link_root_is_settled_but_others_surface
+PASSED skills/glean/scripts/test_glean.py::test_prescreen_reports_keyword_never_value
+PASSED skills/glean/scripts/test_glean.py::test_local_dirs_never_surface_as_candidates
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_local_dirs_without_ledger_entry[.local/bin/tidy]
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_local_dirs_without_ledger_entry[.config/.local/notes.md]
+PASSED skills/glean/scripts/test_glean.py::test_unmapped_secret_blob_is_flagged
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_plaintext_of_git_secret_file
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_never_verdict
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_unencrypted_secret_blob
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_credential_pattern
+PASSED skills/glean/scripts/test_glean.py::test_hard_pattern_ignores_sk_inside_kebab_case_words
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_passes_comment_mentions_as_soft
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_is_valid
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_allows_harmless_file_when_public_ledger_is_omitted
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_is_missing
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_path_is_a_near_miss
+PASSED skills/glean/scripts/test_glean.py::test_scan_refuses_to_run_when_public_ledger_is_missing
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_exits_nonzero_when_local_ledger_itself_is_missing
+26 passed in 2.77s
+
+
+exit: 0

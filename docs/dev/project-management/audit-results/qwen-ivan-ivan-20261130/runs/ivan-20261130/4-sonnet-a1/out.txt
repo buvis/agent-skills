@@ -1,0 +1,18 @@
+Done. All 54 tests in the three named files pass. I ran only those files, not the full suite.
+
+- **`sudo.py`**: `prime()` now prints a `console.info` banner before it runs sudo, and the banner mentions Ctrl-D. It runs `sudo -p "sysup needs your password: " -v`. The missing-sudo and failed-`sudo -v` paths are untouched, so each still returns a no-op stop callback and starts no thread.
+- **`config.py`**: added `sudo: bool = False` to `SysupCommand`. The other fields and their defaults are unchanged.
+- **`default.yaml`**: `brew` now has `sudo: true`. `apt` and `snap` still call sudo through their argv steps and keep the default `sudo: false`.
+
+I haven't touched the Pyright diagnostics, so they still stand:
+- It flags `console.info` on `ConsoleAdapter`.
+- It can't resolve `buvis.pybase.result` or `ConfigurationLoader.find_config_files_ranked` in `config.py`. Those lines were already there and the tests import them fine, so this looks like an editor environment issue.
+
+ASSUMPTIONS:
+- The test only requires the banner text to include "Ctrl-D", so the exact wording is mine.
+- `sudo: true` on `brew` is a flag only. Nothing reads it yet, since no consumer is in the allowlist.
+
+FILES_TOUCHED:
+- src/tools/sysup/capabilities/sudo.py
+- src/tools/sysup/config.py
+- src/tools/sysup/default.yaml

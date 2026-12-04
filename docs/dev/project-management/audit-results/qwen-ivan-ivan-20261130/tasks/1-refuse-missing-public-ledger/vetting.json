@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 2.6029686252586544
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "..........................                                               [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 2.871528707910329
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "9e384cfe866aa02557c31f921774b719b79e83bba8b47fbd11b283777a71f8a4",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "ff94509daa92360778889ba2186beea56c61a3a1fdd747c9f66d90a10bb065ea",
+    "oracle": "de9e980f19585db500ccaeb2bf1a918fe3fcb5f36213624e63f4bc52a6e3b927",
+    "pretask": "7af302b3cb9d9def127104f17af74dc8f7a0464005f05185701deeaaad8b9de7",
+    "prompt:tdd": "c52edbc3ed6ad6815e009de2c13757ee6f69335795b7d05635e305d2f03fb414",
+    "spec": "73ed09dc93d4d539a29f051d77daa842be5db94a05f59cf2e0ff34eb66c59e2f"
+  },
+  "necessity": {
+    "skills/glean/scripts/glean.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 2.717757999897003
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "template_sha": "5fb08256f82f1d89ac643f78041775e99b7deb4a",
+  "warmup": []
+}

@@ -1,0 +1,89 @@
+......................FFF.                                               [100%]
+=================================== FAILURES ===================================
+____ test_check_staged_refuses_harmless_file_when_public_ledger_is_missing _____
+
+home = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6912/test_check_staged_refuses_harm1')
+
+    def test_check_staged_refuses_harmless_file_when_public_ledger_is_missing(home):
+        (home / ".foorc").write_text("x=1\n")
+        git(home, "add", ".foorc")
+        # public ledger configured but the file was never written (typo'd or deleted path)
+        ledger = write_ledger_with_public(home, home / "no-such-public.json")
+        r = run_cli(home, ledger, "check-staged")
+>       assert r.returncode != 0, r.stdout
+E       AssertionError: {
+E          "ok": true,
+E          "hard": [],
+E          "soft": [],
+E          "staged": 1
+E         }
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/Users/you/.cache/uv/builds-v0/.tmp5E9fKr/bin/python', '/Users/you/.local/state/agent-evidence..._harm1/ledger.json'], returncode=0, stdout='{\n "ok": true,\n "hard": [],\n "soft": [],\n "staged": 1\n}\n', stderr='').returncode
+
+skills/glean/scripts/test_glean.py:257: AssertionError
+_ test_check_staged_refuses_harmless_file_when_public_ledger_path_is_a_near_miss _
+
+home = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6912/test_check_staged_refuses_harm2')
+
+    def test_check_staged_refuses_harmless_file_when_public_ledger_path_is_a_near_miss(home):
+        public = home / "public.json"
+        public.write_text(json.dumps({"entries": [{"path": ".foorc", "verdict": "never", "decided": TODAY}]}))
+        (home / ".foorc").write_text("x=1\n")
+        git(home, "add", ".foorc")
+        # configured path shares a prefix with the real file but is not it (typo: trailing "s")
+        ledger = write_ledger_with_public(home, home / "publics.json")
+        r = run_cli(home, ledger, "check-staged")
+>       assert r.returncode != 0, r.stdout
+E       AssertionError: {
+E          "ok": true,
+E          "hard": [],
+E          "soft": [],
+E          "staged": 1
+E         }
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/Users/you/.cache/uv/builds-v0/.tmp5E9fKr/bin/python', '/Users/you/.local/state/agent-evidence..._harm2/ledger.json'], returncode=0, stdout='{\n "ok": true,\n "hard": [],\n "soft": [],\n "staged": 1\n}\n', stderr='').returncode
+
+skills/glean/scripts/test_glean.py:272: AssertionError
+____________ test_scan_refuses_to_run_when_public_ledger_is_missing ____________
+
+home = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6912/test_scan_refuses_to_run_when_0')
+
+    def test_scan_refuses_to_run_when_public_ledger_is_missing(home):
+        (home / ".config" / "tool.toml").write_text("theme = 'dark'\n")
+        ledger = write_ledger_with_public(home, home / "no-such-public.json")
+        r = run_cli(home, ledger, "scan")
+>       assert r.returncode != 0, r.stdout
+E       AssertionError: {
+E          "candidates": [
+E           {
+E            "path": ".config/tool.toml",
+E            "hints": [],
+E            "secret_hits": [],
+E            "kind": "file",
+E            "size": 15,
+E            "sha256": "4d99b859344398338dc8e58eb1acbfbdb2fc160b9f65c96db0f10e6bbdd9c5b1"
+E           }
+E          ],
+E          "resurfaced": [],
+E          "secret_gaps": {
+E           "unmapped_blobs": [],
+E           "mapped_without_tracked_blob": []
+E          },
+E          "counts": {
+E           "new": 1,
+E           "resurfaced": 0,
+E           "settled": 0
+E          }
+E         }
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/Users/you/.cache/uv/builds-v0/.tmp5E9fKr/bin/python', '/Users/you/.local/state/agent-evidence...ped_without_tracked_blob": []\n },\n "counts": {\n  "new": 1,\n  "resurfaced": 0,\n  "settled": 0\n }\n}\n', stderr='').returncode
+
+skills/glean/scripts/test_glean.py:281: AssertionError
+=========================== short test summary info ============================
+FAILED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_is_missing
+FAILED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_path_is_a_near_miss
+FAILED skills/glean/scripts/test_glean.py::test_scan_refuses_to_run_when_public_ledger_is_missing
+3 failed, 23 passed in 2.50s

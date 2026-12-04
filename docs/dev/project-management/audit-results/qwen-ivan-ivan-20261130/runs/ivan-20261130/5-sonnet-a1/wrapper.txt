@@ -1,0 +1,10 @@
+Done. All 92 tests in `skills/brush/scripts/test_brush_scripts.py` pass.
+
+In `trash_untracked.py`, `veto_reason` now refuses a directory when any file inside it has a protected name or a documentation suffix. The refusal reason is `"contains protected file"`. This check covers nested files too. A new helper, `_protected_name`, holds the name-glob check that the directory scan shares with the existing one. I did not run the other test files.
+
+ASSUMPTIONS:
+- The tests do not pin the refusal reason for a directory. I chose `"contains protected file"`.
+- A descendant counts as protected if its name matches a protected glob or its suffix is a documentation suffix, the same rules as for a direct candidate.
+
+FILES_TOUCHED:
+skills/brush/scripts/trash_untracked.py

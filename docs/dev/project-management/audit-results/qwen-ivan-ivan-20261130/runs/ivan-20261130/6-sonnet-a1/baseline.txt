@@ -1,0 +1,145 @@
+.................FFFFF........................FFFFFFFFFFFFFFFF.......... [ 92%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+__________ TestDocSettings.test_claim_max_age_minutes_defaults_to_60 ___________
+tests/tools/bim/doc/test_settings_models.py:193: in test_claim_max_age_minutes_defaults_to_60
+    assert settings.claim_max_age_minutes == 60
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pydantic/main.py:1110: in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E   AttributeError: 'DocSettings' object has no attribute 'claim_max_age_minutes'
+________ TestDocSettings.test_claim_max_age_minutes_accepts_override[1] ________
+tests/tools/bim/doc/test_settings_models.py:198: in test_claim_max_age_minutes_accepts_override
+    settings = DocSettings(paths=paths, claim_max_age_minutes=minutes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for DocSettings
+E   claim_max_age_minutes
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]
+E       For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+_______ TestDocSettings.test_claim_max_age_minutes_accepts_override[15] ________
+tests/tools/bim/doc/test_settings_models.py:198: in test_claim_max_age_minutes_accepts_override
+    settings = DocSettings(paths=paths, claim_max_age_minutes=minutes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for DocSettings
+E   claim_max_age_minutes
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=15, input_type=int]
+E       For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+_______ TestDocSettings.test_claim_max_age_minutes_accepts_override[30] ________
+tests/tools/bim/doc/test_settings_models.py:198: in test_claim_max_age_minutes_accepts_override
+    settings = DocSettings(paths=paths, claim_max_age_minutes=minutes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for DocSettings
+E   claim_max_age_minutes
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=30, input_type=int]
+E       For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+_______ TestDocSettings.test_claim_max_age_minutes_accepts_override[120] _______
+tests/tools/bim/doc/test_settings_models.py:198: in test_claim_max_age_minutes_accepts_override
+    settings = DocSettings(paths=paths, claim_max_age_minutes=minutes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for DocSettings
+E   claim_max_age_minutes
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=120, input_type=int]
+E       For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+____________ TestClaimStaleness.test_missing_claim_row_is_not_stale ____________
+tests/tools/bim/doc/test_state_db.py:199: in test_missing_claim_row_is_not_stale
+    assert db.is_claim_stale("a" * 64, timedelta(minutes=60)) is False
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+___ TestClaimStaleness.test_claim_exactly_max_age_old_is_not_stale[max_age0] ___
+tests/tools/bim/doc/test_state_db.py:212: in test_claim_exactly_max_age_old_is_not_stale
+    assert db.is_claim_stale(sha, max_age, now=claimed_at + max_age) is False
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+___ TestClaimStaleness.test_claim_exactly_max_age_old_is_not_stale[max_age1] ___
+tests/tools/bim/doc/test_state_db.py:212: in test_claim_exactly_max_age_old_is_not_stale
+    assert db.is_claim_stale(sha, max_age, now=claimed_at + max_age) is False
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+___ TestClaimStaleness.test_claim_exactly_max_age_old_is_not_stale[max_age2] ___
+tests/tools/bim/doc/test_state_db.py:212: in test_claim_exactly_max_age_old_is_not_stale
+    assert db.is_claim_stale(sha, max_age, now=claimed_at + max_age) is False
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+___ TestClaimStaleness.test_claim_one_second_past_max_age_is_stale[max_age0] ___
+tests/tools/bim/doc/test_state_db.py:229: in test_claim_one_second_past_max_age_is_stale
+    assert db.is_claim_stale(sha, max_age, now=claimed_at + max_age + timedelta(seconds=1)) is True
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+___ TestClaimStaleness.test_claim_one_second_past_max_age_is_stale[max_age1] ___
+tests/tools/bim/doc/test_state_db.py:229: in test_claim_one_second_past_max_age_is_stale
+    assert db.is_claim_stale(sha, max_age, now=claimed_at + max_age + timedelta(seconds=1)) is True
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+___ TestClaimStaleness.test_claim_one_second_past_max_age_is_stale[max_age2] ___
+tests/tools/bim/doc/test_state_db.py:229: in test_claim_one_second_past_max_age_is_stale
+    assert db.is_claim_stale(sha, max_age, now=claimed_at + max_age + timedelta(seconds=1)) is True
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+__ TestClaimStaleness.test_short_max_age_makes_a_five_minute_old_claim_stale ___
+tests/tools/bim/doc/test_state_db.py:242: in test_short_max_age_makes_a_five_minute_old_claim_stale
+    assert db.is_claim_stale(sha, timedelta(minutes=1), now=now) is True
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+_____________ TestClaimStaleness.test_naive_now_is_treated_as_utc ______________
+tests/tools/bim/doc/test_state_db.py:264: in test_naive_now_is_treated_as_utc
+    assert db.is_claim_stale(sha, max_age, now=aware_now.replace(tzinfo=None)) is True
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+_ TestClaimStaleness.test_verdict_follows_the_asked_sha_when_several_claims_coexist _
+tests/tools/bim/doc/test_state_db.py:294: in test_verdict_follows_the_asked_sha_when_several_claims_coexist
+    assert db.is_claim_stale(stale_sha, max_age, now=now) is True
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+_ TestClaimStaleness.test_aware_now_in_non_utc_offset_is_converted_not_reinterpreted _
+tests/tools/bim/doc/test_state_db.py:315: in test_aware_now_in_non_utc_offset_is_converted_not_reinterpreted
+    assert db.is_claim_stale(sha, max_age, now=boundary) is False
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'StateDB' object has no attribute 'is_claim_stale'
+___ TestClaimReclaim.test_stale_claim_is_reclaimed_with_refreshed_timestamp ____
+tests/tools/bim/doc/test_state_db.py:334: in test_stale_claim_is_reclaimed_with_refreshed_timestamp
+    assert db.claim(sha, max_age=max_age) is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: StateDB.claim() got an unexpected keyword argument 'max_age'
+____ TestClaimReclaim.test_reclaim_leaves_another_shas_live_claim_untouched ____
+tests/tools/bim/doc/test_state_db.py:361: in test_reclaim_leaves_another_shas_live_claim_untouched
+    assert db.claim(stale_sha, max_age=timedelta(minutes=1)) is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: StateDB.claim() got an unexpected keyword argument 'max_age'
+_____ TestClaimReclaim.test_stale_claim_on_processed_sha_is_not_reclaimed ______
+tests/tools/bim/doc/test_state_db.py:385: in test_stale_claim_on_processed_sha_is_not_reclaimed
+    assert db.claim(sha, max_age=timedelta(minutes=60)) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: StateDB.claim() got an unexpected keyword argument 'max_age'
+______________ TestClaimReclaim.test_fresh_claim_is_not_reclaimed ______________
+tests/tools/bim/doc/test_state_db.py:395: in test_fresh_claim_is_not_reclaimed
+    assert db.claim(sha, max_age=timedelta(minutes=60)) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: StateDB.claim() got an unexpected keyword argument 'max_age'
+_______ TestClaimReclaim.test_ancient_claim_without_max_age_still_blocks _______
+tests/tools/bim/doc/test_state_db.py:409: in test_ancient_claim_without_max_age_still_blocks
+    assert db.claim(sha, max_age=None) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: StateDB.claim() got an unexpected keyword argument 'max_age'
+=========================== short test summary info ============================
+FAILED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_defaults_to_60
+FAILED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[1]
+FAILED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[15]
+FAILED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[30]
+FAILED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[120]
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_missing_claim_row_is_not_stale
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_exactly_max_age_old_is_not_stale[max_age0]
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_exactly_max_age_old_is_not_stale[max_age1]
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_exactly_max_age_old_is_not_stale[max_age2]
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_one_second_past_max_age_is_stale[max_age0]
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_one_second_past_max_age_is_stale[max_age1]
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_one_second_past_max_age_is_stale[max_age2]
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_short_max_age_makes_a_five_minute_old_claim_stale
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_naive_now_is_treated_as_utc
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_verdict_follows_the_asked_sha_when_several_claims_coexist
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_aware_now_in_non_utc_offset_is_converted_not_reinterpreted
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_stale_claim_is_reclaimed_with_refreshed_timestamp
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_reclaim_leaves_another_shas_live_claim_untouched
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_stale_claim_on_processed_sha_is_not_reclaimed
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_fresh_claim_is_not_reclaimed
+FAILED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_ancient_claim_without_max_age_still_blocks
+21 failed, 57 passed in 0.53s

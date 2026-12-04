@@ -1,0 +1,9 @@
+before (2026-11-30 12:07 +0100, warrant ffc91b066c117aaeda598496b648a5e9):
+23805 Sun Nov 29 16:16:12 2026     /Users/you/.local/share/llama-cpp-head/bin/llama-server -hf unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.00 --ctx-size 131072 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --port 8002 --no-log-timestamps --reasoning-effort medium
+model id: unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL
+
+after (2026-11-30, after run exit, warrant 211ef9f0380fd749e6ece4b760a04c61):
+23805 Sun Nov 29 16:16:12 2026     /Users/you/.local/share/llama-cpp-head/bin/llama-server -hf unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.00 --ctx-size 131072 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --port 8002 --no-log-timestamps --reasoning-effort medium
+model id: unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL (models-after.json)
+
+verdict: same PID, same start time, same flags, same model id. One server instance served every Qwen attempt at --reasoning-effort medium.

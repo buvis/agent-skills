@@ -1,0 +1,64 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.6097425832413137
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "......................................................                   [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.4805487091653049
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "05c15c822d2aef0dfcb89523051e36451962e9bc59c5e5928ede525e10635e86",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "d0685f6b83cb161f04b4fc3ded9f8e20771245697934e03671e62b6a080c41ec",
+    "oracle": "e6f2359687ad7056cabea0f6f61bfb681cd8a7e9b17ac1704604d78aa116f22c",
+    "pretask": "81783f5e63a4e88613bb0bf75aff4c3493dd8228424b2fb269a2c2e66fa21c57",
+    "prompt:tdd": "5e25040e5596c6c5ba8a570d74ba74a01ca4b06684b7ca695f7487fecdaf3c76",
+    "spec": "7ef5dcb01cd44678f864074d4308be80770f566ceaaf5d23d19f68861600af44"
+  },
+  "necessity": {
+    "src/tools/sysup/capabilities/sudo.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.49603658402338624
+      }
+    },
+    "src/tools/sysup/config.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5963738751597703
+      }
+    },
+    "src/tools/sysup/default.yaml": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.49038295773789287
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "template_sha": "6dcbed61b8f731dd26c0d070784348b381e3de63",
+  "warmup": []
+}

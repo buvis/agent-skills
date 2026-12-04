@@ -1,0 +1,22 @@
+All 45 tests pass (`test_parse.py` and `test_debrief_build.py`, run with `uv run --with pytest`). `python -m pytest` alone fails here because the default Python has no pytest.
+
+**`parse.py`**
+- A `.docx` that isn't a valid zip, or has no `word/document.xml`, now exits with a single-line message naming the file.
+- The output directory is now created after parsing succeeds, so a bad input leaves no `*-debrief` directory behind.
+
+**`build.py`**
+- A `transcript.json` that isn't valid JSON now exits with a one-line message naming the file.
+- A `transcript.json` that isn't an object with a `turns` list exits the same way, pointing to `parse.py`.
+- An `extract.json` that isn't a JSON object exits with a one-line message.
+- An `extract.json` whose `corrections` isn't a list of objects also exits with a one-line message.
+- The existing "run parse.py first" and "is not valid JSON" messages are unchanged.
+
+I didn't touch the test files. Pyright flags `parse.py:290` and `build.py:69`; both are existing code I didn't change, so I left them.
+
+ASSUMPTIONS:
+- The new error messages are free-form wording, since the tests only check for a single line and the file path.
+- `uv run` created a `.venv` and may have updated `uv.lock` in the repo root; I didn't check `git status` afterwards.
+
+FILES_TOUCHED:
+skills/debrief-meeting/scripts/parse.py
+skills/debrief-meeting/scripts/build.py

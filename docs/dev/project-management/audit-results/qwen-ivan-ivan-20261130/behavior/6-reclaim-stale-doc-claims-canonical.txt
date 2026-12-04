@@ -1,0 +1,87 @@
+$ uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal python -m pytest -q -rA --tb=short -p no:cacheprovider tests/tools/bim/doc/test_settings_models.py tests/tools/bim/doc/test_state_db.py
+........................................................................ [ 92%]
+......                                                                   [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_required_business_root_missing_raises
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_required_vault_root_missing_raises
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_defaults_present_when_only_required_set
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_xdg_state_home_override_used_for_state_dir
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_explicit_state_dir_wins_over_xdg
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_extra_field_rejected
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_frozen
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_home_monkeypatch_propagates_to_lazy_paths
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocPaths::test_user_provided_paths_expand_tilde
+PASSED tests/tools/bim/doc/test_settings_models.py::TestOCRSettings::test_defaults_match_spec
+PASSED tests/tools/bim/doc/test_settings_models.py::TestOCRSettings::test_extra_field_rejected
+PASSED tests/tools/bim/doc/test_settings_models.py::TestClassifierSettings::test_defaults_match_spec
+PASSED tests/tools/bim/doc/test_settings_models.py::TestClassifierSettings::test_extra_field_rejected
+PASSED tests/tools/bim/doc/test_settings_models.py::TestZettelSettings::test_defaults_match_spec
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_paths_required
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_nested_defaults_present
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_extra_field_rejected
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_defaults_to_60
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[1]
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[15]
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[30]
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_accepts_override[120]
+PASSED tests/tools/bim/doc/test_settings_models.py::TestDocSettings::test_claim_max_age_minutes_rejects_non_int
+PASSED tests/tools/bim/doc/test_settings_models.py::TestBusinessRootUnderHomeValidator::test_business_root_under_home_accepted
+PASSED tests/tools/bim/doc/test_settings_models.py::TestBusinessRootUnderHomeValidator::test_business_root_outside_home_rejected
+PASSED tests/tools/bim/doc/test_settings_models.py::TestBusinessRootUnderHomeValidator::test_validator_resolves_tilde_in_business_root
+PASSED tests/tools/bim/doc/test_state_db.py::TestSchemaCreation::test_creates_parent_dirs
+PASSED tests/tools/bim/doc/test_state_db.py::TestSchemaCreation::test_schema_version_present
+PASSED tests/tools/bim/doc/test_state_db.py::TestSchemaCreation::test_processed_table_exists
+PASSED tests/tools/bim/doc/test_state_db.py::TestSchemaCreation::test_originals_table_exists
+PASSED tests/tools/bim/doc/test_state_db.py::TestSchemaCreation::test_wal_mode_enabled
+PASSED tests/tools/bim/doc/test_state_db.py::TestDedup::test_miss_returns_no_duplicate
+PASSED tests/tools/bim/doc/test_state_db.py::TestDedup::test_hit_after_record
+PASSED tests/tools/bim/doc/test_state_db.py::TestRecordProcessedIdempotency::test_insert_twice_same_sha_keeps_one_row
+PASSED tests/tools/bim/doc/test_state_db.py::TestRecordOriginal::test_append_two_rows
+PASSED tests/tools/bim/doc/test_state_db.py::TestPersistence::test_reopen_preserves_data
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaim::test_claims_table_exists
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaim::test_first_claim_succeeds
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaim::test_second_claim_on_same_sha_fails
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaim::test_claim_after_record_processed_fails
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaim::test_independent_shas_can_both_claim
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaim::test_claim_persists_across_reopen
+PASSED tests/tools/bim/doc/test_state_db.py::TestReleaseClaim::test_release_then_reclaim
+PASSED tests/tools/bim/doc/test_state_db.py::TestReleaseClaim::test_release_nonexistent_returns_false
+PASSED tests/tools/bim/doc/test_state_db.py::TestReleaseClaim::test_release_after_record_processed_returns_false
+PASSED tests/tools/bim/doc/test_state_db.py::TestReleaseClaim::test_release_persists
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_missing_claim_row_is_not_stale
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_exactly_max_age_old_is_not_stale[max_age0]
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_exactly_max_age_old_is_not_stale[max_age1]
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_exactly_max_age_old_is_not_stale[max_age2]
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_one_second_past_max_age_is_stale[max_age0]
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_one_second_past_max_age_is_stale[max_age1]
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_claim_one_second_past_max_age_is_stale[max_age2]
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_short_max_age_makes_a_five_minute_old_claim_stale
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_naive_now_is_treated_as_utc
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_verdict_follows_the_asked_sha_when_several_claims_coexist
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimStaleness::test_aware_now_in_non_utc_offset_is_converted_not_reinterpreted
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_stale_claim_is_reclaimed_with_refreshed_timestamp
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_reclaim_leaves_another_shas_live_claim_untouched
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_stale_claim_on_processed_sha_is_not_reclaimed
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_fresh_claim_is_not_reclaimed
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimReclaim::test_ancient_claim_without_max_age_still_blocks
+PASSED tests/tools/bim/doc/test_state_db.py::TestMigrationIdempotency::test_reopen_idempotent
+PASSED tests/tools/bim/doc/test_state_db.py::TestProcessedRowValidation::test_valid_hex64_sha_accepted
+PASSED tests/tools/bim/doc/test_state_db.py::TestProcessedRowValidation::test_uppercase_sha_rejected
+PASSED tests/tools/bim/doc/test_state_db.py::TestProcessedRowValidation::test_too_short_sha_rejected
+PASSED tests/tools/bim/doc/test_state_db.py::TestProcessedRowValidation::test_too_long_sha_rejected
+PASSED tests/tools/bim/doc/test_state_db.py::TestProcessedRowValidation::test_non_hex_chars_rejected
+PASSED tests/tools/bim/doc/test_state_db.py::TestProcessedRowValidation::test_empty_sha_rejected
+PASSED tests/tools/bim/doc/test_state_db.py::TestSchemaV2::test_schema_version_is_current
+PASSED tests/tools/bim/doc/test_state_db.py::TestSchemaMigrationV1ToV2::test_v1_to_v2_migration_adds_claims_table
+PASSED tests/tools/bim/doc/test_state_db.py::TestMigrationTransaction::test_failure_during_migration_rolls_back_all_ddl
+PASSED tests/tools/bim/doc/test_state_db.py::TestClaimConcurrency::test_only_one_winner_when_workers_race_for_same_sha
+PASSED tests/tools/bim/doc/test_state_db.py::TestRuleMatches::test_table_exists_after_open
+PASSED tests/tools/bim/doc/test_state_db.py::TestRuleMatches::test_get_returns_empty_dict_when_no_matches
+PASSED tests/tools/bim/doc/test_state_db.py::TestRuleMatches::test_record_then_get_round_trip
+PASSED tests/tools/bim/doc/test_state_db.py::TestRuleMatches::test_record_overwrites_existing
+PASSED tests/tools/bim/doc/test_state_db.py::TestRuleMatches::test_multiple_rules_isolated
+78 passed in 0.31s
+
+
+exit: 0

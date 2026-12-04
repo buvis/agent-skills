@@ -1,0 +1,11 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL'
+Done. All 14 tests pass (`14 passed, 0 failed`, exit 0).
+
+Change in `skills/review-deps-prs/scripts/list-dep-prs.sh`:
+- Replaced `|| continue` on the `gh pr list` call with an explicit `if ! PRS=$(...)` that prints `gh pr list failed for <repo>` to stderr and records the repo in a `FAILED_REPOS` array, then continues the loop.
+- After the loop, if any lookups failed, prints `PR lookups failed for: <repos>` to stderr and exits 2.
+
+The jq filter, `gh api user/repos` failure path, and success-path output are unchanged.
+
+ASSUMPTIONS: none
+FILES_TOUCHED: skills/review-deps-prs/scripts/list-dep-prs.sh

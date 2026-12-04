@@ -1,0 +1,37 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "b6c4509a",
+  "last": "34b3d88b",
+  "kind": "multi-file",
+  "writable": [
+    "src/tools/sysup/capabilities/sudo.py",
+    "src/tools/sysup/config.py",
+    "src/tools/sysup/default.yaml"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal python -m pytest -q --tb=short -p no:cacheprovider tests/tools/sysup/test_config.py tests/tools/sysup/test_default_config.py tests/tools/sysup/test_sudo.py"
+  ],
+  "task_text": "Add an opt-in `sudo` flag to sysup commands and announce the sudo prime. A sysup command entry accepts a boolean `sudo` key that defaults to false, and configs without the key keep loading. The bundled default config sets `sudo: true` on the brew command only; apt and snap keep the default. Before SudoPrime runs `sudo -v` it prints an info banner through the console adapter that says sysup needs the password to cache sudo for the run and that Ctrl-D skips it; the prime call passes the prompt 'sysup needs your password: ' with `-p`. No banner is printed when sudo is not installed.",
+  "architecture": "sysup is the gems system-update tool under src/tools/sysup. config.py holds the pydantic models; `SysupCommand` is one command entry and `load_config` merges default.yaml (the bundled defaults) with user config. capabilities/sudo.py holds `SudoPrime`, whose `prime()` validates the sudo timestamp once and keeps it fresh from a background thread, returning a stop callback. User-facing output goes through `console` from buvis.pybase.adapters (info, warning, success, failure). The implementation edits sudo.py, config.py and default.yaml.",
+  "invariants": [
+    "When sudo is missing, prime() still returns a no-op stop callback and runs nothing.",
+    "A failed `sudo -v` still returns a no-op stop callback and starts no keep-alive thread.",
+    "Existing command fields and their defaults are unchanged.",
+    "apt and snap still invoke sudo through their argv steps."
+  ],
+  "read_anchors": [
+    {
+      "path": "src/lib/buvis/pybase/adapters/__init__.py",
+      "symbol": "console",
+      "start_line": 1,
+      "end_line": 5
+    },
+    {
+      "path": "src/tools/sysup/cli.py",
+      "symbol": "_report_step",
+      "start_line": 26,
+      "end_line": 33
+    }
+  ],
+  "reading_budget_tokens": 30000
+}

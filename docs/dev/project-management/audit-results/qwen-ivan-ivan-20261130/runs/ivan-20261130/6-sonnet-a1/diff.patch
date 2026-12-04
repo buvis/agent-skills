@@ -1,0 +1,78 @@
+diff --git a/src/tools/bim/commands/doc/shared/settings_models.py b/src/tools/bim/commands/doc/shared/settings_models.py
+index 3986cfe..fe4375b 100644
+--- a/src/tools/bim/commands/doc/shared/settings_models.py
++++ b/src/tools/bim/commands/doc/shared/settings_models.py
+@@ -159,3 +159,4 @@ class DocSettings(BaseModel):
+     ocr: OCRSettings = OCRSettings()
+     classifier: ClassifierSettings = ClassifierSettings()
+     zettel: ZettelSettings = ZettelSettings()
++    claim_max_age_minutes: int = 60
+diff --git a/src/tools/bim/commands/doc/shared/state_db.py b/src/tools/bim/commands/doc/shared/state_db.py
+index eeea7f6..b362a0f 100644
+--- a/src/tools/bim/commands/doc/shared/state_db.py
++++ b/src/tools/bim/commands/doc/shared/state_db.py
+@@ -1,7 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
+-from datetime import datetime, timezone
++from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ from types import TracebackType
+ 
+@@ -141,7 +141,20 @@ class StateDB:
+             conn.execute("ROLLBACK")
+             raise
+ 
+-    def claim(self, sha256: str) -> bool:
++    def is_claim_stale(self, sha256: str, max_age: timedelta, now: datetime | None = None) -> bool:
++        """True if a claim row exists for sha256 and is older than max_age.
++
++        A naive ``now`` is read as UTC; an aware one is converted to UTC.
++        """
++        row = self._conn.execute("SELECT claimed_at FROM claims WHERE sha256 = ?", (sha256,)).fetchone()
++        if row is None:
++            return False
++        now = datetime.now(timezone.utc) if now is None else now
++        if now.tzinfo is None:
++            now = now.replace(tzinfo=timezone.utc)
++        return now - datetime.fromisoformat(row[0]) > max_age
++
++    def claim(self, sha256: str, max_age: timedelta | None = None) -> bool:
+         """Atomically claim ownership of processing this sha256.
+ 
+         Returns True if this caller successfully claimed (no prior claim or
+@@ -158,14 +171,30 @@ class StateDB:
+         re-processing." Single-statement INSERT with WHERE NOT EXISTS keeps
+         the check-and-claim atomic under SQLite WAL+autocommit.
+         """
+-        now_iso = datetime.now(timezone.utc).isoformat()
++        now = datetime.now(timezone.utc)
++        if max_age is None:
++            cursor = self._conn.execute(
++                """
++                INSERT OR IGNORE INTO claims (sha256, claimed_at)
++                SELECT ?, ?
++                WHERE NOT EXISTS (SELECT 1 FROM processed WHERE sha256 = ?)
++                """,
++                (sha256, now.isoformat(), sha256),
++            )
++            return cursor.rowcount == 1
++        # With max_age, a claim older than the cutoff is replaced in the same
++        # single statement, so check-and-claim stays atomic.
+         cursor = self._conn.execute(
+             """
+-            INSERT OR IGNORE INTO claims (sha256, claimed_at)
++            INSERT OR REPLACE INTO claims (sha256, claimed_at)
+             SELECT ?, ?
+             WHERE NOT EXISTS (SELECT 1 FROM processed WHERE sha256 = ?)
++              AND NOT EXISTS (
++                  SELECT 1 FROM claims
++                  WHERE sha256 = ? AND julianday(claimed_at) >= julianday(?)
++              )
+             """,
+-            (sha256, now_iso, sha256),
++            (sha256, now.isoformat(), sha256, sha256, (now - max_age).isoformat()),
+         )
+         return cursor.rowcount == 1
+ 

@@ -1,0 +1,8 @@
+All 26 tests in `skills/glean/scripts/test_glean.py` now pass (the 3 failures were the missing-public-ledger cases). I ran only that file, not the full suite.
+
+The fix is in `load_ledgers` in `skills/glean/scripts/glean.py`. When `config.public_ledger` is set and the file doesn't exist, it now exits with `glean: public ledger <path> not found (config.public_ledger)`. Before, the missing file was read as an empty ledger, so `check-staged` could report success without ever applying the public ledger's verdicts.
+
+The other invariants are unchanged. An existing public ledger still contributes its entries, a config without `public_ledger` runs as before, and a missing local ledger keeps its existing error.
+
+ASSUMPTIONS: none
+FILES_TOUCHED: skills/glean/scripts/glean.py

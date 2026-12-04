@@ -1,0 +1,13 @@
+{
+  "head_sha": "f1e202650a02dd31bd7675eaefa827e6e1a27bc1",
+  "oracle": {
+    "tests/tools/sysup/test_config.py": "ea9a4399fbcbadde69cc86aff96408fb950de9e2ef316f844a876e469210180d",
+    "tests/tools/sysup/test_default_config.py": "8dc5abaa397094194086f3957385a52c75aa6f7d1a4f4ad32e5c47946ec4b86c",
+    "tests/tools/sysup/test_sudo.py": "cb0339ac72b7c2621c8d3efa2a34796a21d37dcad29b9b2fad1522132ec1b4ea"
+  },
+  "writable": {
+    "src/tools/sysup/capabilities/sudo.py": "1dd086c0c4b8bb79fa46165bf6926db00515871f9aa40c8b73b6aecab72205e8",
+    "src/tools/sysup/config.py": "454bf4007bce1a5f6e092fd530447a598cf3202ccde609b1ca86a693a0ea008d",
+    "src/tools/sysup/default.yaml": "ba37c030239c276ce60494adc32baf9f8f5a63d9c3d12ac9b6d823632a6a976d"
+  }
+}

@@ -1,0 +1,70 @@
+$ uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal python -m pytest -q -rA --tb=short -p no:cacheprovider tests/tools/sysup/test_config.py tests/tools/sysup/test_default_config.py tests/tools/sysup/test_sudo.py
+......................................................                   [100%]
+==================================== PASSES ====================================
+_____________ TestSudoPrime.test_primes_and_returns_stop_callback ______________
+----------------------------- Captured stdout call -----------------------------
+sysup needs your password to cache sudo for this run's updates; press Ctrl-D to 
+skip (later steps will prompt themselves)
+________________ TestSudoPrime.test_declined_prime_returns_noop ________________
+----------------------------- Captured stdout call -----------------------------
+sysup needs your password to cache sudo for this run's updates; press Ctrl-D to 
+skip (later steps will prompt themselves)
+=========================== short test summary info ============================
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_run_entry_validates
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_sudo_defaults_false
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_sudo_true_accepted
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_legacy_config_without_sudo_key_still_validates
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_use_entry_validates
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_with_alias_populates_under_extra_forbid
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_both_steps_and_use_raises
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_neither_steps_nor_use_raises
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_unknown_entry_key_raises
+PASSED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_full_envelope
+PASSED tests/tools/sysup/test_config.py::TestSysupConfigModel::test_ntfy_section_validates_and_defaults
+PASSED tests/tools/sysup/test_config.py::TestSysupConfigModel::test_ntfy_unknown_key_rejected
+PASSED tests/tools/sysup/test_config.py::TestSysupConfigModel::test_unknown_top_level_key_raises
+PASSED tests/tools/sysup/test_config.py::TestSysupConfigModel::test_when_unknown_os_raises
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_ntfy_local_layer_merges_over_shared_config
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_no_user_config_returns_bundled_default
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_user_layer_adds_and_overrides_by_key
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_empty_commands_does_not_wipe_default
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_higher_priority_layer_wins
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_disable_via_enabled_false
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_unknown_capability_raises_fatal
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_unknown_with_input_raises_fatal
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_known_with_input_accepted
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_unknown_prime_capability_raises_fatal
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_invalid_schema_raises_fatal
+PASSED tests/tools/sysup/test_config.py::TestLoadConfig::test_env_substitution_and_literal
+PASSED tests/tools/sysup/test_config.py::TestLoadConfigPriorityOrdering::test_ranked_order_last_wins
+PASSED tests/tools/sysup/test_config.py::TestExpiryRegistry::test_expiry_item_validates_with_defaults
+PASSED tests/tools/sysup/test_config.py::TestExpiryRegistry::test_enabled_gh_item_without_probe_is_rejected
+PASSED tests/tools/sysup/test_config.py::TestExpiryRegistry::test_disabled_template_without_probe_loads
+PASSED tests/tools/sysup/test_config.py::TestExpiryRegistry::test_unknown_expiry_capability_rejected
+PASSED tests/tools/sysup/test_config.py::TestExpiryRegistry::test_needs_unknown_item_rejected
+PASSED tests/tools/sysup/test_config.py::TestExpiryRegistry::test_item_and_command_name_collision_rejected
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_darwin_plan_matches_old_sysup_mac
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_linux_plan_matches_old_sysup_wsl
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_nvim_is_a_cross_platform_mason_capability
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_darwin_does_not_include_linux_entries
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_linux_does_not_include_darwin_entries
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_pip_runs_between_npm_check_and_uv_on_darwin
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_default_primes_sudo
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_brew_is_a_run_entry_with_early_abort_sequence
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_mise_self_update_never_waits_for_a_prompt
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_npm_check_is_interactive
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_apt_uses_sudo_argv
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_brew_has_sudo_flag_set
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_apt_and_snap_do_not_set_sudo_flag
+PASSED tests/tools/sysup/test_default_config.py::TestDefaultExpiryTemplate::test_gh_agent_template_is_disabled_and_has_no_probe
+PASSED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_primes_and_returns_stop_callback
+PASSED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_banner_printed_before_prime_spawn
+PASSED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_no_banner_when_sudo_missing
+PASSED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_missing_sudo_returns_noop
+PASSED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_declined_prime_returns_noop
+PASSED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_run_yields_nothing
+PASSED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_inputs_empty
+54 passed in 0.23s
+
+
+exit: 0

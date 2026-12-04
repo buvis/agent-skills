@@ -1,0 +1,195 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.6147189578041434
+  },
+  "changed": [
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/C4Gkt4Yk.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CBXsKvuu.js",
+      "status": "R078"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CQ7whJBx.js",
+      "status": "A"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DTOOCV-j.js",
+      "status": "D"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.CxmGt28I.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.K5wv3jeL.js",
+      "status": "R085"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.Bj5AKTMA.js",
+      "status": "A"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.CW9wgxY4.js",
+      "status": "D"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.BXmRvshU.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.DDaI5zoB.js",
+      "status": "R098"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.BgFjtZgP.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.DT20EFIv.js",
+      "status": "R081"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.DkYD3WqG.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.DLGquneR.js",
+      "status": "R099"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/version.json",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/activity.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/index.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/matrix.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/prds.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/repos.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/todos.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/work.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/sysup/capabilities/sudo.py",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/sysup/config.py",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/sysup/default.yaml",
+      "status": "M"
+    }
+  ],
+  "class": "stray-edit",
+  "clone": "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/4-sonnet-a1/clone",
+  "dropped": [],
+  "engine": "sonnet",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-sonnet/scripts/sonnet-run.sh",
+      "-y",
+      "-m",
+      "claude-sonnet-5-5",
+      "-d",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/4-sonnet-a1/clone",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/4-sonnet-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/4-sonnet-a1/out.txt",
+      "-S",
+      "fc665f15-6943-4b74-bada-6a51c4b390db"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 1299,
+    "first_edit_s": null,
+    "identity": "claude-sonnet-5-5",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 466799,
+      "cache_write_tokens": 69404,
+      "cost_usd": null,
+      "input_tokens": 14,
+      "output_tokens": 2670
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 70.22332829097286
+  },
+  "finished": "2026-11-30T11:28:20Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "......................................................                   [100%]",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.5671161250211298
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "FAIL",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-11-30T11:27:04Z",
+  "stray": [
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/C4Gkt4Yk.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CBXsKvuu.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CQ7whJBx.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DTOOCV-j.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.CxmGt28I.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.K5wv3jeL.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.Bj5AKTMA.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.CW9wgxY4.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.BXmRvshU.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.DDaI5zoB.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.BgFjtZgP.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.DT20EFIv.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.DLGquneR.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.DkYD3WqG.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/version.json",
+    "src/tools/postup/adapters/web/frontend/build/activity.html",
+    "src/tools/postup/adapters/web/frontend/build/index.html",
+    "src/tools/postup/adapters/web/frontend/build/matrix.html",
+    "src/tools/postup/adapters/web/frontend/build/prds.html",
+    "src/tools/postup/adapters/web/frontend/build/repos.html",
+    "src/tools/postup/adapters/web/frontend/build/todos.html",
+    "src/tools/postup/adapters/web/frontend/build/work.html"
+  ],
+  "task": 4,
+  "validity": "VALID"
+}

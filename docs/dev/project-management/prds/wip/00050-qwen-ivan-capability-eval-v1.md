@@ -202,7 +202,7 @@ from the harness. Task specs are source inputs, not fabricated run evidence.
 **Goal**: Freeze a valid comparison before spending model attempts.
 
 **Tasks**:
-- [ ] Verify 00049, 00051 and 00052 landed, engine availability, and current
+- [x] Verify 00049, 00051 and 00052 landed, engine availability, and current
   role contracts; author six spec files, run `vet` over them, verify the
   operator's calibration record at
   `docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md`, <!-- link-ok: operator-written record -->
@@ -225,14 +225,14 @@ the PRD stays parked; it does not satisfy completion.
 **Goal**: Collect comparable single-attempt outcomes.
 
 **Tasks**:
-- [ ] Run the harness once over the six sealed tasks for both engines with `--alternate`
+- [x] Run the harness once over the six sealed tasks for both engines with `--alternate`
   (depends on: Phase 0). Acceptance: `render` finds six task rows and both
   engines' outcomes (twelve task-engine pairs), retaining any additional
   verified pre-launch discard records separately. Every launched attempt
   has its own baseline record, full traces, the one fixed
   budget, diffs, oracle checks and gates. Report interruptions and shortfalls;
   no replay replaces a failure.
-- [ ] Audit both engines' changes and claims into `audit.jsonl` and derive the
+- [x] Audit both engines' changes and claims into `audit.jsonl` and derive the
   Qwen-plus-rescue cost from the paired records (depends on: Phase 1 paired
   runs). Acceptance: every VALID attempt has an audit row whose claims cite
   tool results or are marked unverified; test tampering shows as
@@ -245,7 +245,7 @@ the PRD stays parked; it does not satisfy completion.
 **Goal**: Produce an assessable replacement recommendation.
 
 **Tasks**:
-- [ ] Render the report and write comparison.md (depends on: Phase 1).
+- [x] Render the report and write comparison.md (depends on: Phase 1).
   Acceptance: `render` exits zero and every count, timing and usage figure in
   the prose matches the attempt records; missing trials are named. Separate
   invalidated 00010 scores, common preparation, attempts, baselines and

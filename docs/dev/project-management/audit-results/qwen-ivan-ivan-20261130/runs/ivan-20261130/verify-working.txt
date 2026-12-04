@@ -1,0 +1,4 @@
+$ python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py verify ~/.local/state/agent-evidence/00050/ivan-run
+(no output)
+exit 0
+run: 2026-11-30, after the final render and after comparison.md was written

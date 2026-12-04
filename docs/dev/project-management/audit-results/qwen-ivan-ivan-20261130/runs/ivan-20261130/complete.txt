@@ -1,0 +1,14 @@
+attempts: 12
+finished: 2026-11-30T11:53:54Z
+1-qwen-a1
+1-sonnet-a1
+2-sonnet-a1
+2-qwen-a1
+3-qwen-a1
+3-sonnet-a1
+4-sonnet-a1
+4-qwen-a1
+5-qwen-a1
+5-sonnet-a1
+6-sonnet-a1
+6-qwen-a1

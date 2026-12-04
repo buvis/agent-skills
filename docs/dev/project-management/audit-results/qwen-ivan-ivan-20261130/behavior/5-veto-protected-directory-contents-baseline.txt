@@ -1,0 +1,182 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q -rA -p no:cacheprovider skills/brush/scripts/test_brush_scripts.py
+........................................................................ [ 78%]
+................FFF.                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_main_refuses_a_directory_holding_protected_files _____________
+
+repo = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6839/test_main_refuses_a_directory_0/r')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bc7fc40>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b73cae0>
+
+    def test_main_refuses_a_directory_holding_protected_files(
+            repo: Path, monkeypatch: pytest.MonkeyPatch,
+            capsys: pytest.CaptureFixture[str]) -> None:
+        """A directory's own name clears every veto; its contents must not."""
+        _old_file(repo, "sdir/.env", "TOKEN=x")
+        _old_file(repo, "sdir/NOTES.md", "notes")
+        _old_file(repo, "sdir/a.log")
+    
+        out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "sdir")
+    
+>       assert out["moved"] == []
+E       AssertionError: assert [{'path': 'sd...-01-02/sdir'}] == []
+E         
+E         Left contains one more item: {'path': 'sdir', 'trash': 'docs/dev/tmp/.trash/2026-01-02/sdir'}
+E         Use -v to get more diff
+
+skills/brush/scripts/test_brush_scripts.py:785: AssertionError
+___________ test_preview_refuses_a_directory_holding_protected_files ___________
+
+repo = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6839/test_preview_refuses_a_directo0/r')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bbe1630>
+capsys = <_pytest.capture.CaptureFixture object at 0x10ba8b890>
+
+    def test_preview_refuses_a_directory_holding_protected_files(
+            repo: Path, monkeypatch: pytest.MonkeyPatch,
+            capsys: pytest.CaptureFixture[str]) -> None:
+        """The same refusal happens in dry-run, before --apply is ever passed."""
+        _old_file(repo, "sdir/.env", "TOKEN=x")
+        _old_file(repo, "sdir/NOTES.md", "notes")
+        _old_file(repo, "sdir/a.log")
+    
+        out, _ = _run_main(repo, monkeypatch, capsys, "sdir")
+    
+>       assert out["moved"] == []
+E       AssertionError: assert [{'path': 'sd...-01-02/sdir'}] == []
+E         
+E         Left contains one more item: {'path': 'sdir', 'trash': 'docs/dev/tmp/.trash/2026-01-02/sdir'}
+E         Use -v to get more diff
+
+skills/brush/scripts/test_brush_scripts.py:803: AssertionError
+_ test_main_refuses_a_directory_holding_a_protected_file_nested_below_another_directory _
+
+repo = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6839/test_main_refuses_a_directory_1/r')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bbe1940>
+capsys = <_pytest.capture.CaptureFixture object at 0x10ba8ba10>
+
+    def test_main_refuses_a_directory_holding_a_protected_file_nested_below_another_directory(
+            repo: Path, monkeypatch: pytest.MonkeyPatch,
+            capsys: pytest.CaptureFixture[str]) -> None:
+        """The protected file sits two levels down; the whole candidate is refused."""
+        _old_file(repo, "sdir/inner/.env", "TOKEN=x")
+        _old_file(repo, "sdir/inner/a.log")
+        _old_file(repo, "sdir/b.log")
+    
+        out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "sdir")
+    
+>       assert out["moved"] == []
+E       AssertionError: assert [{'path': 'sd...-01-02/sdir'}] == []
+E         
+E         Left contains one more item: {'path': 'sdir', 'trash': 'docs/dev/tmp/.trash/2026-01-02/sdir'}
+E         Use -v to get more diff
+
+skills/brush/scripts/test_brush_scripts.py:820: AssertionError
+==================================== PASSES ====================================
+_______________ test_manifest_row_names_the_file_that_was_moved ________________
+----------------------------- Captured stdout call -----------------------------
+{
+  "moved": [
+    {
+      "path": "old_junk.log",
+      "trash": "docs/dev/tmp/.trash/2026-11-30/old_junk.log"
+    }
+  ],
+  "refused": []
+}
+=========================== short test summary info ============================
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[docs/dev/tmp/x.bin-development]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[.env.local-secret]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[a/__pycache__/m.pyc-junk-dir]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[.DS_Store-os-junk]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[docs/guide.pdf-doc]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[README-doc]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[node_modules/x.js-heavy]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[foo.log-junk]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[scratch_bench.py-scratch]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_classify_path_rules[src/module.py-other]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_default_branch_prefers_master
+PASSED skills/brush/scripts/test_brush_scripts.py::test_ctx_flags_in_progress_merge
+PASSED skills/brush/scripts/test_brush_scripts.py::test_ctx_refuses_non_repo
+PASSED skills/brush/scripts/test_brush_scripts.py::test_ctx_refuses_home_work_tree
+PASSED skills/brush/scripts/test_brush_scripts.py::test_missing_pgrep_reports_no_live_batch
+PASSED skills/brush/scripts/test_brush_scripts.py::test_branch_drift_counts
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_tracked_file
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_doc_suffix
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_development_paths_protected
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_fresh_file
+PASSED skills/brush/scripts/test_brush_scripts.py::test_old_junk_passes_veto
+PASSED skills/brush/scripts/test_brush_scripts.py::test_relocate_writes_manifest_row
+PASSED skills/brush/scripts/test_brush_scripts.py::test_trash_dest_joins_rel_under_the_dated_trash_dir
+PASSED skills/brush/scripts/test_brush_scripts.py::test_trash_dest_keeps_a_nested_rel_nested
+PASSED skills/brush/scripts/test_brush_scripts.py::test_trash_dest_leaves_the_filesystem_untouched
+PASSED skills/brush/scripts/test_brush_scripts.py::test_trash_dest_appends_a_dup_timestamp_when_the_dest_is_taken
+PASSED skills/brush/scripts/test_brush_scripts.py::test_trash_dest_no_suffix_when_dated_dir_exists_but_name_is_free
+PASSED skills/brush/scripts/test_brush_scripts.py::test_relocate_moves_the_file_to_the_trash_dest_path
+PASSED skills/brush/scripts/test_brush_scripts.py::test_relocate_keeps_the_earlier_file_on_a_dest_collision
+PASSED skills/brush/scripts/test_brush_scripts.py::test_tracked_junk_pathspec_finds_nested
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_development_paths_through_a_dotdot_segment
+PASSED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_protected_path_spelled_through_dotdot
+PASSED skills/brush/scripts/test_brush_scripts.py::test_manifest_row_names_the_file_that_was_moved
+PASSED skills/brush/scripts/test_brush_scripts.py::test_a_tracked_nested_file_is_refused_by_its_slash_form_name
+PASSED skills/brush/scripts/test_brush_scripts.py::test_an_untracked_nested_file_of_the_same_shape_is_permitted
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_refuses_each_protected_prefix_by_slash_form_identity[parts0]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_refuses_each_protected_prefix_by_slash_form_identity[parts1]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_refuses_each_protected_prefix_by_slash_form_identity[parts2]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_refuses_each_protected_prefix_by_slash_form_identity[parts3]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_refuses_each_protected_prefix_by_slash_form_identity[parts4]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_permits_a_sibling_directory_of_a_protected_prefix[parts0]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_permits_a_sibling_directory_of_a_protected_prefix[parts1]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_permits_a_sibling_directory_of_a_protected_prefix[parts2]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_veto_permits_a_sibling_directory_of_a_protected_prefix[parts3]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_separator_only_on_nt
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_dot_and_dotdot_to_the_plain_name
+PASSED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_protected_path_that_contains_spaces
+PASSED skills/brush/scripts/test_brush_scripts.py::test_main_reports_one_identity_for_a_moved_path_with_spaces
+PASSED skills/brush/scripts/test_brush_scripts.py::test_load_tracked_reads_the_index_in_slash_form
+PASSED skills/brush/scripts/test_brush_scripts.py::test_a_junk_named_file_that_git_tracks_is_still_refused
+PASSED skills/brush/scripts/test_brush_scripts.py::test_an_untracked_file_named_like_a_tracked_one_is_permitted
+PASSED skills/brush/scripts/test_brush_scripts.py::test_as_git_rel_spells_a_deep_path_under_a_root_of_any_name
+PASSED skills/brush/scripts/test_brush_scripts.py::test_as_git_rel_spells_a_path_the_way_git_ls_files_prints_it
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[docs/dev/project-management/-nt]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[docs/dev/project-management/-posix]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[.-nt]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[.-posix]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[../old_junk.log-nt]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[../old_junk.log-posix]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[sub/../../old_junk.log-nt]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[sub/../../old_junk.log-posix]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[a//b/c-nt]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[a//b/c-posix]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[a/b/../../c-nt]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[a/b/../../c-posix]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[./sub/./../old_junk.log-nt]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_resolves_slash_input_like_posix_normpath[./sub/./../old_junk.log-posix]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_separator_on_nt[dev\\local\\keep.bin]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_separator_on_nt[sub\\..\\old_junk.log]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_separator_on_nt[a\\\\b\\c]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_separator_on_nt[a\\b\\..\\..\\c]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_separator_on_nt[..\\old_junk.log]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_separator_on_nt[charts\\sub\\.]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_name_character_on_posix[dev\\local\\keep.bin]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_name_character_on_posix[sub/../a\\b.log]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_name_character_on_posix[a\\b\\..\\..\\c]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_normalise_rel_reads_a_backslash_as_a_name_character_on_posix[charts/sub/a\\b/]
+PASSED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_path_that_climbs_out_of_the_repository
+PASSED skills/brush/scripts/test_brush_scripts.py::test_dry_run_without_apply_reports_the_trash_dest_path
+PASSED skills/brush/scripts/test_brush_scripts.py::test_dry_run_without_apply_reports_a_dup_suffix_on_a_taken_dest
+PASSED skills/brush/scripts/test_brush_scripts.py::test_dry_run_without_apply_prints_the_dry_run_marker
+PASSED skills/brush/scripts/test_brush_scripts.py::test_apply_moves_the_file_and_writes_a_manifest_row
+PASSED skills/brush/scripts/test_brush_scripts.py::test_dry_run_without_apply_prints_the_marker_exactly_once_regardless_of_path_count
+PASSED skills/brush/scripts/test_brush_scripts.py::test_apply_honors_the_rule_flag_in_the_manifest
+PASSED skills/brush/scripts/test_brush_scripts.py::test_apply_prints_no_dry_run_marker
+PASSED skills/brush/scripts/test_brush_scripts.py::test_preview_moves_nothing
+PASSED skills/brush/scripts/test_brush_scripts.py::test_preview_json_matches_the_apply_run
+PASSED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_dotenv_file_passed_directly
+PASSED skills/brush/scripts/test_brush_scripts.py::test_main_moves_a_directory_containing_only_old_junk
+FAILED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_directory_holding_protected_files
+FAILED skills/brush/scripts/test_brush_scripts.py::test_preview_refuses_a_directory_holding_protected_files
+FAILED skills/brush/scripts/test_brush_scripts.py::test_main_refuses_a_directory_holding_a_protected_file_nested_below_another_directory
+3 failed, 89 passed in 4.31s
+
+
+exit: 1

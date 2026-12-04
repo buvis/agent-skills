@@ -1,0 +1,117 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q -rA -p no:cacheprovider skills/glean/scripts/test_glean.py
+......................FFF.                                               [100%]
+=================================== FAILURES ===================================
+____ test_check_staged_refuses_harmless_file_when_public_ledger_is_missing _____
+
+home = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6833/test_check_staged_refuses_harm1')
+
+    def test_check_staged_refuses_harmless_file_when_public_ledger_is_missing(home):
+        (home / ".foorc").write_text("x=1\n")
+        git(home, "add", ".foorc")
+        # public ledger configured but the file was never written (typo'd or deleted path)
+        ledger = write_ledger_with_public(home, home / "no-such-public.json")
+        r = run_cli(home, ledger, "check-staged")
+>       assert r.returncode != 0, r.stdout
+E       AssertionError: {
+E          "ok": true,
+E          "hard": [],
+E          "soft": [],
+E          "staged": 1
+E         }
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/Users/you/.cache/uv/builds-v0/.tmpQ99q1e/bin/python', '/private/var/folders/m6/1mnc9pdn28d5vd..._harm1/ledger.json'], returncode=0, stdout='{\n "ok": true,\n "hard": [],\n "soft": [],\n "staged": 1\n}\n', stderr='').returncode
+
+skills/glean/scripts/test_glean.py:257: AssertionError
+_ test_check_staged_refuses_harmless_file_when_public_ledger_path_is_a_near_miss _
+
+home = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6833/test_check_staged_refuses_harm2')
+
+    def test_check_staged_refuses_harmless_file_when_public_ledger_path_is_a_near_miss(home):
+        public = home / "public.json"
+        public.write_text(json.dumps({"entries": [{"path": ".foorc", "verdict": "never", "decided": TODAY}]}))
+        (home / ".foorc").write_text("x=1\n")
+        git(home, "add", ".foorc")
+        # configured path shares a prefix with the real file but is not it (typo: trailing "s")
+        ledger = write_ledger_with_public(home, home / "publics.json")
+        r = run_cli(home, ledger, "check-staged")
+>       assert r.returncode != 0, r.stdout
+E       AssertionError: {
+E          "ok": true,
+E          "hard": [],
+E          "soft": [],
+E          "staged": 1
+E         }
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/Users/you/.cache/uv/builds-v0/.tmpQ99q1e/bin/python', '/private/var/folders/m6/1mnc9pdn28d5vd..._harm2/ledger.json'], returncode=0, stdout='{\n "ok": true,\n "hard": [],\n "soft": [],\n "staged": 1\n}\n', stderr='').returncode
+
+skills/glean/scripts/test_glean.py:272: AssertionError
+____________ test_scan_refuses_to_run_when_public_ledger_is_missing ____________
+
+home = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-6833/test_scan_refuses_to_run_when_0')
+
+    def test_scan_refuses_to_run_when_public_ledger_is_missing(home):
+        (home / ".config" / "tool.toml").write_text("theme = 'dark'\n")
+        ledger = write_ledger_with_public(home, home / "no-such-public.json")
+        r = run_cli(home, ledger, "scan")
+>       assert r.returncode != 0, r.stdout
+E       AssertionError: {
+E          "candidates": [
+E           {
+E            "path": ".config/tool.toml",
+E            "hints": [],
+E            "secret_hits": [],
+E            "kind": "file",
+E            "size": 15,
+E            "sha256": "4d99b859344398338dc8e58eb1acbfbdb2fc160b9f65c96db0f10e6bbdd9c5b1"
+E           }
+E          ],
+E          "resurfaced": [],
+E          "secret_gaps": {
+E           "unmapped_blobs": [],
+E           "mapped_without_tracked_blob": []
+E          },
+E          "counts": {
+E           "new": 1,
+E           "resurfaced": 0,
+E           "settled": 0
+E          }
+E         }
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/Users/you/.cache/uv/builds-v0/.tmpQ99q1e/bin/python', '/private/var/folders/m6/1mnc9pdn28d5vd...ped_without_tracked_blob": []\n },\n "counts": {\n  "new": 1,\n  "resurfaced": 0,\n  "settled": 0\n }\n}\n', stderr='').returncode
+
+skills/glean/scripts/test_glean.py:281: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED skills/glean/scripts/test_glean.py::test_stable_verdict_silences_whole_directory
+PASSED skills/glean/scripts/test_glean.py::test_unsettled_untracked_config_is_a_candidate
+PASSED skills/glean/scripts/test_glean.py::test_new_tool_dir_is_one_decision
+PASSED skills/glean/scripts/test_glean.py::test_skip_on_new_dir_resurfaces_when_any_file_changes
+PASSED skills/glean/scripts/test_glean.py::test_dir_prescreen_counts_soft_hits_and_lists_hard_ones
+PASSED skills/glean/scripts/test_glean.py::test_skip_stays_quiet_while_content_unchanged
+PASSED skills/glean/scripts/test_glean.py::test_skip_resurfaces_when_content_changes
+PASSED skills/glean/scripts/test_glean.py::test_skip_resurfaces_after_180_days
+PASSED skills/glean/scripts/test_glean.py::test_symlink_into_a_link_root_is_settled_but_others_surface
+PASSED skills/glean/scripts/test_glean.py::test_prescreen_reports_keyword_never_value
+PASSED skills/glean/scripts/test_glean.py::test_local_dirs_never_surface_as_candidates
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_local_dirs_without_ledger_entry[.local/bin/tidy]
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_local_dirs_without_ledger_entry[.config/.local/notes.md]
+PASSED skills/glean/scripts/test_glean.py::test_unmapped_secret_blob_is_flagged
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_plaintext_of_git_secret_file
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_never_verdict
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_unencrypted_secret_blob
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_credential_pattern
+PASSED skills/glean/scripts/test_glean.py::test_hard_pattern_ignores_sk_inside_kebab_case_words
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_passes_comment_mentions_as_soft
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_is_valid
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_allows_harmless_file_when_public_ledger_is_omitted
+PASSED skills/glean/scripts/test_glean.py::test_check_staged_exits_nonzero_when_local_ledger_itself_is_missing
+FAILED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_is_missing
+FAILED skills/glean/scripts/test_glean.py::test_check_staged_refuses_harmless_file_when_public_ledger_path_is_a_near_miss
+FAILED skills/glean/scripts/test_glean.py::test_scan_refuses_to_run_when_public_ledger_is_missing
+3 failed, 23 passed in 2.75s
+
+
+exit: 1

@@ -1,0 +1,16 @@
+diff --git a/skills/glean/scripts/glean.py b/skills/glean/scripts/glean.py
+index df9e46d..ad15a8c 100644
+--- a/skills/glean/scripts/glean.py
++++ b/skills/glean/scripts/glean.py
+@@ -68,7 +68,10 @@ def load_ledgers(local_path: Path) -> tuple[dict, list[dict]]:
+         )
+     entries = BUILTIN + local.get("entries", [])
+     if cfg.get("public_ledger"):
+-        entries += load_json(Path(cfg["public_ledger"]).expanduser()).get("entries", [])
++        pub = Path(cfg["public_ledger"]).expanduser()
++        if not pub.exists():
++            sys.exit(f"glean: public ledger not found: {pub}")
++        entries += load_json(pub).get("entries", [])
+     for e in entries:
+         v = e.get("verdict")
+         if v not in VOLATILE | STABLE:

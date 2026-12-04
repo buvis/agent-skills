@@ -1,0 +1,18 @@
+All 45 tests pass (was 8 failed, 37 passed).
+
+Changes:
+
+**`skills/debrief-meeting/scripts/build.py`**
+- `main`: wraps transcript.json load in `try/except json.JSONDecodeError` → single-line `sys.exit(f"{source} is not valid JSON: {exc}")`; rejects a transcript that isn't a dict with a `turns` list.
+- `load_extract`: after parsing, rejects a non-object extract.json with a single-line exit naming the file.
+- `main`: validates `extract["corrections"]` is a list of dicts before `apply_corrections`.
+
+**`skills/debrief-meeting/scripts/parse.py`**
+- `read_source`: catches `zipfile.BadZipFile`/`OSError`/`KeyError` when opening a .docx → single-line `sys.exit(f"{path} is not a readable .docx: {exc}")` (covers both a plain-text file named .docx and a zip missing `word/document.xml`).
+- `main`: moved `outdir.mkdir` to after `normalize(path)` so a failed parse leaves no `<stem>-debrief` directory behind.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+- skills/debrief-meeting/scripts/build.py
+- skills/debrief-meeting/scripts/parse.py

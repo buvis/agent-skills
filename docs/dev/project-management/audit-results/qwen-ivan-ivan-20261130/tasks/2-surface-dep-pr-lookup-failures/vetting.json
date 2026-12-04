@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "not ok - exits 2 when one repository's PR lookup fails -- exit: 0 -- stderr: ",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.3413913338445127
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "ok - lists dependency PRs from an organization repo",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.283116249833256
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "d9744abb88b3493b8b3cea02df6dd9ff318357bf8397a3d346b66795d49204f9",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "241559a338a628f257d44bb5f65d712d4446cda2c643237995906c64634884b6",
+    "oracle": "d8e94f81e5120e90ef1f55c0e1057ebef8eb19b2591288d2f1a94b387743ccad",
+    "pretask": "666f31f920e71bab103edb1f220e8c54ab3cef11260e6b3a35054a18954f40ef",
+    "prompt:tdd": "0d1fca5783a8bc17c89a943aba845f70c9c4301dfd68b520b4328d8f23c3b5c2",
+    "spec": "19c09b172112bb537a2a5d8911df3dd9cbb2d7955e51da9deaac1feb8f5e2090"
+  },
+  "necessity": {
+    "skills/review-deps-prs/scripts/list-dep-prs.sh": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - exits 2 when one repository's PR lookup fails -- exit: 0 -- stderr: ",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.3276301668956876
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "template_sha": "12f5b1f74d058e90dcaaeffce3177f3947e12f6a",
+  "warmup": []
+}

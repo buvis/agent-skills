@@ -1,0 +1,23 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "438bd90",
+  "last": "924456e",
+  "kind": "single-file",
+  "writable": [
+    "skills/brush/scripts/trash_untracked.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q -p no:cacheprovider skills/brush/scripts/test_brush_scripts.py"
+  ],
+  "task_text": "In skills/brush/scripts/trash_untracked.py, a candidate directory must be refused when any file below it, at any depth, carries a protected name such as .env. The whole directory is then listed under refused with the directory's own path, nothing moves and no trash manifest is written, both in preview and with --apply.",
+  "architecture": "trash_untracked.py moves untracked junk into docs/dev/tmp/.trash with a manifest. `main` normalises each candidate path and asks `veto_reason` whether it may move; a non-None reason puts the path under `refused` in the JSON report. Today the veto checks only the candidate's own path (tracked, protected prefix, protected name glob) and its age. The implementation edits only trash_untracked.py.",
+  "invariants": [
+    "A protected file passed directly is still refused with reason 'protected name'.",
+    "A directory that holds only eligible old junk still moves whole.",
+    "Missing, tracked and too-fresh candidates keep their existing refusal reasons.",
+    "The preview JSON still matches what --apply moves.",
+    "Moved entries still record their store-relative paths in manifest.tsv."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000
+}

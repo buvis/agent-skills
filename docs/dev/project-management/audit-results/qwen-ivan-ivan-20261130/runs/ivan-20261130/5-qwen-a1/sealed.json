@@ -1,0 +1,9 @@
+{
+  "head_sha": "ae1e251c129072c92a2a1b9dfaa2e61a30c8ad98",
+  "oracle": {
+    "skills/brush/scripts/test_brush_scripts.py": "e3b8dfaebe715e5ceb4657b9887e7a47cd71425ab065c5faa7ae23990ae259a1"
+  },
+  "writable": {
+    "skills/brush/scripts/trash_untracked.py": "4191f0fb556144602c30981f0845d9bb1fe6e10e1450640210a9860a4adf32a1"
+  }
+}

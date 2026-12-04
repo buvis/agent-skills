@@ -1,0 +1,77 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 2.742580832913518
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "skills/glean/scripts/glean.py",
+      "status": "M"
+    }
+  ],
+  "class": null,
+  "clone": "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/1-sonnet-a1/clone",
+  "dropped": [],
+  "engine": "sonnet",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-sonnet/scripts/sonnet-run.sh",
+      "-y",
+      "-m",
+      "claude-sonnet-5-5",
+      "-d",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/1-sonnet-a1/clone",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/1-sonnet-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00050/ivan-run/runs/ivan-20261130/1-sonnet-a1/out.txt",
+      "-S",
+      "a2ea08e6-dd7c-4075-8c2e-e805626f6cd7"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 774,
+    "first_edit_s": null,
+    "identity": "claude-sonnet-5-5",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 218359,
+      "cache_write_tokens": 61478,
+      "cost_usd": null,
+      "input_tokens": 10,
+      "output_tokens": 1058
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 60.37757970811799
+  },
+  "finished": "2026-11-30T11:12:36Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "..........................                                               [100%]",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 2.882270083297044
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "PASS",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-11-30T11:11:28Z",
+  "stray": [],
+  "task": 1,
+  "validity": "VALID"
+}

@@ -1,0 +1,94 @@
+.FFF........................................FF.FFF....                   [100%]
+=================================== FAILURES ===================================
+________________ TestSysupCommandModel.test_sudo_defaults_false ________________
+tests/tools/sysup/test_config.py:22: in test_sudo_defaults_false
+    assert cmd.sudo is False
+           ^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pydantic/main.py:1110: in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E   AttributeError: 'SysupCommand' object has no attribute 'sudo'
+________________ TestSysupCommandModel.test_sudo_true_accepted _________________
+tests/tools/sysup/test_config.py:25: in test_sudo_true_accepted
+    cmd = SysupCommand.model_validate({"steps": [["brew", "update"]], "sudo": True})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for SysupCommand
+E   sudo
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=True, input_type=bool]
+E       For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+__ TestSysupCommandModel.test_legacy_config_without_sudo_key_still_validates ___
+tests/tools/sysup/test_config.py:31: in test_legacy_config_without_sudo_key_still_validates
+    assert cmd.sudo is False
+           ^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pydantic/main.py:1110: in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E   AttributeError: 'SysupCommand' object has no attribute 'sudo'
+___________ TestDefaultConfigEquivalence.test_brew_has_sudo_flag_set ___________
+tests/tools/sysup/test_default_config.py:96: in test_brew_has_sudo_flag_set
+    assert cfg.commands["brew"].sudo is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pydantic/main.py:1110: in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E   AttributeError: 'SysupCommand' object has no attribute 'sudo'
+_____ TestDefaultConfigEquivalence.test_apt_and_snap_do_not_set_sudo_flag ______
+tests/tools/sysup/test_default_config.py:102: in test_apt_and_snap_do_not_set_sudo_flag
+    assert cfg.commands["apt"].sudo is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pydantic/main.py:1110: in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E   AttributeError: 'SysupCommand' object has no attribute 'sudo'
+_____________ TestSudoPrime.test_primes_and_returns_stop_callback ______________
+tests/tools/sysup/test_sudo.py:20: in test_primes_and_returns_stop_callback
+    assert mock_run.call_args_list[0].args[0] == [
+E   AssertionError: assert ['/usr/bin/sudo', '-v'] == ['/usr/bin/su...word: ', '-v']
+E     
+E     At index 1 diff: '-v' != '-p'
+E     Right contains 2 more items, first extra item: 'sysup needs your password: '
+E     Use -v to get more diff
+_____________ TestSudoPrime.test_banner_printed_before_prime_spawn _____________
+tests/tools/sysup/test_sudo.py:43: in test_banner_printed_before_prime_spawn
+    mock_info = mocker.patch("sysup.capabilities.sudo.console.info", side_effect=fake_info)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pytest_mock/plugin.py:501: in __call__
+    return self._start_patch(
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pytest_mock/plugin.py:309: in _start_patch
+    mocked: MockType = p.start()
+                       ^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1671: in start
+    result = self.__enter__()
+             ^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1494: in __enter__
+    self.target = self.getter()
+                  ^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pkgutil.py:491: in resolve_name
+    result = getattr(result, p)
+             ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'sysup.capabilities.sudo' has no attribute 'console'
+________________ TestSudoPrime.test_no_banner_when_sudo_missing ________________
+tests/tools/sysup/test_sudo.py:54: in test_no_banner_when_sudo_missing
+    mock_info = mocker.patch("sysup.capabilities.sudo.console.info")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pytest_mock/plugin.py:501: in __call__
+    return self._start_patch(
+/Users/you/.cache/uv/archive-v0/Chtlg0PesyKaSPZ2/lib/python3.15/site-packages/pytest_mock/plugin.py:309: in _start_patch
+    mocked: MockType = p.start()
+                       ^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1671: in start
+    result = self.__enter__()
+             ^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1494: in __enter__
+    self.target = self.getter()
+                  ^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/pkgutil.py:491: in resolve_name
+    result = getattr(result, p)
+             ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'sysup.capabilities.sudo' has no attribute 'console'
+=========================== short test summary info ============================
+FAILED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_sudo_defaults_false
+FAILED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_sudo_true_accepted
+FAILED tests/tools/sysup/test_config.py::TestSysupCommandModel::test_legacy_config_without_sudo_key_still_validates
+FAILED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_brew_has_sudo_flag_set
+FAILED tests/tools/sysup/test_default_config.py::TestDefaultConfigEquivalence::test_apt_and_snap_do_not_set_sudo_flag
+FAILED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_primes_and_returns_stop_callback
+FAILED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_banner_printed_before_prime_spawn
+FAILED tests/tools/sysup/test_sudo.py::TestSudoPrime::test_no_banner_when_sudo_missing
+8 failed, 46 passed in 0.32s

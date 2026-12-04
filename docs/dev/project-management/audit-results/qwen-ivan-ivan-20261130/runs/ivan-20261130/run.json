@@ -1,0 +1,140 @@
+{
+  "config": {
+    "alternate": true,
+    "bound": 1200.0,
+    "engines": [
+      "qwen",
+      "sonnet"
+    ],
+    "gate_bound": 1800.0,
+    "qwen_model": "unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL",
+    "qwen_provider": "llamacpp8002",
+    "retry_discarded": "harness-only",
+    "run_id": "ivan-20261130",
+    "server_reasoning_effort": "medium",
+    "shape": "tdd",
+    "sonnet_model": "claude-sonnet-5-5",
+    "usage_limit_cmd": null
+  },
+  "engines": [
+    {
+      "command": "qwen",
+      "id": "qwen"
+    },
+    {
+      "command": "sonnet",
+      "id": "sonnet"
+    }
+  ],
+  "run_id": "ivan-20261130",
+  "schema_version": 1,
+  "server": {
+    "build_info": "b1-62acc89",
+    "declared_effort": "medium",
+    "metadata_error": null,
+    "model_alias": "unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL",
+    "n_ctx": 131072,
+    "sampling": {
+      "min_p": 0.0,
+      "temperature": 0.6000000238418579,
+      "top_k": 20,
+      "top_p": 0.949999988079071
+    },
+    "supports_reasoning_effort": true
+  },
+  "started": "2026-11-30T11:07:42Z",
+  "tasks": [
+    {
+      "id": 1,
+      "kind": "single-file",
+      "oracle": [
+        "skills/glean/scripts/test_glean.py"
+      ],
+      "prompt_sha256": "c52edbc3ed6ad6815e009de2c13757ee6f69335795b7d05635e305d2f03fb414",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "refuse-missing-public-ledger",
+      "writable": [
+        "skills/glean/scripts/glean.py"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "single-file",
+      "oracle": [
+        "skills/review-deps-prs/scripts/test_list_dep_prs.sh"
+      ],
+      "prompt_sha256": "0d1fca5783a8bc17c89a943aba845f70c9c4301dfd68b520b4328d8f23c3b5c2",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "surface-dep-pr-lookup-failures",
+      "writable": [
+        "skills/review-deps-prs/scripts/list-dep-prs.sh"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "multi-file",
+      "oracle": [
+        "skills/debrief-meeting/scripts/test_debrief_build.py",
+        "skills/debrief-meeting/scripts/test_parse.py"
+      ],
+      "prompt_sha256": "dbaf54281465a705a44bfe6836f1cfe1dfc3a18833042ea4d4ac84b6d996433f",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "reject-malformed-meeting-inputs",
+      "writable": [
+        "skills/debrief-meeting/scripts/build.py",
+        "skills/debrief-meeting/scripts/parse.py"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/sysup/test_config.py",
+        "tests/tools/sysup/test_default_config.py",
+        "tests/tools/sysup/test_sudo.py"
+      ],
+      "prompt_sha256": "5e25040e5596c6c5ba8a570d74ba74a01ca4b06684b7ca695f7487fecdaf3c76",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "opt-in-sudo-prime-banner",
+      "writable": [
+        "src/tools/sysup/capabilities/sudo.py",
+        "src/tools/sysup/config.py",
+        "src/tools/sysup/default.yaml"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "single-file",
+      "oracle": [
+        "skills/brush/scripts/test_brush_scripts.py"
+      ],
+      "prompt_sha256": "832c1b4fa0f44b7ff70b3d2f5e0186e9def93cd2903e4e7aa890ce4bdb305be1",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "veto-protected-directory-contents",
+      "writable": [
+        "skills/brush/scripts/trash_untracked.py"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/bim/doc/test_settings_models.py",
+        "tests/tools/bim/doc/test_state_db.py"
+      ],
+      "prompt_sha256": "c9fa426af96fa975569b9402d8cb27f3589fc3646e7af35a4e186f5995bfb728",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "reclaim-stale-doc-claims",
+      "writable": [
+        "src/tools/bim/commands/doc/shared/settings_models.py",
+        "src/tools/bim/commands/doc/shared/state_db.py"
+      ]
+    }
+  ],
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "ivan": "0.10.0",
+    "pi": "1.7.0",
+    "subagent-dispatch": "0.10.0"
+  }
+}

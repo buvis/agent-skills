@@ -1,0 +1,54 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.8228525002487004
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "........................................................................ [ 92%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.6776933330111206
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "81ef6fb4656d579398a54ea33bdf53636584e192b3d6ee3e8dcb6d11fb191c94",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "280239426c1730070b799ef39d7682c3809d227d36e882511b0513481aab78da",
+    "oracle": "86344a1e575db5170ff6995090683c39c1a989b7ed35ccdbaf001afbcda7de79",
+    "pretask": "4b61ef25ae3867b20b04ffa598bf5add0ceb5848731b023966cf74d6ac34105b",
+    "prompt:tdd": "c9fa426af96fa975569b9402d8cb27f3589fc3646e7af35a4e186f5995bfb728",
+    "spec": "f79e11da36083543d0f75e27da2e91927c7b4d6b731a3ca0d25a878a554f5932"
+  },
+  "necessity": {
+    "src/tools/bim/commands/doc/shared/settings_models.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.6901361672207713
+      }
+    },
+    "src/tools/bim/commands/doc/shared/state_db.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.6569907502271235
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "template_sha": "fc8cf5a1b184a2d6b364bd17c79c48a3989edf60",
+  "warmup": []
+}

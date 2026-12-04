@@ -1,0 +1,16 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL'
+All 92 tests pass (was 3 failed, 89 passed).
+
+Change: in `veto_reason`, extracted the three per-path protected checks (prefix, doc suffix, name glob) into `_protected_reason`, and when the candidate is a directory, applied it to every file under it (joined to the candidate's slash-form rel). A directory containing a protected file is now refused as a whole in both preview and apply; a junk-only directory still moves whole since no content hits a protected check.
+
+Invariants held:
+- Protected file passed directly still refused with 'protected name' (its own-path check unchanged, checked before the dir walk)
+- Junk-only directory moves whole (`test_main_moves_a_directory_containing_only_old_junk` passes)
+- Missing/tracked/too-fresh reasons unchanged (checked in the same order)
+- Preview == apply (`test_preview_json_matches_the_apply_run` passes)
+- Manifest rows unchanged (`test_apply_moves_the_file_and_writes_a_manifest_row` etc. pass)
+
+ASSUMPTIONS: the refusal reason string for a directory containing protected content is not asserted by the tests; I reused the offending file's own reason (e.g. 'protected name') via `_protected_reason`.
+
+FILES_TOUCHED:
+- skills/brush/scripts/trash_untracked.py

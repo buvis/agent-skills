@@ -1,0 +1,50 @@
+diff --git a/src/tools/sysup/capabilities/sudo.py b/src/tools/sysup/capabilities/sudo.py
+index 159ea3b3..f3276f54 100644
+--- a/src/tools/sysup/capabilities/sudo.py
++++ b/src/tools/sysup/capabilities/sudo.py
+@@ -5,6 +5,8 @@ import subprocess
+ import threading
+ from typing import TYPE_CHECKING
+ 
++from buvis.pybase.adapters import console
++
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator, Mapping
+ 
+@@ -40,7 +42,11 @@ class SudoPrime:
+         sudo_path = shutil.which("sudo")
+         if sudo_path is None:
+             return lambda: None
+-        prime = subprocess.run([sudo_path, "-v"], check=False)
++        console.info(
++            "sysup needs your password to cache sudo for this run's updates; "
++            "press Ctrl-D to skip (later steps will prompt themselves)"
++        )
++        prime = subprocess.run([sudo_path, "-p", "sysup needs your password: ", "-v"], check=False)
+         if prime.returncode != 0:
+             return lambda: None
+ 
+diff --git a/src/tools/sysup/config.py b/src/tools/sysup/config.py
+index 20c4f1f2..7c2acb8d 100644
+--- a/src/tools/sysup/config.py
++++ b/src/tools/sysup/config.py
+@@ -63,6 +63,7 @@ class SysupCommand(BaseModel):
+     interactive: bool = False
+     timeout: int | None = None
+     continue_on_error: bool = False
++    sudo: bool = False
+     tags: tuple[str, ...] = ()
+     steps: tuple[tuple[str, ...], ...] | None = None
+     use: str | None = None
+diff --git a/src/tools/sysup/default.yaml b/src/tools/sysup/default.yaml
+index f6c2bb31..ebfe38f8 100644
+--- a/src/tools/sysup/default.yaml
++++ b/src/tools/sysup/default.yaml
+@@ -11,6 +11,7 @@ commands:
+   brew:
+     order: 10
+     when: { os: darwin, check: brew }
++    sudo: true
+     steps:
+       - [brew, update]
+       - [brew, upgrade]

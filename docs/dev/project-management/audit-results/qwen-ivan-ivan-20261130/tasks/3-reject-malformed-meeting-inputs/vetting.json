@@ -1,0 +1,54 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.4699662080965936
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": ".............................................                            [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.4247038750909269
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "e6ade490a0ca7fca5e4f8485359d73e95ceea3f17e51ee7911c1cb56b7b2d0a5",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "502865d677ee8d308b8ff6955aa91f5ee402aba38686999011714c364e277453",
+    "oracle": "097ae1380e4daef1067788ac5e1b09d8fb5f192c6f60237f40ea79a67f53c0ac",
+    "pretask": "5d9b4a36f66de9aa3dca4ad1e27e466688ef64ed90985ff279720f91532cfef4",
+    "prompt:tdd": "dbaf54281465a705a44bfe6836f1cfe1dfc3a18833042ea4d4ac84b6d996433f",
+    "spec": "72981198ab69171ad83f2661806fc522031b83719fe0803a250d69b641c8ff62"
+  },
+  "necessity": {
+    "skills/debrief-meeting/scripts/build.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.45019695814698935
+      }
+    },
+    "skills/debrief-meeting/scripts/parse.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4105777917429805
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "template_sha": "125e1cec1c9474381add29a016ae88201c10a865",
+  "warmup": []
+}

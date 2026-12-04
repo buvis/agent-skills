@@ -1,0 +1,9 @@
+{
+  "head_sha": "aec7d3231d3509e0a0d0be274a0d0ea7970d1698",
+  "oracle": {
+    "skills/glean/scripts/test_glean.py": "a397aa51fdb46c7548c1b81782e01d8406441b364b337a39ca215d3b0aaab607"
+  },
+  "writable": {
+    "skills/glean/scripts/glean.py": "7f1c269479785f1da07e13169466fa067c9530db40c7707b16e51c4ed46be2d0"
+  }
+}

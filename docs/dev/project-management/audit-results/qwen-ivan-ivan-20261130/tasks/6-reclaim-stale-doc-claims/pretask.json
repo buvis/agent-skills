@@ -1,0 +1,11 @@
+{
+  "head_sha": "fc8cf5a1b184a2d6b364bd17c79c48a3989edf60",
+  "oracle": {
+    "tests/tools/bim/doc/test_settings_models.py": "1df86e5832f480710b664d843e4efa5c9a6d5a366cf2fe4460036d8d372362b1",
+    "tests/tools/bim/doc/test_state_db.py": "77deb1bcbe974b405cef79b1d696d2c747b711ca5cb6ffd2172591327924588b"
+  },
+  "writable": {
+    "src/tools/bim/commands/doc/shared/settings_models.py": "000a845827c6645c0b7cc63f8a13b51d852320d0b18fcf744aa2702e3e1d41d5",
+    "src/tools/bim/commands/doc/shared/state_db.py": "03bc789d614dbdfeb2140aca730388768929d2302bd77b9c02d55399d5cc6ea5"
+  }
+}

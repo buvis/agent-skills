@@ -1,0 +1,22 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "900049b",
+  "last": "1fd407b",
+  "kind": "single-file",
+  "writable": [
+    "skills/glean/scripts/glean.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q -p no:cacheprovider skills/glean/scripts/test_glean.py"
+  ],
+  "task_text": "In skills/glean/scripts/glean.py, a local ledger whose config names a public_ledger path that does not exist must stop the run instead of being read as an empty ledger. Both the check-staged and the scan commands must exit non-zero with a one-line message on stderr that names the configured public ledger path, and must print no traceback. A public ledger that exists is still read, and a config with no public_ledger key still runs without one.",
+  "architecture": "glean.py is the deterministic half of the glean skill: `main` parses the command, `load_ledgers` reads the local ledger and the optional public ledger named in its config block, and `cmd_scan` / `cmd_check_staged` use the merged entries. Errors are reported with `sys.exit(<message>)`, which prints the message on stderr and exits 1. The implementation edits only glean.py.",
+  "invariants": [
+    "A missing local ledger still exits non-zero with the existing 'no config' message naming its path.",
+    "A public ledger that exists still contributes its entries, so a 'never' verdict there still blocks a staged file.",
+    "A config without a public_ledger key still runs check-staged and scan normally.",
+    "check-staged still exits 1 when a hard finding exists and 0 otherwise."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000
+}

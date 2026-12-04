@@ -1,0 +1,86 @@
+diff --git a/src/tools/bim/commands/doc/shared/settings_models.py b/src/tools/bim/commands/doc/shared/settings_models.py
+index 3986cfe..fe4375b 100644
+--- a/src/tools/bim/commands/doc/shared/settings_models.py
++++ b/src/tools/bim/commands/doc/shared/settings_models.py
+@@ -159,3 +159,4 @@ class DocSettings(BaseModel):
+     ocr: OCRSettings = OCRSettings()
+     classifier: ClassifierSettings = ClassifierSettings()
+     zettel: ZettelSettings = ZettelSettings()
++    claim_max_age_minutes: int = 60
+diff --git a/src/tools/bim/commands/doc/shared/state_db.py b/src/tools/bim/commands/doc/shared/state_db.py
+index eeea7f6..609f151 100644
+--- a/src/tools/bim/commands/doc/shared/state_db.py
++++ b/src/tools/bim/commands/doc/shared/state_db.py
+@@ -1,7 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
+-from datetime import datetime, timezone
++from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ from types import TracebackType
+ 
+@@ -141,7 +141,7 @@ class StateDB:
+             conn.execute("ROLLBACK")
+             raise
+ 
+-    def claim(self, sha256: str) -> bool:
++    def claim(self, sha256: str, max_age: timedelta | None = None) -> bool:
+         """Atomically claim ownership of processing this sha256.
+ 
+         Returns True if this caller successfully claimed (no prior claim or
+@@ -157,18 +157,51 @@ class StateDB:
+         Spec section 6 step 1: "Record the hash now to prevent concurrent
+         re-processing." Single-statement INSERT with WHERE NOT EXISTS keeps
+         the check-and-claim atomic under SQLite WAL+autocommit.
++
++        With ``max_age``, a claim older than the cutoff is stale and gets
++        reclaimed: the upsert conflict branch refreshes its ``claimed_at``
++        (only if it is still stale at write time, so racing reclaimers do
++        not both win). Without ``max_age`` any existing claim blocks.
+         """
+-        now_iso = datetime.now(timezone.utc).isoformat()
++        now = datetime.now(timezone.utc)
++        now_iso = now.isoformat()
++        cutoff_iso = (now - max_age).isoformat() if max_age is not None else None
+         cursor = self._conn.execute(
+             """
+-            INSERT OR IGNORE INTO claims (sha256, claimed_at)
++            INSERT INTO claims (sha256, claimed_at)
+             SELECT ?, ?
+             WHERE NOT EXISTS (SELECT 1 FROM processed WHERE sha256 = ?)
++              AND NOT EXISTS (
++                  SELECT 1 FROM claims
++                  WHERE sha256 = ?
++                    AND (? IS NULL OR claimed_at > ?)
++              )
++            ON CONFLICT (sha256) DO UPDATE SET claimed_at = excluded.claimed_at
++            WHERE claimed_at <= ?
+             """,
+-            (sha256, now_iso, sha256),
++            (sha256, now_iso, sha256, sha256, cutoff_iso, cutoff_iso, cutoff_iso),
+         )
+         return cursor.rowcount == 1
+ 
++    def is_claim_stale(self, sha256: str, max_age: timedelta, now: datetime | None = None) -> bool:
++        """Return True if this sha's claim row is older than ``max_age``.
++
++        A missing claim row is not stale (nothing to reclaim). ``now`` is
++        injectable for deterministic tests; a naive ``now`` means UTC, and an
++        aware ``now`` is converted to UTC rather than reinterpreted.
++        """
++        row = self._conn.execute("SELECT claimed_at FROM claims WHERE sha256 = ?", (sha256,)).fetchone()
++        if row is None:
++            return False
++        if now is None:
++            now = datetime.now(timezone.utc)
++        if now.tzinfo is None:
++            now = now.replace(tzinfo=timezone.utc)
++        else:
++            now = now.astimezone(timezone.utc)
++        claimed_at = datetime.fromisoformat(row[0])
++        return (now - claimed_at) > max_age
++
+     def release_claim(self, sha256: str) -> bool:
+         """Release a prior claim so the sha can be re-attempted.
+ 
