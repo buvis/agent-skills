@@ -560,8 +560,9 @@ any `.git`. Transcripts carry loaded private instruction text, so they stay in t
 
 Applied to this export only, after the allowlist copy:
 
-1. Username replaced in every form: `/Users/<user>` to `/Users/you`, `-Users-<user>-` to
-   `-Users-you-`, then the bare username token to `you`. 51 files rewritten.
+1. Username replaced in every form: the home path prefix to `/Users/you`, the dash-encoded
+   home path (as in Claude project dir names) the same way, then the bare username token to
+   `you`. 51 files rewritten.
 2. Full read by the orchestrator of every `out.txt`, `wrapper.txt`, `gate.txt` and `evidence.md`:
    no private instruction text, private project names or personal data found.
 3. `rg` scan of the export for: the username, the short hostname, e-mail addresses
