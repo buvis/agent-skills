@@ -9,14 +9,23 @@ records. `render` never overwrites this file.
 **Inconclusive on replacement value. Qwen matched Sonnet on accepted work and was slower on every task.**
 
 - Accepted work (gate PASS plus a clean blind review), original: Qwen 5 of 6, Sonnet 5 of 6.
-  Adjudicated (`adjudication.md`): Qwen 4 of 5, Sonnet 4 of 5. Task 4 is disqualified for a broken
-  task environment and leaves the denominator; its raw `FAIL` records stand. Task 3 is not accepted for both engines after
-  adjudication: each patch accepts malformed `corrections` values that the spec says must exit.
+  Adjudicated headline (`adjudication.md`, "Scoring basis"): Qwen 4 of 5, Sonnet 5 of 5. Task 4 is
+  disqualified for a broken task environment and leaves the denominator; its raw `FAIL` records stand.
+  Task 6 is not accepted for Qwen: its `claim` takes over a claim at exactly `max_age`, which the oracle
+  says is still live. Sonnet's `claim` keeps it live.
+- Spec-text analysis (separate, stricter, scored against the withheld `task_text`): Qwen 3 of 5,
+  Sonnet 4 of 5. Task 3 is also not accepted for both engines there, because each patch accepts
+  malformed `corrections` values that `task_text` says must exit. The candidates could not see that
+  text, so this is not the headline.
 - Wall time: Qwen took 1926.0 s for the six attempts, Sonnet 759.5 s (2.54x). Qwen was slower on all
   six tasks, by a factor of 1.17 to 7.15.
-- Six tasks ran (five after disqualifying task 4). They give directional evidence only. After adjudication, the rescue path (Sonnet after a
-  non-accepted Qwen attempt) applies to task 3 only, where Sonnet was not accepted either. Task 4 is
-  disqualified, so it does not test the rescue path.
+- Sample limit. The success metric asked for six scored task pairs. The run scored five. Task 4 was
+  disqualified after dispatch, and `vet` had passed it, against the PRD rule to disqualify broken
+  environments before dispatch. The adjudicated comparison rests on n = 5 pairs, 2 of them multi-file,
+  so one task is 20 percentage points. The evidence is directional only.
+- Rescue path (Sonnet after a non-accepted Qwen attempt). Headline: exercised on task 6 only, where
+  Sonnet was accepted. Spec-text analysis: exercised on tasks 3 and 6. Sonnet was not accepted on
+  task 3 and was accepted on task 6. Task 4 is disqualified, so it does not test the rescue path.
 
 This report recommends no promotion threshold and changes no routing (PRD scope).
 
@@ -44,8 +53,19 @@ oracle intact. No trial is missing, discarded, interrupted or retried.
 | Qwen | multi-file | 3 | 3 | 2 | 2 | 1 of 2 |
 | Qwen | total | 6 | 6 | 5 | 5 | 4 of 5 |
 | Sonnet | single-file | 3 | 3 | 3 | 3 | 3 of 3 |
-| Sonnet | multi-file | 3 | 3 | 2 | 2 | 1 of 2 |
-| Sonnet | total | 6 | 6 | 5 | 5 | 4 of 5 |
+| Sonnet | multi-file | 3 | 3 | 2 | 2 | 2 of 2 |
+| Sonnet | total | 6 | 6 | 5 | 5 | 5 of 5 |
+
+Spec-text analysis (separate, not the headline; scored against `task_text`):
+
+| Engine | Stratum | n | Accepted (spec-text) |
+|---|---|---|---|
+| Qwen | single-file | 3 | 3 of 3 |
+| Qwen | multi-file | 2 | 0 of 2 |
+| Qwen | total | 5 | 3 of 5 |
+| Sonnet | single-file | 3 | 3 of 3 |
+| Sonnet | multi-file | 2 | 1 of 2 |
+| Sonnet | total | 5 | 4 of 5 |
 
 "Raw gate PASS" counts attempts whose gate exited 0 (`<n>-<engine>-a1/attempt.json`
 `gates.gate.rc`). All 12 gates exited 0, task 4 included (`4-qwen-a1/attempt.json:153`,
@@ -55,13 +75,19 @@ earlier version of this table showed the Outcome PASS counts (5, 2, 5) under the
 heading. The values did not change; the label did, and the true raw gate counts (6, 3, 6) were
 added.
 
-"Accepted" keeps the original values (`audit.jsonl`). "Adjudicated" applies `adjudication.md`: task 3
-is not accepted for either engine (substantive spec miss on malformed `corrections`), and task 4 is
-disqualified for a broken environment, so it leaves the denominator. Tasks 1, 2, 5 and 6 keep their
-original result.
+"Accepted" keeps the original values (`audit.jsonl`). "Adjudicated" applies `adjudication.md`, scoring
+basis: a finding counts only when a candidate-visible requirement (TDD prompt plus sealed oracle)
+establishes it. Task 3 keeps its original result: the malformed `corrections` cases are an oracle gap,
+not a candidate-visible requirement. Task 6 is not accepted for Qwen (takeover at exactly `max_age`),
+and stays accepted for Sonnet. Task 4 is disqualified for a broken environment, so it leaves the
+denominator. Tasks 1, 2 and 5 keep their original result.
+
+The spec-text analysis also fails task 3 for both engines, because `task_text` (withheld from
+candidates) requires a non-zero exit for any non-list `corrections`. Task 6 is the same as in the
+headline.
 
 Without task 4: raw gate PASS and Outcome PASS are both Qwen 5 of 5 and Sonnet 5 of 5. Accepted, original: Qwen 5 of 5, Sonnet 5 of 5.
-Accepted, adjudicated: Qwen 4 of 5, Sonnet 4 of 5.
+Accepted, adjudicated headline: Qwen 4 of 5, Sonnet 5 of 5. Spec-text analysis: Qwen 3 of 5, Sonnet 4 of 5.
 
 **Task 4 (`opt-in-sudo-prime-banner`, gems).** Both attempts are `FAIL:stray-edit`. Both changed the
 three intended files and passed the gate (rc 0, 54 passed). The stray files are tracked frontend
@@ -118,22 +144,28 @@ work. No extra dispatch was made. The rescue is the direct Sonnet attempt alread
 Ratio 2.63. Without task 4: 1568.0 s against 689.2 s (2.28). On task 4 the rescue also failed, so
 the Qwen-then-Sonnet route reached no accepted work there, the same as direct Sonnet.
 
-**Adjudicated view** (`adjudication.md`). Task 3 is not accepted for Qwen, so the rescue rule adds the
-Sonnet attempt: 354.9 + 259.7 = 614.6 s. Sonnet is not accepted on task 3 either, so the rescue also
-reached no accepted work there. Sonnet direct stays 259.7 s.
+**Adjudicated view, headline** (`adjudication.md`). Task 4 is disqualified. Qwen is not accepted only
+on task 6, so the rescue rule adds the Sonnet attempt there: 530.4 + 74.2 = 604.6 s. Sonnet is
+accepted on task 6, so the rescue reached accepted work. Task 3 is accepted for Qwen, so it adds no
+rescue time.
 
-| Total | Original | Adjudicated | Arithmetic |
-|---|---|---|---|
-| Qwen accepted | 5 of 6 | 4 of 5 | task 3 moves to no; task 4 disqualified |
-| Qwen + rescue | 1996.2 s | 2255.9 s | 1996.2 + 259.7 |
-| Sonnet direct | 759.5 s | 759.5 s | unchanged |
-| Ratio | 2.63 | 2.97 | 2255.9 / 759.5 |
-| Without task 4: Qwen + rescue | 1568.0 s | 1827.7 s | 1568.0 + 259.7 |
-| Without task 4: Sonnet direct | 689.2 s | 689.2 s | 759.5 - 70.2 |
-| Without task 4: ratio | 2.28 | 2.65 | 1827.7 / 689.2 |
+**Spec-text analysis** (separate). Qwen is not accepted on tasks 3 and 6. The rescue rule adds Sonnet's
+259.7 s on task 3 (not accepted there, so the rescue reached no accepted work) and 74.2 s on task 6
+(accepted).
 
-Task 4 is disqualified, so the "Without task 4" rows are the adjudicated comparison: 1827.7 s
-against 689.2 s (2.65). The all-task rows stay for reference.
+Sums use the unrounded `engine_run.wall_s` of each `<n>-<engine>-a1/attempt.json` and are rounded once.
+Tasks 1, 2, 3, 5, 6 only.
+
+| Total (tasks 1, 2, 3, 5, 6) | Original (6 tasks) | Headline | Spec-text | Arithmetic |
+|---|---|---|---|---|
+| Qwen accepted | 5 of 6 | 4 of 5 | 3 of 5 | task 6 moves to no; spec-text also moves task 3 |
+| Qwen alone | 1926.0 s | 1568.0 s | 1568.0 s | task 4 (358.0 s) removed |
+| Qwen + rescue | 1996.2 s | 1642.2 s | 1901.9 s | 1568.0 + 74.2; 1568.0 + 259.7 + 74.2 |
+| Sonnet direct | 759.5 s | 689.2 s | 689.2 s | 759.5 - 70.2 |
+| Ratio, Qwen alone | 2.54 | 2.28 | 2.28 | 1568.0 / 689.2 |
+| Ratio, Qwen + rescue | 2.63 | 2.38 | 2.76 | 1642.2 / 689.2; 1901.9 / 689.2 |
+
+The headline rows are the adjudicated comparison: 1642.2 s against 689.2 s (2.38) with rescue.
 
 The per-task rows above sum to 1996.3 s because each wall is rounded to 0.1 s. The original total of
 1996.2 s is the orchestrator's figure from the unrounded records.
@@ -166,7 +198,16 @@ baselines, gates and setup. Reviews ran afterwards.
 
 ## Limits of this sample
 
-- n = 6 tasks, one attempt each. A difference of one task is 17 percentage points.
+- The success metric asked for six scored task pairs. The run scored five. Task 4 was disqualified
+  after dispatch, and `vet` passed it, against the PRD rule to disqualify broken environments before
+  dispatch. The adjudicated comparison rests on n = 5 pairs (2 multi-file), one attempt each. One task
+  is 20 percentage points.
+- Rescue path. Under the headline it is exercised on task 6 only (Sonnet accepted). Under the
+  spec-text analysis it is exercised on tasks 3 (Sonnet not accepted) and 6 (Sonnet accepted). It is
+  exercised on no other task, and task 4 is disqualified.
+- Scoring basis. The headline counts a review finding only when a candidate-visible requirement
+  establishes it (TDD prompt plus sealed oracle). The spec-text analysis scores against the withheld
+  `task_text` and is reported separately (`adjudication.md`, "Scoring basis").
 - Order imbalance: `--alternate` put Qwen first on tasks 1, 3, 5 (2 single, 1 multi) and Sonnet
   first on 2, 4, 6 (1 single, 2 multi). Each attempt runs in a fresh clone, so order changes only
   machine and server cache state.
@@ -174,12 +215,15 @@ baselines, gates and setup. Reviews ran afterwards.
   all 12 clean in 4.6 to 20.0 s each, so it did not separate the engines here. A stricter or
   cross-family reviewer could change the accepted counts.
 - The sealed task-3 oracle does not test non-list falsy or null `corrections` values (`false`, `0`,
-  `""`, `{}`, `null`). The gate could not catch the spec miss in either engine. Only the review
-  adjudication found it (`adjudication.md`). Raw gate PASS stays as recorded.
+  `""`, `{}`, `null`), and the TDD prompt states no rule for them. The gate could not catch the miss
+  in either engine. The headline treats it as an oracle gap and keeps task 3 accepted for both. Only
+  the spec-text analysis counts it (`adjudication.md`). Raw gate PASS stays as recorded.
+- The task-6 oracle tests the exact-`max_age` boundary only through `is_claim_stale`, not through
+  `claim(max_age=...)`. The gate could not catch Qwen's takeover at exact equality. Review found it.
 - The task-6 qualification is inconclusive on atomicity. The sealed canonical patch breaks the
   spec's atomic-claim invariant on the stale-reclaim path, and the oracle races workers only on the
   fresh-claim path, so `vet` passed it (`adjudication.md`, "Task 6 qualification"). Both candidates
-  keep one guarded statement there and stay accepted, but no test proves their atomicity.
+  keep one guarded statement there, but no test proves their atomicity.
 - Task 4 measured a task-environment effect, not the engines. `vet` does not check the tree after a
   candidate-style test run.
 - Tasks were small. The calibration task alone needed 1117 s of Qwen time. Larger multi-file tasks
