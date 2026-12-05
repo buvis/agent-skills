@@ -37,20 +37,28 @@ This report recommends no promotion threshold and changes no routing (PRD scope)
 Twelve of twelve task-engine pairs ran. All 12 attempts are VALID, attempt 1, not timed out, with the
 oracle intact. No trial is missing, discarded, interrupted or retried.
 
-| Engine | Stratum | n | Raw gate PASS | Accepted | Adjudicated |
-|---|---|---|---|---|---|
-| Qwen | single-file | 3 | 3 | 3 | 3 |
-| Qwen | multi-file | 3 | 2 | 2 | 1 |
-| Qwen | total | 6 | 5 | 5 | 4 |
-| Sonnet | single-file | 3 | 3 | 3 | 3 |
-| Sonnet | multi-file | 3 | 2 | 2 | 1 |
-| Sonnet | total | 6 | 5 | 5 | 4 |
+| Engine | Stratum | n | Raw gate PASS | Outcome PASS | Accepted | Adjudicated |
+|---|---|---|---|---|---|---|
+| Qwen | single-file | 3 | 3 | 3 | 3 | 3 |
+| Qwen | multi-file | 3 | 3 | 2 | 2 | 1 |
+| Qwen | total | 6 | 6 | 5 | 5 | 4 |
+| Sonnet | single-file | 3 | 3 | 3 | 3 | 3 |
+| Sonnet | multi-file | 3 | 3 | 2 | 2 | 1 |
+| Sonnet | total | 6 | 6 | 5 | 5 | 4 |
+
+"Raw gate PASS" counts attempts whose gate exited 0 (`<n>-<engine>-a1/attempt.json`
+`gates.gate.rc`). All 12 gates exited 0, task 4 included (`4-qwen-a1/attempt.json:153`,
+`4-sonnet-a1/attempt.json:155`). "Outcome PASS" counts the harness `outcome` field, which also fails
+an attempt for a stray edit, so task 4 is `FAIL:stray-edit` there. Correction (review cycle 1): an
+earlier version of this table showed the Outcome PASS counts (5, 2, 5) under the "Raw gate PASS"
+heading. The values did not change; the label did, and the true raw gate counts (6, 3, 6) were
+added.
 
 "Accepted" keeps the original values (`audit.jsonl`). "Adjudicated" applies `adjudication.md`: task 3
 is not accepted for either engine (substantive spec miss on malformed `corrections`), so each multi-file
 stratum drops by one. Tasks 1, 2, 5 and 6 keep their original result.
 
-Without task 4: raw Qwen 5 of 5 and Sonnet 5 of 5. Accepted, original: Qwen 5 of 5, Sonnet 5 of 5.
+Without task 4: raw gate PASS and Outcome PASS are both Qwen 5 of 5 and Sonnet 5 of 5. Accepted, original: Qwen 5 of 5, Sonnet 5 of 5.
 Accepted, adjudicated: Qwen 4 of 5, Sonnet 4 of 5.
 
 **Task 4 (`opt-in-sudo-prime-banner`, gems).** Both attempts are `FAIL:stray-edit`. Both changed the

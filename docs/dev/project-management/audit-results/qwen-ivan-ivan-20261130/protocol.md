@@ -62,8 +62,10 @@ same check repeats after `run` exits; both samples are in
   from that directory.
 - harness: agent-skills `633a9f7dcdb2d27d11be9b37aa692cd7c5a31049`
   (`skills/use-qwen/scripts/run_eval_harness.py`).
-- pi 1.7.0, Claude CLI 2.1.332 (orchestrator-measured). llama.cpp build:
-  not measured in Phase 0; `run.json` records the versions the run sees.
+- pi 1.7.0, Claude CLI 2.1.332 (orchestrator-measured in Phase 0, and
+  recorded by the run in `runs/ivan-20261130/run.json` `versions`).
+  llama.cpp build: `b1-62acc89` (`run.json` `server.build_info`). Phase 0
+  did not measure it; the run did.
 
 ## Prerequisites
 
