@@ -176,6 +176,10 @@ baselines, gates and setup. Reviews ran afterwards.
 - The sealed task-3 oracle does not test non-list falsy or null `corrections` values (`false`, `0`,
   `""`, `{}`, `null`). The gate could not catch the spec miss in either engine. Only the review
   adjudication found it (`adjudication.md`). Raw gate PASS stays as recorded.
+- The task-6 qualification is inconclusive on atomicity. The sealed canonical patch breaks the
+  spec's atomic-claim invariant on the stale-reclaim path, and the oracle races workers only on the
+  fresh-claim path, so `vet` passed it (`adjudication.md`, "Task 6 qualification"). Both candidates
+  keep one guarded statement there and stay accepted, but no test proves their atomicity.
 - Task 4 measured a task-environment effect, not the engines. `vet` does not check the tree after a
   candidate-style test run.
 - Tasks were small. The calibration task alone needed 1117 s of Qwen time. Larger multi-file tasks
@@ -197,3 +201,5 @@ baselines, gates and setup. Reviews ran afterwards.
 2. A larger sample with bigger multi-file tasks, under a new run id, would test the rescue path,
    which this run barely exercised.
 3. A cross-family blind reviewer would test whether "accepted" adds anything over raw gate PASS.
+4. Before any run reuses task 6, add a concurrent stale-reclaim test to its oracle. The upstream
+   canonical `claim()` race is evidence for the source repo, not a fix this PRD makes.

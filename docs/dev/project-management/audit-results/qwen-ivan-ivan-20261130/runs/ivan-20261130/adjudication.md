@@ -107,3 +107,21 @@ Entries follow task order. Later tasks may add entries below.
      reviewer calls it minor, and the spec states no docstring requirement.
 - Adjudicated review verdict: clean (unchanged).
 - Adjudicated accepted: yes.
+
+## Task 6 qualification (`tasks/6-reclaim-stale-doc-claims/`)
+
+- Finding: the sealed canonical patch breaks the spec invariant "The claim check-and-insert stays
+  atomic (one statement guarded by NOT EXISTS)" (`tasks/6-reclaim-stale-doc-claims/spec.json:17`).
+  With a `max_age`, it runs `is_claim_stale` as a separate SELECT, then a separate `DELETE`, then
+  the guarded INSERT (`canonical.patch:78-86`). Two workers can both see a stale claim. The second
+  `DELETE` can then remove the first worker's refreshed claim, and both return True.
+- Oracle gap: `TestClaimConcurrency` (`oracle/tests/tools/bim/doc/test_state_db.py:621-680`) races
+  workers on the fresh-claim path only. It never passes `max_age`, so no test covers a concurrent
+  stale reclaim. That is why the canonical patch passed `vet`.
+- Candidates: both keep one guarded statement on the reclaim path (`6-qwen-a1/diff.patch:48-52`,
+  `6-sonnet-a1/diff.patch:54-69`). Neither has the canonical's race.
+- Disposition: the task 6 qualification is inconclusive on atomicity. "Canonical passes" proved the
+  oracle, not the invariant. The sealed patch and the raw outcomes are unchanged. Both candidate
+  attempts stay accepted, because they meet the invariant by reading. No test proves it.
+- The defect is in the upstream canonical code, not in this run. It is recorded here and not fixed.
+- A future run needs a concurrent stale-reclaim check in the oracle before it reuses this task.
