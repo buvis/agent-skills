@@ -102,5 +102,29 @@
   "issue": "report.md prints `metadata_error: unavailable` for the server, while run.json records `\"metadata_error\": null`. This is a render quirk, and the two records disagree about whether server metadata was fetched.",
   "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/report.md:35",
   "reason": "single-voice"
+ },
+ {
+  "cycle": 2,
+  "disposition": "discarded",
+  "severity": "high",
+  "issue": "The committed bundle is not the whole harness evidence dir the PRD requires (\"copied here whole\"). It is a privacy-filtered subset, and `verify` on it exits 1 (template missing x6, digest drift x12). The PRD's \"retain full events as evidence\" and \"full traces\" are not met in the repo. session.jsonl, pi-sessions, templates and clones sit only in a private tarball at ~/.local/state/agent-evidence/00050/ivan-20261130.tar.gz. The sha256 is recorded but nothing in the repo can be re-verified from the repo alone.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/verify-copy.txt:1",
+  "reason": "design decision: design doc 'Module placement' (allowlist export + private archive carries the whole bundle; verify exit 1 on the export is expected) and cycle-1 settled deferral of the same evidence-export point"
+ },
+ {
+  "cycle": 2,
+  "disposition": "settled-deferral",
+  "severity": "medium",
+  "issue": "protocol.md and comparison.md cite files that are not in the committed bundle: orchestrator-notes.md, models-before.json and models-after.json. Parts of the Task 4 stray-edit explanation and the server-continuity evidence cannot be checked from the repo.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/protocol.md:47",
+  "reason": "dangling evidence references (orchestrator-notes.md, models-before/after.json) already deferred to batch end in cycle 1"
+ },
+ {
+  "cycle": 2,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The blind reviewer is Opus (same model family as Sonnet) with no tools, and judged all 12 attempts \"clean\" in 4.6 to 20 s each. It passed the task 3 patches that adjudication later rejected. comparison.md discloses this, but \"accepted work\" is nearly the same as raw gate PASS here. The review-effort figures add little.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:173",
+  "reason": "single-voice; already disclosed in comparison.md Limits of this sample; same call as cycle-1 R11"
  }
 ]
