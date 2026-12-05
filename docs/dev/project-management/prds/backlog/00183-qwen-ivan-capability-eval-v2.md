@@ -24,6 +24,9 @@ inconclusive. Its `comparison.md` names three limits this PRD removes:
 This PRD reruns the 00050 procedure with twelve new tasks, a reviewer from a third model family,
 and an engine order balanced by task kind. It produces evidence only and widens no trust.
 
+The standalone 4-bit runtime benchmark provides backend context. The evaluation still requires the
+qualified Q6 model on port 8002. [Benchmark evidence](../../audit-results/qwen38-4bit-mlx-vs-llama-cpp-2026-12-05.md).
+
 ### Target Users
 
 The maintainer deciding whether guarded local implementation saves cloud work.
