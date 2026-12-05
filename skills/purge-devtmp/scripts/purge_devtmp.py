@@ -13,7 +13,7 @@ from pathlib import Path
 from stat import S_ISREG
 
 DAY = 86400
-PRD_NUM = re.compile(r"(?<!\d)(\d{5})(?!\d)")
+PRD_NUM = re.compile(r"(?<![0-9A-Za-z])(\d{5})(?!\d)")
 TRASH_DIR = ".trash"
 
 

@@ -77,6 +77,25 @@ def test_live_prd_link_is_kept_even_when_old(tmp_path):
     assert gc.classify(target.relative_to(store), target.stat().st_mtime, live, time.time(), args()) == "live-linked"
 
 
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("00123-review-prompt.md", "live-linked"),
+        ("alice-output-00123c1.txt", "live-linked"),
+        ("prd/00123/notes.md", "live-linked"),
+        ("perf/file00123.conf", "stale-temp"),
+        ("objects/a0/de7df00123f628e9c450080c37d8ca667dfbb7", "stale-temp"),
+    ],
+)
+def test_prd_number_counts_only_after_a_non_alphanumeric_boundary(tmp_path, name, expected):
+    _repo, store = repo_store(tmp_path)
+    target = store / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("x")
+    age(target, 60)
+    assert gc.classify(target.relative_to(store), target.stat().st_mtime, {"00123"}, time.time(), args()) == expected
+
+
 def test_apply_moves_to_trash_and_records_manifest(tmp_path):
     _repo, store = repo_store(tmp_path)
     target = store / "nested" / "old.txt"
