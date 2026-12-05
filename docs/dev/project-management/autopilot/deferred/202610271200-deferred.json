@@ -478,6 +478,20 @@
       "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
       "reason": "each consolidated row is single-voice, so review-close refuses it as a task; fix by exporting the notes after a privacy pass or inlining the evidence",
       "prd": "00050-qwen-ivan-capability-eval-v1.md"
+    },
+    {
+      "type": "plugin-defect",
+      "severity": "medium",
+      "issue": "Installed autopilot 0.10.0 (frozen claude-autopilot): consolidate_findings.py merges distinct findings that cite the same file at different lines (digit-token and overlap rules, transitive per file group). PRD 00050 cycles 2 and 3 each needed rows split by hand. Not present in the agent-plugins port (scripts/findings.py has no fuzzy merge).",
+      "reason": "frozen repo; user lifts the freeze or the port replaces it",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md"
+    },
+    {
+      "type": "plugin-defect",
+      "severity": "medium",
+      "issue": "Installed autopilot 0.10.0 (frozen claude-autopilot): CLI reviewer dispatch rows get two end rows. review-work-completion step 6 ends them, then review_close.py _end_dispatch_rows ends the same ids again from the review file dispatch_rows; record_dispatch.py end does not refuse an already-ended id (ledger rows 3339-3342, PRD 00050 cycle 2). Not present in the agent-plugins port (its review_close.py has no dispatch logic).",
+      "reason": "frozen repo; user lifts the freeze or the port replaces it",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md"
     }
   ]
 }
