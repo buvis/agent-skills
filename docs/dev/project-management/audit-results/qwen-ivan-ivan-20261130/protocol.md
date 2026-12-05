@@ -40,7 +40,7 @@ operator ran it through warrant request `ffc91b066c117aaeda598496b648a5e9`
 
 PID, start time and `--reasoning-effort medium` match the calibration
 attestation. `/v1/models` at 12:07 returned
-`unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL` (saved as `models-before.json`). The
+`unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL` (saved as `models-before.json`, private archive only). The
 same check repeats after `run` exits; both samples are in
 `server-continuity.txt`.
 
@@ -526,7 +526,7 @@ widening").
   built from `attempt.json` (gate rc, timed out, `oracle_intact`) and pass/fail counts parsed from
   `gate.txt` by code, then the attempt's `diff.patch`. Label `attempt-<6 hex>` from `secrets.token_hex`.
 - Task 4 only: the hunks under `src/tools/postup/adapters/web/frontend/build/` (build-hook output,
-  see `orchestrator-notes.md`) are left out of both engines' packets, with a one-line note that names
+  see `runs/ivan-20261130/comparison.md`) are left out of both engines' packets, with a one-line note that names
   the count. The stray-edit FAIL stays in the scores.
 - Packet screen (`rg -i` for engine names, `\bpi\b`, `-a[0-9]`, `runs/`, the run id, the evidence
   dir name): no hit in any of the 12 packets. A control search on the same files did match.
@@ -561,6 +561,12 @@ This directory is the public export, a subset. The authoritative bundle is the c
 
 Not exported: `tasks/*/template/`, every `clone/` and `*-clone/`, `pi-sessions/`, `session.jsonl`,
 any `.git`. Transcripts carry loaded private instruction text, so they stay in the archive.
+
+Also in the archive only: `orchestrator-notes.md`, `models-before.json` and `models-after.json`. The
+model id the two JSON files hold is quoted in `server-continuity.txt`. The task 4 facts from the
+notes are stated in `runs/ivan-20261130/comparison.md`. The `docs/dev/tmp/ivan_*.py` scripts cited
+above were uncommitted scratch outside the bundle. They hardcode machine paths and personal
+identifiers, so they are not exported. The text states each check they ran.
 
 ## Privacy
 

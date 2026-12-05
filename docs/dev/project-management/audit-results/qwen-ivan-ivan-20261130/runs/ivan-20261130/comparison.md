@@ -95,7 +95,7 @@ three intended files and passed the gate (rc 0, 54 passed). The stray files are 
 build output under `src/tools/postup/adapters/web/frontend/build/`. Both engines ran the tests with
 `uv run`, which installs the project. The repo's `hatch_build.py` hook then runs `npm ci` and
 `npm run build` and rewrites that output. The FAIL stays in the original counts. The blind review judged the
-intended-file diff (both clean), but a FAIL is never accepted work. See `orchestrator-notes.md`.
+intended-file diff (both clean), but a FAIL is never accepted work.
 After review, task 4 is disqualified: the PRD disqualifies broken environments, and this one changes
 tracked files whatever the engine writes (`adjudication.md`). The adjudicated column excludes it.
 

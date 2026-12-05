@@ -170,5 +170,8 @@ Both views are in `comparison.md`. Task 4 is disqualified in both views.
   oracle, not the invariant. The sealed patch and the raw outcomes are unchanged. Both candidate
   attempts meet the atomic invariant by reading. No test proves it. Acceptance is decided by the entries
   above: 6-sonnet-a1 stays accepted, 6-qwen-a1 is not accepted because of the cutoff finding.
-- The defect is in the upstream canonical code, not in this run. It is recorded here and not fixed.
+- The defect is in the upstream canonical code, not in this run. The sealed patch stays as it ran.
+  Upstream gems has since fixed it in commit `788fb8df` (stale-claim reclaim is now a
+  compare-and-delete). `tests/tools/bim/doc/test_state_db.py:489` races workers on a stale reclaim
+  and checks that only one wins.
 - A future run needs a concurrent stale-reclaim check in the oracle before it reuses this task.
