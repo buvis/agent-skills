@@ -513,7 +513,8 @@ widening").
 - Accepted work = `outcome == PASS` and `review_verdict == "clean"`.
 - Raw gate PASS is reported separately, per engine and per stratum.
 - Missing usage is reported as "unavailable", never as zero.
-- The post-review adjudication layer (`runs/<run-id>/adjudication.md`) counts a finding as substantive
+- The post-review adjudication layer (`runs/<run-id>/adjudication.md`, machine-readable in
+  `runs/<run-id>/adjudicated.jsonl`) counts a finding as substantive
   only when a candidate-visible requirement establishes it. See its "Scoring basis". A stricter score
   against the withheld `task_text` is a separate spec-text analysis.
 

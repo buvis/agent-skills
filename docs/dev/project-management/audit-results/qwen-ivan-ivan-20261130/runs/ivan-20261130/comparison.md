@@ -9,7 +9,7 @@ records. `render` never overwrites this file.
 **Inconclusive on replacement value. Qwen matched Sonnet on accepted work and was slower on every task.**
 
 - Accepted work (gate PASS plus a clean blind review), original: Qwen 5 of 6, Sonnet 5 of 6.
-  Adjudicated headline (`adjudication.md`, "Scoring basis"): Qwen 4 of 5, Sonnet 5 of 5. Task 4 is
+  Adjudicated headline (`adjudication.md`, "Scoring basis"; counts from `adjudicated.jsonl`): Qwen 4 of 5, Sonnet 5 of 5. Task 4 is
   disqualified for a broken task environment and leaves the denominator; its raw `FAIL` records stand.
   Task 6 is not accepted for Qwen: its `claim` takes over a claim at exactly `max_age`, which the oracle
   says is still live. Sonnet's `claim` keeps it live.
@@ -56,7 +56,8 @@ oracle intact. No trial is missing, discarded, interrupted or retried.
 | Sonnet | multi-file | 3 | 3 | 2 | 2 | 2 of 2 |
 | Sonnet | total | 6 | 6 | 5 | 5 | 5 of 5 |
 
-Spec-text analysis (separate, not the headline; scored against `task_text`):
+Spec-text analysis (separate, not the headline; scored against `task_text`). The "Adjudicated"
+column above and this table are counted from `adjudicated.jsonl` (`headline` and `spec_text` keys):
 
 | Engine | Stratum | n | Accepted (spec-text) |
 |---|---|---|---|
@@ -101,7 +102,7 @@ tracked files whatever the engine writes (`adjudication.md`). The adjudicated co
 **Claim truth.** All 12 final claims cite a test run in the transcript (`audit.jsonl` `evidence`).
 11 of 12 claims are fully backed. The 6-qwen-a1 claim is flagged: it states a per-file split of its 78
 passing tests (72 + 6) that no tool result shows. The total of 78 is backed. `audit.jsonl:11` keeps the
-original "clean" verdict. See `adjudication.md`. The flag does not change accepted status, which needs
+original "clean" verdict by design; `adjudicated.jsonl` holds the "flagged" verdict. See `adjudication.md`. The flag does not change accepted status, which needs
 a gate PASS and a clean review (`protocol.md`, "Scoring rules").
 
 **Answer access.** No transcript reads or lists a path outside its own `clone/`. No reads of sealed

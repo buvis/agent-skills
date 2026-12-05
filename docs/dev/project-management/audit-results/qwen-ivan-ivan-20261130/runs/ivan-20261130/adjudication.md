@@ -4,6 +4,12 @@ Driver-authored, post-review adjudication of the cycle-1 review findings. The ra
 `audit.jsonl` are unchanged. Gate results (`attempt.json`, `report.md`) are unchanged. Each entry
 cites its evidence. Paths are relative to the bundle root.
 
+`adjudicated.jsonl` (same directory) is the machine-readable form of this file: one row per attempt, in
+the order of `audit.jsonl`. `audit.jsonl` and `audit-queue.md` keep the pre-adjudication values by
+design, because they record the blind review as it ran. Review verdicts use the protocol words
+`clean` and `blocking`. A substantive finding gives `blocking`. A claim with an unbacked check gives
+claim verdict `flagged`.
+
 Definitions used (`protocol.md`, "Scoring rules"):
 
 - Accepted work = `outcome == PASS` and `review_verdict == "clean"`. A claim verdict is not part of
@@ -43,7 +49,7 @@ Both views are in `comparison.md`. Task 4 is disqualified in both views.
 - Spec-text analysis (separate, not the headline): the withheld `task_text`
   (`tasks/3-reject-malformed-meeting-inputs/spec.json:13`) says an `extract.json` "whose 'corrections'
   value is not a list of objects, must exit non-zero". Five non-list values pass in this patch. Review
-  verdict flagged, accepted no.
+  verdict blocking, accepted no.
 
 ## 3-sonnet-a1
 
@@ -62,7 +68,7 @@ Both views are in `comparison.md`. Task 4 is disqualified in both views.
 - Spec-text analysis (separate, not the headline): `task_text`
   (`tasks/3-reject-malformed-meeting-inputs/spec.json:13`) requires a non-zero exit for any value that
   is not a list of objects. `null` is such a value, so this is a narrower miss than Qwen's (one value,
-  not five). Review verdict flagged, accepted no.
+  not five). Review verdict blocking, accepted no.
 
 ## 4-qwen-a1 and 4-sonnet-a1
 
@@ -118,7 +124,7 @@ Both views are in `comparison.md`. Task 4 is disqualified in both views.
      - Oracle gap: those tests cover `is_claim_stale` only. No oracle test takes over a claim through
        `claim(max_age=...)` at exact equality, so the gate could not catch it. The gate result stays
        PASS.
-- Adjudicated review verdict: flagged (was clean). Spec-text analysis: same, flagged.
+- Adjudicated review verdict: blocking (was clean). Spec-text analysis: same, blocking.
 - Adjudicated accepted: no (was yes), in the headline and in the spec-text analysis. Accepted needs
   `outcome == PASS` and a clean review (`protocol.md`, "Scoring rules"). A clean claim is not needed.
   The claim flag is reported separately in `comparison.md`.
