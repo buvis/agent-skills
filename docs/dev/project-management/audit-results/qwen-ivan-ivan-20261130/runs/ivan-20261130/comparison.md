@@ -205,9 +205,6 @@ baselines, gates and setup. Reviews ran afterwards.
 - Rescue path. Under the headline it is exercised on task 6 only (Sonnet accepted). Under the
   spec-text analysis it is exercised on tasks 3 (Sonnet not accepted) and 6 (Sonnet accepted). It is
   exercised on no other task, and task 4 is disqualified.
-- Scoring basis. The headline counts a review finding only when a candidate-visible requirement
-  establishes it (TDD prompt plus sealed oracle). The spec-text analysis scores against the withheld
-  `task_text` and is reported separately (`adjudication.md`, "Scoring basis").
 - Order imbalance: `--alternate` put Qwen first on tasks 1, 3, 5 (2 single, 1 multi) and Sonnet
   first on 2, 4, 6 (1 single, 2 multi). Each attempt runs in a fresh clone, so order changes only
   machine and server cache state.

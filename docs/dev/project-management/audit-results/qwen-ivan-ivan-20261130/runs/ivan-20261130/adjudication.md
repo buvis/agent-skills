@@ -118,8 +118,6 @@ Both views are in `comparison.md`. Task 4 is disqualified in both views.
      - Oracle gap: those tests cover `is_claim_stale` only. No oracle test takes over a claim through
        `claim(max_age=...)` at exact equality, so the gate could not catch it. The gate result stays
        PASS.
-- Atomic invariant check above is unchanged: the SQL is one guarded statement. The boundary defect is
-  separate from atomicity.
 - Adjudicated review verdict: flagged (was clean). Spec-text analysis: same, flagged.
 - Adjudicated accepted: no (was yes), in the headline and in the spec-text analysis. Accepted needs
   `outcome == PASS` and a clean review (`protocol.md`, "Scoring rules"). A clean claim is not needed.
