@@ -45,6 +45,20 @@ Entries follow task order. Later tasks may add entries below.
 - Adjudicated review verdict: flagged (was clean).
 - Adjudicated accepted: no (was yes).
 
+## 4-qwen-a1 and 4-sonnet-a1
+
+- Original: outcome `FAIL:stray-edit` for both (`runs/ivan-20261130/4-qwen-a1/attempt.json:160`,
+  `runs/ivan-20261130/4-sonnet-a1/attempt.json`), gate rc 0 for both (`4-qwen-a1/attempt.json:153`,
+  `4-sonnet-a1/attempt.json:155`). The stray paths are tracked frontend build output that the repo's
+  `hatch_build.py` hook rewrites when the tests run under `uv run`.
+- Finding: the task environment was broken. Running the task's own tests changes tracked files
+  outside the writable and oracle sets, whatever the engine writes. The PRD says to disqualify broken
+  environments. `vet` sealed the task `ready` because it never ran a candidate-style test command.
+- Disposition: task 4 is disqualified after the run. Both raw records keep `FAIL`. The task leaves the
+  comparison denominators: n is 5 pairs (2 multi-file), not 6.
+- Adjudicated accepted: not scored (was no). Not an engine failure for either engine.
+- The rescue path was not exercised on task 4: the Sonnet attempt hit the same environment fault.
+
 ## 6-qwen-a1
 
 - Original (`audit.jsonl:11`): claim clean, review clean with four findings and no recorded disposition.

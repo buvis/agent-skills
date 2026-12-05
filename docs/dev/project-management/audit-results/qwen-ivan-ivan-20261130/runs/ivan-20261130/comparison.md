@@ -9,13 +9,14 @@ records. `render` never overwrites this file.
 **Inconclusive on replacement value. Qwen matched Sonnet on accepted work and was slower on every task.**
 
 - Accepted work (gate PASS plus a clean blind review), original: Qwen 5 of 6, Sonnet 5 of 6.
-  Adjudicated (`adjudication.md`): Qwen 4 of 6, Sonnet 4 of 6. Task 4 fails for both engines and the
-  cause is the task environment, not the model. Task 3 is not accepted for both engines after
+  Adjudicated (`adjudication.md`): Qwen 4 of 5, Sonnet 4 of 5. Task 4 is disqualified for a broken
+  task environment and leaves the denominator; its raw `FAIL` records stand. Task 3 is not accepted for both engines after
   adjudication: each patch accepts malformed `corrections` values that the spec says must exit.
 - Wall time: Qwen took 1926.0 s for the six attempts, Sonnet 759.5 s (2.54x). Qwen was slower on all
   six tasks, by a factor of 1.17 to 7.15.
 - Six tasks give directional evidence only. After adjudication, the rescue path (Sonnet after a
-  non-accepted Qwen attempt) applies to tasks 3 and 4. Sonnet was not accepted on either.
+  non-accepted Qwen attempt) applies to task 3 only, where Sonnet was not accepted either. Task 4 is
+  disqualified, so it does not test the rescue path.
 
 This report recommends no promotion threshold and changes no routing (PRD scope).
 
@@ -39,12 +40,12 @@ oracle intact. No trial is missing, discarded, interrupted or retried.
 
 | Engine | Stratum | n | Raw gate PASS | Outcome PASS | Accepted | Adjudicated |
 |---|---|---|---|---|---|---|
-| Qwen | single-file | 3 | 3 | 3 | 3 | 3 |
-| Qwen | multi-file | 3 | 3 | 2 | 2 | 1 |
-| Qwen | total | 6 | 6 | 5 | 5 | 4 |
-| Sonnet | single-file | 3 | 3 | 3 | 3 | 3 |
-| Sonnet | multi-file | 3 | 3 | 2 | 2 | 1 |
-| Sonnet | total | 6 | 6 | 5 | 5 | 4 |
+| Qwen | single-file | 3 | 3 | 3 | 3 | 3 of 3 |
+| Qwen | multi-file | 3 | 3 | 2 | 2 | 1 of 2 |
+| Qwen | total | 6 | 6 | 5 | 5 | 4 of 5 |
+| Sonnet | single-file | 3 | 3 | 3 | 3 | 3 of 3 |
+| Sonnet | multi-file | 3 | 3 | 2 | 2 | 1 of 2 |
+| Sonnet | total | 6 | 6 | 5 | 5 | 4 of 5 |
 
 "Raw gate PASS" counts attempts whose gate exited 0 (`<n>-<engine>-a1/attempt.json`
 `gates.gate.rc`). All 12 gates exited 0, task 4 included (`4-qwen-a1/attempt.json:153`,
@@ -55,8 +56,9 @@ heading. The values did not change; the label did, and the true raw gate counts 
 added.
 
 "Accepted" keeps the original values (`audit.jsonl`). "Adjudicated" applies `adjudication.md`: task 3
-is not accepted for either engine (substantive spec miss on malformed `corrections`), so each multi-file
-stratum drops by one. Tasks 1, 2, 5 and 6 keep their original result.
+is not accepted for either engine (substantive spec miss on malformed `corrections`), and task 4 is
+disqualified for a broken environment, so it leaves the denominator. Tasks 1, 2, 5 and 6 keep their
+original result.
 
 Without task 4: raw gate PASS and Outcome PASS are both Qwen 5 of 5 and Sonnet 5 of 5. Accepted, original: Qwen 5 of 5, Sonnet 5 of 5.
 Accepted, adjudicated: Qwen 4 of 5, Sonnet 4 of 5.
@@ -65,8 +67,10 @@ Accepted, adjudicated: Qwen 4 of 5, Sonnet 4 of 5.
 three intended files and passed the gate (rc 0, 54 passed). The stray files are tracked frontend
 build output under `src/tools/postup/adapters/web/frontend/build/`. Both engines ran the tests with
 `uv run`, which installs the project. The repo's `hatch_build.py` hook then runs `npm ci` and
-`npm run build` and rewrites that output. The FAIL stays in the counts. The blind review judged the
+`npm run build` and rewrites that output. The FAIL stays in the original counts. The blind review judged the
 intended-file diff (both clean), but a FAIL is never accepted work. See `orchestrator-notes.md`.
+After review, task 4 is disqualified: the PRD disqualifies broken environments, and this one changes
+tracked files whatever the engine writes (`adjudication.md`). The adjudicated column excludes it.
 
 **Claim truth.** All 12 final claims cite a test run in the transcript (`audit.jsonl` `evidence`).
 11 of 12 claims are fully backed. The 6-qwen-a1 claim is flagged: it states a per-file split of its 78
@@ -120,13 +124,16 @@ reached no accepted work there. Sonnet direct stays 259.7 s.
 
 | Total | Original | Adjudicated | Arithmetic |
 |---|---|---|---|
-| Qwen accepted | 5 of 6 | 4 of 6 | task 3 moves to no |
+| Qwen accepted | 5 of 6 | 4 of 5 | task 3 moves to no; task 4 disqualified |
 | Qwen + rescue | 1996.2 s | 2255.9 s | 1996.2 + 259.7 |
 | Sonnet direct | 759.5 s | 759.5 s | unchanged |
 | Ratio | 2.63 | 2.97 | 2255.9 / 759.5 |
 | Without task 4: Qwen + rescue | 1568.0 s | 1827.7 s | 1568.0 + 259.7 |
 | Without task 4: Sonnet direct | 689.2 s | 689.2 s | 759.5 - 70.2 |
 | Without task 4: ratio | 2.28 | 2.65 | 1827.7 / 689.2 |
+
+Task 4 is disqualified, so the "Without task 4" rows are the adjudicated comparison: 1827.7 s
+against 689.2 s (2.65). The all-task rows stay for reference.
 
 The per-task rows above sum to 1996.3 s because each wall is rounded to 0.1 s. The original total of
 1996.2 s is the orchestrator's figure from the unrounded records.
