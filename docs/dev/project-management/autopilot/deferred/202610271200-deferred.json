@@ -470,6 +470,14 @@
       "detail": "fast-track/00134-empty-sweep-lacks-verification-marker-v1-c1: suite red: 4394 passed, 1 failed, 12 skipped; distil-memory/test_funnel_distil.py:275 expects survivors 0 but sees 2; sweep tests 55 passed; commits 3ac0274 caea851 retained; see reports/00134-empty-sweep-lacks-verification-marker-v1-build.md",
       "op_id": "a36e48a288fd",
       "prd": "00134-empty-sweep-lacks-verification-marker-v1.md"
+    },
+    {
+      "type": "review-deferral",
+      "issue": "Public 00050 bundle cites evidence it does not export: orchestrator-notes.md (comparison.md:54, protocol.md:522), models-before.json and models-after.json (protocol.md:43, server-continuity.txt), and purged docs/dev/tmp/ivan_*.py scripts. Raised by Alice (R8, R9, R18), Bob (R13) and Blake (R19).",
+      "severity": "medium",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
+      "reason": "each consolidated row is single-voice, so review-close refuses it as a task; fix by exporting the notes after a privacy pass or inlining the evidence",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md"
     }
   ]
 }

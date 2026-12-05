@@ -1,0 +1,106 @@
+[
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "medium",
+  "issue": "`orchestrator-notes.md` is cited as the evidence for the task 4 root cause (hatch_build.py running npm ci and rewriting the frontend build output) and for how the review packets were trimmed. It is not in the bundle and not in the export allowlist. Transcripts are not exported either, so the \"environment, not model\" verdict has no checkable support in the repo. Export the notes (after the privacy pass) or put the evidence inline.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
+  "reason": "dangling evidence references (orchestrator-notes.md, models-before/after.json, ivan_*.py) raised by three reviewers in separate wording; deferred to batch end because each row is single-voice and cannot become a task"
+ },
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "medium",
+  "issue": "The same dangling reference sits in the protocol's Review section, which also records that the task 4 packets omitted the build/ hunks. That differs from the design's \"packet = the attempt's diff.patch\".",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/protocol.md:522",
+  "reason": "dangling evidence references (orchestrator-notes.md, models-before/after.json, ivan_*.py) raised by three reviewers in separate wording; deferred to batch end because each row is single-voice and cannot become a task"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "Task 6 was selected only after the orchestrator widened the candidate pool beyond the design contract. The design limits the pool to `prds/done/` and says to stop and report Blocked if fewer than six tasks are ready. The widening is justified only in protocol.md:142-192, with a rule reinterpretation and the source PRD's completion taken from a project capsule. The source PRD 00044 lived in an untracked `dev/local/prds/`, so its completion status and `<prd-start>` cannot be checked from the public repo. It is not listed under \"Deviations from calibration\" (protocol.md:478). comparison.md (\"Tasks: six fresh backend tasks from completed PRDs\") and \"Limits of this sample\" omit it. Add it to both.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:28",
+  "reason": "single-voice"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The blind reviewer is opus at high effort with no tools, in the same model family as the Sonnet candidate. It cleared all 12 diffs in 4.6 to 20 s each, so \"accepted\" equals raw gate PASS in every case. The review therefore added no separating power. comparison.md admits this, but the scoring rule \"accepted = PASS and clean\" is in practice unfalsifiable here.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/protocol.md:517",
+  "reason": "single-voice; already disclosed in comparison.md Limits of this sample"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The claim audit checks narrower excerpts than the clean verdicts imply. Task 4 Qwen says a failed prime emits no banner, but its patch emits the banner before checking the return code. Audit that claim separately and reconcile the verdict with the documented claim rule.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/audit.jsonl:7",
+  "reason": "single-voice"
+ },
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "medium",
+  "issue": "The comparison points to `orchestrator-notes.md`, which the export omits. Cite the bundled attempt records and include the archived trace reference for the build-hook attribution.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
+  "reason": "dangling evidence references (orchestrator-notes.md, models-before/after.json, ivan_*.py) raised by three reviewers in separate wording; deferred to batch end because each row is single-voice and cannot become a task"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The saved Sonnet dispatch identifies the model and leaves effort implicit. Check the archived launch trace, the wrapper revision’s default, and the settings loaded for that session. Record the effective effort and output limit if the records establish them, or mark those values unavailable.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/1-sonnet-a1/attempt.json:23",
+  "reason": "single-voice; VERIFY item names no runnable command"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The mechanical check flags `test_business_root_under_home_accepted` for having no explicit assertion. It is an upstream no-exception test in the sealed oracle. Editing the export would change the recorded test bytes.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/tasks/6-reclaim-stale-doc-claims/oracle/tests/tools/bim/doc/test_settings_models.py:216",
+  "reason": "sealed upstream oracle copy: editing it would change the recorded test bytes the vetting hashes attest"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "test_business_root_under_home_accepted has no assertion: it only proves the code does not raise",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/tasks/6-reclaim-stale-doc-claims/oracle/tests/tools/bim/doc/test_settings_models.py:216",
+  "reason": "sealed upstream oracle copy: editing it would change the recorded test bytes the vetting hashes attest"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "test_rejects_unsuitable_export passes against pre-change code",
+  "file": "skills/design-cricut/scripts/test_cricut_geometry.py:80",
+  "reason": "out of scope: skills/design-cricut is not PRD 00050 work (feature/design-cricut merge in the range)"
+ },
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "low",
+  "issue": "The protocol cites `models-before.json` and `models-after.json` (\"saved as ...\") and the scratch scripts `docs/dev/tmp/ivan_*.py`. None is in the bundle, and the scripts are in a purged tree, so the provenance steps are not reproducible from the repo.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/protocol.md:43",
+  "reason": "dangling evidence references (orchestrator-notes.md, models-before/after.json, ivan_*.py) raised by three reviewers in separate wording; deferred to batch end because each row is single-voice and cannot become a task"
+ },
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "low",
+  "issue": "Evidence files are cited but absent from the public export. `orchestrator-notes.md` is cited by comparison.md and protocol.md, and `models-before.json` and `models-after.json` are cited by protocol.md and server-continuity.txt. None of them is in the bundle. The authoritative copy is the private 1.1 GB archive, which exists at `~/.local/state/agent-evidence/00050/ivan-20261130.tar.gz`. The public bundle has dangling references, and its `verify` exits 1 by design (verify-copy.txt).",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
+  "reason": "dangling evidence references (orchestrator-notes.md, models-before/after.json, ivan_*.py) raised by three reviewers in separate wording; deferred to batch end because each row is single-voice and cannot become a task"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "report.md prints `metadata_error: unavailable` for the server, while run.json records `\"metadata_error\": null`. This is a render quirk, and the two records disagree about whether server metadata was fetched.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/report.md:35",
+  "reason": "single-voice"
+ }
+]

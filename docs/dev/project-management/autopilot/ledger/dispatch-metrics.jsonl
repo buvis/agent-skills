@@ -3315,3 +3315,21 @@
 {"id":"60d50ffb","kind":"ivan","task":"1","queued_at":1796027443,"prompt_bytes":22528}
 {"id":"60d50ffb","ended_at":1796031361,"elapsed_s":3918,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1796419515,"phase":"review","prd":"00050-qwen-ivan-capability-eval-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1796468214,"phase":"review","prd":"00050-qwen-ivan-capability-eval-v1.md"}
+{"id":"e7796aa8","kind":"bob","task":"review-00050-c1-20261205","queued_at":1796468868,"prompt_bytes":13657}
+{"id":"96d437fa","kind":"carl","task":"review-00050-c1-20261205","queued_at":1796468868,"prompt_bytes":6627}
+{"id":"e7796aa8","ended_at":1796469618,"elapsed_s":750,"outcome":"ok","detail":null}
+{"id":"96d437fa","ended_at":1796469619,"elapsed_s":751,"outcome":"ok","detail":null}
+{"id":"e7796aa8","ended_at":1796469777,"elapsed_s":909,"outcome":"ok","detail":null}
+{"id":"96d437fa","ended_at":1796469777,"elapsed_s":909,"outcome":"ok","detail":null}
+{"id":"9c7e5627","kind":"ivan","task":"5","queued_at":1796469917,"prompt_bytes":16496}
+{"id":"9c7e5627","ended_at":1796469983,"elapsed_s":66,"outcome":"ok","detail":null}
+{"id":"148da76f","kind":"deslop","task":"5","queued_at":1796470011,"prompt_bytes":11242}
+{"id":"148da76f","ended_at":1796470030,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"fc15e49d","kind":"pat","task":"6","queued_at":1796470098,"prompt_bytes":11820}
+{"id":"fc15e49d","ended_at":1796470112,"elapsed_s":14,"outcome":"error","detail":null}
+{"id":"64b2867e","kind":"pat","task":"7","queued_at":1796470184,"prompt_bytes":14791}
+{"id":"ca350dde","kind":"pat","task":"8","queued_at":1796470258,"prompt_bytes":11432}
+{"id":"64b2867e","ended_at":1796470831,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"id":"ca350dde","ended_at":1796470831,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"kind":"handoff","site":"review","edge":"leave","at":1796470831,"phase":"review","prd":"00050-qwen-ivan-capability-eval-v1.md"}

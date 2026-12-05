@@ -230,3 +230,10 @@
 ## 3: Guard the on-disk executable-bit loop with the host capability probe
 
 - Running the probe (`_host_carries_an_executable_bit()`) in a separate process counts as the check the spec asked for (that the `if` branch is taken on macOS), in place of a temporary print.
+
+# Assumptions ledger — PRD 00050-qwen-ivan-capability-eval-v1 (rework cycle 1)
+
+## 5: Adjudicate task 3 and task 6 review findings
+
+- The adjudicated review verdict "flagged" for task 3 means a review with a substantive finding. The raw `audit.jsonl` value stays "clean".
+- The atomic-statement line ranges for the task 6 candidates (`6-qwen-a1/diff.patch:48-52`, `6-sonnet-a1/diff.patch:54-69`) came from the brief and were not re-read by the implementor. The orchestrator verified them with `rg` before the dispatch.
