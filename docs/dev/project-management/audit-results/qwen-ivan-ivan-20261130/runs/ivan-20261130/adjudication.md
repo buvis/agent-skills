@@ -48,7 +48,7 @@ Entries follow task order. Later tasks may add entries below.
 ## 4-qwen-a1 and 4-sonnet-a1
 
 - Original: outcome `FAIL:stray-edit` for both (`runs/ivan-20261130/4-qwen-a1/attempt.json:160`,
-  `runs/ivan-20261130/4-sonnet-a1/attempt.json`), gate rc 0 for both (`4-qwen-a1/attempt.json:153`,
+  `runs/ivan-20261130/4-sonnet-a1/attempt.json:162`), gate rc 0 for both (`4-qwen-a1/attempt.json:153`,
   `4-sonnet-a1/attempt.json:155`). The stray paths are tracked frontend build output that the repo's
   `hatch_build.py` hook rewrites when the tests run under `uv run`.
 - Finding: the task environment was broken. Running the task's own tests changes tracked files

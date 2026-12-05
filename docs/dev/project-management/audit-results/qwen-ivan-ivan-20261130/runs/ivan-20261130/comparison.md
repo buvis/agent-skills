@@ -14,7 +14,7 @@ records. `render` never overwrites this file.
   adjudication: each patch accepts malformed `corrections` values that the spec says must exit.
 - Wall time: Qwen took 1926.0 s for the six attempts, Sonnet 759.5 s (2.54x). Qwen was slower on all
   six tasks, by a factor of 1.17 to 7.15.
-- Six tasks give directional evidence only. After adjudication, the rescue path (Sonnet after a
+- Six tasks ran (five after disqualifying task 4). They give directional evidence only. After adjudication, the rescue path (Sonnet after a
   non-accepted Qwen attempt) applies to task 3 only, where Sonnet was not accepted either. Task 4 is
   disqualified, so it does not test the rescue path.
 
