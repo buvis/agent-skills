@@ -27,6 +27,19 @@ records. `render` never overwrites this file.
 - Rescue path (Sonnet after a non-accepted Qwen attempt). Headline: exercised on task 6 only, where
   Sonnet was accepted. Spec-text analysis: exercised on tasks 3 and 6. Sonnet was not accepted on
   task 3 and was accepted on task 6. Task 4 is disqualified, so it does not test the rescue path.
+- Qualification shortfall. `vet` sealed three of six tasks that the PRD's rules should have stopped
+  before dispatch. Task 4 had a broken environment. Tasks 3 and 6 had gate gaps: the task-3 oracle
+  does not test non-list falsy or null `corrections`, and the task-6 oracle tests neither the exact
+  `max_age` boundary through `claim()` nor a concurrent stale reclaim. The PRD says a gate gap
+  excludes the task before dispatch. Only task 4 left the denominator, after the run. If the gate-gap
+  rule had held, task 3 would also be out (Qwen 3 of 4, Sonnet 4 of 4), and with task 6 out too the
+  sample is three single-file pairs (3 of 3 each). This is a miss of the PRD's "every intended
+  behavior has an independent acceptance check" metric, and it is the main reason the verdict is
+  inconclusive.
+- Sensitivity on task 6 (`adjudication.md`, 6-sonnet-a1 finding 5). Sonnet's `claim` compares
+  through SQLite `julianday()`, which rounds to whole milliseconds, so a claim stale by under 1 ms
+  stays live. The headline judges that non-substantive, because it never takes over a live claim.
+  If it counted, the headline would be a tie, Qwen 4 of 5, Sonnet 4 of 5.
 
 This report recommends no promotion threshold and changes no routing (PRD scope).
 
@@ -240,7 +253,9 @@ baselines, gates and setup. Reviews ran afterwards.
 ## Next steps (no scope change)
 
 1. Make `vet` run a candidate-style test command in a clone and refuse a task whose tree changes
-   outside the writable and oracle paths. That would have rejected task 4 before the run.
+   outside the writable and oracle paths. That would have rejected task 4 before the run. Also make
+   vetting check each `task_text` behavior against an oracle test. That would have caught the gate
+   gaps in tasks 3 and 6.
 2. A larger sample with bigger multi-file tasks, under a new run id, would test the rescue path,
    which this run barely exercised.
 3. A cross-family blind reviewer would test whether "accepted" adds anything over raw gate PASS.

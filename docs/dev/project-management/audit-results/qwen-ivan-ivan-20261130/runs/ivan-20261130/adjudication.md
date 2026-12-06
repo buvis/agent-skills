@@ -1,6 +1,6 @@
-# Adjudication of cycle-1 review findings (run `ivan-20261130`)
+# Adjudication of review findings (run `ivan-20261130`)
 
-Driver-authored, post-review adjudication of the cycle-1 review findings. The raw records and
+Driver-authored, post-review adjudication of the PRD review findings, cycles 1 to 5. The raw records and
 `audit.jsonl` are unchanged. Gate results (`attempt.json`, `report.md`) are unchanged. Each entry
 cites its evidence. Paths are relative to the bundle root.
 
@@ -167,13 +167,24 @@ as-reviewed record and is never rewritten to match the adjudicated headline.
      (`tasks/6-reclaim-stale-doc-claims/oracle/tests/tools/bim/doc/test_state_db.py:202-211`).
      `is_claim_stale` uses strict `>` (`6-sonnet-a1/diff.patch:39`), also consistent. Non-finding on
      the exact-equality case.
-  5. Precision note (not re-litigated, judged against the same standard as 6-qwen-a1 above):
-     `julianday()` keeps millisecond precision only, while `claimed_at` is stored as a microsecond
-     isoformat timestamp. Two timestamps under 1 ms apart can round to the same `julianday()` value
-     and compare equal even though one is strictly older. This rounding affects both task-6 attempts
-     equally - neither stores or compares at a coarser precision than the other - so it changes
-     neither attempt's disposition on its own; the exact-equality disposition above still turns on
-     each attempt's own handling of true equality, not on this shared rounding gap.
+  5. Precision note (corrected in review cycle 5; the cycle-3 wording wrongly said the rounding
+     affects both attempts equally). Only this attempt uses `julianday()`
+     (`6-sonnet-a1/diff.patch:71`). 6-qwen-a1 compares the isoformat strings directly
+     (`6-qwen-a1/diff.patch:55`, `:58`) and keeps microsecond precision. SQLite holds a
+     `julianday()` value as whole milliseconds, so two times under 1 ms apart can compare equal.
+     Checked with Python's `sqlite3`: `julianday('...00.001+00:00') = julianday('...00.000999+00:00')`
+     is true. The rounding is monotonic, so it never puts a live claim (`claimed_at >= cutoff`)
+     below the cutoff. Its only effect: a claim stale by under 1 ms is kept live, and the reclaim
+     waits for the next call.
+     - Judged against the same standard as 6-qwen-a1 finding 5: non-substantive. The
+       candidate-visible rule (`test_state_db.py:202-211`) is that a claim at exactly `max_age` is
+       still active, so a claim must never be taken over early. This attempt never takes one over
+       early. 6-qwen-a1 does, at exact equality, and a second worker then holds a live claim. That
+       is the miss the rule names. A late reclaim by under 1 ms names no requirement in the TDD
+       prompt or the oracle, and neither states a time resolution.
+     - Sensitivity, not the headline: if this rounding were counted as substantive, 6-sonnet-a1
+       would be blocking, and the headline would be Qwen 4 of 5, Sonnet 4 of 5 (a tie), with no
+       accepted rescue on task 6. `comparison.md` reports this view.
 - Adjudicated review verdict: clean (unchanged).
 - Adjudicated accepted: yes, in the headline and in the spec-text analysis.
 
