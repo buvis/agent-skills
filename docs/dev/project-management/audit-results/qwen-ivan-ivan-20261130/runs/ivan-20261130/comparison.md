@@ -253,9 +253,12 @@ baselines, gates and setup. Reviews ran afterwards.
 ## Next steps (no scope change)
 
 1. Make `vet` run a candidate-style test command in a clone and refuse a task whose tree changes
-   outside the writable and oracle paths. That would have rejected task 4 before the run. Also make
-   vetting check each `task_text` behavior against an oracle test. That would have caught the gate
-   gaps in tasks 3 and 6.
+   outside the writable and oracle paths. That would have rejected task 4 before the run. The
+   existing `task_text`-to-oracle mapping ran and passed, so it did not catch the gate gaps in
+   tasks 3 and 6. Those gaps were an untested value class (task 3: non-list falsy or null
+   `corrections`), an untested entry point (task 6: the `max_age` boundary through `claim()`) and
+   an untested concurrency invariant (task 6: concurrent stale reclaim). Vetting needs a coverage
+   check for each of those kinds (PRD 00182).
 2. A larger sample with bigger multi-file tasks, under a new run id, would test the rescue path,
    which this run barely exercised.
 3. A cross-family blind reviewer would test whether "accepted" adds anything over raw gate PASS.

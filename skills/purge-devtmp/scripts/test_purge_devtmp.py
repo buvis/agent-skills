@@ -87,13 +87,19 @@ def test_live_prd_number_keeps_old_file(name):
     assert gc.classify(Path(name), OLD, {"00123"}, NOW, args()) == "live-linked"
 
 
-# Regression: a PRD number embedded in a word or a hash must not keep a file.
+# Compatibility: a number inside an ASCII word or mid-hash was already rejected before the fix.
+@pytest.mark.parametrize("name", ["perf/file00123.conf", "objects/a0/de7df00123f628e9c450080c37d8ca667dfbb7"])
+def test_number_inside_ascii_word_does_not_keep_old_file(name):
+    assert gc.classify(Path(name), OLD, {"00123"}, NOW, args()) == "stale-temp"
+
+
+# Regression: a PRD number after a non-ASCII letter (composed or decomposed) or starting a hash
+# must not keep a file.
 @pytest.mark.parametrize(
     "name",
     [
-        "perf/file00123.conf",
         "perf/café00123.conf",
-        "objects/a0/de7df00123f628e9c450080c37d8ca667dfbb7",
+        "perf/café00123.conf",
         "objects/a0/00123a8f628e9c450080c37d8ca667dfbb7e1",
         "pack/pack-00123ab9f628e9c450080c37d8ca667dfbb7e1f.pack",
     ],

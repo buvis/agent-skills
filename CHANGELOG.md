@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **copy-rich-text**: `copy_rich.py -h` and `--help` print the usage and exit, instead of copying the text `--help` to the clipboard.
-- **purge-devtmp**: a file named like `file00123.conf` or `café00123.conf`, or a git object or pack whose hash holds or starts with `00123`, no longer counts as linked to live PRD 00123, so it is trashed when old.
+- **purge-devtmp**: a file named like `file00123.conf` or `café00123.conf` (with the accent composed or decomposed), or a git object or pack whose hash holds or starts with `00123`, no longer counts as linked to live PRD 00123, so it is trashed when old.
 - **convert-to-icon**: a first run on a machine no longer fails with `module 'vtracer' has no attribute 'convert_image_to_svg_py'`. The script now requires vtracer below 1.0, because vtracer 1.0.0 replaced that function.
 - **use-qwen**: a failed template build now removes empty directories it created, even when an intermediate directory is already gone.
 - **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.

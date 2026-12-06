@@ -7,6 +7,7 @@ import re
 import shutil
 import sys
 import time
+import unicodedata
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
@@ -130,7 +131,9 @@ def walk_store(store: Path) -> Iterator[tuple[Path, float]]:
 
 def classify(rel: Path, mtime: float, live: set[str], now: float, args) -> str:
     """Return live-linked, fresh, or stale-temp."""
-    tokens = set(PRD_NUM.findall(rel.as_posix()))
+    # NFC folds a decomposed accent into its letter so the left boundary sees it.
+    # ponytail: a combining mark with no precomposed form still slips; add a mark class if one appears.
+    tokens = set(PRD_NUM.findall(unicodedata.normalize("NFC", rel.as_posix())))
     if tokens & live:
         return "live-linked"
     age = (now - mtime) / DAY

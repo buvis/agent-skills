@@ -236,7 +236,7 @@
 ## 5: Adjudicate task 3 and task 6 review findings
 
 - The adjudicated review verdict "flagged" for task 3 means a review with a substantive finding. The raw `audit.jsonl` value stays "clean".
-  - Superseded (cycle 2): review verdicts use the protocol words `clean` and `blocking`; `flagged` is now a claim verdict only (`adjudication.md`, intro).
+  - Superseded (cycle 2): review verdicts use the protocol words `clean` and `blocking`; `flagged` is now a claim verdict only (`adjudication.md`, intro). Final disposition: the headline treats task 3's `corrections` miss as an oracle gap and keeps task 3 accepted for both engines; only the spec-text analysis counts it (`comparison.md`, "Limits of this sample").
 - The atomic-statement line ranges for the task 6 candidates (`6-qwen-a1/diff.patch:48-52`, `6-sonnet-a1/diff.patch:54-69`) came from the brief and were not re-read by the implementor. The orchestrator verified them with `rg` before the dispatch.
 
 ## 9 (rework, cycle 2): [D2] prose (R7, R8, R9)
