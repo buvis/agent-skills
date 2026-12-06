@@ -15,8 +15,10 @@ eligibility: test -f docs/dev/project-management/prds/done/00182-qwen-eval-vet-s
 PRD 00050 compared local Qwen with Sonnet in the autopilot Ivan role on six tasks and ended
 inconclusive. Its `comparison.md` names three limits this PRD removes:
 
-1. Task 4 failed for both engines on a test-run side effect that `vet` could not see. PRD 00182
-   adds the `side_effects` vet check and the `candidate_cmd` spec key.
+1. Task 4 failed for both engines on a test-run side effect that `vet` could not see, and tasks
+   3 and 6 had gate gaps: their oracles missed behaviors that `task_text` required. PRD 00182
+   adds the `side_effects` and `coverage` vet checks and the `candidate_cmd` and `behaviors` spec
+   keys.
 2. The blind reviewer (opus, no tools) is in Sonnet's model family. It judged all 12 changes
    clean in 4.6 to 20.0 s, so "accepted" added nothing over raw gate PASS.
 3. Six tasks, one attempt each: one task is 17 percentage points, and the rescue path ran once.
@@ -34,7 +36,8 @@ The maintainer deciding whether guarded local implementation saves cloud work.
 ### Success Metrics
 
 - Twelve fresh sealed tasks (six single-file, six 2-3-file), all `ready` under `vet` including
-  `side_effects`, each spec carrying a `candidate_cmd`.
+  `side_effects` and `coverage`, each spec carrying a `candidate_cmd` and one `behaviors` entry
+  with a killed mutant per `task_text` requirement and per invariant.
 - Every blind review comes from a model family other than Anthropic and Qwen; the reviewer model
   is recorded per row.
 - Each engine runs first on exactly three single-file and three multi-file tasks.
@@ -102,7 +105,7 @@ The maintainer deciding whether guarded local implementation saves cloud work.
 ```text
 docs/dev/project-management/audit-results/qwen-ivan-<run-id>/   # harness evidence dir, copied after a privacy pass
 ├── protocol.md                     # settings, server checks, task replacements, reviewer models
-├── tasks/<n>-<slug>/               # spec.json (with candidate_cmd), vetting.json, pretask.json, canonical.patch, oracle/
+├── tasks/<n>-<slug>/               # spec.json (with candidate_cmd, behaviors), mutants/, vetting.json, pretask.json, canonical.patch, oracle/
 └── runs/<run-id>/
     ├── run.json
     ├── <n>-<engine>-a<k>/
@@ -120,7 +123,7 @@ No script lives in the bundle. The full private evidence dir is archived under
 - **Maps to capability**: Faithful Ivan Inputs
 - **Responsibility**: Twelve vetted, balanced tasks.
 - **Exports**: `tasks/` under the evidence dir.
-- New symbols: `side_effects`, `candidate_cmd`
+- New symbols: `side_effects`, `candidate_cmd`, `coverage`, `behaviors`
 
 ### Module: Comparative Evidence
 - **Maps to capability**: Bounded Comparison and Evidence
@@ -130,7 +133,7 @@ No script lives in the bundle. The full private evidence dir is archived under
 ## Dependency Graph
 
 ### Foundation Layer (Phase 0)
-- **PRD 00182**: `side_effects` check and `candidate_cmd` landed.
+- **PRD 00182**: `side_effects` and `coverage` checks, `candidate_cmd` and `behaviors` landed.
 - **PRD 00050**: closed, so its review findings are settled before this run copies its procedure.
 - **Sealed Task Inputs**: Depends on [PRD 00182, PRD 00050].
 
@@ -146,7 +149,7 @@ No script lives in the bundle. The full private evidence dir is archived under
 **Goal**: A valid, balanced comparison before any engine time is spent.
 
 **Tasks**:
-- [ ] Author twelve task specs with `candidate_cmd`, run `vet`, replace any task that fails, and write `protocol.md` with the pre-run server record (depends on: PRD 00182, PRD 00050) - Acceptance: `run_eval_harness.py vet <evidence-dir>` exits 0; every `vetting.json` has `side_effects.command == "candidate"` and `side_effects.stray == []`; the task kinds follow the numbering rule above; at least three repositories. Fewer than twelve valid tasks: record the shortfall and stop with the PRD unfinished.
+- [ ] Author twelve task specs with `candidate_cmd` and `behaviors` (one mutant per `task_text` requirement and per invariant), run `vet`, replace any task that fails, and write `protocol.md` with the pre-run server record and a table that maps each `task_text` requirement to its behavior id (depends on: PRD 00182, PRD 00050) - Acceptance: `run_eval_harness.py vet <evidence-dir>` exits 0; every `vetting.json` has `side_effects.command == "candidate"`, `side_effects.stray == []`, a non-empty `coverage` and `killed: true` on every entry; the task kinds follow the numbering rule above; at least three repositories. Fewer than twelve valid tasks: record the shortfall and stop with the PRD unfinished.
 
 **Exit Criteria**: Twelve ready tasks and a sealed `protocol.md`.
 
@@ -172,6 +175,7 @@ No script lives in the bundle. The full private evidence dir is archived under
 ### Critical Scenarios
 - **Happy path**: twelve tasks, twenty-four attempts, all reviewed by a third family -> verdict with per-kind results.
 - **Side-effect task**: a candidate test command edits tracked files -> `vet` refuses it and the task is replaced before any dispatch.
+- **Gate-gap task**: the oracle passes on a mutant that breaks a listed behavior -> `vet` refuses it on `coverage`; strengthen the oracle or replace the task before any dispatch.
 - **Reviewer outage**: codex and copilot both fail -> shortfall recorded, PRD unfinished, no same-family substitute.
 - **Server change mid-run**: post-run record differs -> Qwen attempts invalid, recorded, stop.
 
