@@ -29,6 +29,15 @@ requirement establishes it. Candidate-visible means the task's TDD prompt
 score against `task_text` is reported as a separate "spec-text analysis", never as the headline.
 Both views are in `comparison.md`. Task 4 is disqualified in both views.
 
+The per-attempt records in `audit.jsonl` keep their original review verdicts and counts
+unchanged (Qwen 5 of 6, Sonnet 5 of 6 accepted, per the PRD's own definition - `outcome == PASS`
+and `review_verdict == "clean"`, as recorded at review time). The headline below, and
+`adjudicated.jsonl`, are this cycle-2 adjudication layered on top of those records after the
+fact: it re-labels 6-qwen-a1 from clean to blocking (the cutoff-boundary finding is real; see
+"6-qwen-a1" below) and drops the disqualified task 4 from the denominator, producing Qwen 4 of
+5, Sonnet 5 of 5. Both numbers are correct for what they measure; `audit.jsonl` is the
+as-reviewed record and is never rewritten to match the adjudicated headline.
+
 ## 3-qwen-a1
 
 - Original (`audit.jsonl:5`): claim clean, review clean, no findings. Gate PASS, 45 passed.
