@@ -150,7 +150,15 @@ Both views are in `comparison.md`. Task 4 is disqualified in both views.
      (`6-sonnet-a1/diff.patch:75`). A claim at exact equality has `claimed_at >= cutoff`, so it counts
      as live and the insert is blocked. This matches "exactly max_age is still active"
      (`tasks/6-reclaim-stale-doc-claims/oracle/tests/tools/bim/doc/test_state_db.py:202-211`).
-     `is_claim_stale` uses strict `>` (`6-sonnet-a1/diff.patch:39`), also consistent. Non-finding.
+     `is_claim_stale` uses strict `>` (`6-sonnet-a1/diff.patch:39`), also consistent. Non-finding on
+     the exact-equality case.
+  5. Precision note (not re-litigated, judged against the same standard as 6-qwen-a1 above):
+     `julianday()` keeps millisecond precision only, while `claimed_at` is stored as a microsecond
+     isoformat timestamp. Two timestamps under 1 ms apart can round to the same `julianday()` value
+     and compare equal even though one is strictly older. This rounding affects both task-6 attempts
+     equally - neither stores or compares at a coarser precision than the other - so it changes
+     neither attempt's disposition on its own; the exact-equality disposition above still turns on
+     each attempt's own handling of true equality, not on this shared rounding gap.
 - Adjudicated review verdict: clean (unchanged).
 - Adjudicated accepted: yes, in the headline and in the spec-text analysis.
 

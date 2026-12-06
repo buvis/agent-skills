@@ -6,7 +6,7 @@ records. `render` never overwrites this file.
 
 ## Verdict
 
-**Inconclusive on replacement value. Qwen matched Sonnet on accepted work and was slower on every task.**
+**Inconclusive on replacement value. On the original, unadjudicated counts Qwen tied Sonnet (5 of 6 each); the adjudicated headline is Qwen 4 of 5, Sonnet 5 of 5, and Qwen was slower on every task.**
 
 - Accepted work (gate PASS plus a clean blind review), original: Qwen 5 of 6, Sonnet 5 of 6.
   Adjudicated headline (`adjudication.md`, "Scoring basis"; counts from `adjudicated.jsonl`): Qwen 4 of 5, Sonnet 5 of 5. Task 4 is
@@ -22,7 +22,8 @@ records. `render` never overwrites this file.
 - Sample limit. The success metric asked for six scored task pairs. The run scored five. Task 4 was
   disqualified after dispatch, and `vet` had passed it, against the PRD rule to disqualify broken
   environments before dispatch. The adjudicated comparison rests on n = 5 pairs, 2 of them multi-file,
-  so one task is 20 percentage points. The evidence is directional only.
+  so one task is 20 percentage points. The evidence is directional only. This is a miss of the PRD's
+  six-pair success metric, not a judgment call: the scored sample is five pairs, not six.
 - Rescue path (Sonnet after a non-accepted Qwen attempt). Headline: exercised on task 6 only, where
   Sonnet was accepted. Spec-text analysis: exercised on tasks 3 and 6. Sonnet was not accepted on
   task 3 and was accepted on task 6. Task 4 is disqualified, so it does not test the rescue path.
