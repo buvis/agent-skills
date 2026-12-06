@@ -101,6 +101,12 @@ as-reviewed record and is never rewritten to match the adjudicated headline.
   own evidence says "the per-file split in the claim is not shown by any tool result; the total is".
   The only run (`audit.jsonl:11` `evidence`) is one command over both files with a total of 78. The
   split is unbacked. The total is backed.
+  - `audit.jsonl:11` itself keeps `verdict: "clean"` for this claim. That record is the primary,
+    as-reviewed evidence and is left unedited on purpose, per the cycle-2 decision to never rewrite
+    sealed harness records (above, "Both raw records keep..."); this is not an oversight. The
+    acceptance-rule correction - unbacked claims are marked unverified, not clean - is applied here,
+    in this adjudication, and carried into `adjudicated.jsonl`, which is where the corrected verdict
+    lives.
   - Adjudicated claim verdict: flagged (was clean). Reason: a claim is clean only when every claimed
     check is backed.
 - Review findings (`audit.jsonl:11` `review_findings`, in order):
