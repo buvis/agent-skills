@@ -6,7 +6,7 @@ import io
 import re
 import sys
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -105,6 +105,20 @@ class MarkdownCodeBlockTests(unittest.TestCase):
 
         self.assertEqual(exit_context.exception.code, 1)
         self.assertIn("Error: Pygments is required", stderr.getvalue())
+
+    def test_help_flag_prints_usage_without_touching_clipboard(self):
+        for flag in ("-h", "--help"):
+            stdout = io.StringIO()
+            with (
+                patch.object(copy_rich.sys, "argv", ["copy_rich.py", flag]),
+                patch.object(copy_rich, "copy_html_as_rich_text") as copy,
+                redirect_stdout(stdout),
+            ):
+                with self.assertRaises(SystemExit) as exit_context:
+                    copy_rich.main()
+            self.assertEqual(exit_context.exception.code, 0)
+            self.assertIn("Usage:", stdout.getvalue())
+            copy.assert_not_called()
 
     def test_unknown_fence_language_fails_instead_of_claiming_highlighting(self):
         with self.assertRaisesRegex(

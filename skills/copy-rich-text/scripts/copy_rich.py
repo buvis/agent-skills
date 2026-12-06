@@ -663,6 +663,9 @@ def main() -> None:
     if len(sys.argv) < 2:
         print(__doc__, file=sys.stderr)
         sys.exit(1)
+    if sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(0)
 
     # Read input
     if sys.argv[1] == "-f" and len(sys.argv) >= 3:
