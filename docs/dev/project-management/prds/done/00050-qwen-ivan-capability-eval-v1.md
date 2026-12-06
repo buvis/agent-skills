@@ -8,6 +8,13 @@ eligibility: test -f docs/dev/project-management/prds/done/00049-qwen-completion
 
 # Qwen in the Ivan Implementation Role
 
+> **Closed inconclusive, Phase 0 unmet (2026-12-06).** The run scored five task pairs, not six
+> valid tasks: task 4 had a broken environment and tasks 3 and 6 had gate gaps. Phase 0 bars
+> completion in that case. The operator explicitly waived that rule for an archival closure after
+> review cycle 5 (R1). This PRD is in `done/` as a record of an inconclusive experiment, not as a
+> qualified result. Verdict and evidence: `docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md`.
+> The qualifying rerun is PRD 00183, after the vetting changes in PRD 00182.
+
 ## Overview
 
 ### Problem Statement
