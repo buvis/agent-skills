@@ -51,7 +51,7 @@
     "cycle": 1,
     "disposition": "discarded",
     "severity": "medium",
-    "issue": "The saved Sonnet dispatch identifies the model and leaves effort implicit. Check the archived launch trace, the wrapper revision’s default, and the settings loaded for that session. Record the effective effort and output limit if the records establish them, or mark those values unavailable.",
+    "issue": "The saved Sonnet dispatch identifies the model and leaves effort implicit. Check the archived launch trace, the wrapper revision\u2019s default, and the settings loaded for that session. Record the effective effort and output limit if the records establish them, or mark those values unavailable.",
     "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/1-sonnet-a1/attempt.json:23",
     "reason": "single-voice; VERIFY item names no runnable command"
   },
@@ -310,5 +310,85 @@
     "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:3336",
     "issue": "Both dispatch logs already exceeded the 800-line limit before this append. Changing how the logs are split requires checking their consumers outside this PRD.",
     "reason": "rejected: the 800-line limit applies to source files, not append-only telemetry logs; also a frozen-plugin concern already deferred in the batch deferred JSON"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "The new \"Precision note\" in adjudication.md says the julianday() millisecond rounding affects both task-6 attempts equally. That is false: only Sonnet uses julianday(); Qwen compares the isoformat strings directly, keeping full precision. Correct the claim or re-judge Sonnet's task-6 disposition.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/adjudication.md:168",
+    "reason": "rework cap reached at cycle 4 with this finding unresolved; cap-check classified it a regression introduced by cycle-3 rework commit 256af9d, so the PRD stalled (cap_regression) and the row owns triage stub 00196"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Task 3 was sealed ready with an oracle that does not test its own stated behavior (non-list corrections must exit non-zero), so both engines passed the gate while accepting malformed values.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/tasks/3-reject-malformed-meeting-inputs/spec.json:13",
+    "reason": "rework cap reached at cycle 4; the run is sealed and cannot be re-gated, so the gate gap is a disclosed spec miss. Owns triage stub 00197"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Task 4 was dispatched with a broken environment and disqualified only after the run, so the scored sample is five pairs, not the six the success metric requires.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:22",
+    "reason": "rework cap reached at cycle 4; already disclosed at comparison.md:22-26 by cycle-3 rework, and the sample cannot be enlarged without a new run. Owns triage stub 00198"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Task 6 passed vet with two oracle gaps (no exact max_age boundary test through claim(), no concurrent-reclaim race), and the sealed canonical patch breaks the atomic-claim invariant on that path.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/6-qwen-a1/diff.patch:55",
+    "reason": "rework cap reached at cycle 4; the oracle is sealed, so the gap is a disclosed qualification limit. Owns triage stub 00199"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "An unrelated purge-devtmp fix was committed inside this evidence-only PRD range, and the SKILL.md \"hex hashes do not keep a file\" sentence overclaims.",
+    "file": "skills/purge-devtmp/SKILL.md:36",
+    "reason": "rework cap reached at cycle 4; purge-devtmp is outside PRD 00050's scope"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "A loose Git object whose filename starts with 00123a still matches PRD 00123, because the path separator satisfies the left boundary.",
+    "file": "skills/purge-devtmp/scripts/purge_devtmp.py:16",
+    "reason": "rework cap reached at cycle 4; purge-devtmp is outside PRD 00050's scope"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The ASCII-only lookbehind treats a non-ASCII letter as a separator, so a name like cafe00123.conf stays live despite the documented alphanumeric rule.",
+    "file": "skills/purge-devtmp/scripts/purge_devtmp.py:16",
+    "reason": "rework cap reached at cycle 4; purge-devtmp is outside PRD 00050's scope"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The path-classification test creates and ages five files only to supply a relative path and a timestamp.",
+    "file": "skills/purge-devtmp/scripts/test_purge_devtmp.py:90",
+    "reason": "rework cap reached at cycle 4; purge-devtmp is outside PRD 00050's scope"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The fail-first replay shows three of five purge cases pass against the pre-change code; those three are compatibility cases and the two stale-file cases pin the fix.",
+    "file": "skills/purge-devtmp/scripts/test_purge_devtmp.py:90",
+    "reason": "rework cap reached at cycle 4; computed replay fact, not a defect for an evidence-only PRD"
+  },
+  {
+    "cycle": 4,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Carried-over cycle-3 cosmetics the rework did not address: the adjudication.md intro still says \"cycle-1 review findings\", and the stale flagged entry in meta/assumptions.md:237 has no superseded note.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/adjudication.md:3",
+    "reason": "rework cap reached at cycle 4; already discarded single-voice in cycle 3"
   }
 ]

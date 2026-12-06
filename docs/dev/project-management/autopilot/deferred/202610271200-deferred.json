@@ -492,6 +492,175 @@
       "issue": "Installed autopilot 0.10.0 (frozen claude-autopilot): CLI reviewer dispatch rows get two end rows. review-work-completion step 6 ends them, then review_close.py _end_dispatch_rows ends the same ids again from the review file dispatch_rows; record_dispatch.py end does not refuse an already-ended id (ledger rows 3339-3342, PRD 00050 cycle 2). Not present in the agent-plugins port (its review_close.py has no dispatch logic).",
       "reason": "frozen repo; user lifts the freeze or the port replaces it",
       "prd": "00050-qwen-ivan-capability-eval-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R1 256af9d",
+      "op_id": "dfb98d64c735",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`orchestrator-notes.md` is cited as the evidence for the task 4 root cause (hatch_build.py running npm ci and rewriting the frontend build output) and for how the review packets were trimmed. It is not in the bundle and not in the export allowlist. Transcripts are not exported either, so the \"environment, not model\" verdict has no checkable support in the repo. Export the notes (after the privacy pass) or put the evidence inline.",
+      "severity": "\ud83d\udfe1",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd0"
+    },
+    {
+      "cycle": 1,
+      "issue": "The same dangling reference sits in the protocol's Review section, which also records that the task 4 packets omitted the build/ hunks. That differs from the design's \"packet = the attempt's diff.patch\".",
+      "severity": "\ud83d\udfe1",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/protocol.md:522",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd1"
+    },
+    {
+      "cycle": 1,
+      "issue": "The comparison points to `orchestrator-notes.md`, which the export omits. Cite the bundled attempt records and include the archived trace reference for the build-hook attribution.",
+      "severity": "\ud83d\udfe1",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd2"
+    },
+    {
+      "cycle": 1,
+      "issue": "The protocol cites `models-before.json` and `models-after.json` (\"saved as ...\") and the scratch scripts `docs/dev/tmp/ivan_*.py`. None is in the bundle, and the scripts are in a purged tree, so the provenance steps are not reproducible from the repo.",
+      "severity": "\u26aa",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/protocol.md:43",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd3"
+    },
+    {
+      "cycle": 1,
+      "issue": "Evidence files are cited but absent from the public export. `orchestrator-notes.md` is cited by comparison.md and protocol.md, and `models-before.json` and `models-after.json` are cited by protocol.md and server-continuity.txt. None of them is in the bundle. The authoritative copy is the private 1.1 GB archive, which exists at `~/.local/state/agent-evidence/00050/ivan-20261130.tar.gz`. The public bundle has dangling references, and its `verify` exits 1 by design (verify-copy.txt).",
+      "severity": "\u26aa",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-20261130/runs/ivan-20261130/comparison.md:54",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd4"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R1 (2/4 ALICE,BOB): adjudication.md:168 Precision note claims the julianday() millisecond rounding affects both task-6 attempts equally. False: only Sonnet uses julianday(); Qwen compares isoformat strings. The one-standard justification for leaving Sonnet accepted rests on a wrong premise. Correct the claim or re-judge Sonnet task-6.",
+      "severity": "high",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd5"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R2 (1/4 BLAKE): tasks/3-reject-malformed-meeting-inputs/spec.json:13 Task 3 was sealed ready with an oracle that does not test its own stated behavior (non-list corrections must exit non-zero). Both engines passed the gate while accepting malformed values; the PRD requires a gate gap to exclude the task before dispatch.",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd6"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R3 (1/4 BLAKE): comparison.md:22 Task 4 was dispatched with a broken environment and disqualified only after the run, so the scored sample is five pairs, not the six the success metric requires. Disclosed in comparison.md, but the metric is still missed.",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd7"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R4 (1/4 BLAKE): 6-qwen-a1/diff.patch:55 Task 6 passed vet with two oracle gaps (no exact max_age boundary test through claim(), no concurrent-reclaim race), and the sealed canonical patch breaks the atomic-claim invariant on that path. The gate could not catch the defect that decides Qwen task 6.",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd8"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R5 (1/4 ALICE): skills/purge-devtmp/SKILL.md:36 An unrelated purge-devtmp fix was committed inside this evidence-only PRD range; the SKILL.md sentence \"hex hashes do not keep a file\" overclaims, because a hash path part starting with five digits followed by a non-digit still matches.",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd9"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R6 (1/4 BOB): skills/purge-devtmp/scripts/purge_devtmp.py:16 A loose Git object whose filename starts with 00123a still matches PRD 00123, because the path separator satisfies the left boundary and the a satisfies the right one. Exclude Git object ids and add a prefix case.",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd10"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R7 (1/4 BOB): skills/purge-devtmp/scripts/purge_devtmp.py:16 The ASCII-only lookbehind treats a non-ASCII letter as a separator, so cafe00123.conf stays live despite the documented alphanumeric rule. Use a Unicode-aware alphanumeric boundary that still permits underscore.",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd11"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R8 (1/4 BOB): skills/purge-devtmp/scripts/test_purge_devtmp.py:90 The path-classification test creates and ages five files only to supply a relative path and a timestamp; pass the path, a fixed now and an old mtime to classify directly.",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd12"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R9 (1/4 BOB, mech-check): skills/purge-devtmp/scripts/test_purge_devtmp.py:90 The fail-first replay shows three of five purge cases pass against the pre-change code. Those three are compatibility cases; the two stale-file cases pin the fix. Distinguish compatibility cases from regression evidence.",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd13"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 4,
+      "issue": "R10 (1/4 ALICE): adjudication.md:3 Carried-over cycle-3 cosmetics the rework did not address: the adjudication.md intro still says cycle-1 review findings, and the stale flagged entry in meta/assumptions.md:237 has no superseded note.",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md",
+      "op_id": "dfb98d64c735-dd14"
+    },
+    {
+      "type": "plugin-defect",
+      "issue": "autopilot mint-stubs re-mints a triage stub for a deferred row whose earlier stub a human already filed away: its idempotency test asks whether a PRD file currently owns the row, not whether batch.minted_stubs already names a stub for it. The cap_regression mint in batch 202610271200 therefore created 13 duplicates (00182-00194) of the 13 stubs ff6e8af removed, and appended them to batch.minted_stubs (13 -> 31). The duplicates were deleted by hand in the same session. Fix belongs in the autopilot plugin (cli triage/mint-stubs), not in this PRD.",
+      "severity": "medium",
+      "reason": "installed-plugin defect found while closing PRD 00050; out of scope for an evidence-only PRD",
+      "prd": "00050-qwen-ivan-capability-eval-v1.md"
     }
   ]
 }
