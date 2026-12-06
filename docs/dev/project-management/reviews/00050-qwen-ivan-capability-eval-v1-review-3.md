@@ -77,9 +77,9 @@ PRDs checked: 00050-qwen-ivan-capability-eval-v1
 
 Prior cycle-2 findings R2, R6, R7, R8, R9 and R15 verified fixed (comparison.md:199-206; adjudicated.jsonl 12 rows, counts match tables; 6-qwen-a1/diff.patch:55,58 vs 6-sonnet-a1/diff.patch:71; adjudication.md:7-11). Arithmetic recomputed from unrounded `engine_run.wall_s`: 1568.0 s, 689.2 s, 1642.2 s, 1901.9 s, ratios 2.28/2.38/2.76, all match. Ledger parses (28 entries).
 
-- 🟡 comparison.md:9 verdict line still says "matched" (R1)
-- ⚪ adjudication.md:3 intro and item-5 placement (R3)
-- ⚪ assumptions.md:237 stale "flagged" entry (R13)
+- R1 (🟡 as filed) comparison.md:9 verdict line still says "matched"
+- R3 (⚪) adjudication.md:3 intro and item-5 placement
+- R13 (⚪) assumptions.md:237 stale "flagged" entry
 
 R1: pass
 R2: pass
@@ -98,11 +98,11 @@ R13: pass
 
 Verified sound: calibration record, run.json against the spec command, identical per-task prompt hashes, all 12 attempts VALID, comparison.md totals against per-attempt records, registry and harness unchanged.
 
-- 🟠 task 4 disqualified after dispatch; five scored pairs (R7)
-- 🟠 audit.jsonl 6-qwen-a1 claim still `clean` (R8)
-- 🟠 headline uses post-hoc adjudication, not the PRD definition (R5)
-- 🟡 scope creep (R9), thin preflight records (R10)
-- ⚪ empty read_anchors (R14), parser artifacts in review_findings (R15)
+- R7 (🟠) task 4 disqualified after dispatch; five scored pairs
+- R8 (🟠) audit.jsonl 6-qwen-a1 claim still `clean`
+- R5 (🟠) headline uses post-hoc adjudication, not the PRD definition
+- R9, R10 (🟡) scope creep; thin preflight records
+- R14, R15 (⚪) empty read_anchors; parser artifacts in review_findings
 - 4 rows auto-dismissed by the ledger (above)
 
 B1: fail
