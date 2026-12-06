@@ -1,0 +1,46 @@
+Five lanes running in the background (walter, heidi, wendy, peggy, trudy). I'll audit, dedup and write the report when they return.
+
+Heidi returned: 9 findings (2 verified, 7 mocked). Waiting on walter, wendy, peggy and trudy.
+
+Walter returned: 5 findings (3 verified, 2 mocked). Still waiting on wendy, peggy and trudy.
+
+Peggy returned: 6 findings, all verified by counts. Waiting on wendy and trudy.
+
+I sent trudy the warning. Four of five lanes are in; trudy is the last one still running.
+
+**Waiting.** The agoge product-QA run on `buvis/agent-skills` (`master`, HEAD `122bcf4`) is finished. The report is written and its 34 findings wait for your walkthrough.
+
+**Result:** 34 findings: 2 HIGH, 14 MEDIUM, 18 LOW. 21 are verified, 12 are mocked and 1 is unverified.
+- **HIGH:** `brush` trash moves tracked files, project records and `.git` internals when you type the path in a different case (for example `DOCS/...` or `.GIT/...`).
+- **HIGH:** an install of 0.2.0 that follows the new README ends with a broken `braid`. The `buvis-gems` install then fails with "Executable already exists".
+- **Notable MEDIUM:**
+  - `copy_rich.py --help` overwrites the clipboard.
+  - A symlink to `.git` in an eval template lets an oracle overlay plant a git hook that runs on commit.
+  - The Confluence bearer token appears in `curl`'s process arguments.
+  - Brush and purge-devtmp act outside the repo when `docs/dev/tmp` is a symlink that points out.
+  - About 20 fixes are missing from the changelog.
+
+**Run facts:**
+- Recon refreshed the stale profile (`meta/agoge-profile.md`). The pins section is byte-identical (same cksum).
+- Five lanes ran: walter, heidi, wendy, peggy and trudy. Trudy (security) ran under the invocation route `autoclaude-drain`. Judy was skipped because no browser driver is installed.
+- Target integrity: unchanged. Both comparisons exited 0, and no lane touched any path.
+- The audit downgraded nothing. I merged 4 duplicates.
+- I did not author tests, because the tree was dirty before the run and the run was unattended.
+- No PRDs were filed.
+- The new files have no personal paths: `rg` found none, a control search proved the pattern works, and `test_public_doc_paths` passed.
+
+**Side effect:** recon ran `copy_rich.py --help` with the system Python, so your macOS clipboard now holds the text `--help`. The system `python3` imports AppKit, so the `pbcopy` shims do not stop it. The report records this trap for future runs. I deleted a stray `herdr-gallery-batch.jsonl` that a probe wrote to `$TMPDIR`.
+
+**Files (not committed; the autopilot runner commits these in earlier batches):**
+- `docs/dev/project-management/audit-results/agoge-2026-12-06.md`
+- `docs/dev/project-management/audit-results/agoge-2026-12-06.json`
+- `docs/dev/project-management/meta/agoge-profile.md`
+
+**Call to action**
+- Required: you, when you are back:
+  1. Run `/run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-06.md`.
+  2. Accept, defer or reject each of the 34 findings. Accepted ones become backlog PRDs.
+- Follow-up:
+  - Your clipboard holds `--help`. Copy something new if you need the old content back. That content is lost.
+  - Commit the profile and the two report files if the drain runner does not archive them.
+  - The Windows CI jobs, a real browser, `mmdc`, Pillow, tree-sitter, and live Confluence, Jira and SAP were not exercised. Each is listed as "not covered" in the report.
