@@ -13,7 +13,9 @@ from pathlib import Path
 from stat import S_ISREG
 
 DAY = 86400
-PRD_NUM = re.compile(r"(?<![0-9A-Za-z])(\d{5})(?!\d)")
+# Left boundary: no Unicode letter or digit (`_` and `-` are separators). Right: no digit,
+# and not the start of a 20+ character hex run (a git object or other hash).
+PRD_NUM = re.compile(r"(?<![^\W_])(\d{5})(?!\d)(?![0-9a-fA-F]{15})")
 TRASH_DIR = ".trash"
 
 

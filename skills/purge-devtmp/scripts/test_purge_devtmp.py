@@ -77,23 +77,29 @@ def test_live_prd_link_is_kept_even_when_old(tmp_path):
     assert gc.classify(target.relative_to(store), target.stat().st_mtime, live, time.time(), args()) == "live-linked"
 
 
+NOW = 1_000_000_000.0
+OLD = NOW - 60 * gc.DAY
+
+
+# Compatibility: live-PRD name forms that were already kept before the boundary fix.
+@pytest.mark.parametrize("name", ["00123-review-prompt.md", "alice-output-00123c1.txt", "prd/00123/notes.md", "café_00123.md"])
+def test_live_prd_number_keeps_old_file(name):
+    assert gc.classify(Path(name), OLD, {"00123"}, NOW, args()) == "live-linked"
+
+
+# Regression: a PRD number embedded in a word or a hash must not keep a file.
 @pytest.mark.parametrize(
-    ("name", "expected"),
+    "name",
     [
-        ("00123-review-prompt.md", "live-linked"),
-        ("alice-output-00123c1.txt", "live-linked"),
-        ("prd/00123/notes.md", "live-linked"),
-        ("perf/file00123.conf", "stale-temp"),
-        ("objects/a0/de7df00123f628e9c450080c37d8ca667dfbb7", "stale-temp"),
+        "perf/file00123.conf",
+        "perf/café00123.conf",
+        "objects/a0/de7df00123f628e9c450080c37d8ca667dfbb7",
+        "objects/a0/00123a8f628e9c450080c37d8ca667dfbb7e1",
+        "pack/pack-00123ab9f628e9c450080c37d8ca667dfbb7e1f.pack",
     ],
 )
-def test_prd_number_counts_only_after_a_non_alphanumeric_boundary(tmp_path, name, expected):
-    _repo, store = repo_store(tmp_path)
-    target = store / name
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("x")
-    age(target, 60)
-    assert gc.classify(target.relative_to(store), target.stat().st_mtime, {"00123"}, time.time(), args()) == expected
+def test_embedded_prd_number_does_not_keep_old_file(name):
+    assert gc.classify(Path(name), OLD, {"00123"}, NOW, args()) == "stale-temp"
 
 
 def test_apply_moves_to_trash_and_records_manifest(tmp_path):
