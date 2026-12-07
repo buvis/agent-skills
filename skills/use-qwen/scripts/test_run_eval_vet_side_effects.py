@@ -76,15 +76,31 @@ def test_candidate_cmd_is_the_last_field_and_defaults_to_an_empty_tuple():
     assert fields[-1].default == ()
 
 
+# Every other optional command-like key is set, so an absent candidate_cmd
+# cannot be filled in from oracle, pins, warmup, writable or kind.
+_OTHER_OPTIONAL_KEYS = {
+    "writable": ["src/a.py"],
+    "oracle": ["tests/test_a.py"],
+    "pins": ["docs/design.md"],
+    "warmup": ["make", "deps"],
+    "kind": "single-file",
+}
+
+
 @pytest.mark.parametrize("shape", ["description", "tdd"])
-def test_spec_without_candidate_cmd_loads_an_empty_tuple(tmp_path, shape):
-    loaded = _load(tmp_path, _body_for(shape), shape=shape)
+@pytest.mark.parametrize(
+    "overrides", [{}, _OTHER_OPTIONAL_KEYS], ids=["minimal", "other-optional-keys"]
+)
+def test_spec_without_candidate_cmd_loads_an_empty_tuple(tmp_path, shape, overrides):
+    loaded = _load(tmp_path, _body_for(shape, **overrides), shape=shape)
 
     assert loaded.candidate_cmd == ()
 
 
 # Several unrelated lists, one of a single segment, so neither a hardcoded
 # value, a copy of raw_test_cmd, nor a first- or last-element shortcut passes.
+# Long, repeated, mixed-case and space-bearing arguments catch truncation,
+# de-duplication, stripping and lowercasing.
 @pytest.mark.parametrize("shape", ["description", "tdd"])
 @pytest.mark.parametrize(
     "candidate",
@@ -93,6 +109,9 @@ def test_spec_without_candidate_cmd_loads_an_empty_tuple(tmp_path, shape):
         ["uv", "run", "pytest", "-x", "tests/test_parser.py"],
         ["./scripts/smoke.sh"],
         ["pytest", "-q"],  # same as raw_test_cmd: still its own field
+        ["uv", "run", "pytest", "-x", "-q", "--tb=short", "tests/a.py"],
+        ["pytest", "-v", "-v", "-k", "a", "-k", "b"],
+        ["./Run.sh", " --Flag ", "A B"],
     ],
 )
 def test_loads_candidate_cmd_as_a_tuple_in_order(tmp_path, shape, candidate):
@@ -111,11 +130,19 @@ def test_loads_candidate_cmd_as_a_tuple_in_order(tmp_path, shape, candidate):
         5,  # not a list either
         {"cmd": "make"},  # nor is a mapping
         None,  # nor is null
+        True,  # nor is a boolean
+        False,
+        1.5,  # nor is a float
         [""],  # only an empty string
         ["make", ""],  # empty string element
         ["make", 5],  # non-string element
         ["make", None],  # nor is null a string
         [["make"], "check"],  # nor is a nested list
+        ["make", {"a": 1}],  # nor is a mapping
+        ["make", True],  # nor is a boolean
+        ["make", 1.5],  # nor is a float
+        ["make", "", "check"],  # a bad middle element counts too
+        ["make", 5, "check"],
     ],
     ids=[
         "empty-list",
@@ -123,11 +150,19 @@ def test_loads_candidate_cmd_as_a_tuple_in_order(tmp_path, shape, candidate):
         "non-list-int",
         "non-list-dict",
         "null",
+        "non-list-true",
+        "non-list-false",
+        "non-list-float",
         "only-empty-element",
         "empty-element",
         "int-element",
         "none-element",
         "nested-list-element",
+        "dict-element",
+        "bool-element",
+        "float-element",
+        "empty-middle-element",
+        "int-middle-element",
     ],
 )
 def test_spec_rejects_malformed_candidate_cmd(tmp_path, shape, value):
@@ -142,31 +177,40 @@ def test_spec_rejects_malformed_candidate_cmd(tmp_path, shape, value):
     assert "warmup" not in message
 
 
+@pytest.mark.parametrize("shape", ["description", "tdd"])
 @pytest.mark.parametrize(
-    "body,candidate",
+    "overrides,candidate",
     [
         (
-            _payload(writable=["src/a.py"], pins=["docs/design.md"]),
+            {
+                "writable": ["src/a.py"],
+                "oracle": ["tests/test_a.py"],
+                "pins": ["docs/design.md"],
+                "kind": "single-file",
+            },
             ["make", "check"],
         ),
         (
-            _payload(
-                repo="/home/me/proj",
-                first="deadbee",
-                last="f00dcaf",
-                raw_test_cmd=["cargo", "test"],
-                task_text="port the tokenizer to Rust",
-                warmup=["cargo", "fetch"],
-                reading_budget_tokens=4096,
-            ),
+            {
+                "repo": "/home/me/proj",
+                "first": "deadbee",
+                "last": "f00dcaf",
+                "raw_test_cmd": ["cargo", "test"],
+                "task_text": "port the tokenizer to Rust",
+                "warmup": ["cargo", "fetch"],
+                "reading_budget_tokens": 4096,
+            },
             ["cargo", "run", "--", "--dry-run"],
         ),
     ],
     ids=["pytest-with-overrides", "cargo-with-warmup"],
 )
-def test_adding_candidate_cmd_changes_no_other_parsed_field(tmp_path, body, candidate):
-    without = _load(tmp_path / "without", body)
-    with_key = _load(tmp_path / "with", {**body, "candidate_cmd": candidate})
+def test_adding_candidate_cmd_changes_no_other_parsed_field(
+    tmp_path, shape, overrides, candidate
+):
+    body = _body_for(shape, **overrides)
+    without = _load(tmp_path / "without", body, shape=shape)
+    with_key = _load(tmp_path / "with", {**body, "candidate_cmd": candidate}, shape=shape)
 
     assert with_key.raw_test_cmd == tuple(body["raw_test_cmd"])
     assert with_key.candidate_cmd == tuple(candidate)
