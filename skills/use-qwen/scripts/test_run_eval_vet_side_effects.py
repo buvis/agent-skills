@@ -1,11 +1,25 @@
 """Tests for the vet side-effect checks: spec.json's candidate_cmd key."""
 import dataclasses
 import json
+import shlex
+import sys
 
 import pytest
 
-from eval_harness import records
+from eval_harness import attempt, records
 from eval_harness import spec
+from eval_harness_fixtures import (
+    BROKEN_IMPL,
+    FIXED_IMPL,
+    IDENTITY,
+    IMPL_NAME,
+    ORACLE,
+    TEST_NAME,
+    _git,
+)
+
+# `scratch` is a fixture: pytest resolves it from this module's namespace.
+from eval_harness_run_helpers import _new_bundle, _read_json, scratch
 
 
 _ABSENT = object()
@@ -456,3 +470,150 @@ def test_both_new_keys_set_together_validate():
     broken = dict(record, side_effects=_side_effects(command="cand"))
     with pytest.raises(records.RecordError):
         records.validate_record("vetting", broken)
+
+
+# -- vet: the side_effects check ---------------------------------------------
+
+
+def _py(code):
+    """One shell segment that runs `code` with this interpreter."""
+    return shlex.quote(sys.executable) + " -c " + shlex.quote(code)
+
+
+WRITE_README = _py("open('README.md', 'w').write('changed\\n')")
+WRITE_MARKER = _py("open('candidate_marker.txt', 'w').write('x')")
+WRITE_IGNORED = _py(
+    "import os; os.makedirs('ignored', exist_ok=True); open('ignored/out.txt', 'w').write('x')"
+)
+STRAY_LINE = "1-calc: the side_effects check failed; see vetting.json"
+
+
+def _repo_with_readme_and_gitignore(root):
+    """The fixture task, plus a tracked `README.md` and a `.gitignore` listing `ignored/`."""
+    _git(root, *IDENTITY, "init")
+    (root / IMPL_NAME).write_text(BROKEN_IMPL, encoding="utf-8", newline="")
+    (root / TEST_NAME).write_text(ORACLE, encoding="utf-8", newline="")
+    (root / "README.md").write_text("docs\n", encoding="utf-8")
+    (root / ".gitignore").write_text("ignored/\n", encoding="utf-8")
+    _git(root, "add", IMPL_NAME, TEST_NAME, "README.md", ".gitignore")
+    _git(root, *IDENTITY, "commit", "-m", "base")
+    first = _git(root, "rev-parse", "HEAD")
+    (root / IMPL_NAME).write_text(FIXED_IMPL, encoding="utf-8", newline="")
+    _git(root, "add", IMPL_NAME)
+    _git(root, *IDENTITY, "commit", "-m", "task")
+    last = _git(root, "rev-parse", "HEAD")
+    return {"repo": root, "first": first, "last": last, "impl": IMPL_NAME, "test": TEST_NAME}
+
+
+def _vet_one(scratch, name, bound=1800.0, **spec_kwargs):
+    bundle = _new_bundle(
+        scratch, name, {"1-calc": spec_kwargs}, build=_repo_with_readme_and_gitignore
+    )
+    task = bundle.root / "tasks" / "1-calc"
+    rc = attempt.vet(bundle.root, bound)
+    return rc, task, _read_json(task / "vetting.json")
+
+
+def test_vet_fails_when_the_test_command_edits_a_tracked_file_outside_writable(scratch, capsys):
+    rc, task, record = _vet_one(scratch, "se-tracked", segments=(WRITE_README,))
+
+    assert rc == 1
+    assert STRAY_LINE in capsys.readouterr().err
+    assert not (task / "ready").exists()
+    assert record["ready"] is False
+    assert record["side_effects"]["stray"] == ["README.md"]
+    assert record["side_effects"]["command"] == "raw"
+    assert record["necessity"] == {}
+
+
+def test_vet_lists_every_stray_path_sorted_and_not_the_writable_or_oracle_files(scratch, capsys):
+    both = _py(
+        "open('z_last.txt', 'w').write('x'); open('README.md', 'w').write('y'); "
+        "open('calc.py', 'a').write('# edit\\n')"
+    )
+
+    rc, _task, record = _vet_one(scratch, "se-sorted", segments=(both,))
+
+    assert rc == 1
+    assert STRAY_LINE in capsys.readouterr().err
+    assert record["side_effects"]["stray"] == ["README.md", "z_last.txt"]
+
+
+def test_vet_probes_candidate_cmd_instead_of_raw_test_cmd_when_it_is_set(scratch, capsys):
+    rc, task, record = _vet_one(scratch, "se-candidate", candidate_cmd=[WRITE_MARKER])
+
+    assert rc == 1
+    assert STRAY_LINE in capsys.readouterr().err
+    assert not (task / "ready").exists()
+    assert record["side_effects"]["command"] == "candidate"
+    assert record["side_effects"]["stray"] == ["candidate_marker.txt"]
+
+
+def test_vet_probes_candidate_cmd_so_a_stray_raw_command_alone_does_not_fail(scratch, capsys):
+    rc, task, record = _vet_one(
+        scratch, "se-candidate-clean", segments=(WRITE_README,), candidate_cmd=["true"]
+    )
+
+    assert rc == 0, capsys.readouterr().err
+    assert (task / "ready").exists()
+    assert record["side_effects"]["command"] == "candidate"
+    assert record["side_effects"]["stray"] == []
+
+
+def test_vet_runs_raw_test_cmd_and_records_a_full_row_when_no_candidate_cmd_is_set(
+    scratch, capsys
+):
+    rc, task, record = _vet_one(scratch, "se-raw")
+
+    assert rc == 0, capsys.readouterr().err
+    assert (task / "ready").exists()
+    side_effects = record["side_effects"]
+    assert set(side_effects) == {"command", "result", "stray"}
+    assert side_effects["command"] == "raw"
+    assert side_effects["stray"] == []
+    assert side_effects["result"]["rc"] == 0
+    assert side_effects["result"]["timed_out"] is False
+    # the coverage check is not part of this task: still null on a full pass
+    assert record["coverage"] is None
+    records.validate_record("vetting", record)
+
+
+def test_vet_ignores_gitignored_output_the_test_command_writes(scratch, capsys):
+    rc, task, record = _vet_one(scratch, "se-ignored", segments=(WRITE_IGNORED,))
+
+    assert rc == 0, capsys.readouterr().err
+    assert (task / "ready").exists()
+    assert record["side_effects"]["stray"] == []
+
+
+def test_vet_does_not_fail_the_check_on_a_nonzero_exit_that_touches_no_file(scratch, capsys):
+    rc, task, record = _vet_one(scratch, "se-exit", candidate_cmd=["exit 3"])
+
+    assert rc == 0, capsys.readouterr().err
+    assert (task / "ready").exists()
+    assert record["side_effects"]["command"] == "candidate"
+    assert record["side_effects"]["result"]["rc"] == 3
+    assert record["side_effects"]["stray"] == []
+
+
+def test_vet_fails_the_side_effects_check_when_the_command_times_out(scratch, capsys):
+    rc, task, record = _vet_one(scratch, "se-timeout", bound=3.0, candidate_cmd=["sleep 60"])
+
+    assert rc == 1
+    assert STRAY_LINE in capsys.readouterr().err
+    assert not (task / "ready").exists()
+    assert record["side_effects"]["result"]["timed_out"] is True
+    assert record["side_effects"]["stray"] == []
+    assert record["necessity"] == {}
+
+
+def test_vet_leaves_side_effects_and_coverage_null_when_an_earlier_check_fails(scratch, capsys):
+    rc, task, record = _vet_one(scratch, "se-earlier", warmup=["exit 1"])
+
+    assert rc == 1
+    assert "the warmup check failed" in capsys.readouterr().err
+    assert not (task / "ready").exists()
+    assert "side_effects" in record and "coverage" in record
+    assert record["side_effects"] is None
+    assert record["coverage"] is None
+    assert len(record) == len(records.VETTING_KEYS) == 11

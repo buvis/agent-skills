@@ -29,7 +29,7 @@ from eval_harness_evidence_helpers import (
 from eval_harness_fixture_helpers import ATTEMPT_DIR_ENV, HEARTBEAT_ENV, _neutralise_git_env
 
 # P11: the segments run as `bash -lc`, so name this interpreter, not `python`.
-PYTEST_SEGMENT = shlex.quote(sys.executable) + " -m pytest -q -p no:cacheprovider"
+PYTEST_SEGMENT = shlex.quote(sys.executable) + " -B -m pytest -q -p no:cacheprovider"
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 STAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 OUTCOMES = {"PASS", "FAIL", "TIMEOUT", "SUSPECT", "DISCARDED"}

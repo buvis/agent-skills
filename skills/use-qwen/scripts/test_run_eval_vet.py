@@ -58,8 +58,9 @@ STALE_LABELS = ["own", "gate", "baseline"]
 # The writable set of the lock-observed task: necessity runs once per path, so the lock is
 # taken twice for it (`notes.md` never exists; it seals as `absent`).
 LOCKED_WRITABLE = ["calc.py", "notes.md"]
-# The checks a vet runs, in order; each holds the gate lock under its own label.
-VET_CHECKS = ["warmup", "baseline", "canonical", "necessity", "necessity"]
+# The checks a vet runs, in order (side_effects after canonical, before necessity); each
+# holds the gate lock under its own label.
+VET_CHECKS = ["warmup", "baseline", "canonical", "side_effects", "necessity", "necessity"]
 # What a vetted task dir holds: the lock marker lives at the bundle root, never here.
 VETTED_TASK_ENTRIES = [
     "canonical.patch", "manifest.json", "oracle", "pretask.json", "prompts", "ready",
