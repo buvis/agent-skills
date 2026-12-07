@@ -308,6 +308,9 @@ def test_eleven_key_vetting_record_with_null_new_keys_validates(variant):
     # dropping a legacy key fails on either shape
     {k: v for k, v in _legacy_vetting().items() if k != "ready"},
     {k: v for k, v in _vetting().items() if k != "template_sha"},
+    # nine known keys that are not the legacy nine
+    dict({k: v for k, v in _legacy_vetting().items() if k not in ("ready", "template_sha")},
+         side_effects=None, coverage=None),
     # the two new keys alone are not a vetting record
     dict.fromkeys(_NEW_VETTING_KEYS),
     {},
@@ -315,7 +318,7 @@ def test_eleven_key_vetting_record_with_null_new_keys_validates(variant):
         "only-coverage-set", "only-side-effects-raw", "only-coverage-empty",
         "legacy-extra-key", "full-extra-key", "near-miss-side-effect", "near-miss-coverages",
         "full-plus-prefixed-key", "legacy-missing-ready", "full-missing-template-sha",
-        "new-keys-only", "empty"])
+        "nine-known-keys-not-legacy", "new-keys-only", "empty"])
 def test_vetting_record_with_any_other_key_set_is_refused(record):
     with pytest.raises(records.RecordError):
         records.validate_record("vetting", record)
@@ -348,6 +351,8 @@ def test_accepts_a_well_formed_side_effects_entry(side_effects):
     _side_effects(command="Candidate"), _side_effects(command="candidates"),
     _side_effects(command="raw_test_cmd"), _side_effects(command="ra"),
     _side_effects(command=""), _side_effects(command=None), _side_effects(command=0),
+    _side_effects(command="cxx"), _side_effects(command="rat"),
+    _side_effects(command="rotations"),
     # result is a valid command result
     _side_effects(result=None),
     _side_effects(result={k: v for k, v in _result().items() if k != "wall_s"}),
@@ -362,6 +367,12 @@ def test_accepts_a_well_formed_side_effects_entry(side_effects):
     _side_effects(stray=["/docs/x.md"]), _side_effects(stray=["docs\\x.md"]),
     _side_effects(stray=[""]), _side_effects(stray=[42]), _side_effects(stray=[None]),
     _side_effects(stray=["docs/a.md", "/tmp/eval-harness/clone-3/docs/x.md"]),
+    # every element is checked, not only the first and last; the second list
+    # is sorted, so only the path rule can refuse it
+    _side_effects(stray=["a.md", "/etc/x", "z.md"]),
+    _side_effects(stray=["a.md", "docs\\x.md", "z.md"]),
+    # stray is the sorted list
+    _side_effects(stray=["z.md", "a.md"]),
 ], ids=lambda value: repr(value)[:60])
 def test_refuses_a_malformed_side_effects_entry(side_effects):
     with pytest.raises(records.RecordError):
@@ -370,12 +381,13 @@ def test_refuses_a_malformed_side_effects_entry(side_effects):
 
 @pytest.mark.parametrize("coverage", [
     {},
-    {"src/a.py": _mutant()},
-    {"src/a.py": _mutant(killed=False, result=_result(rc=0))},
-    {"src/a.py": _mutant(), "src/pkg/b.py": _mutant(mutant_sha256=_SHA_B, killed=False,
-                                                    result=_result(rc=None, timed_out=True))},
-    {"src/a.py": _mutant(mutant_sha256="0" * 64),
-     "src/b.py": _mutant(mutant_sha256="0123456789abcdef" * 4)},
+    {"accept-null-corrections": _mutant()},
+    {"accept-null-corrections": _mutant(killed=False, result=_result(rc=0))},
+    {"accept-null-corrections": _mutant(),
+     "takeover-at-exact-max-age": _mutant(mutant_sha256=_SHA_B, killed=False,
+                                          result=_result(rc=None, timed_out=True))},
+    {"accept-null-corrections": _mutant(mutant_sha256="0" * 64, result=_failing(rc=2)),
+     "takeover-at-exact-max-age": _mutant(mutant_sha256="0123456789abcdef" * 4)},
 ])
 def test_accepts_a_well_formed_coverage_map(coverage):
     assert records.validate_record("vetting", _vetting(coverage=coverage)) is None
@@ -400,6 +412,8 @@ def test_accepts_a_well_formed_coverage_map(coverage):
     _mutant(mutant_sha256=_SHA_A[:63] + "\n"),
     _mutant(mutant_sha256="sha256:" + _SHA_A),
     _mutant(mutant_sha256=""), _mutant(mutant_sha256=None), _mutant(mutant_sha256=0),
+    _mutant(mutant_sha256="0x" + _SHA_A[:62]),
+    _mutant(mutant_sha256=_SHA_A[:32] + "_" + _SHA_A[33:]),
     # result is a valid command result
     _mutant(result=None),
     _mutant(result={k: v for k, v in _failing().items() if k != "rc"}),
@@ -407,13 +421,18 @@ def test_accepts_a_well_formed_coverage_map(coverage):
     _mutant(result=_result(rc=1, failure_kind="lint")),
     # killed is a bool
     _mutant(killed=None), _mutant(killed=1), _mutant(killed=0), _mutant(killed="yes"),
+    # killed is true exactly when the result is a real, untimed test failure
+    _mutant(killed=True, result=_result(rc=0)),
+    _mutant(killed=True, result=_result(rc=None, timed_out=True)),
+    _mutant(killed=False, result=_failing()),
+    _mutant(killed=False, result=_failing(rc=2)),
 ], ids=lambda value: repr(value)[:60])
 def test_refuses_a_malformed_coverage_entry(entry):
     with pytest.raises(records.RecordError):
-        records.validate_record("vetting", _vetting(coverage={"src/a.py": entry}))
+        records.validate_record("vetting", _vetting(coverage={"accept-null-corrections": entry}))
     # a bad entry beside a good one still fails, whichever comes first
-    for coverage in ({"src/a.py": _mutant(), "src/b.py": entry},
-                     {"src/b.py": entry, "src/a.py": _mutant()}):
+    for coverage in ({"accept-null-corrections": _mutant(), "takeover-at-exact-max-age": entry},
+                     {"takeover-at-exact-max-age": entry, "accept-null-corrections": _mutant()}):
         with pytest.raises(records.RecordError):
             records.validate_record("vetting", _vetting(coverage=coverage))
 
@@ -428,8 +447,9 @@ def test_refuses_a_coverage_value_that_is_not_a_map(coverage):
 
 def test_both_new_keys_set_together_validate():
     record = _vetting(side_effects=_side_effects(stray=["docs/x.md"]),
-                      coverage={"src/a.py": _mutant(), "src/b.py": _mutant(
-                          mutant_sha256=_SHA_B, killed=False, result=_result(rc=0))})
+                      coverage={"accept-null-corrections": _mutant(),
+                                "takeover-at-exact-max-age": _mutant(
+                                    mutant_sha256=_SHA_B, killed=False, result=_result(rc=0))})
     assert records.validate_record("vetting", record) is None
     broken = dict(record, side_effects=_side_effects(command="cand"))
     with pytest.raises(records.RecordError):
