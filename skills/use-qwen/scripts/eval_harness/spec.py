@@ -6,6 +6,7 @@ key and nothing else, so a caller learns which field to fix.
 """
 import fnmatch
 import json
+import re
 import string
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -26,6 +27,8 @@ MAX_READING_BUDGET_TOKENS = 100000
 _REQUIRED_KEYS = ("repo", "first", "last", "raw_test_cmd", "task_text")
 _TDD_KEYS = ("architecture", "invariants", "read_anchors")
 _ANCHOR_KEYS = ("path", "symbol", "start_line", "end_line")
+_BEHAVIOR_KEYS = ("id", "text", "mutant")
+_KEBAB_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 class SpecError(ValueError):
@@ -38,6 +41,13 @@ class ReadAnchor:
     symbol: str
     start_line: int
     end_line: int
+
+
+@dataclass(frozen=True)
+class Behavior:
+    id: str
+    text: str
+    mutant: str
 
 
 @dataclass(frozen=True)
@@ -62,6 +72,7 @@ class Spec:
     # multi-file from the one derived for a spec that declared none.
     declared_kind: str | None = None
     candidate_cmd: tuple[str, ...] = ()
+    behaviors: tuple[Behavior, ...] = ()
 
 
 def _fail(key: str, value: object) -> None:
@@ -158,6 +169,34 @@ def _anchors(body: dict) -> tuple[ReadAnchor, ...]:
     return tuple(_anchor(entry) for entry in value)
 
 
+def _behavior(entry: object) -> Behavior:
+    """One behavior: a kebab-case id, its text, and a task-relative mutants/<name>.patch."""
+    if not isinstance(entry, dict) or set(entry) != set(_BEHAVIOR_KEYS):
+        _fail("behaviors", entry)
+    id_, text, mutant = entry["id"], entry["text"], entry["mutant"]
+    if not isinstance(id_, str) or not _KEBAB_ID.fullmatch(id_) or not _is_text(text):
+        _fail("behaviors", entry)
+    if not _is_text(mutant) or not _is_repo_relative(mutant):
+        _fail("behaviors", entry)
+    path = PurePosixPath(mutant)
+    if path.parts[0] != "mutants" or path.suffix != ".patch":
+        _fail("behaviors", entry)
+    return Behavior(id_, text, mutant)
+
+
+def _behaviors(body: dict) -> tuple[Behavior, ...]:
+    """A non-empty list of behaviors with unique ids; an absent key means none."""
+    if "behaviors" not in body:
+        return ()
+    value = body["behaviors"]
+    if not isinstance(value, list) or not value:
+        _fail("behaviors", value)
+    behaviors = tuple(_behavior(entry) for entry in value)
+    if len({behavior.id for behavior in behaviors}) != len(behaviors):
+        _fail("behaviors", value)
+    return behaviors
+
+
 def _kind(body: dict, writable: tuple[str, ...] | None) -> str:
     """The declared kind when it agrees with the writable override, else the derived one."""
     derived = derive_kind(list(writable or []))
@@ -219,6 +258,7 @@ def load_spec(spec_dir: Path, shape: str) -> Spec:
         reading_budget_tokens=_budget(body),
         declared_kind=body.get("kind"),
         candidate_cmd=_command(body, "candidate_cmd"),
+        behaviors=_behaviors(body),
     )
 
 
