@@ -70,11 +70,13 @@ def _load(tmp_path, body, shape="description", dir_name="7-fix-the-parser"):
 # -- load_spec: candidate_cmd ----------------------------------------------
 
 
-def test_candidate_cmd_is_the_last_field_and_defaults_to_an_empty_tuple():
+def test_candidate_cmd_follows_declared_kind_and_defaults_to_an_empty_tuple():
     fields = dataclasses.fields(spec.Spec)
+    names = [f.name for f in fields]
+    at = names.index("candidate_cmd")
 
-    assert [f.name for f in fields][-2:] == ["declared_kind", "candidate_cmd"]
-    assert fields[-1].default == ()
+    assert names[at - 1] == "declared_kind"
+    assert fields[at].default == ()
 
 
 # Every other optional command-like key is set, so an absent candidate_cmd
