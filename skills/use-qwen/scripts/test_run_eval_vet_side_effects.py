@@ -574,8 +574,9 @@ def test_vet_runs_raw_test_cmd_and_records_a_full_row_when_no_candidate_cmd_is_s
     assert side_effects["stray"] == []
     assert side_effects["result"]["rc"] == 0
     assert side_effects["result"]["timed_out"] is False
-    # the coverage check is not part of this task: still null on a full pass
-    assert record["coverage"] is None
+    # the default behavior's mutant breaks the oracle, so it is killed
+    assert set(record["coverage"]) == {"break-add"}
+    assert record["coverage"]["break-add"]["killed"] is True
     records.validate_record("vetting", record)
 
 

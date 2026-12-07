@@ -1,11 +1,16 @@
 """Tests for the coverage vet check and the spec.json `behaviors` it reads."""
 import dataclasses
+import hashlib
 import json
+import re
+import subprocess
 from pathlib import Path
 
 import pytest
 
-from eval_harness import spec
+from eval_harness import attempt, records, spec
+from eval_harness_fixtures import IDENTITY, _git
+from eval_harness_run_helpers import NO_BEHAVIORS, _new_bundle, _read_json, scratch
 
 
 _ABSENT = object()
@@ -329,3 +334,217 @@ def test_spec_rejects_malformed_behaviors_in_a_tdd_spec_too(tmp_path):
         _load(tmp_path, _tdd_payload(behaviors=behaviors), shape="tdd")
 
     _assert_blames_behaviors(exc_info)
+
+
+# -- vet: the coverage check -------------------------------------------------
+
+BASE_CORRECTIONS = "def apply(corrections):\n    return corrections\n"
+CANONICAL_CORRECTIONS = (
+    "def apply(corrections):\n"
+    "    if corrections is None or isinstance(corrections, str):\n"
+    '        raise TypeError("corrections must be a list")\n'
+    "    return list(corrections)\n"
+)
+# Asserts only that a string is rejected and a list is kept: no `None` case, no message check.
+CORRECTIONS_ORACLE = (
+    "import pytest\n\nfrom corrections import apply\n\n\n"
+    "def test_apply_rejects_a_string():\n"
+    "    with pytest.raises(TypeError):\n"
+    '        apply("fix the typo")\n\n\n'
+    "def test_apply_keeps_a_list_of_corrections():\n"
+    '    assert apply(["a", "b"]) == ["a", "b"]\n'
+)
+CORRECTIONS_TASK_TEXT = (
+    "reject a string as corrections, reject null as corrections, "
+    "say that corrections must be a list, and keep a list of corrections"
+)
+# id -> (behavior text, the canonical file after the mutation). Two survive the oracle
+# (null, message); two break a thing it asserts (string, list).
+MUTANT_EDITS = {
+    "accept-null-corrections": (
+        "reject null as corrections",
+        CANONICAL_CORRECTIONS.replace("corrections is None or ", ""),
+    ),
+    "reject-string-corrections": (
+        "reject a string as corrections",
+        CANONICAL_CORRECTIONS.replace(" or isinstance(corrections, str)", ""),
+    ),
+    "reword-error-message": (
+        "say that corrections must be a list",
+        CANONICAL_CORRECTIONS.replace("must be a list", "must be a sequence"),
+    ),
+    "keep-list-of-corrections": (
+        "keep a list of corrections",
+        CANONICAL_CORRECTIONS.replace("return list(corrections)", "return None"),
+    ),
+}
+# A patch against a file the canonical tree does not have: it cannot apply.
+UNAPPLIABLE_PATCH = (
+    "diff --git a/no_such_file.py b/no_such_file.py\n"
+    "--- a/no_such_file.py\n+++ b/no_such_file.py\n"
+    "@@ -1 +1 @@\n-old\n+new\n"
+)
+COVERAGE_LINE = "1-calc: the coverage check failed; see vetting.json"
+SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _corrections_repo(root):
+    """Base: `apply` accepts anything and nothing tests it; the task commit makes it validate
+    `corrections` and adds an oracle that checks strings and lists, never `None`."""
+    _git(root, *IDENTITY, "init")
+    (root / "corrections.py").write_text(BASE_CORRECTIONS, encoding="utf-8", newline="")
+    _git(root, "add", "corrections.py")
+    _git(root, *IDENTITY, "commit", "-m", "base: apply() accepts anything")
+    first = _git(root, "rev-parse", "HEAD")
+    (root / "corrections.py").write_text(CANONICAL_CORRECTIONS, encoding="utf-8", newline="")
+    (root / "test_corrections.py").write_text(CORRECTIONS_ORACLE, encoding="utf-8", newline="")
+    _git(root, "add", "corrections.py", "test_corrections.py")
+    _git(root, *IDENTITY, "commit", "-m", "task: apply() validates corrections")
+    last = _git(root, "rev-parse", "HEAD")
+    return {"repo": root, "first": first, "last": last}
+
+
+def _diff_to(info, text):
+    """The `git diff` that turns the task commit's `corrections.py` into `text`."""
+    path = info["repo"] / "corrections.py"
+    path.write_text(text, encoding="utf-8", newline="")
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(info["repo"]), "diff", info["last"], "--", "corrections.py"],
+            capture_output=True, check=True, timeout=60,
+        )
+    finally:
+        path.write_text(CANONICAL_CORRECTIONS, encoding="utf-8", newline="")
+    return done.stdout
+
+
+def _corrections_bundle(scratch, name, ids, extra_patches=None, **spec_kwargs):
+    """A bundle whose behaviors are `ids` (keys of MUTANT_EDITS, in spec order); an id in
+    `extra_patches` ({id: patch text}) gets that text as its mutant file instead."""
+    patches = extra_patches or {}
+    behaviors = [
+        {"id": bid, "text": MUTANT_EDITS[bid][0], "mutant": f"mutants/{bid}.patch"}
+        for bid in ids
+    ]
+    bundle = _new_bundle(
+        scratch, name,
+        {"1-calc": dict(task_text=CORRECTIONS_TASK_TEXT, behaviors=behaviors, **spec_kwargs)},
+        build=_corrections_repo,
+    )
+    task = bundle.root / "tasks" / "1-calc"
+    (task / "mutants").mkdir()
+    for bid in ids:
+        patch = patches[bid].encode() if bid in patches else _diff_to(
+            bundle.infos["1-calc"], MUTANT_EDITS[bid][1]
+        )
+        (task / "mutants" / f"{bid}.patch").write_bytes(patch)
+    bundle.task = task
+    return bundle
+
+
+def test_vet_fails_the_coverage_check_when_the_oracle_survives_a_mutant(scratch, capsys):
+    ids = ["accept-null-corrections", "reject-string-corrections"]
+    bundle = _corrections_bundle(scratch, "cov-survives", ids)
+
+    rc = attempt.vet(bundle.root, 1800.0)
+
+    assert rc == 1
+    assert COVERAGE_LINE in capsys.readouterr().err
+    assert not (bundle.task / "ready").exists()
+    record = _read_json(bundle.task / "vetting.json")
+    records.validate_record("vetting", record)
+    assert record["ready"] is False
+    # the oracle never says what `None` does, so that mutant lives; the string one dies
+    assert record["coverage"]["accept-null-corrections"]["killed"] is False
+    assert record["coverage"]["reject-string-corrections"]["killed"] is True
+    assert record["coverage"]["accept-null-corrections"]["result"]["rc"] == 0
+    assert record["coverage"]["reject-string-corrections"]["result"]["rc"] != 0
+    assert record["necessity"] == {}
+
+
+def test_vet_fails_the_coverage_check_for_a_spec_without_behaviors(scratch, capsys):
+    bundle = _new_bundle(scratch, "cov-none", {"1-calc": {"behaviors": NO_BEHAVIORS}})
+    task = bundle.root / "tasks" / "1-calc"
+    assert "behaviors" not in _read_json(task / "spec.json")
+
+    rc = attempt.vet(bundle.root, 1800.0)
+
+    assert rc == 1
+    assert COVERAGE_LINE in capsys.readouterr().err
+    assert not (task / "ready").exists()
+    record = _read_json(task / "vetting.json")
+    records.validate_record("vetting", record)
+    assert record["coverage"] == {}
+    assert record["necessity"] == {}
+    assert record["ready"] is False
+
+
+def test_vet_records_every_surviving_mutant_and_does_not_stop_at_the_first(scratch, capsys):
+    ids = ["accept-null-corrections", "reject-string-corrections", "reword-error-message"]
+    bundle = _corrections_bundle(scratch, "cov-every", ids)
+
+    rc = attempt.vet(bundle.root, 1800.0)
+
+    assert rc == 1
+    assert COVERAGE_LINE in capsys.readouterr().err
+    coverage = _read_json(bundle.task / "vetting.json")["coverage"]
+    # spec order, and the survivor after the killed one still ran
+    assert list(coverage) == ids
+    assert [coverage[bid]["killed"] for bid in ids] == [False, True, False]
+    assert set(coverage["reword-error-message"]) == {"mutant_sha256", "result", "killed"}
+
+
+def test_vet_records_an_unappliable_mutant_as_not_killed_with_the_failed_apply(scratch, capsys):
+    ids = ["accept-null-corrections", "reject-string-corrections"]
+    patches = {"accept-null-corrections": UNAPPLIABLE_PATCH}
+    bundle = _corrections_bundle(scratch, "cov-unappliable", ids, extra_patches=patches)
+
+    rc = attempt.vet(bundle.root, 1800.0)
+
+    assert rc == 1
+    assert COVERAGE_LINE in capsys.readouterr().err
+    coverage = _read_json(bundle.task / "vetting.json")["coverage"]
+    entry = coverage["accept-null-corrections"]
+    assert entry["killed"] is False
+    assert isinstance(entry["result"]["rc"], int) and entry["result"]["rc"] != 0
+    # the next behavior still ran, on a clean clone
+    assert coverage["reject-string-corrections"]["killed"] is True
+    assert entry["mutant_sha256"] == hashlib.sha256(UNAPPLIABLE_PATCH.encode()).hexdigest()
+
+
+def test_vet_passes_when_every_mutant_is_killed_and_hashes_each_mutant_file(scratch, capsys):
+    ids = ["reject-string-corrections", "keep-list-of-corrections"]
+    bundle = _corrections_bundle(scratch, "cov-killed", ids)
+
+    rc = attempt.vet(bundle.root, 1800.0)
+
+    assert rc == 0, capsys.readouterr().err
+    assert (bundle.task / "ready").exists()
+    record = _read_json(bundle.task / "vetting.json")
+    records.validate_record("vetting", record)
+    coverage = record["coverage"]
+    assert list(coverage) == ids
+    hashes = []
+    for bid in ids:
+        entry = coverage[bid]
+        assert entry["killed"] is True
+        assert SHA256_HEX.match(entry["mutant_sha256"])
+        mutant_bytes = (bundle.task / "mutants" / f"{bid}.patch").read_bytes()
+        assert entry["mutant_sha256"] == hashlib.sha256(mutant_bytes).hexdigest()
+        hashes.append(entry["mutant_sha256"])
+    assert hashes[0] != hashes[1]
+    assert record["necessity"] != {}
+
+
+def test_vet_leaves_coverage_null_when_an_earlier_check_fails(scratch, capsys):
+    bundle = _corrections_bundle(
+        scratch, "cov-earlier", ["reject-string-corrections"], warmup=["exit 1"]
+    )
+
+    rc = attempt.vet(bundle.root, 1800.0)
+
+    assert rc == 1
+    assert "the warmup check failed" in capsys.readouterr().err
+    record = _read_json(bundle.task / "vetting.json")
+    assert record["coverage"] is None
+    assert not (bundle.task / "ready").exists()

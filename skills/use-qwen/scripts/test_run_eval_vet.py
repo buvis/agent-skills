@@ -60,10 +60,12 @@ STALE_LABELS = ["own", "gate", "baseline"]
 LOCKED_WRITABLE = ["calc.py", "notes.md"]
 # The checks a vet runs, in order (side_effects after canonical, before necessity); each
 # holds the gate lock under its own label.
-VET_CHECKS = ["warmup", "baseline", "canonical", "side_effects", "necessity", "necessity"]
+VET_CHECKS = [
+    "warmup", "baseline", "canonical", "side_effects", "coverage", "necessity", "necessity",
+]
 # What a vetted task dir holds: the lock marker lives at the bundle root, never here.
 VETTED_TASK_ENTRIES = [
-    "canonical.patch", "manifest.json", "oracle", "pretask.json", "prompts", "ready",
+    "canonical.patch", "manifest.json", "mutants", "oracle", "pretask.json", "prompts", "ready",
     "spec.json", "template", "vetting.json",
 ]
 # Spec kwargs under which the tdd overlay changes nothing on the default fixture: the
@@ -349,7 +351,7 @@ def test_the_same_warmup_list_passes_under_a_bound_that_covers_it(scratch, capsy
     assert all(result["wall_s"] >= 1.0 for result in record["warmup"]), record["warmup"]
     # the label follows the check being run, not a fixed position: two warmups, one path
     assert [label for _run_dir, label in acquired] == [
-        "warmup", "warmup", "baseline", "canonical", "side_effects", "necessity",
+        "warmup", "warmup", "baseline", "canonical", "side_effects", "coverage", "necessity",
     ]
 
 

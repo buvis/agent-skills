@@ -8,6 +8,7 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -99,6 +100,9 @@ DRIFTED_ROUNDS = {run_id for run_id, (bundle, *_) in ROUNDS.items() if bundle ==
 
 # -- helpers: bundles and scripts -------------------------------------------
 
+# A `behaviors` spec kwarg that makes `_new_bundle` write the spec without the key.
+NO_BEHAVIORS = object()
+
 
 def _spec(info: dict, *, segments=(), **over) -> dict:
     """P11's spec: the fixture task, tdd-capable, tested by this interpreter's pytest."""
@@ -143,8 +147,34 @@ def _agreeable_repo(root: Path) -> dict:
     return {"repo": root, "last": git(root, "rev-parse", "HEAD")}
 
 
+def _write_break_add_mutant(info: dict, task_dir: Path) -> dict:
+    """Write `mutants/break-add.patch`: the diff that reverts `calc.py` to BROKEN_IMPL.
+
+    The fixture oracle fails on that tree, so the default behavior is always killed.
+    Returns the behavior's spec entry.
+    """
+    repo, impl = info["repo"], info["repo"] / eval_harness_fixtures.IMPL_NAME
+    fixed = impl.read_bytes()
+    impl.write_text(eval_harness_fixtures.BROKEN_IMPL, encoding="utf-8", newline="")
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(repo), "diff", info["last"], "--", eval_harness_fixtures.IMPL_NAME],
+            capture_output=True, check=True, timeout=60,
+        )
+    finally:
+        impl.write_bytes(fixed)
+    (task_dir / "mutants").mkdir()
+    (task_dir / "mutants" / "break-add.patch").write_bytes(done.stdout)
+    return {"id": "break-add", "text": "make add() sum its arguments",
+            "mutant": "mutants/break-add.patch"}
+
+
 def _new_bundle(scratch: Path, name: str, tasks: dict, build=_fixture_repo) -> SimpleNamespace:
-    """An unsealed evidence dir with one fixture repo per task; `tasks` maps id to spec kwargs."""
+    """An unsealed evidence dir with one fixture repo per task; `tasks` maps id to spec kwargs.
+
+    Every task gets the default behavior `break-add` and its mutant unless its kwargs set
+    `behaviors` themselves; `behaviors=NO_BEHAVIORS` writes a spec without the key.
+    """
     root = scratch / name
     (root / "tasks").mkdir(parents=True)
     _write_json(root / "dispatch-references.json", REFERENCES)
@@ -153,8 +183,14 @@ def _new_bundle(scratch: Path, name: str, tasks: dict, build=_fixture_repo) -> S
         repo = scratch / f"{name}-{task_id}"
         repo.mkdir()
         infos[task_id] = build(repo)
-        (root / "tasks" / task_id).mkdir()
-        _write_json(root / "tasks" / task_id / "spec.json", _spec(infos[task_id], **spec_kwargs))
+        task_dir = root / "tasks" / task_id
+        task_dir.mkdir()
+        kwargs = dict(spec_kwargs)
+        if kwargs.get("behaviors") is NO_BEHAVIORS:
+            del kwargs["behaviors"]
+        elif "behaviors" not in kwargs:
+            kwargs["behaviors"] = [_write_break_add_mutant(infos[task_id], task_dir)]
+        _write_json(task_dir / "spec.json", _spec(infos[task_id], **kwargs))
     return SimpleNamespace(root=root, infos=infos)
 
 
