@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from eval_harness import records
 from eval_harness import spec
 
 
@@ -215,3 +216,221 @@ def test_adding_candidate_cmd_changes_no_other_parsed_field(
     assert with_key.raw_test_cmd == tuple(body["raw_test_cmd"])
     assert with_key.candidate_cmd == tuple(candidate)
     assert dataclasses.replace(with_key, candidate_cmd=()) == without
+
+
+# -- vetting record: side_effects and coverage ------------------------------
+
+
+_LEGACY_VETTING_KEYS = ("template_sha", "gate_bound_s", "warmup", "baseline", "necessity",
+                        "canonical", "inputs_sha256", "shapes", "ready")
+_NEW_VETTING_KEYS = ("side_effects", "coverage")
+_SHA_A = "50007bceb1b4a897e980ee85187b1ff25602a85381aefaff57d9d9a3c746d01b"
+_SHA_B = "7c35198f9d54758faeea295cec56bbd2b5598562f51adf8e2df3e08a991a5852"
+
+
+def _result(rc=0, timed_out=False, first_failure=None, failure_kind=None, wall_s=1.5):
+    return {"rc": rc, "timed_out": timed_out, "first_failure": first_failure,
+            "failure_kind": failure_kind, "wall_s": wall_s}
+
+
+def _failing(rc=1):
+    return _result(rc=rc, first_failure="tests/test_a.py::test_x", failure_kind="test")
+
+
+def _legacy_vetting(variant=0):
+    """A minimal valid nine-key vetting record; two variants with distinct field values."""
+    record = dict.fromkeys(_LEGACY_VETTING_KEYS)
+    if variant == 0:
+        record["warmup"] = [_result(rc=0)]
+        record["baseline"] = _failing()
+        record["necessity"] = {"src/a.py": {"result": _failing(), "holds": True}}
+    else:
+        record["warmup"] = []
+        record["baseline"] = _failing(rc=2)
+        record["necessity"] = {"src/a.py": {"result": _failing(rc=42), "holds": True},
+                               "src/pkg/b.py": {"result": None, "holds": False}}
+    return record
+
+
+def _vetting(side_effects=None, coverage=None, variant=0):
+    """A valid eleven-key vetting record."""
+    return dict(_legacy_vetting(variant), side_effects=side_effects, coverage=coverage)
+
+
+def _side_effects(**over):
+    base = {"command": "candidate", "result": _result(rc=0), "stray": []}
+    base.update(over)
+    return base
+
+
+def _mutant(**over):
+    base = {"mutant_sha256": _SHA_A, "result": _failing(), "killed": True}
+    base.update(over)
+    return base
+
+
+def test_vetting_keys_append_side_effects_then_coverage():
+    assert len(records.VETTING_KEYS) == 11
+    assert tuple(records.VETTING_KEYS[:9]) == _LEGACY_VETTING_KEYS
+    assert tuple(records.VETTING_KEYS[-2:]) == _NEW_VETTING_KEYS
+    assert records.COMMAND_RESULT_KEYS == ("rc", "timed_out", "first_failure",
+                                           "failure_kind", "wall_s")
+
+
+@pytest.mark.parametrize("variant", [0, 1])
+def test_legacy_vetting_record_still_validates(variant):
+    record = _legacy_vetting(variant)
+    assert set(record) == set(records.VETTING_KEYS) - set(_NEW_VETTING_KEYS)
+    assert records.validate_record("vetting", record) is None
+
+
+@pytest.mark.parametrize("variant", [0, 1])
+def test_eleven_key_vetting_record_with_null_new_keys_validates(variant):
+    record = _vetting(variant=variant)
+    assert set(record) == set(records.VETTING_KEYS)
+    assert records.validate_record("vetting", record) is None
+
+
+@pytest.mark.parametrize("record", [
+    # exactly one of the two new keys, null or well formed, is neither shape
+    dict(_legacy_vetting(), side_effects=None),
+    dict(_legacy_vetting(), coverage=None),
+    dict(_legacy_vetting(), side_effects=_side_effects()),
+    dict(_legacy_vetting(), coverage={"src/a.py": _mutant()}),
+    dict(_legacy_vetting(1), side_effects=_side_effects(command="raw")),
+    dict(_legacy_vetting(1), coverage={}),
+    # an unknown key fails on either shape, including a near-miss spelling
+    dict(_legacy_vetting(), unexpected_key=None),
+    dict(_vetting(), unexpected_key=None),
+    dict(_legacy_vetting(), side_effect=None, coverage=None),
+    dict(_legacy_vetting(), side_effects=None, coverages=None),
+    dict(_vetting(), side_effects_v2=None),
+    # dropping a legacy key fails on either shape
+    {k: v for k, v in _legacy_vetting().items() if k != "ready"},
+    {k: v for k, v in _vetting().items() if k != "template_sha"},
+    # the two new keys alone are not a vetting record
+    dict.fromkeys(_NEW_VETTING_KEYS),
+    {},
+], ids=["only-side-effects-null", "only-coverage-null", "only-side-effects-set",
+        "only-coverage-set", "only-side-effects-raw", "only-coverage-empty",
+        "legacy-extra-key", "full-extra-key", "near-miss-side-effect", "near-miss-coverages",
+        "full-plus-prefixed-key", "legacy-missing-ready", "full-missing-template-sha",
+        "new-keys-only", "empty"])
+def test_vetting_record_with_any_other_key_set_is_refused(record):
+    with pytest.raises(records.RecordError):
+        records.validate_record("vetting", record)
+
+
+@pytest.mark.parametrize("side_effects", [
+    _side_effects(),
+    _side_effects(command="raw"),
+    _side_effects(result=_failing()),
+    _side_effects(command="raw", result=_failing(rc=2), stray=["docs/x.md"]),
+    _side_effects(result=_result(rc=None, timed_out=True, wall_s=600.0),
+                  stray=["README.md", "docs/a.md", "src/pkg/deep/y.py"]),
+])
+def test_accepts_a_well_formed_side_effects_entry(side_effects):
+    assert records.validate_record("vetting", _vetting(side_effects=side_effects)) is None
+    assert records.validate_record(
+        "vetting", _vetting(side_effects=side_effects, variant=1)) is None
+
+
+@pytest.mark.parametrize("side_effects", [
+    # not an object
+    [], "candidate", ["candidate", _result(), []],
+    # key set must be exactly command, result, stray
+    {"command": "candidate", "result": _result()},
+    {"command": "candidate", "stray": []},
+    {"result": _result(), "stray": []},
+    dict(_side_effects(), note=None),
+    {},
+    # command is one of two exact words
+    _side_effects(command="Candidate"), _side_effects(command="candidates"),
+    _side_effects(command="raw_test_cmd"), _side_effects(command="ra"),
+    _side_effects(command=""), _side_effects(command=None), _side_effects(command=0),
+    # result is a valid command result
+    _side_effects(result=None),
+    _side_effects(result={k: v for k, v in _result().items() if k != "wall_s"}),
+    _side_effects(result=dict(_result(), stdout=None)),
+    _side_effects(result=_result(failure_kind="lint")),
+    _side_effects(result=_result(rc="0")),
+    _side_effects(result=_result(wall_s=-1.0)),
+    _side_effects(result=_result(timed_out="no")),
+    # stray is a list of repo-relative paths
+    _side_effects(stray=None), _side_effects(stray="docs/x.md"),
+    _side_effects(stray={"docs/x.md": True}),
+    _side_effects(stray=["/docs/x.md"]), _side_effects(stray=["docs\\x.md"]),
+    _side_effects(stray=[""]), _side_effects(stray=[42]), _side_effects(stray=[None]),
+    _side_effects(stray=["docs/a.md", "/tmp/eval-harness/clone-3/docs/x.md"]),
+], ids=lambda value: repr(value)[:60])
+def test_refuses_a_malformed_side_effects_entry(side_effects):
+    with pytest.raises(records.RecordError):
+        records.validate_record("vetting", _vetting(side_effects=side_effects))
+
+
+@pytest.mark.parametrize("coverage", [
+    {},
+    {"src/a.py": _mutant()},
+    {"src/a.py": _mutant(killed=False, result=_result(rc=0))},
+    {"src/a.py": _mutant(), "src/pkg/b.py": _mutant(mutant_sha256=_SHA_B, killed=False,
+                                                    result=_result(rc=None, timed_out=True))},
+    {"src/a.py": _mutant(mutant_sha256="0" * 64),
+     "src/b.py": _mutant(mutant_sha256="0123456789abcdef" * 4)},
+])
+def test_accepts_a_well_formed_coverage_map(coverage):
+    assert records.validate_record("vetting", _vetting(coverage=coverage)) is None
+    assert records.validate_record("vetting", _vetting(coverage=coverage, variant=1)) is None
+
+
+@pytest.mark.parametrize("entry", [
+    None, [], _SHA_A,
+    # key set must be exactly mutant_sha256, result, killed
+    {k: v for k, v in _mutant().items() if k != "killed"},
+    {k: v for k, v in _mutant().items() if k != "result"},
+    {k: v for k, v in _mutant().items() if k != "mutant_sha256"},
+    dict(_mutant(), survived=False),
+    {},
+    # mutant_sha256 is exactly 64 lowercase hex characters
+    _mutant(mutant_sha256=_SHA_A.upper()),
+    _mutant(mutant_sha256=_SHA_A[:-1] + "A"),
+    _mutant(mutant_sha256=_SHA_A[:63]),
+    _mutant(mutant_sha256=_SHA_A + "0"),
+    _mutant(mutant_sha256=_SHA_A[:63] + "g"),
+    _mutant(mutant_sha256=" " + _SHA_A[1:]),
+    _mutant(mutant_sha256=_SHA_A[:63] + "\n"),
+    _mutant(mutant_sha256="sha256:" + _SHA_A),
+    _mutant(mutant_sha256=""), _mutant(mutant_sha256=None), _mutant(mutant_sha256=0),
+    # result is a valid command result
+    _mutant(result=None),
+    _mutant(result={k: v for k, v in _failing().items() if k != "rc"}),
+    _mutant(result=dict(_failing(), stderr=None)),
+    _mutant(result=_result(rc=1, failure_kind="lint")),
+    # killed is a bool
+    _mutant(killed=None), _mutant(killed=1), _mutant(killed=0), _mutant(killed="yes"),
+], ids=lambda value: repr(value)[:60])
+def test_refuses_a_malformed_coverage_entry(entry):
+    with pytest.raises(records.RecordError):
+        records.validate_record("vetting", _vetting(coverage={"src/a.py": entry}))
+    # a bad entry beside a good one still fails, whichever comes first
+    for coverage in ({"src/a.py": _mutant(), "src/b.py": entry},
+                     {"src/b.py": entry, "src/a.py": _mutant()}):
+        with pytest.raises(records.RecordError):
+            records.validate_record("vetting", _vetting(coverage=coverage))
+
+
+@pytest.mark.parametrize("coverage", [
+    [], [_mutant()], "src/a.py", _mutant(), 0,
+], ids=["empty-list", "list-of-entries", "str", "bare-entry", "int"])
+def test_refuses_a_coverage_value_that_is_not_a_map(coverage):
+    with pytest.raises(records.RecordError):
+        records.validate_record("vetting", _vetting(coverage=coverage))
+
+
+def test_both_new_keys_set_together_validate():
+    record = _vetting(side_effects=_side_effects(stray=["docs/x.md"]),
+                      coverage={"src/a.py": _mutant(), "src/b.py": _mutant(
+                          mutant_sha256=_SHA_B, killed=False, result=_result(rc=0))})
+    assert records.validate_record("vetting", record) is None
+    broken = dict(record, side_effects=_side_effects(command="cand"))
+    with pytest.raises(records.RecordError):
+        records.validate_record("vetting", broken)
