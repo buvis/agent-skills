@@ -1,4 +1,5 @@
-"""Tests for the vet side-effect checks: spec.json's candidate_cmd key."""
+"""Tests for the vet side-effect checks: spec.json's candidate_cmd key, the vetting record
+keys, and the vet side_effects check."""
 import dataclasses
 import json
 import shlex
