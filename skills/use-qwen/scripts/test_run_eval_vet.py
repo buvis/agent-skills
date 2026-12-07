@@ -349,7 +349,7 @@ def test_the_same_warmup_list_passes_under_a_bound_that_covers_it(scratch, capsy
     assert all(result["wall_s"] >= 1.0 for result in record["warmup"]), record["warmup"]
     # the label follows the check being run, not a fixed position: two warmups, one path
     assert [label for _run_dir, label in acquired] == [
-        "warmup", "warmup", "baseline", "canonical", "necessity",
+        "warmup", "warmup", "baseline", "canonical", "side_effects", "necessity",
     ]
 
 
