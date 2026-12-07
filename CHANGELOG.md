@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **manage-bim**: new skill. Entry point for any BIM vault task: it has the agent read `bim --skill` (CLI and vault conventions) and adds the note-taking judgement bim cannot make (copy or extraction, article detection, message links, template choice) before creating the note with `bim create --json`. Vault content (notes, inbox, tags, search results) reaches the session only when the user asked for that read or approved it. Requires buvis-gems 0.20.0 or newer.
 - **sweep-fix**: `sweep.py` accepts `--deadline N` (default 300), a wall-clock budget in seconds for the whole sweep. A repo whose scan has not finished when the budget runs out is reported rather than waited for, and the report's `Partial: N repos not scanned (sweep deadline expired)` line means the sweep is incomplete and the pattern may still have hits in those repos.
 - **use-qwen**: an eval task's `spec.json` may set `candidate_cmd`, a non-empty list of non-empty shell command segments that runs a candidate. An absent key means none; a malformed value fails the spec load naming the key.
+- **use-qwen**: `vetting.json` records gain `side_effects` and `coverage` keys; a record vetted before them still validates.
 - **design-cricut**: create and check true-size Maker 5 cut, pen, and score designs, measure exported SVG geometry, and generate a cardstock test coupon.
 
 ### Fixed
