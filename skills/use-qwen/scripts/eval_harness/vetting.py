@@ -16,6 +16,28 @@ from eval_harness import records, runner, trees
 from eval_harness.spec import Spec
 
 
+def _side_effects(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal, bound_s: float,
+                  clone_path: Path) -> dict:
+    """Run the candidate (or raw) command on the canonical-patched clone; report stray writes."""
+    with runner.gate_lock(evidence_dir, "side_effects"):
+        clone = trees.fresh_clone(task_dir / "template", clone_path)
+        trees.mise_trust(clone)
+        trees.apply_patch(clone, task_dir / "canonical.patch", exclude=())
+        trees.overlay_oracle(task_dir, clone, seal.oracle)
+        head = trees.head_sha(clone)
+        candidate = bool(task_spec.candidate_cmd)
+        command = task_spec.candidate_cmd if candidate else task_spec.raw_test_cmd
+        result = runner.run_segments(command, clone, bound_s).as_json()
+        allowed = set(seal.writable) | set(seal.oracle)
+        stray = set()
+        for change in trees.snapshot(clone, head)[0]:
+            for path in (change["path"], change["old_path"]):
+                if path is not None and path not in allowed:
+                    stray.add(path)
+    return {"command": "candidate" if candidate else "raw",
+            "result": result, "stray": sorted(stray)}
+
+
 def run_checks(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal,
                bound_s: float) -> tuple[dict, str | None]:
     """Warmup, baseline, canonical, side_effects, then necessity per path; the check that
@@ -53,24 +75,9 @@ def run_checks(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal,
         checks["canonical"] = measure("canonical", task_spec.raw_test_cmd, exclude=())
         if checks["canonical"]["rc"] != 0:
             return checks, "canonical"
-        with runner.gate_lock(evidence_dir, "side_effects"):
-            clone = trees.fresh_clone(task_dir / "template", Path(scratch) / str(next(clones)))
-            trees.mise_trust(clone)
-            trees.apply_patch(clone, task_dir / "canonical.patch", exclude=())
-            trees.overlay_oracle(task_dir, clone, seal.oracle)
-            head = trees.head_sha(clone)
-            candidate = bool(task_spec.candidate_cmd)
-            command = task_spec.candidate_cmd if candidate else task_spec.raw_test_cmd
-            result = runner.run_segments(command, clone, bound_s).as_json()
-            allowed = set(seal.writable) | set(seal.oracle)
-            stray = set()
-            for change in trees.snapshot(clone, head)[0]:
-                for path in (change["path"], change["old_path"]):
-                    if path is not None and path not in allowed:
-                        stray.add(path)
-        checks["side_effects"] = {"command": "candidate" if candidate else "raw",
-                                  "result": result, "stray": sorted(stray)}
-        if result["timed_out"] or stray:
+        checks["side_effects"] = _side_effects(evidence_dir, task_dir, task_spec, seal, bound_s,
+                                               Path(scratch) / str(next(clones)))
+        if checks["side_effects"]["result"]["timed_out"] or checks["side_effects"]["stray"]:
             return checks, "side_effects"
         for path in seal.writable:
             if path not in seal.oracle:
