@@ -61,6 +61,7 @@ class Spec:
     # The kind spec.json declared, if any: `kind` alone cannot tell a declared
     # multi-file from the one derived for a spec that declared none.
     declared_kind: str | None = None
+    candidate_cmd: tuple[str, ...] = ()
 
 
 def _fail(key: str, value: object) -> None:
@@ -217,6 +218,7 @@ def load_spec(spec_dir: Path, shape: str) -> Spec:
         read_anchors=_anchors(body) if shape == "tdd" else (),
         reading_budget_tokens=_budget(body),
         declared_kind=body.get("kind"),
+        candidate_cmd=_command(body, "candidate_cmd"),
     )
 
 
