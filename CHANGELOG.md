@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **sweep-fix**: `sweep.py` accepts `--deadline N` (default 300), a wall-clock budget in seconds for the whole sweep. A repo whose scan has not finished when the budget runs out is reported rather than waited for, and the report's `Partial: N repos not scanned (sweep deadline expired)` line means the sweep is incomplete and the pattern may still have hits in those repos.
 - **use-qwen**: an eval task's `spec.json` may set `candidate_cmd`, a non-empty list of non-empty shell command segments that runs a candidate. An absent key means none; a malformed value fails the spec load naming the key.
 - **use-qwen**: an eval task's `spec.json` may list `behaviors`, each a kebab-case `id`, the `text` it comes from, and a `mutants/<name>.patch` that breaks it.
+- **use-qwen**: `vet` runs a `side_effects` check: a task whose test command (or `candidate_cmd`) changes a tracked or new file outside the writable and oracle paths, or times out, is not ready.
 - **use-qwen**: `vetting.json` records gain `side_effects` and `coverage` keys; a record vetted before them still validates.
 - **design-cricut**: create and check true-size Maker 5 cut, pen, and score designs, measure exported SVG geometry, and generate a cardstock test coupon.
 
