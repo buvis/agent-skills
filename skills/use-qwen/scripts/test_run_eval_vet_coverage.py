@@ -232,6 +232,7 @@ def test_spec_reads_behaviors_from_the_spec_dir_it_was_given(tmp_path):
 # mutant.
 MALFORMED_BEHAVIORS = {
     "empty-list": [],
+    "explicit-null": None,
     "non-list-str": "make-tests-pass",
     "non-list-int": 5,
     "non-list-dict": _behavior(),
@@ -244,6 +245,7 @@ MALFORMED_BEHAVIORS = {
     "missing-mutant": [_behavior(mutant=_ABSENT)],
     "empty-entry": [{}],
     "extra-key": [_behavior(note="why this matters")],
+    "extra-key-severity": [_behavior(severity="high")],
     "extra-key-on-second-entry": [
         _behavior(),
         _behavior(id="second-rule", mutant="mutants/second.patch", weight=1),
@@ -265,6 +267,8 @@ MALFORMED_BEHAVIORS = {
     "id-trailing-hyphen": [_behavior(id="accept-null-corrections-")],
     "id-non-ascii": [_behavior(id="accept-null-correctíons")],
     "id-dot": [_behavior(id="accept-null.corrections")],
+    "id-trailing-newline": [_behavior(id="accept-null-corrections\n")],
+    "id-leading-tab": [_behavior(id="\taccept-null")],
     "id-empty": [_behavior(id="")],
     "id-int": [_behavior(id=429)],
     "id-null": [_behavior(id=None)],
@@ -287,6 +291,9 @@ MALFORMED_BEHAVIORS = {
     "mutant-parent-escape": [_behavior(mutant="../mutants/make-tests-pass.patch")],
     "mutant-escape-from-mutants": [_behavior(mutant="mutants/../../evil.patch")],
     "mutant-escape-to-task-root": [_behavior(mutant="mutants/../evil.patch")],
+    # A task-relative path in this harness never holds a backslash.
+    "mutant-backslash-escape": [_behavior(mutant="mutants/..\\..\\evil.patch")],
+    "mutant-backslash-separator": [_behavior(mutant="mutants\\make-tests-pass.patch")],
 }
 
 
