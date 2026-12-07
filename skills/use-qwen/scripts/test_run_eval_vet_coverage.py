@@ -488,8 +488,9 @@ def test_vet_records_every_surviving_mutant_and_does_not_stop_at_the_first(scrat
     assert rc == 1
     assert COVERAGE_LINE in capsys.readouterr().err
     coverage = _read_json(bundle.task / "vetting.json")["coverage"]
-    # spec order, and the survivor after the killed one still ran
-    assert list(coverage) == ids
+    # every behavior ran, including the survivor after the killed one (vetting.json is
+    # written with sorted keys, so key order says nothing)
+    assert set(coverage) == set(ids)
     assert [coverage[bid]["killed"] for bid in ids] == [False, True, False]
     assert set(coverage["reword-error-message"]) == {"mutant_sha256", "result", "killed"}
 
@@ -523,7 +524,7 @@ def test_vet_passes_when_every_mutant_is_killed_and_hashes_each_mutant_file(scra
     record = _read_json(bundle.task / "vetting.json")
     records.validate_record("vetting", record)
     coverage = record["coverage"]
-    assert list(coverage) == ids
+    assert set(coverage) == set(ids)
     hashes = []
     for bid in ids:
         entry = coverage[bid]
