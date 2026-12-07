@@ -3,14 +3,13 @@ import dataclasses
 import hashlib
 import json
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
 
 from eval_harness import attempt, records, spec
 from eval_harness_fixtures import IDENTITY, _git
-from eval_harness_run_helpers import NO_BEHAVIORS, _new_bundle, _read_json, scratch
+from eval_harness_run_helpers import NO_BEHAVIORS, _diff_to, _new_bundle, _read_json, scratch
 
 
 _ABSENT = object()
@@ -404,20 +403,6 @@ def _corrections_repo(root):
     return {"repo": root, "first": first, "last": last}
 
 
-def _diff_to(info, text):
-    """The `git diff` that turns the task commit's `corrections.py` into `text`."""
-    path = info["repo"] / "corrections.py"
-    path.write_text(text, encoding="utf-8", newline="")
-    try:
-        done = subprocess.run(
-            ["git", "-C", str(info["repo"]), "diff", info["last"], "--", "corrections.py"],
-            capture_output=True, check=True, timeout=60,
-        )
-    finally:
-        path.write_text(CANONICAL_CORRECTIONS, encoding="utf-8", newline="")
-    return done.stdout
-
-
 def _corrections_bundle(scratch, name, ids, extra_patches=None, **spec_kwargs):
     """A bundle whose behaviors are `ids` (keys of MUTANT_EDITS, in spec order); an id in
     `extra_patches` ({id: patch text}) gets that text as its mutant file instead."""
@@ -435,7 +420,7 @@ def _corrections_bundle(scratch, name, ids, extra_patches=None, **spec_kwargs):
     (task / "mutants").mkdir()
     for bid in ids:
         patch = patches[bid].encode() if bid in patches else _diff_to(
-            bundle.infos["1-calc"], MUTANT_EDITS[bid][1]
+            bundle.infos["1-calc"], "corrections.py", MUTANT_EDITS[bid][1]
         )
         (task / "mutants" / f"{bid}.patch").write_bytes(patch)
     bundle.task = task

@@ -55,10 +55,10 @@ def _coverage(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal, bound_s
             if applied:
                 trees.overlay_oracle(task_dir, clone, seal.oracle)
                 result = runner.run_segments(task_spec.raw_test_cmd, clone, bound_s)
-        result = result.as_json()
+        recorded = result.as_json()
         report[behavior.id] = {"mutant_sha256": hashlib.sha256(mutant.read_bytes()).hexdigest(),
-                               "result": result,
-                               "killed": applied and records.is_valid_baseline(result)}
+                               "result": recorded,
+                               "killed": applied and records.is_valid_baseline(recorded)}
     return report
 
 

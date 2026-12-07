@@ -147,24 +147,30 @@ def _agreeable_repo(root: Path) -> dict:
     return {"repo": root, "last": git(root, "rev-parse", "HEAD")}
 
 
+def _diff_to(info: dict, name: str, text: str) -> bytes:
+    """The `git diff` that turns the task commit's `name` into `text`; the file is restored."""
+    path = info["repo"] / name
+    original = path.read_bytes()
+    path.write_text(text, encoding="utf-8", newline="")
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(info["repo"]), "diff", info["last"], "--", name],
+            capture_output=True, check=True, timeout=60,
+        )
+    finally:
+        path.write_bytes(original)
+    return done.stdout
+
+
 def _write_break_add_mutant(info: dict, task_dir: Path) -> dict:
     """Write `mutants/break-add.patch`: the diff that reverts `calc.py` to BROKEN_IMPL.
 
     The fixture oracle fails on that tree, so the default behavior is always killed.
     Returns the behavior's spec entry.
     """
-    repo, impl = info["repo"], info["repo"] / eval_harness_fixtures.IMPL_NAME
-    fixed = impl.read_bytes()
-    impl.write_text(eval_harness_fixtures.BROKEN_IMPL, encoding="utf-8", newline="")
-    try:
-        done = subprocess.run(
-            ["git", "-C", str(repo), "diff", info["last"], "--", eval_harness_fixtures.IMPL_NAME],
-            capture_output=True, check=True, timeout=60,
-        )
-    finally:
-        impl.write_bytes(fixed)
+    patch = _diff_to(info, eval_harness_fixtures.IMPL_NAME, eval_harness_fixtures.BROKEN_IMPL)
     (task_dir / "mutants").mkdir()
-    (task_dir / "mutants" / "break-add.patch").write_bytes(done.stdout)
+    (task_dir / "mutants" / "break-add.patch").write_bytes(patch)
     return {"id": "break-add", "text": "make add() sum its arguments",
             "mutant": "mutants/break-add.patch"}
 
