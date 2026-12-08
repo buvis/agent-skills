@@ -205,6 +205,9 @@ def _admit(evidence_dir: Path, shape: str, gate_bound_s: float, engine_cmds: lis
         if not (task_dir / "ready").exists():
             raise RefusalError("%s: no ready marker; run vet first" % task_dir.name)
         vetting = _read_json(task_dir / "vetting.json")
+        if "side_effects" not in vetting or "coverage" not in vetting:
+            raise RefusalError("%s: vetting.json predates the side_effects and coverage checks; "
+                               "re-run vet" % task_dir.name)
         if vetting["gate_bound_s"] != gate_bound_s:
             raise RefusalError("%s: --gate-bound %s differs from the vetted %s; re-run vet with "
                                "the new bound" % (task_dir.name, gate_bound_s,

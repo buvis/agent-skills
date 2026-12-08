@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-qwen**: an eval task's `spec.json` may list `behaviors`, each a kebab-case `id`, the `text` it comes from, and a `mutants/<name>.patch` that breaks it.
 - **use-qwen**: `vet` runs a `side_effects` check: a task whose test command (or `candidate_cmd`) changes a tracked or new file outside the writable and oracle paths, or times out, is not ready.
 - **use-qwen**: `vet` runs a `coverage` check: each listed behavior's mutant must make the oracle fail, and a task with no behaviors or a surviving mutant is not ready.
+- **use-qwen**: `run` refuses a task vetted before the `side_effects` and `coverage` checks (re-vet it), and the report shows a `side_effects` and a `coverage` line per task.
 - **use-qwen**: `vetting.json` records gain `side_effects` and `coverage` keys; a record vetted before them still validates.
 - **design-cricut**: create and check true-size Maker 5 cut, pen, and score designs, measure exported SVG geometry, and generate a cardstock test coupon.
 

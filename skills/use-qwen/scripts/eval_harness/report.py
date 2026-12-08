@@ -207,6 +207,14 @@ def _vetting_lines(vetting: dict, indent: str) -> list:
                                           else "unavailable"))
     for path, necessity in sorted(vetting["necessity"].items()):
         lines.append("%snecessity %s: holds=%s" % (indent, path, necessity["holds"]))
+    side_effects, coverage = vetting.get("side_effects"), vetting.get("coverage")
+    if side_effects is not None:
+        lines.append("%sside_effects (%s): stray %s" % (
+            indent, side_effects["command"], ", ".join(side_effects["stray"]) or "none"))
+    if coverage is not None:
+        survived = [name for name, mutant in sorted(coverage.items()) if not mutant["killed"]]
+        lines.append("%scoverage: %d/%d mutants killed; survived %s" % (
+            indent, len(coverage) - len(survived), len(coverage), ", ".join(survived) or "none"))
     return lines
 
 
