@@ -4,6 +4,7 @@ Every round drives the real `run` driver with the fake engine (or a test-local
 `cmd:` script) against a copy of a bundle that was sealed and vetted once per
 module, so each run pays only for its own attempts and owns its run id (P13).
 """
+import json
 import os
 import re
 import shlex
@@ -145,6 +146,19 @@ def _agreeable_repo(root: Path) -> dict:
         git(root, "add", eval_harness_fixtures.IMPL_NAME, eval_harness_fixtures.TEST_NAME)
         git(root, *identity, "commit", "-m", message)
     return {"repo": root, "last": git(root, "rev-parse", "HEAD")}
+
+
+PREDATES = "1-calc: vetting.json predates the side_effects and coverage checks; re-run vet"
+
+
+def _drop_keys(root: Path, *keys: str) -> dict:
+    """Rewrite task 1-calc's vetting.json without `keys`; vetting.json is not sealed."""
+    path = root / "tasks" / "1-calc" / "vetting.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    for key in keys:
+        del record[key]
+    path.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")
+    return record
 
 
 def _diff_to(info: dict, name: str, text: str) -> bytes:

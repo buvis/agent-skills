@@ -21,7 +21,9 @@ from eval_harness_fixtures import (
 
 # `scratch` is a fixture: pytest resolves it from this module's namespace.
 from eval_harness_run_helpers import (
+    PREDATES,
     _copy,
+    _drop_keys,
     _engine,
     _new_bundle,
     _read_json,
@@ -632,19 +634,6 @@ def test_vet_leaves_side_effects_and_coverage_null_when_an_earlier_check_fails(s
 
 
 # -- run: a vetting that predates the new checks is refused --------------------
-
-PREDATES = "1-calc: vetting.json predates the side_effects and coverage checks; re-run vet"
-
-
-def _drop_keys(root, *keys):
-    """Rewrite the task's vetting.json without `keys`; vetting.json is not sealed."""
-    path = root / "tasks" / "1-calc" / "vetting.json"
-    record = json.loads(path.read_text(encoding="utf-8"))
-    for key in keys:
-        del record[key]
-    path.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")
-    return record
-
 
 @pytest.mark.parametrize(
     "dropped", [("side_effects",), ("side_effects", "coverage")], ids=["one-key", "both-keys"]
