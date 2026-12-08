@@ -9,7 +9,19 @@ import pytest
 
 from eval_harness import attempt, records, spec
 from eval_harness_fixtures import IDENTITY, _git
-from eval_harness_run_helpers import NO_BEHAVIORS, _diff_to, _new_bundle, _read_json, scratch
+from eval_harness_run_helpers import (
+    NO_BEHAVIORS,
+    _copy,
+    _diff_to,
+    _engine,
+    _new_bundle,
+    _read_json,
+    _run_direct,
+    _stub_dispatch,
+    scratch,
+    shim,
+    vetted,
+)
 
 
 _ABSENT = object()
@@ -534,3 +546,28 @@ def test_vet_leaves_coverage_null_when_an_earlier_check_fails(scratch, capsys):
     record = _read_json(bundle.task / "vetting.json")
     assert record["coverage"] is None
     assert not (bundle.task / "ready").exists()
+
+
+# -- run: a vetting without coverage is refused --------------------------------
+
+
+def test_run_refuses_vetting_without_coverage(tmp_path, vetted, shim, capsys, monkeypatch):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    path = root / "tasks" / "1-calc" / "vetting.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["side_effects"] is not None  # only coverage goes missing
+    del record["coverage"]
+    path.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")
+    dispatches = _stub_dispatch(monkeypatch)
+
+    rc = _run_direct(root, "legacy", [_engine(shim, "pass")], "description")
+
+    err = capsys.readouterr().err
+    assert rc == 1
+    assert (
+        "run refused: 1-calc: vetting.json predates the side_effects and coverage checks; "
+        "re-run vet"
+    ) in err, err
+    assert not (root / "runs").exists()
+    assert dispatches == []
+    assert (root / "tasks" / "1-calc" / "ready").exists()

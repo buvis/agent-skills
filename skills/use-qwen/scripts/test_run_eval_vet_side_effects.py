@@ -20,7 +20,17 @@ from eval_harness_fixtures import (
 )
 
 # `scratch` is a fixture: pytest resolves it from this module's namespace.
-from eval_harness_run_helpers import _new_bundle, _read_json, scratch
+from eval_harness_run_helpers import (
+    _copy,
+    _engine,
+    _new_bundle,
+    _read_json,
+    _run_direct,
+    _stub_dispatch,
+    scratch,
+    shim,
+    vetted,
+)
 
 
 _ABSENT = object()
@@ -619,3 +629,53 @@ def test_vet_leaves_side_effects_and_coverage_null_when_an_earlier_check_fails(s
     assert record["side_effects"] is None
     assert record["coverage"] is None
     assert len(record) == len(records.VETTING_KEYS) == 11
+
+
+# -- run: a vetting that predates the new checks is refused --------------------
+
+PREDATES = "1-calc: vetting.json predates the side_effects and coverage checks; re-run vet"
+
+
+def _drop_keys(root, *keys):
+    """Rewrite the task's vetting.json without `keys`; vetting.json is not sealed."""
+    path = root / "tasks" / "1-calc" / "vetting.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    for key in keys:
+        del record[key]
+    path.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")
+    return record
+
+
+@pytest.mark.parametrize(
+    "dropped", [("side_effects",), ("side_effects", "coverage")], ids=["one-key", "both-keys"]
+)
+def test_run_refuses_vetting_without_side_effects(
+    tmp_path, vetted, shim, capsys, monkeypatch, dropped
+):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    record = _drop_keys(root, *dropped)
+    dispatches = _stub_dispatch(monkeypatch)
+
+    rc = _run_direct(root, "legacy", [_engine(shim, "pass")], "description")
+
+    err = capsys.readouterr().err
+    assert rc == 1
+    assert f"run refused: {PREDATES}" in err, err
+    assert not (root / "runs" / "legacy").exists()
+    assert dispatches == []
+    assert (root / "tasks" / "1-calc" / "ready").exists()  # the seal itself is intact
+    if len(dropped) == 2:  # the legacy nine-key record still validates
+        assert set(record) == set(records.VETTING_KEYS) - {"side_effects", "coverage"}
+        assert records.validate_record("vetting", record) is None
+
+
+def test_run_admits_a_freshly_vetted_eleven_key_record(tmp_path, vetted, shim, capsys, monkeypatch):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    record = _read_json(root / "tasks" / "1-calc" / "vetting.json")
+    _stub_dispatch(monkeypatch)
+
+    rc = _run_direct(root, "fresh", [_engine(shim, "pass")], "description")
+
+    assert record["side_effects"] is not None and record["coverage"] is not None
+    assert rc == 0, capsys.readouterr().err
+    assert (root / "runs" / "fresh").is_dir()

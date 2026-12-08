@@ -10,6 +10,8 @@ PASS and one FAIL:test-mutation engine), "stray" (single engine).
 """
 import re
 
+import pytest
+
 from eval_harness import records, report
 
 # The last six names are fixtures: pytest resolves them from this module's own
@@ -318,3 +320,76 @@ def test_audit_queue_renders_final_message_session_log_gate_exit_and_changed_fil
     assert ("gate exit code: %s" % (_or(gate["rc"], "n/a") if gate else "n/a")) in lines
     assert ("changed files: %s" % (", ".join(changed) if changed else "none")) in lines
     assert "verdict: unverifiable" in lines
+
+
+# -- report.md: the side_effects and coverage vetting lines ------------------------------------
+# Calls report._vetting_lines directly: the shared `rounds` bundles are vetted once and
+# sealed, so building a record with chosen stray paths or mutants through render is awkward.
+
+_RESULT = {"rc": 0, "timed_out": False, "first_failure": None, "failure_kind": None, "wall_s": 1.0}
+_KILLED = {"rc": 1, "timed_out": False, "first_failure": "t.py::t", "failure_kind": "test",
+           "wall_s": 1.0}
+
+
+def _vetting_with(**extra) -> dict:
+    base = {"baseline": _KILLED, "canonical": _RESULT, "necessity": {}}
+    return dict(base, **extra)
+
+
+def _mutant(killed: bool) -> dict:
+    return {"mutant_sha256": "0" * 64, "result": _KILLED if killed else _RESULT, "killed": killed}
+
+
+def _lines_for(vetting: dict) -> list:
+    return report._vetting_lines(vetting, "  ")
+
+
+@pytest.mark.parametrize("command,stray,expected", [
+    ("raw", [], "  side_effects (raw): stray none"),
+    ("candidate", ["build/out.txt", "data.db"],
+     "  side_effects (candidate): stray build/out.txt, data.db"),
+    ("raw", ["README.md"], "  side_effects (raw): stray README.md"),
+])
+def test_vetting_lines_render_the_side_effects_command_and_stray_paths(command, stray, expected):
+    lines = _lines_for(_vetting_with(
+        side_effects={"command": command, "result": _RESULT, "stray": stray}))
+
+    assert lines.count(expected) == 1, lines
+    assert sum(line.lstrip().startswith("side_effects") for line in lines) == 1
+
+
+@pytest.mark.parametrize("coverage,expected", [
+    ({"a-rule": _mutant(True), "b-rule": _mutant(True), "c-rule": _mutant(False)},
+     "  coverage: 2/3 mutants killed; survived c-rule"),
+    ({"a-rule": _mutant(True), "b-rule": _mutant(True)},
+     "  coverage: 2/2 mutants killed; survived none"),
+    ({"x-rule": _mutant(False)}, "  coverage: 0/1 mutants killed; survived x-rule"),
+    ({"a-rule": _mutant(False), "b-rule": _mutant(False)},
+     "  coverage: 0/2 mutants killed; survived a-rule, b-rule"),
+    ({}, "  coverage: 0/0 mutants killed; survived none"),
+])
+def test_vetting_lines_render_the_coverage_tally_and_survivors(coverage, expected):
+    lines = _lines_for(_vetting_with(coverage=coverage))
+
+    assert lines.count(expected) == 1, lines
+    assert sum(line.lstrip().startswith("coverage") for line in lines) == 1
+
+
+@pytest.mark.parametrize("extra", [{}, {"side_effects": None, "coverage": None}],
+                         ids=["legacy-keys-absent", "both-keys-null"])
+def test_vetting_lines_render_neither_new_line_without_the_keys(extra):
+    lines = _lines_for(_vetting_with(**extra))
+
+    assert not any("side_effects" in line or "coverage" in line for line in lines), lines
+    assert "  baseline rc: 1" in lines and "  canonical rc: 0" in lines  # the old lines stay
+
+
+def test_vetting_lines_render_one_new_line_when_only_one_key_is_set():
+    only_coverage = _lines_for(_vetting_with(side_effects=None, coverage={}))
+    only_side = _lines_for(_vetting_with(
+        side_effects={"command": "raw", "result": _RESULT, "stray": []}, coverage=None))
+
+    assert not any("side_effects" in line for line in only_coverage)
+    assert "  coverage: 0/0 mutants killed; survived none" in only_coverage
+    assert not any("coverage" in line for line in only_side)
+    assert "  side_effects (raw): stray none" in only_side
