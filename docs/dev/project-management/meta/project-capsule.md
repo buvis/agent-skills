@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-11-30 (catchup on master for 00050; Key Invariants and Architecture unchanged)
+Generated: 2026-12-08 (catchup on `feature/qwen-eval-vet-checks` for 00182; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -54,12 +54,21 @@ Generated: 2026-11-30 (catchup on master for 00050; Key Invariants and Architect
 
 ## Active Work
 
-### Batch 202611291200
+### Batch 202612080004
+- [ ] 00182-qwen-eval-vet-side-effects-v1 (full lane, design skipped by
+  frontmatter). Worktree `~/git/src/worktrees/agent-skills/qwen-eval-vet-checks`,
+  branch `feature/qwen-eval-vet-checks` off `c715fa1`. Adds `side_effects` and
+  `coverage` vet checks plus `candidate_cmd`/`behaviors` spec keys to
+  `skills/use-qwen/scripts/eval_harness/`. Merge to master only after review.
+- Next: 00183 (Ivan eval v2) is eligible once 00182 is in `done/` and the
+  port-8002 Qwen server is healthy.
+
+### Batch 202611291200 (prior)
 - [x] 00180-qwen-restart-keeps-stale-answer-v1 (1 cycle, fast-track lane)
 - [x] 00181-drain-rework-low-severity-followups-v1 (2 cycles, full lane)
-- [ ] 00050-qwen-ivan-capability-eval-v1 (wip since 2026-11-30; calibration
-  record landed in `8cbc527`, effort `medium`, server PID 23805 on port 8002
-  must not be restarted)
+- [x] 00050-qwen-ivan-capability-eval-v1: closed inconclusive 2026-12-06
+  under an explicit operator waiver of its Phase 0 rule (five scored task
+  pairs, not six). Verdict in its bundle's `comparison.md`.
 
 Observations: 00180 fixed qwen-run.sh dropping a restarted run's stale
 answer (COMPLETION_JQ now clears `.last` on `agent_start`); tail-sweep task 3
@@ -111,23 +120,22 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
-- 2026-11-30, topic "qwen ivan capability eval harness", repo scope only
-  (portfolio query and harvest skipped): 00050 PRD itself (0.016); done
-  PRDs 00051 harness core and 00052 harness report (0.016); 00052 review-2
-  (0.016).
+- 2026-12-08, topic "qwen eval vet side effects coverage mutant": repo and
+  portfolio both return only PRD 00182 itself (five sections, 0.016-0.033),
+  indexed at its old `backlog/` path. Nothing prior beyond the PRD and the
+  00050 bundle it cites. `engram status --scope portfolio` exits 1: stale rows
+  in memory (10), transcripts (8), prd (1), code (8).
 
 ## GitHub State
 
-- Measured 2026-11-30: 0 open issues; 3 open Renovate PRs (#44 vite 8.4.0,
-  #45/#46 lock maintenance), all with failing CI; master CI green
-  (2026-11-29). 520 commits since v0.2.0.
-- Releases v0.1.0 and v0.2.0 (both 2026-11-10); 431 commits on master since
-  v0.2.0, unreleased.
-- Master CI: last 8 runs success or cancelled (superseded by later pushes).
-  Last failure 2026-11-10 (`f318ee2`): Windows, 2 failures in
-  `sweep-fix/test_sweep_main.py` control-verification test; later runs green.
+- Measured 2026-12-08: 0 open issues; 2 open Renovate PRs (#53 httpx2
+  2.18.1, CI green; #44 debrief-meeting svelte/vite, CI failing). Releases
+  v0.1.0 and v0.2.0 (2026-11-10); 579 commits on master since v0.2.0.
+- Master CI: 2026-12-01 failures were the vtracer 1.0 API break in
+  `convert-to-icon` (since pinned below 1.0); 2026-12-06 run green; run for
+  `c715fa1` in progress at catchup.
 
 ## Project Health
 
-- CI green on all jobs including Windows since 2026-11-16 runs.
-- Release cadence lags: 431 unreleased commits.
+- CI green on master as of 2026-12-06; Windows green since 2026-11-16.
+- Release cadence lags: 579 unreleased commits.
