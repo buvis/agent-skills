@@ -93,16 +93,17 @@ def test_cli_vet_readies_the_task_and_records_its_gate_bound_and_shapes(vetted, 
     assert necessity != record["baseline"]  # its own run, not the baseline's result copied
     expected = evidence.inputs_sha256(vetted.root, vetted.task, ("description", "tdd"))
     assert record["inputs_sha256"] == expected
-    # the test command ran once per check (baseline, canonical, necessity for calc.py),
-    # each in its own scratch clone outside the task dir, none of which survived vet
+    # the test command ran once per check (baseline, canonical, side_effects, coverage for
+    # the one default behavior, necessity for calc.py), each in its own scratch clone
+    # outside the task dir, none of which survived vet
     cwds = _cwds(vetted.vet_lines)
-    assert len(vetted.vet_lines) == 3 and len(set(cwds)) == 3
+    assert len(vetted.vet_lines) == 5 and len(set(cwds)) == 5
     for cwd in cwds:
         assert not cwd.startswith(str(vetted.task)) and not Path(cwd).exists(), cwd
     # P4: scratch clones are gone, no gate marker, nothing but seal + vetting + ready.
     assert sorted(p.name for p in vetted.task.iterdir()) == [
-        "canonical.patch", "manifest.json", "oracle", "pretask.json", "prompts", "ready",
-        "spec.json", "template", "vetting.json",
+        "canonical.patch", "manifest.json", "mutants", "oracle", "pretask.json", "prompts",
+        "ready", "spec.json", "template", "vetting.json",
     ]
     assert not (vetted.root / "runs").exists()
     # and with `--gate-bound 4 --shapes description` given, vetting.json carries those instead
