@@ -55,13 +55,18 @@ Generated: 2026-12-08 (catchup on `feature/qwen-eval-vet-checks` for 00182; Key 
 ## Active Work
 
 ### Batch 202612080004
-- [ ] 00182-qwen-eval-vet-side-effects-v1 (full lane, design skipped by
-  frontmatter). Worktree `~/git/src/worktrees/agent-skills/qwen-eval-vet-checks`,
+- [x] 00182-qwen-eval-vet-side-effects-v1 (2 cycles, full lane, design
+  skipped by frontmatter). Worktree `~/git/src/worktrees/agent-skills/qwen-eval-vet-checks`,
   branch `feature/qwen-eval-vet-checks` off `c715fa1`. Adds `side_effects` and
   `coverage` vet checks plus `candidate_cmd`/`behaviors` spec keys to
-  `skills/use-qwen/scripts/eval_harness/`. Merge to master only after review.
-- Next: 00183 (Ivan eval v2) is eligible once 00182 is in `done/` and the
-  port-8002 Qwen server is healthy.
+  `skills/use-qwen/scripts/eval_harness/`. Not yet merged to master.
+- [ ] 00183-qwen-ivan-capability-eval-v2 (backlog; needs the port-8002 Qwen
+  server healthy)
+- [ ] 00200-brush-remote-and-integrity-facts-v1 (backlog)
+
+Observations: 00182 converged at cycle 2 with no CRITICAL/HIGH left; 16
+single-voice Medium/Low findings went to the settled-decisions ledger, none
+deferred. The Fable doubt lens was lost in review; codex (Bob) carried doubt.
 
 ### Batch 202611291200 (prior)
 - [x] 00180-qwen-restart-keeps-stale-answer-v1 (1 cycle, fast-track lane)
