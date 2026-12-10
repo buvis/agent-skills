@@ -108,3 +108,7 @@ Applied 2026-12-10 on `master`. Scope: Blocking findings that do not need the us
 - [00200] C acceptance count: applied. "prints 5 or more" is now "prints 4 or more". Checked first: `rg -c` on `hygiene-rules.md` finds 0 matching lines today, and the four bullets add 4.
 - [00182] Step 1 grounding resolution: deferred. The PRD is HOLD and in flight on `feature/qwen-eval-vet-checks`, which moves the file to `prds/wip/`; an edit on master would conflict with that move. `ground_prd.py` still reports the 7 `unresolved` rows. Moot when the branch merges.
 - [00182] D grounding (in flight): deferred. Needs the user: review and merge `feature/qwen-eval-vet-checks`.
+
+Decision walk 2026-12-10 (user decision):
+
+- [00182] D grounding (in flight): user chose "leave it, merge first". Master's copy stays in `backlog/` unchanged; no eligibility gate, no move to `hold/`. The finding closes when `feature/qwen-eval-vet-checks` is reviewed and merged, which carries the backlog -> wip -> done move and makes the grounding finding moot. Until then, do not drain this repo from master.
