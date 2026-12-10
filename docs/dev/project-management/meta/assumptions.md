@@ -46,3 +46,13 @@
 - Tess: the report-line tests call `report._vetting_lines` directly, because the shared vetted bundles cannot carry chosen strays or mutants.
 - Tess and Ivan: survivor ids in the `coverage:` report line are listed in sorted order, joined by `, `, like stray paths.
 - Ivan: `_vetting_lines` reads the new keys with `.get`, so an absent key and a null key render the same (no line).
+
+## 7: [D1] skills/use-qwen/scripts/test_run_eval_vet_coverage.py (review cycle 1 rework)
+
+- Orchestrator: the `accept-null-corrections` mutant returns `[]` for `None` (`list(corrections or ())`), so it no longer raises the `TypeError` the oracle never checks.
+
+## 8: [D1] skills/use-qwen/scripts/eval_harness/vetting.py (review cycle 1 rework)
+
+- Orchestrator: a mutant file that is missing (or is not a regular file) hashes as the SHA-256 of zero bytes, because the record contract requires 64 hex characters and the file has no bytes.
+- Tess: a "middle" position was added to the first and last positions the brief named, against first-or-last shortcuts.
+- Tess: the failed apply's `result` is pinned only as an int `rc` that is not 0.
