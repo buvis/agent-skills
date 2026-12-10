@@ -527,6 +527,39 @@ def test_vet_records_an_unappliable_mutant_as_not_killed_with_the_failed_apply(s
     assert entry["mutant_sha256"] == hashlib.sha256(UNAPPLIABLE_PATCH.encode()).hexdigest()
 
 
+@pytest.mark.parametrize("missing_index", [0, 1, 2], ids=["first", "middle", "last"])
+def test_vet_records_a_missing_mutant_file_as_not_killed_and_still_runs_the_others(
+    scratch, capsys, missing_index
+):
+    ids = ["reword-error-message", "reject-string-corrections", "keep-list-of-corrections"]
+    bundle = _corrections_bundle(scratch, f"cov-missing-{missing_index}", ids)
+    missing = ids[missing_index]
+    (bundle.task / "mutants" / f"{missing}.patch").unlink()
+
+    rc = attempt.vet(bundle.root, 1800.0)
+
+    assert rc == 1
+    assert COVERAGE_LINE in capsys.readouterr().err
+    assert not (bundle.task / "ready").exists()
+    record = _read_json(bundle.task / "vetting.json")
+    records.validate_record("vetting", record)
+    assert record["ready"] is False
+    coverage = record["coverage"]
+    assert set(coverage) == set(ids)
+    entry = coverage[missing]
+    assert set(entry) == {"mutant_sha256", "result", "killed"}
+    assert entry["killed"] is False
+    assert isinstance(entry["result"]["rc"], int) and entry["result"]["rc"] != 0
+    assert entry["mutant_sha256"] == hashlib.sha256(b"").hexdigest()
+    for bid in ids:
+        if bid == "reword-error-message" or bid == missing:
+            continue
+        other = coverage[bid]
+        mutant_bytes = (bundle.task / "mutants" / f"{bid}.patch").read_bytes()
+        assert other["killed"] is True
+        assert other["mutant_sha256"] == hashlib.sha256(mutant_bytes).hexdigest()
+
+
 def test_vet_passes_when_every_mutant_is_killed_and_hashes_each_mutant_file(scratch, capsys):
     ids = ["reject-string-corrections", "keep-list-of-corrections"]
     bundle = _corrections_bundle(scratch, "cov-killed", ids)
