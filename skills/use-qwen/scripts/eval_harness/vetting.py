@@ -56,7 +56,9 @@ def _coverage(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal, bound_s
                 trees.overlay_oracle(task_dir, clone, seal.oracle)
                 result = runner.run_segments(task_spec.raw_test_cmd, clone, bound_s)
         recorded = result.as_json()
-        report[behavior.id] = {"mutant_sha256": hashlib.sha256(mutant.read_bytes()).hexdigest(),
+        # a missing mutant file fails its apply above, and hashes as no bytes
+        data = mutant.read_bytes() if mutant.is_file() else b""
+        report[behavior.id] = {"mutant_sha256": hashlib.sha256(data).hexdigest(),
                                "result": recorded,
                                "killed": applied and records.is_valid_baseline(recorded)}
     return report
