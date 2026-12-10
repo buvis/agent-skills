@@ -1,0 +1,74 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Coverage hashes the mutable patch file after applying it and running the oracle. An edit during that interval can pair the test result with the digest of a different patch.",
+    "file": "skills/use-qwen/scripts/eval_harness/vetting.py:59",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The side-effects check discards the canonical patch result. If application fails in this clone, a clean probe can pass on a tree that lacks the canonical change.",
+    "file": "skills/use-qwen/scripts/eval_harness/vetting.py:26",
+    "reason": "single-voice; the canonical check applies the same patch to a fresh clone of the same template immediately before and must pass first"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The parser checks the `mutants/` prefix lexically. Coverage follows symlinks when applying and hashing the patch, so a task-relative path can resolve outside the task's mutant directory.",
+    "file": "skills/use-qwen/scripts/eval_harness/vetting.py:47",
+    "reason": "single-voice; the PRD fixes a lexical rule only, and the task directory is the maintainer's own input"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The stray-path test claims to cover oracle exclusions but edits only a writable file and two stray files. It also leaves the rename-source rule untested.",
+    "file": "skills/use-qwen/scripts/test_run_eval_vet_side_effects.py:542",
+    "reason": "single-voice; the oracle exclusion is exercised by the coverage fixture, whose oracle file is new in the clone and whose all-killed case still ends ready"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Both cases of the report test for absent or null keys pass against the pre-change code. The tests also leave legacy compatibility untested through the public `verify` and `render` entry points.",
+    "file": "skills/use-qwen/scripts/test_report_content.py:380",
+    "reason": "the test pins the PRD clause 'and nothing otherwise' and passes at base by design, because base renders neither line; sibling tests pin the positive cases and fail at base (11 of 13 replayed). The verify and render entry-point half is single-voice, and the PRD test strategy asks for the record-level legacy test and the run refusal test, which both exist"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The two new test modules duplicate the minimal spec payload and TDD anchor setup from `test_eval_spec.py`. A shared fixture builder would keep the valid spec defaults in one place.",
+    "file": "skills/use-qwen/scripts/test_run_eval_vet_side_effects.py:44",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The PRD 00182 assumptions replace the accumulated ledger and remove decisions from earlier PRDs from the current file. This change is outside the vetting work.",
+    "file": "docs/dev/project-management/meta/assumptions.md:1",
+    "reason": "single-voice; by design: the work skill replaces meta/assumptions.md on the first completed task of a full-plan pass, the ledger is per-plan, and earlier PRDs keep theirs in git history"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The mechanical replay shows `test_vetting_lines_render_neither_new_line_without_the_keys` (both params) passes against the pre-change code. Its legacy-keys-absent and both-keys-null cases can only fail if the new code mishandles an absent or null key. Keep it as a deliberate legacy guard, or add an assert that fails at base, for example by pairing it with a record that does carry the keys.",
+    "file": "skills/use-qwen/scripts/test_report_content.py:380",
+    "reason": "kept as the deliberate legacy guard the finding itself offers: it pins the PRD clause 'and nothing otherwise' and passes at base by design; sibling tests pin the positive cases and fail at base"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Unspecified strictness: `records.py` also rejects any coverage entry whose `killed` differs from `is_valid_baseline(result)`. This is consistent with the check as built, and the unappliable-mutant test passes. It would reject a hand-written record that is otherwise valid under the spec's stated field rules.",
+    "file": "skills/use-qwen/scripts/eval_harness/records.py:270",
+    "reason": "single-voice; the stricter check is consistent with what vet writes, including the unappliable-mutant case (a failed git apply is never classed as a test failure)"
+  }
+]
