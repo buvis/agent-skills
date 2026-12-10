@@ -67,9 +67,9 @@ The maintainer deciding whether guarded local implementation saves cloud work.
 #### Feature: Run with the 00050 settings
 - **Description**: One attempt per engine per task, settings unchanged from 00050.
 - **Inputs**: The sealed tasks, the running llama.cpp server on provider "llamacpp8002".
-- **Outputs**: `runs/<run-id>/` attempt records.
+- **Outputs**: `runs/ivan-00183/` attempt records.
 - **Behavior**: `python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py run <evidence-dir>
-  --run-id <id> --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate
+  --run-id ivan-00183 --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate
   --retry-discarded harness-only --server-reasoning-effort medium --qwen-provider llamacpp8002
   --qwen-model unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL --sonnet-model claude-sonnet-5-5`.
   `medium` is the level 00050's calibration record chose. Before the run, record the server's
@@ -103,10 +103,10 @@ The maintainer deciding whether guarded local implementation saves cloud work.
 ### Repository Structure
 
 ```text
-docs/dev/project-management/audit-results/qwen-ivan-<run-id>/   # harness evidence dir, copied after a privacy pass
+docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/ # harness evidence dir, copied after a privacy pass
 ├── protocol.md                     # settings, server checks, task replacements, reviewer models
 ├── tasks/<n>-<slug>/               # spec.json (with candidate_cmd, behaviors), mutants/, vetting.json, pretask.json, canonical.patch, oracle/
-└── runs/<run-id>/
+└── runs/ivan-00183/
     ├── run.json
     ├── <n>-<engine>-a<k>/
     ├── blind-map.json
@@ -128,7 +128,7 @@ No script lives in the bundle. The full private evidence dir is archived under
 ### Module: Comparative Evidence
 - **Maps to capability**: Bounded Comparison and Evidence
 - **Responsibility**: Run, review, audit and report.
-- **Exports**: `runs/<run-id>/` and the exported bundle.
+- **Exports**: `runs/ivan-00183/` and the exported bundle.
 
 ## Dependency Graph
 
