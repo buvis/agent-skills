@@ -3,6 +3,7 @@ import dataclasses
 import hashlib
 import json
 import re
+import runpy
 from pathlib import Path
 
 import pytest
@@ -376,7 +377,10 @@ CORRECTIONS_TASK_TEXT = (
 MUTANT_EDITS = {
     "accept-null-corrections": (
         "reject null as corrections",
-        CANONICAL_CORRECTIONS.replace("corrections is None or ", ""),
+        # dropping the guard alone leaves `list(None)`, still a TypeError: return for `None`
+        CANONICAL_CORRECTIONS.replace("corrections is None or ", "").replace(
+            "list(corrections)", "list(corrections or ())"
+        ),
     ),
     "reject-string-corrections": (
         "reject a string as corrections",
@@ -439,6 +443,17 @@ def _corrections_bundle(scratch, name, ids, extra_patches=None, **spec_kwargs):
         (task / "mutants" / f"{bid}.patch").write_bytes(patch)
     bundle.task = task
     return bundle
+
+
+def test_the_null_mutant_accepts_null_where_the_canonical_code_rejects_it(tmp_path):
+    def apply_of(source):
+        (tmp_path / "corrections.py").write_text(source, encoding="utf-8")
+        return runpy.run_path(str(tmp_path / "corrections.py"))["apply"]
+
+    with pytest.raises(TypeError):
+        apply_of(CANONICAL_CORRECTIONS)(None)
+    # a mutant that still raised TypeError for `None` would survive an oracle that tests `None`
+    assert apply_of(MUTANT_EDITS["accept-null-corrections"][1])(None) == []
 
 
 def test_vet_fails_the_coverage_check_when_the_oracle_survives_a_mutant(scratch, capsys):
