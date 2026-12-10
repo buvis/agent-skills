@@ -9,7 +9,7 @@ import re
 PRETASK_KEYS = ("head_sha", "writable", "oracle")
 SEALED_KEYS = ("head_sha", "writable", "oracle")
 VETTING_KEYS = ("template_sha", "gate_bound_s", "warmup", "baseline", "necessity",
-                "canonical", "inputs_sha256", "shapes", "ready")
+                "canonical", "inputs_sha256", "shapes", "ready", "side_effects", "coverage")
 COMMAND_RESULT_KEYS = ("rc", "timed_out", "first_failure", "failure_kind", "wall_s")
 ENGINE_RUN_KEYS = ("argv", "launch", "exit", "timed_out", "wall_s", "identity", "completion",
                    "final_message_bytes", "usage_limit", "first_edit_s", "usage")
@@ -33,6 +33,11 @@ _KEYS = {"attempt": ATTEMPT_KEYS, "run": RUN_KEYS, "pretask": PRETASK_KEYS, "sea
 _PREP_KEYS = ("status", "differing_paths")
 _CHANGED_KEYS = ("status", "path", "old_path")
 _NECESSITY_KEYS = ("result", "holds")
+_LEGACY_VETTING_KEYS = VETTING_KEYS[:9]  # a record written before side_effects and coverage
+_SIDE_EFFECTS_KEYS = ("command", "result", "stray")
+_SIDE_EFFECTS_COMMANDS = ("candidate", "raw")
+_MUTANT_KEYS = ("mutant_sha256", "result", "killed")
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 _ENGINES = ("qwen", "sonnet", "cmd1", "cmd2")
 _SHAPES = ("tdd", "description")
@@ -245,6 +250,25 @@ def _check_vetting(record: dict) -> None:
             _check_command_result(entry["result"], "necessity[].result")
         _require(entry["holds"] is is_valid_baseline(entry["result"]), "necessity[].holds",
                  entry["holds"])
+    side_effects = record.get("side_effects")
+    if side_effects is not None:
+        _check_keys(side_effects, _SIDE_EFFECTS_KEYS, "vetting.side_effects")
+        _require(side_effects["command"] in _SIDE_EFFECTS_COMMANDS, "side_effects.command",
+                 side_effects["command"])
+        _check_command_result(side_effects["result"], "side_effects.result")
+        _require(_is_path_list(side_effects["stray"]), "side_effects.stray",
+                 side_effects["stray"])
+    coverage = record.get("coverage")
+    if coverage is not None:
+        _require(isinstance(coverage, dict), "vetting.coverage", coverage)
+        for entry in coverage.values():
+            _check_keys(entry, _MUTANT_KEYS, "coverage[]")
+            sha = entry["mutant_sha256"]
+            _require(isinstance(sha, str) and bool(_SHA256_RE.fullmatch(sha)),
+                     "coverage[].mutant_sha256", sha)
+            _check_command_result(entry["result"], "coverage[].result")
+            _require(entry["killed"] is is_valid_baseline(entry["result"]), "coverage[].killed",
+                     entry["killed"])
 
 
 _CHECKS = {"attempt": _check_attempt, "vetting": _check_vetting, "engine_run": _check_engine_run,
@@ -256,7 +280,9 @@ def validate_record(kind: str, record: dict) -> None:
     """Raise RecordError unless the record is a well-formed record of this kind."""
     from eval_harness import records_domains  # lazy: the sibling imports the helpers above
     _require(kind in RECORD_KINDS, "record kind", kind)
-    _check_keys(record, _KEYS[kind], kind)
+    legacy = (kind == "vetting" and isinstance(record, dict)
+              and set(record) == set(_LEGACY_VETTING_KEYS))
+    _check_keys(record, _LEGACY_VETTING_KEYS if legacy else _KEYS[kind], kind)
     for key, value in record.items():
         _require(_is_jsonable(value), "%s.%s" % (kind, key), value)
     check = _CHECKS.get(kind) or records_domains.CHECKS[kind]

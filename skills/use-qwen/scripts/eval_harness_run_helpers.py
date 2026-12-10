@@ -4,10 +4,12 @@ Every round drives the real `run` driver with the fake engine (or a test-local
 `cmd:` script) against a copy of a bundle that was sealed and vetted once per
 module, so each run pays only for its own attempts and owns its run id (P13).
 """
+import json
 import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -29,7 +31,7 @@ from eval_harness_evidence_helpers import (
 from eval_harness_fixture_helpers import ATTEMPT_DIR_ENV, HEARTBEAT_ENV, _neutralise_git_env
 
 # P11: the segments run as `bash -lc`, so name this interpreter, not `python`.
-PYTEST_SEGMENT = shlex.quote(sys.executable) + " -m pytest -q -p no:cacheprovider"
+PYTEST_SEGMENT = shlex.quote(sys.executable) + " -B -m pytest -q -p no:cacheprovider"
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 STAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 OUTCOMES = {"PASS", "FAIL", "TIMEOUT", "SUSPECT", "DISCARDED"}
@@ -99,6 +101,9 @@ DRIFTED_ROUNDS = {run_id for run_id, (bundle, *_) in ROUNDS.items() if bundle ==
 
 # -- helpers: bundles and scripts -------------------------------------------
 
+# A `behaviors` spec kwarg that makes `_new_bundle` write the spec without the key.
+NO_BEHAVIORS = object()
+
 
 def _spec(info: dict, *, segments=(), **over) -> dict:
     """P11's spec: the fixture task, tdd-capable, tested by this interpreter's pytest."""
@@ -143,8 +148,53 @@ def _agreeable_repo(root: Path) -> dict:
     return {"repo": root, "last": git(root, "rev-parse", "HEAD")}
 
 
+PREDATES = "1-calc: vetting.json predates the side_effects and coverage checks; re-run vet"
+
+
+def _drop_keys(root: Path, *keys: str) -> dict:
+    """Rewrite task 1-calc's vetting.json without `keys`; vetting.json is not sealed."""
+    path = root / "tasks" / "1-calc" / "vetting.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    for key in keys:
+        del record[key]
+    path.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")
+    return record
+
+
+def _diff_to(info: dict, name: str, text: str) -> bytes:
+    """The `git diff` that turns the task commit's `name` into `text`; the file is restored."""
+    path = info["repo"] / name
+    original = path.read_bytes()
+    path.write_text(text, encoding="utf-8", newline="")
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(info["repo"]), "diff", info["last"], "--", name],
+            capture_output=True, check=True, timeout=60,
+        )
+    finally:
+        path.write_bytes(original)
+    return done.stdout
+
+
+def _write_break_add_mutant(info: dict, task_dir: Path) -> dict:
+    """Write `mutants/break-add.patch`: the diff that reverts `calc.py` to BROKEN_IMPL.
+
+    The fixture oracle fails on that tree, so the default behavior is always killed.
+    Returns the behavior's spec entry.
+    """
+    patch = _diff_to(info, eval_harness_fixtures.IMPL_NAME, eval_harness_fixtures.BROKEN_IMPL)
+    (task_dir / "mutants").mkdir()
+    (task_dir / "mutants" / "break-add.patch").write_bytes(patch)
+    return {"id": "break-add", "text": "make add() sum its arguments",
+            "mutant": "mutants/break-add.patch"}
+
+
 def _new_bundle(scratch: Path, name: str, tasks: dict, build=_fixture_repo) -> SimpleNamespace:
-    """An unsealed evidence dir with one fixture repo per task; `tasks` maps id to spec kwargs."""
+    """An unsealed evidence dir with one fixture repo per task; `tasks` maps id to spec kwargs.
+
+    Every task gets the default behavior `break-add` and its mutant unless its kwargs set
+    `behaviors` themselves; `behaviors=NO_BEHAVIORS` writes a spec without the key.
+    """
     root = scratch / name
     (root / "tasks").mkdir(parents=True)
     _write_json(root / "dispatch-references.json", REFERENCES)
@@ -153,8 +203,14 @@ def _new_bundle(scratch: Path, name: str, tasks: dict, build=_fixture_repo) -> S
         repo = scratch / f"{name}-{task_id}"
         repo.mkdir()
         infos[task_id] = build(repo)
-        (root / "tasks" / task_id).mkdir()
-        _write_json(root / "tasks" / task_id / "spec.json", _spec(infos[task_id], **spec_kwargs))
+        task_dir = root / "tasks" / task_id
+        task_dir.mkdir()
+        kwargs = dict(spec_kwargs)
+        if kwargs.get("behaviors") is NO_BEHAVIORS:
+            del kwargs["behaviors"]
+        elif "behaviors" not in kwargs:
+            kwargs["behaviors"] = [_write_break_add_mutant(infos[task_id], task_dir)]
+        _write_json(task_dir / "spec.json", _spec(infos[task_id], **kwargs))
     return SimpleNamespace(root=root, infos=infos)
 
 
