@@ -70,5 +70,61 @@
     "issue": "Unspecified strictness: `records.py` also rejects any coverage entry whose `killed` differs from `is_valid_baseline(result)`. This is consistent with the check as built, and the unappliable-mutant test passes. It would reject a hand-written record that is otherwise valid under the spec's stated field rules.",
     "file": "skills/use-qwen/scripts/eval_harness/records.py:270",
     "reason": "single-voice; the stricter check is consistent with what vet writes, including the unappliable-mutant case (a failed git apply is never classed as a test failure)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The revised null mutant also accepts `0` and `False`, which the canonical code rejects. The fixture changes behavior beyond null handling.",
+    "file": "skills/use-qwen/scripts/test_run_eval_vet_coverage.py:382",
+    "reason": "single-voice; confirmed (`list(corrections or ())` maps 0 and False to []), but the mutant is a test fixture whose job is to survive an oracle with no null case, and the oracle tests neither 0 nor False, so the vet-level assertions are unchanged"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The missing-file guard handles absent patches. An existing regular patch with denied read permission still raises `PermissionError` while hashing, discards the failed apply result, and stops coverage before later behaviors run.",
+    "file": "skills/use-qwen/scripts/eval_harness/vetting.py:60",
+    "reason": "single-voice; a mutant patch is the maintainer's own sealed bundle input, and an unreadable file fails loud with a traceback rather than recording a false pass"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The null-mutant fixture test passes in the supplied base replay because the replay overlays the corrected fixture and its assertion together.",
+    "file": "skills/use-qwen/scripts/test_run_eval_vet_coverage.py:448",
+    "reason": "single-voice plus mech-check; by design: the test checks a test fixture, not harness code, so it passes at base; the vet-level coverage test pins the harness behavior and fails at base (Bob's own KNOWN bucket and Alice agree)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The tests the PRD names (`test_vet_refuses_task_whose_test_run_edits_a_tracked_file`, `test_vet_probes_candidate_cmd_over_raw_test_cmd`, `test_vet_ignores_gitignored_build_output`, `test_vet_refuses_task_whose_oracle_survives_a_mutant`, `test_vet_refuses_task_without_behaviors`, `test_vet_records_every_surviving_mutant`, `test_unappliable_mutant_counts_as_survived`) exist under longer names. Every `-k` filter in the Phase 1 and 2 acceptance lines still selects its test, so the criteria are met, but the PRD's literal symbol names are absent",
+    "file": "skills/use-qwen/scripts/test_run_eval_vet_coverage.py:459",
+    "reason": "single-voice; the reviewer confirms every acceptance -k filter selects its test, so the criteria are met"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A missing mutant file is recorded with the SHA-256 of empty bytes. The spec defines `mutant_sha256` only as the hash of the file's bytes, so this case is unspecified. A reader of vetting.json sees the same digest as an empty patch and only `killed: false` and the apply result tell them apart",
+    "file": "skills/use-qwen/scripts/eval_harness/vetting.py:60",
+    "reason": "single-voice; deliberate cycle-1 rework choice recorded in the task 8 assumptions; the failed apply result and killed: false identify the case"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`validate_record` requires `coverage[].killed` to equal `is_valid_baseline(result)`. This is stricter than the spec's \"bool\". It is consistent with how `_coverage` computes `killed`, and it holds for an unappliable patch only because the apply result carries a non-\"test\" failure_kind. A future change to the apply result's `failure_kind` would make `vet` raise `RecordError` at validation instead of recording the survivor",
+    "file": "skills/use-qwen/scripts/eval_harness/records.py:270",
+    "reason": "settled re-raise of the cycle-1 discard at the same line (records.py:270); single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Both dispatch logs record two completions with different elapsed times for each cycle-1 review job. The review records one dispatch per reviewer.",
+    "file": "docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl:3427",
+    "reason": "single-voice; autopilot telemetry, outside the PRD 00182 scope"
   }
 ]
