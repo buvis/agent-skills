@@ -3445,3 +3445,4 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1796936685,"phase":"done","prd":"00182-qwen-eval-vet-side-effects-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1796937599,"phase":"done","prd":"00182-qwen-eval-vet-side-effects-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1796937641,"phase":"build","prd":"00182-qwen-eval-vet-side-effects-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796938031,"phase":"build","prd":"00183-qwen-ivan-capability-eval-v2.md"}

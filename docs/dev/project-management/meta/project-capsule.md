@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-08 (catchup on `feature/qwen-eval-vet-checks` for 00182; Key Invariants and Architecture unchanged)
+Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -54,14 +54,17 @@ Generated: 2026-12-08 (catchup on `feature/qwen-eval-vet-checks` for 00182; Key 
 
 ## Active Work
 
-### Batch 202612080004
+### Batch 202612102227
+- [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
+  experiment PRD: twelve sealed tasks, 24 attempts (qwen vs sonnet), blind
+  review by a non-Anthropic, non-Qwen reviewer via `codex-run.sh`. Output is
+  an evidence bundle under `audit-results/qwen-ivan-ivan-00183/`, no code.
+
+### Batch 202612080004 (prior)
 - [x] 00182-qwen-eval-vet-side-effects-v1 (2 cycles, full lane, design
-  skipped by frontmatter). Worktree `~/git/src/worktrees/agent-skills/qwen-eval-vet-checks`,
-  branch `feature/qwen-eval-vet-checks` off `c715fa1`. Adds `side_effects` and
-  `coverage` vet checks plus `candidate_cmd`/`behaviors` spec keys to
-  `skills/use-qwen/scripts/eval_harness/`. Not yet merged to master.
-- [ ] 00183-qwen-ivan-capability-eval-v2 (backlog; needs the port-8002 Qwen
-  server healthy)
+  skipped by frontmatter). Merged to master in `a172a23` (2026-12-10). Adds
+  `side_effects` and `coverage` vet checks plus `candidate_cmd`/`behaviors`
+  spec keys to `skills/use-qwen/scripts/eval_harness/`.
 - [ ] 00200-brush-remote-and-integrity-facts-v1 (backlog)
 
 Observations: 00182 converged at cycle 2 with no CRITICAL/HIGH left; 16
@@ -125,6 +128,14 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-10, topic "Qwen in the Ivan Role: Larger Sample, Cross-Family
+  Review": repo hits are the 00183 PRD itself (0.033, 0.016), PRD 00050
+  `done/00050-qwen-ivan-capability-eval-v1.md:9-17` and `:76-85` (0.016,
+  0.015; the procedure 00183 copies), and review
+  `00086-use-qwen-budgets-survive-load-v1-review-1.md:18` (0.016, weak).
+  Portfolio adds only unrelated transcript turns. `engram status --scope
+  portfolio` exits 1: stale rows in memory (13), transcripts (8), prd (87),
+  code (108).
 - 2026-12-08, topic "qwen eval vet side effects coverage mutant": repo and
   portfolio both return only PRD 00182 itself (five sections, 0.016-0.033),
   indexed at its old `backlog/` path. Nothing prior beyond the PRD and the
@@ -133,9 +144,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
-- Measured 2026-12-08: 0 open issues; 2 open Renovate PRs (#53 httpx2
-  2.18.1, CI green; #44 debrief-meeting svelte/vite, CI failing). Releases
-  v0.1.0 and v0.2.0 (2026-11-10); 579 commits on master since v0.2.0.
+- Measured 2026-12-10: 0 open issues; 1 open Renovate PR (#44
+  debrief-meeting svelte/vite, CI failed 2026-12-08, rerun in progress; #53
+  merged). Releases v0.1.0 and v0.2.0 (2026-11-10); 582 commits on master
+  since v0.2.0. Master CI green 2026-12-10.
 - Master CI: 2026-12-01 failures were the vtracer 1.0 API break in
   `convert-to-icon` (since pinned below 1.0); 2026-12-06 run green; run for
   `c715fa1` in progress at catchup.
