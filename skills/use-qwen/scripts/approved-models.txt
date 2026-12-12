@@ -32,3 +32,9 @@ unsloth/Qwen3.6-27B-MTP-GGUF:UD-Q6_K_XL
 # other 5 tasks were independently confirmed to fail cleanly before their
 # original dispatch, so only this one needed re-running.
 unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL
+
+# Added 2026-12-13 by the user's decision so the PRD 00183 eval can dispatch
+# it (the harness starts qwen with --approved-only). Not qualified by an eval
+# yet: PRD 00183's run is the first evidence. Served via llama.cpp on :8002.
+# default-model.txt is unchanged.
+unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL

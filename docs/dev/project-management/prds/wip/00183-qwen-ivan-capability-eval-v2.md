@@ -71,7 +71,7 @@ The maintainer deciding whether guarded local implementation saves cloud work.
 - **Behavior**: `python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py run <evidence-dir>
   --run-id ivan-00183 --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate
   --retry-discarded harness-only --server-reasoning-effort medium --qwen-provider llamacpp8002
-  --qwen-model unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL --sonnet-model claude-sonnet-5-5`.
+  --qwen-model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --sonnet-model claude-sonnet-5-5`.
   `medium` is the level 00050's calibration record chose. Before the run, record the server's
   PID, start time and launch flags in `protocol.md`; after the run, record them again. A
   different instance after the run invalidates the Qwen attempts: record it and stop.
@@ -166,7 +166,7 @@ No script lives in the bundle. The full private evidence dir is archived under
 **Goal**: A reproducible report and an exported bundle.
 
 **Tasks**:
-- [ ] Render, write `comparison.md`, archive the private evidence dir, and export the bundle after the privacy pass (depends on: Phase 1) - Acceptance: `render` exits 0; every figure in `comparison.md` matches the records; `run_eval_harness.py verify` exits 0 on the evidence dir and on a restored copy of the archive; `uv run pytest scripts/test_public_doc_paths.py` passes; `skills/use-qwen/scripts/approved-models.txt` and `skills/use-qwen/scripts/default-model.txt` are unchanged.
+- [ ] Render, write `comparison.md`, archive the private evidence dir, and export the bundle after the privacy pass (depends on: Phase 1) - Acceptance: `render` exits 0; every figure in `comparison.md` matches the records; `run_eval_harness.py verify` exits 0 on the evidence dir and on a restored copy of the archive; `uv run pytest scripts/test_public_doc_paths.py` passes; `skills/use-qwen/scripts/default-model.txt` is unchanged, and `skills/use-qwen/scripts/approved-models.txt` differs only by the one added Qwen4 line (user decision 2026-12-13: the harness runs qwen with `--approved-only`, and the server now serves Qwen4-35B).
 
 **Exit Criteria**: `uv run python scripts/gate.py` ends with `FAIL 0`, and the bundle is committed.
 

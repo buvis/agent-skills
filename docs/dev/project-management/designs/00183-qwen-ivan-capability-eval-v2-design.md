@@ -89,7 +89,7 @@ a defect.
 
 ```
 python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py vet ~/.local/state/agent-evidence/00183/ivan-run --gate-bound 1800 --shapes tdd
-python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py run ~/.local/state/agent-evidence/00183/ivan-run --run-id ivan-00183 --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate --retry-discarded harness-only --server-reasoning-effort medium --qwen-provider llamacpp8002 --qwen-model unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL --sonnet-model claude-sonnet-5-5
+python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py run ~/.local/state/agent-evidence/00183/ivan-run --run-id ivan-00183 --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate --retry-discarded harness-only --server-reasoning-effort medium --qwen-provider llamacpp8002 --qwen-model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --sonnet-model claude-sonnet-5-5
 python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py render ~/.local/state/agent-evidence/00183/ivan-run --run-id ivan-00183
 python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py verify ~/.local/state/agent-evidence/00183/ivan-run
 ```
@@ -219,7 +219,7 @@ Sections, in order:
    `lstart` and full command line from `ps -o pid=,lstart=,command= -p <pid>`
    (run through warrant when the sandbox denies `ps`), and the `/v1/models`
    model id. The command line must contain `--reasoning-effort medium`,
-   `--port 8002` and `unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL`; otherwise stop
+   `--port 8002` and `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`; otherwise stop
    before `run` (server restart is an operator action). The PID is tied to
    the endpoint Qwen uses: the PID comes from
    `lsof -nP -iTCP:8002 -sTCP:LISTEN` (the listener owner; through warrant
@@ -574,8 +574,9 @@ No code ships. Verification is the harness's checks and explicit commands:
 - `verify` exit 0 on the working dir and on a restored archive copy.
 - `uv run pytest scripts/test_public_doc_paths.py` passes;
   `git diff --stat <work_start_sha>..HEAD --
-  skills/use-qwen/scripts/approved-models.txt
-  skills/use-qwen/scripts/default-model.txt` empty;
+  skills/use-qwen/scripts/default-model.txt` empty, and the same diff for
+  `skills/use-qwen/scripts/approved-models.txt` shows only the one added
+  `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` line (user decision 2026-12-13);
   `uv run python scripts/gate.py` ends with `FAIL 0`.
 
 ## Review log
