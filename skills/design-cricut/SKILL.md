@@ -11,6 +11,7 @@ Produce a true-size design the user can regenerate, inspect and trial on their o
 
 - Python 3.10+ generates the artwork and coupon. Run the checker with `uv run --script` to resolve its declared Shapely dependency. With Shapely 2.1+ installed, `python3` also works. If neither route works, report geometry checks unavailable.
 - Use an available SVG renderer for whole-design and detail previews. If rasterization is unavailable, supply the SVG preview and identify the visual check still needed.
+- `backup-cricut-projects` skill (optional): step 7 points at its `compare` command to check a saved offline project against the export. Without it, read the project record by hand.
 - Generate design files on disk without desktop control. Design Space handles import, operation assignment, Attach and native project saves. If the app is unavailable, provide the operation map and import steps.
 
 ## Design and verify
