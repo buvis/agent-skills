@@ -1,0 +1,24 @@
+# Plan for PRD 00183 and the Agoge follow-up
+
+Status checked 2026-12-10 on `agent-skills` `master`.
+
+## Done
+
+- [x] **00050 closed after cycle 5.** The operator waived the unmet Phase 0 criterion in `7bc190a`. The archive records an inconclusive result. The adjudicated headline stays Qwen 4/5, Sonnet 5/5. The stricter scores (3/5 and 4/5) use requirements withheld from the candidates.
+- [x] **Follow-up branch merged and removed.** `c715fa1` brought in 00182, 00183, and the 4-bit benchmark note. The old branch and worktree are gone. The matching 00050 scratch files are in `.trash` except for the calibration directory.
+- [x] **00182 shipped.** `a172a23` is on `origin/master` with the `side_effects` and `coverage` vet checks. The cycle-5 gate for 00050 recorded 5,078 passed, 0 failed, and 12 skipped at `930db94`.
+- [x] **00183 design and planning are in place.** `7f7e126` is the one local commit ahead of `origin/master`. Two Autopilot telemetry files have unstaged updates. Batch `202612102227` is in build, with work item 1 of 5 in progress.
+
+## Resume 00183
+
+1. Continue batch `202612102227` from its saved build state. If the run has stopped, resume it with `/autopilot:run-autopilot`.
+2. Seal and vet 12 fresh tasks across at least three repositories and two languages. Use six single-file and six multi-file tasks with the planned engine order. Give every task a `candidate_cmd` and one killed mutant per requirement and invariant. Replace rejected tasks and record why.
+3. Verify the running Q6 server on port 8002 before dispatch. Health and model ID were confirmed. Check `--reasoning-effort medium` and record the listener PID, start time, and launch flags. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout.
+4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails.
+5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies.
+6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. Hand off to a fresh session for the full Autopilot completion review.
+
+## Independent follow-up
+
+- Resume `/run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-06.md` at finding 26 of 34. The local minutes cover findings 1–25. File the accepted items still marked pending and track the agent-plugins issue for finding 7 separately.
+- For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
