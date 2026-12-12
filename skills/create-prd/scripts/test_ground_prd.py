@@ -968,6 +968,33 @@ def test_a_symbol_absent_from_the_repo_blocks_unless_declared_new(tmp_path, caps
     assert run_cli([str(declared)], tmp_path) == 0
 
 
+def test_a_bold_new_symbols_line_declares_symbols(tmp_path):
+    make_repo(tmp_path)
+    for i, form in enumerate(["- **New symbols**: ", "- **New symbols:** ", "**New symbols**: "]):
+        prd = tmp_path / f"bold{i}.md"
+        prd.write_text(f"{form}`bold_new_symbol_abc`\ncalls `bold_new_symbol_abc`\n")
+        assert run_cli([str(prd)], tmp_path) == 0
+
+
+def test_a_symbol_defined_only_under_a_hidden_dir_resolves(tmp_path):
+    make_repo(tmp_path)
+    (tmp_path / ".github").mkdir()
+    (tmp_path / ".github/ci.yml").write_text("run: hidden_dir_only_name\n")
+    prd = tmp_path / "prd.md"
+    prd.write_text("calls `hidden_dir_only_name`\n")
+    assert run_cli([str(prd)], tmp_path) == 0
+
+
+def test_the_unverified_marker_waives_an_unresolved_external_name(tmp_path, capsys):
+    make_repo(tmp_path)
+    prd = tmp_path / "prd.md"
+    prd.write_text("calls `external_only_name_zzz` (unverified library claim)\n")
+    code = run_cli(["--json", str(prd)], tmp_path)
+    assert code == 0
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert [r["status"] for r in rows] == ["waived"]
+
+
 def test_a_library_api_absent_from_installed_source_warns_without_blocking(tmp_path, capsys):
     plant_pkg_without_symbol(tmp_path, "missingFn")
     prd = tmp_path / "prd.md"

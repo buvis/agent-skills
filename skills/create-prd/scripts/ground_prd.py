@@ -39,7 +39,7 @@ CITATION_RE = re.compile(
     r"[\w.-]+(?:[/\\][\w.-]+)*\.[A-Za-z]\w*:\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*"
 )
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
-NEW_SYMBOLS_RE = re.compile(r"^\s*(?:[-*]\s*)?New symbols:\s*(.*)$")
+NEW_SYMBOLS_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?New symbols(?::\*\*|\*\*:|:)\s*(.*)$")
 SYMBOL_RE = re.compile(r"[A-Za-z_]\w*(?:(?:\.|::)[A-Za-z_]\w*)*")
 SEGMENT_SPLIT = re.compile(r"\.|::")
 # tokens that are patterns/placeholders, not real names
@@ -138,8 +138,8 @@ def check_citations(
 def _rg_hit(segment: str, root: Path, exclude_globs: tuple[str, ...]) -> int:
     # cwd=root: rg matches --glob against paths relative to cwd, not the search root
     rg = [
-        "rg", "-F", "-w", "-q", "--no-messages", "--glob", "!docs/dev/**",
-        *exclude_globs, "--", segment, ".",
+        "rg", "-F", "-w", "-q", "--no-messages", "--hidden", "--glob", "!.git/**",
+        "--glob", "!docs/dev/**", *exclude_globs, "--", segment, ".",
     ]
     code = subprocess.run(rg, cwd=root).returncode
     if code == 2:
@@ -261,6 +261,11 @@ def _rows_for_file(
     symbols = [c for c in reclassified if c.kind == "symbol"]
     libraries = [c for c in reclassified if c.kind == "library"]
     symbol_result = resolve_symbols(symbols, root, declared, exclude=frozenset(paths))
+    # the marker waives an external name that no repo or package source holds
+    symbol_result = {
+        c: "waived" if s == "unresolved" and LIBRARY_MARKER in line_text.get(c.line, "") else s
+        for c, s in symbol_result.items()
+    }
     library_result = check_library_claims(libraries, root, registry, line_text)
 
     rows = []
