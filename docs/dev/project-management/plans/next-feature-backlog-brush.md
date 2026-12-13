@@ -8,6 +8,7 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Follow-ups from review: three MEDIUM items recorded in autopilot/deferred/202612131200-deferred.json (mixed-case tracked-name tests, casefold aliases, .git gitlink veto).
 >>> 2. Run 00224 (brush trash: symlink trashes target)
    Command: /autopilot:run-autopilot 00224-brush-trash-symlink-trashes-target-v1.md
+   Give the filename. Without it, autopilot picks 00183 from wip/ (an older batch).
 3. Export DEVTMP_OUTWARD_STORES before 00225 runs
    Run this in the launching shell, before step 4. Without it, linked stores stop being purged.
    Value: absolute store directories (or a parent of them), separated by `:`.
@@ -19,3 +20,10 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 5. Run 00226 (trash manifest mixes path bases)
    Command: /autopilot:run-autopilot 00226-trash-manifest-mixes-path-bases-v1.md
 6. Open the pull request
+7. Triage the three 00223 review follow-ups (new PRD or intake)
+   Source: docs/dev/project-management/autopilot/deferred/202612131200-deferred.json (all MEDIUM).
+   Items: mixed-case tracked-name test cases; `.lower()` misses casefold aliases; `.git` gitlink file passes every veto.
+   Tool: /autopilot:run-autopilot review-batch, or /create-prd.
+8. Find why codex (Bob) sandbox fails to start
+   In the 00223 review, codex failed twice with "sandbox failed to start", so the Bob lens did not run.
+   Fix it before more reviews, if possible. A fix outside this repo goes in the repo that owns it.
