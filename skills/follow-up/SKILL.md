@@ -43,6 +43,8 @@ Read the plan (step 4 gives its path). Then search for each item, by its file na
 | A PRD in `wip/` covers a part of it | Leave that PRD as it is. The rest stays an item. |
 | Two items overlap | Merge them into one item. |
 
+An open step that only notes the item does not cover it: it names no PRD and nobody that the item waits for. Keep the item, sort it in step 3, and use that step again in step 4. Do not add a second step.
+
 ### 3. Sort each item
 
 Use the first row that fits.
@@ -56,7 +58,7 @@ Use the first row that fits.
 
 The scope of a worktree is the purpose of its branch: read the plan title, its steps, the PRDs that it names and the branch name. On the default branch the scope is the whole repository.
 
-An item for another repository goes to that repository: run step 7 there when the user owns it. A report to other people (an issue in a repository that the user does not own) is a Decision.
+An item for another repository goes to that repository: run step 7 there when the user owns it. When this session cannot write there, the item is Waiting: it waits for a session in that repository. Put the evidence and the proposed change in the details of its step, so that the other session needs nothing from this conversation. A report to other people (an issue in a repository that the user does not own) is a Decision.
 
 ### 4. Write the plan first
 
