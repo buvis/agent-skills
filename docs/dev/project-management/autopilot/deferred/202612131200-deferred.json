@@ -1,0 +1,35 @@
+{
+  "batch_id": "202612131200",
+  "items": [
+    {
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "Tracked-side case fold in _static_veto has no test with a mixed-case tracked name; add three parametrize cases.",
+      "file": "skills/brush/scripts/test_brush_scripts.py",
+      "prd": "00223-brush-trash-path-case-differs-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "Trash vetoes use str.lower(), not casefold(): full-case-folding aliases (U+017F long s, U+FB01, U+FB06) still pass. PRD scoped it out; no follow-up PRD exists.",
+      "file": "skills/brush/scripts/trash_untracked.py",
+      "prd": "00223-brush-trash-path-case-differs-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "A .git gitlink file passes every trash veto in any spelling (pre-existing, not from this diff).",
+      "file": "skills/brush/scripts/trash_untracked.py",
+      "prd": "00223-brush-trash-path-case-differs-v1.md"
+    }
+  ]
+}

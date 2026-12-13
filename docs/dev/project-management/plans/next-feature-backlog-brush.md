@@ -2,11 +2,11 @@
 
 Implement the four brush trash PRDs in order. Each builds on the one before.
 
->>> 1. Run 00223 (brush trash: path case differs)
+1. Run 00223 (brush trash: path case differs) DONE 2026-12-13
    Command: /autopilot:run-autopilot 00223-brush-trash-path-case-differs-v1.md
-   Status: build and fast-track review done 2026-12-13 (commits 6188a42, 8c6030e). The done session finalizes next.
-   Follow-ups from review (not blocking): add mixed-case tracked-name test cases; `.casefold()` and `.git` gitlink gaps need an intake item.
-2. Run 00224 (brush trash: symlink trashes target)
+   Status: finalized 2026-12-13 (commits 6188a42, 8c6030e); PRD in prds/done/.
+   Follow-ups from review: three MEDIUM items recorded in autopilot/deferred/202612131200-deferred.json (mixed-case tracked-name tests, casefold aliases, .git gitlink veto).
+>>> 2. Run 00224 (brush trash: symlink trashes target)
    Command: /autopilot:run-autopilot 00224-brush-trash-symlink-trashes-target-v1.md
 3. Export DEVTMP_OUTWARD_STORES before 00225 runs
    Run this in the launching shell, before step 4. Without it, linked stores stop being purged.
