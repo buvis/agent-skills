@@ -20,6 +20,7 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 5. Run 00226 (trash manifest mixes path bases)
    Command: /autopilot:run-autopilot 00226-trash-manifest-mixes-path-bases-v1.md
 6. Open the pull request
+   Not before step 11 (00200) is done.
 7. Triage the three 00223 review follow-ups (new PRD or intake)
    Source: docs/dev/project-management/autopilot/deferred/202612131200-deferred.json (all MEDIUM).
    Items: mixed-case tracked-name test cases; `.lower()` misses casefold aliases; `.git` gitlink file passes every veto.
@@ -29,3 +30,6 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Fix it before more reviews, if possible. A fix outside this repo goes in the repo that owns it.
 9. Check the 00223 case-sensitive e2e test branch on Linux CI (never ran on this macOS volume)
 10. Add LOW 00223 items to the step 7 triage: dot argument crashes shutil, unused pairs element, redundant os.utime, quadratic tracked-side check
+11. Run 00200 (brush: integrity, remote branch, tag and history-secret facts) after step 5 and before step 6
+   Command: /autopilot:run-autopilot 00200-brush-remote-and-integrity-facts-v1.md
+   Added to this lane on 2026-12-13 by the user. The PRD is in prds/backlog/ of this worktree. It was in no lane before.
