@@ -49,6 +49,11 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] debrief-meeting PRDs 00218, 00219, 00220 after the debrief audit worktree merges.
 - [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
-- [ ] Lay the links of the new `follow-up` skill: run `braid` (waiting for the user; `braid --check` showed 3 missing links on 2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
+- [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
 - [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
-- [ ] herdr-app: make `plan.mjs done N` and `point N` name one step without doubt. They take the first step with label N, and bullets count from 1 below each heading, so `done 6` here would untick a step in the Done list.
+- [ ] herdr-app: make `plan.mjs done N` and `point N` name one step without doubt (waiting for a session in `~/.config/herdr-app`: the sandbox of an agent-skills session cannot write there).
+  Defect: `find(n)` in `bin/plan.mjs` takes the first step whose label is N. `parse` in `mods/tab-notes/plan.js` labels a bullet by its place below its heading, so a label repeats in a plan with more than one list.
+  Evidence: in this plan, labels 5 and 6 each name a ticked bullet below "Done" and a bullet below "Later". `done 6` toggles the one below "Done".
+  Proposed change: when N names more than one step, exit 1 and list each candidate with its line number. Accept a line number as the address, for example `done L52`.
+  Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
+  Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
