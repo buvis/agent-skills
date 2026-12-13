@@ -11,15 +11,18 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 - [x] **Twelve tasks sealed and vetted** (4 repos, Python and Bash, kind order single, single, multi, multi, three times). Evidence is in `~/.local/state/agent-evidence/00183/ivan-run/`.
 - [x] **Qwen4-35B approved** in `approved-models.txt` (`367d33f`, user decision 2026-12-13). The PRD and design use `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`.
 - [x] **Effort decided 2026-12-13: `high`, not `medium`.** Qwen4's template accepts only xhigh, high, low and off (`a3a2bc2`).
+- [x] **00183 build finished.** The run, blind reviews, `comparison.md`, private archive and public bundle are done. Result: inconclusive (Qwen4 4 accepted, Sonnet 2). Bundle: `audit-results/qwen-ivan-ivan-00183/`.
 
 ## Resume 00183
 
 1. [x] Continue batch `202612102227` from its saved build state.
 2. [x] Seal and vet 12 fresh tasks.
 3. Verify the server on port 8002 before dispatch. Verified Qwen4-35B with high effort and an HTTP 200 chat probe. The private protocol and continuity record contain the warrant-backed process check. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout. DONE 2026-12-13.
->>> 4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails.
-5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies.
-6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. Hand off to a fresh session for the full Autopilot completion review.
+4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails. DONE 2026-12-13 (24 of 24 terminal; PID 90494 unchanged).
+5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies. DONE 2026-12-13 (22 reviews by `gpt-6.2-sol`; task 12 has no call).
+6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. DONE 2026-12-13 (`52b342a`; gate `PASS 5392 FAIL 0 SKIP 12`).
+>>> 7. Run `/autopilot:review-work-completion` for 00183 in a fresh session (state `phase: review`). Never run it in the work session.
+8. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
 
 ## Agoge walk (done 2026-12-13)
 
