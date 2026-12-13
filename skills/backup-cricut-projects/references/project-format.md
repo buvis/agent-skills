@@ -7,7 +7,9 @@ Observed on macOS with Design Space desktop in December 2026. Cricut does not do
 | Path under `~/.cricut-design-space/` | Content |
 |---|---|
 | `LocalData/<account id>/Canvas/<project id>/` | One project saved for offline use: `Details`, `JSON`, `Preview.png`. Empty for cloud-only projects. |
-| `LocalData/<account id>/Images/<image id>/` | `Data`, `Details`, `Preview.png` of images that projects use, uploads included. A partial cache. |
+| `LocalData/<account id>/Images/<image id>/` | `Data`, `Details`, `Preview.png` of images that projects use, uploads included. A partial cache. An upload with the image ID `-N` in the project is in the folder `4294967296 - N`. |
+| `LocalData/<account id>/Fonts/`, `CanvasStorage/` | Font data for projects with text, and `.bin` files of opened canvases. Not copied. Not examined. |
+| `LocalData/DataStorage/SaveLibrary/<uuid>/active` | Local save records of canvases, also of projects that are not offline. JSON with `metadata.projectName`, `previewBase64`, `protobufBase64`. Not copied. Use not verified. |
 | `LocalData/<account id>/metadata.db` | Index of Design Space. Not readable as SQLite. |
 | `LocalData/<account id>/UserSessionData/` | Login and session. Never copy it. |
 | `UserData/` | Chromium profile: cookies, usage data, picture blobs. No projects. |
@@ -18,6 +20,8 @@ Observed on macOS with Design Space desktop in December 2026. Cricut does not do
 `Details` is JSON: `canvasId`, `name`, `lastModified` and `lastModifiedOffline` (both the time of the offline save, UTC).
 
 The offline copy is a snapshot. Design Space writes it when the user turns on "Save for Offline". A later save changes only the cloud. To get the change on disk, the user turns "Save for Offline" off and on again (measured 2026-12-13: after the save the three files kept their old content, after off and on they held the change). No readable local file shows that the cloud is newer.
+
+The offline copies are not a stable store (measured 2026-12-13). The user closed and opened Design Space, and all projects showed as cloud only again. At the next offline save, Design Space removed the six older project folders from `Canvas/` and kept only the new one. `Images/` kept its folders. Run the backup before the user closes Design Space.
 
 `JSON` is the project:
 
