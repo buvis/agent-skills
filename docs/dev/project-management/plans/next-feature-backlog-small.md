@@ -8,12 +8,12 @@ review session. 00210 is in `prds/done/`; the other seven are in `prds/backlog/`
    /autopilot:run-autopilot 00210-trust-check-passes-empty-directory-v1.md
    Built, gated and reviewed on 2026-12-13 (commits fbfa7d7, 86cb331). State is `phase: done`.
    Only the done session is left: run the command above once to finalize it into `prds/done/`.
->>> 2. Finish 00210 follow-ups
+2. Finish 00210 follow-ups DONE 2026-12-13.
    Add a trailing-slash reject case to the `check_trust.py` tests, so the raw directory echo is pinned.
    Wrap the message in the `CHANGELOG.md` entry in a code span.
    Mention the new refusal in `SKILL.md` step 2 of `review-abap-solution-documentation`.
    Do it in a separate commit before 00211 rewrites `main`.
-3. Run 00211
+>>> 3. Run 00211
    /autopilot:run-autopilot 00211-abap-checkers-treat-help-directory-v1.md
 4. Run 00212
    /autopilot:run-autopilot 00212-rerun-sweep-scans-own-report-v1.md
