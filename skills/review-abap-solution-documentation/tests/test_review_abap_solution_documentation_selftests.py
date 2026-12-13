@@ -53,6 +53,27 @@ def test_check_trust_still_audits_a_directory_with_one_documentation_file(tmp_pa
     assert result.stderr == ""
 
 
+@pytest.mark.parametrize("flag", ["-h", "--help"])
+def test_check_trust_help_prints_usage_and_exits_zero(flag):
+    result = subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS / "check_trust.py"), flag],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.startswith("usage: check_trust.py")
+    assert "--selftest" in result.stdout
+    assert "not a directory" not in result.stdout + result.stderr
+
+
+def test_check_trust_without_a_directory_is_a_usage_error():
+    result = subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS / "check_trust.py")],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 2
+    assert "usage: check_trust.py" in result.stderr
+
+
 def test_check_trust_fails_loudly_without_document_skill(tmp_path):
     scripts = tmp_path / "skills" / "review-abap-solution-documentation" / "scripts"
     scripts.mkdir(parents=True)
