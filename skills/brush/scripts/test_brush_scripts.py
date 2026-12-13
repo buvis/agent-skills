@@ -1285,3 +1285,63 @@ def test_brush_and_purge_devtmp_manifest_rows_share_one_store_base(
     assert len(rows) == 2
     for row in rows:
         assert (repo / "docs/dev/tmp" / row[3]).is_file()
+
+
+@pytest.mark.parametrize("rel,tracked,prefix", [
+    ("DOCS/dev/project-management/record.json", set(), "protected path"),
+    (".GIT/description", set(), "protected path"),
+    ("Docs/keep.bin", set(), "protected path"),
+    ("SRC/keep.py", {"src/keep.py"}, "tracked"),
+    ("SRC", {"src/keep.py"}, "tracked"),
+    ("notes.MD", set(), "documentation suffix"),
+    ("guide.Rst", set(), "documentation suffix"),
+])
+def test_static_veto_folds_case_before_every_check(
+        rel: str, tracked: set[str], prefix: str) -> None:
+    reason = tu._static_veto(rel, tracked)
+
+    assert reason is not None and reason.startswith(prefix)
+
+
+def test_main_refuses_protected_and_tracked_paths_typed_in_another_case(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    """On a case-insensitive disk the typed spelling names the real file."""
+    keep = _old_file(repo, "src/keep.py")
+    _git(repo, "add", "src/keep.py")
+    _git(repo, "commit", "-qm", "keep")
+    os.utime(keep, (OLD, OLD))
+    record = _old_file(repo, "docs/dev/project-management/record.json")
+    notes = _old_file(repo, "notes.MD")
+    desc = repo / ".git/description"
+    os.utime(desc, (OLD, OLD))
+    pairs = [
+        ("docs/dev/project-management/record.json",
+         "DOCS/dev/project-management/record.json"),
+        (".git/description", ".GIT/description"),
+        ("src/keep.py", "SRC/keep.py"),
+        ("notes.MD", "notes.MD"),
+    ]
+    for _, typed in pairs:
+        if not (repo / typed).exists():
+            _old_file(repo, typed)
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       *[typed for _, typed in pairs])
+
+    protected = "protected path (docs/dev/project-management, docs, .git)"
+    assert out["moved"] == []
+    assert [r["reason"] for r in out["refused"]] == [
+        protected, protected,
+        "tracked (use git rm via a reviewed commit instead)",
+        "documentation suffix - never auto-trashed"]
+    assert record.exists() and desc.exists() and keep.exists()
+    assert notes.exists()
+    assert not (repo / "docs/dev/tmp/.trash/manifest.tsv").exists()
+
+
+def test_veto_permits_a_mixed_case_junk_name(repo: Path) -> None:
+    """Control: folding case must not widen the vetoes to ordinary junk."""
+    _old_file(repo, "Build.LOG")
+
+    assert _veto(repo, "Build.LOG") is None
