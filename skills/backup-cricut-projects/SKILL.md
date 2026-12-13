@@ -57,5 +57,5 @@ python3 ~/.agents/skills/backup-cricut-projects/scripts/cricut_projects.py compa
 ## Limits
 
 - Do not try to decrypt `layerData`. Read `~/.agents/skills/backup-cricut-projects/references/project-format.md` for the readable fields and the restore notes.
-- A restore is not verified. Say so when you report a backup.
+- The backup is a record, not a restore. Design Space deletes a copied-back project that the Cricut cloud does not know (tested, see the reference). Say so when you report a backup. A lost project is made again: from its source file, or from `Preview.png` and `PROJECTS.md`.
 - Cricut does not document the format. When a field is missing, report it and update the reference. Do not guess.

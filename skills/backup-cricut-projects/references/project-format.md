@@ -14,6 +14,7 @@ Observed on macOS with Design Space desktop in December 2026. Cricut does not do
 | `LocalData/<account id>/UserSessionData/` | Login and session. Never copy it. |
 | `UserData/` | Chromium profile: cookies, usage data, picture blobs. No projects. |
 | `Logs/ds-log-*` | Machine jobs. No project names. |
+| `Logs/perf-log` | Errors of the app. Each failed request to the Cricut cloud is there, with its address and the project ID. Read it to see why a start or a project load failed. |
 
 ## Readable fields
 
@@ -58,4 +59,19 @@ Design Space crops an SVG upload to its drawn geometry. Compare the project size
 
 ## Restore
 
-Not verified. The probable procedure: quit Design Space, copy `Canvas`, `Images` and `metadata.db` back to `LocalData/<account id>/`, start Design Space and sign in with the same account. Copy the current folders to a safe place first. The cloud copy of a project stays in the account during such a test.
+A copy back does not restore a project that is deleted in Design Space. The offline copy is a cache of the cloud project, and the cloud is the authority.
+
+Measured 2026-12-13 with a throwaway project: saved for offline, copied, deleted in Design Space, then copied back while Design Space was closed.
+
+| Copied back | Network at the start | Result |
+|---|---|---|
+| `Canvas/<project id>` | on | The project is not in the project list. The folder stays on the disk, unused. |
+| `Canvas/<project id>` and `metadata.db` | on | Design Space asks the cloud for the project, gets `404 No projects found with the given project ID`, removes the folder and writes the index again. |
+| `Canvas/<project id>` and `metadata.db` | on, but `apis.cricut.com` blocked | Design Space does not start: "You Are Currently Offline". `Logs/perf-log` shows `App Initialize Failed`. |
+
+Not tested:
+
+- A start with the network of the computer off. Then Design Space cannot ask the cloud. A block of one address is not the same: see the last row.
+- A copy back of an older state of a project that is still in the cloud.
+
+Without a restore, the backup is a record: the preview, the names, the layers, the operations, the sizes, and the IDs of the images and fonts. The user makes a lost project again from it. For a project from the user's own upload, the user uploads the source file again, and `compare` checks the result.
