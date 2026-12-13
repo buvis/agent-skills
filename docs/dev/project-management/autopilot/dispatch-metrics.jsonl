@@ -3488,3 +3488,4 @@
 {"id":"071537af","ended_at":1797191468,"elapsed_s":322,"outcome":"ok","detail":null}
 {"id":"abebf596","ended_at":1797192064,"elapsed_s":null,"outcome":"lost","detail":"open at done/leave handoff"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797192064,"phase":"done","prd":"00224-brush-trash-symlink-trashes-target-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797193609,"phase":"done","prd":"00224-brush-trash-symlink-trashes-target-v1.md"}

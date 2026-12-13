@@ -56,7 +56,7 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 
 ### Batch 202612131200 (branch feature/backlog-brush)
 - [x] 00223-brush-trash-path-case-differs-v1 (1 cycle, fast-track lane)
-- [ ] 00224-brush-trash-symlink-trashes-target-v1
+- [x] 00224-brush-trash-symlink-trashes-target-v1 (1 cycle, fast-track lane)
 - [ ] 00225-outward-devtmp-link-leaves-repo-v1 (needs DEVTMP_OUTWARD_STORES exported)
 - [ ] 00226-trash-manifest-mixes-path-bases-v1
 
