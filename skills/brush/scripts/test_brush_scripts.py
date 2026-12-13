@@ -704,6 +704,108 @@ def test_main_resolves_dotdot_in_an_absolute_path_before_the_veto(
     assert p.exists()
 
 
+def test_apply_moves_a_directory_symlink_and_leaves_its_target(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _old_file(repo, "scratch.log")
+    _old_file(repo, "build/out.o")
+    (repo / "buildlink").symlink_to("build", target_is_directory=True)
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       "--min-age-days", "0", "scratch.log", "buildlink")
+
+    assert [e["path"] for e in out["moved"]] == ["scratch.log", "buildlink"]
+    assert (repo / "build/out.o").exists()
+    assert not os.path.lexists(repo / "buildlink")
+    assert (repo / "docs/dev/tmp/.trash" / FROZEN_DATE / "buildlink").is_symlink()
+    rows = [r.split("\t") for r in (repo / "docs/dev/tmp/.trash/manifest.tsv"
+                                    ).read_text().strip().splitlines()]
+    assert [r[2] for r in rows] == ["scratch.log", "buildlink"]
+
+
+def test_apply_moves_a_dangling_symlink(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    (repo / "stale").symlink_to("missing-target")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       "--min-age-days", "0", "stale")
+
+    assert [e["path"] for e in out["moved"]] == ["stale"]
+    trash = repo / "docs/dev/tmp/.trash" / FROZEN_DATE / "stale"
+    assert trash.is_symlink()
+    assert os.readlink(trash) == "missing-target"
+
+
+def test_symlink_age_comes_from_the_link_not_its_target(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _old_file(repo, "build/out.o")
+    os.utime(repo / "build", (OLD, OLD))
+    (repo / "buildlink").symlink_to("build", target_is_directory=True)
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "buildlink")
+
+    assert out["moved"] == []
+    assert [r["path"] for r in out["refused"]] == ["buildlink"]
+    assert out["refused"][0]["reason"].startswith("too fresh")
+    assert (repo / "buildlink").is_symlink()
+    assert (repo / "build").is_dir()
+
+
+def test_apply_moves_a_link_to_a_directory_of_protected_files_and_leaves_them(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _old_file(repo, "sdir/.env", "TOKEN=x")
+    (repo / "envlink").symlink_to("sdir", target_is_directory=True)
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       "--min-age-days", "0", "envlink")
+
+    assert [e["path"] for e in out["moved"]] == ["envlink"]
+    assert (repo / "sdir/.env").read_text() == "TOKEN=x"
+
+
+def test_apply_moves_a_link_that_points_outside_the_repo(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    sentinel = _old_file(repo.parent, "beside/sentinel.txt", "keep")
+    (repo / "outlink").symlink_to(sentinel.parent, target_is_directory=True)
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       "--min-age-days", "0", "outlink")
+
+    assert [e["path"] for e in out["moved"]] == ["outlink"]
+    assert sentinel.read_text() == "keep"
+
+
+def test_main_refuses_a_tracked_symlink(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    (repo / "trackedlink").symlink_to("tracked.log")
+    _git(repo, "add", "trackedlink")
+    _git(repo, "commit", "-qm", "link")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       "--min-age-days", "0", "trackedlink")
+
+    assert out["moved"] == []
+    assert [r["path"] for r in out["refused"]] == ["trackedlink"]
+    assert out["refused"][0]["reason"].startswith("tracked")
+    assert (repo / "trackedlink").is_symlink()
+
+
+def test_trash_dest_appends_a_dup_suffix_when_a_dangling_link_holds_the_dest(
+        tmp_path: Path) -> None:
+    taken = tmp_path / "docs/dev/tmp/.trash/2026-07-13/old_junk.log"
+    taken.parent.mkdir(parents=True)
+    taken.symlink_to("missing-target")
+
+    dest = tu.trash_dest(tmp_path, "old_junk.log", "2026-07-13")
+
+    assert dest.name.startswith("old_junk.log.dup")
+
+
 def test_dry_run_without_apply_reports_the_trash_dest_path(
         repo: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
