@@ -119,7 +119,7 @@ def test_apply_moves_to_trash_and_records_manifest(tmp_path):
     batch = time.strftime("%Y-%m-%d", time.localtime(now))
     assert not target.exists()
     assert (store / gc.TRASH_DIR / batch / "nested" / "old.txt").is_file()
-    assert "stale-temp\tnested/old.txt" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
+    assert "stale-temp\tdocs/dev/tmp/nested/old.txt" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
 
 
 def test_manifest_original_path_is_repo_relative(tmp_path):
@@ -171,7 +171,7 @@ def test_nested_repo_fixture_moves_as_one_unit(tmp_path, monkeypatch):
     assert (trashed / ".git" / "hooks" / "pre-commit").read_text() == "#!/bin/sh\nexit 0\n"
     assert (trashed / "src.py").read_text() == "answer = 42\n"
     assert (store / gc.TRASH_DIR / "manifest.tsv").read_text().splitlines() == [
-        f"{batch}\tstale-temp\tfixture\t{gc.TRASH_DIR}/{batch}/fixture"
+        f"{batch}\tstale-temp\tdocs/dev/tmp/fixture\t{gc.TRASH_DIR}/{batch}/fixture"
     ]
 
 
@@ -254,8 +254,8 @@ def test_apply_classifies_empty_repository_units_by_their_own_age(tmp_path):
         assert (trashed / ".git" / "refs" / "heads").is_dir()
         assert (trashed / ".git" / "objects" / "pack").is_dir()
     assert set((store / gc.TRASH_DIR / "manifest.tsv").read_text().splitlines()) == {
-        f"{batch}\tstale-temp\told-fixture\t{gc.TRASH_DIR}/{batch}/old-fixture",
-        f"{batch}\tstale-temp\told-fixture-copy\t{gc.TRASH_DIR}/{batch}/old-fixture-copy",
+        f"{batch}\tstale-temp\tdocs/dev/tmp/old-fixture\t{gc.TRASH_DIR}/{batch}/old-fixture",
+        f"{batch}\tstale-temp\tdocs/dev/tmp/old-fixture-copy\t{gc.TRASH_DIR}/{batch}/old-fixture-copy",
     }
 
 
@@ -574,7 +574,7 @@ def test_apply_trashes_the_directory_symlink_and_leaves_the_target_untouched(tmp
     assert os.path.islink(trashed)
     assert os.path.samefile(trashed, sentinel.parent)
     assert sentinel.read_text() == "keep"
-    assert f"stale-temp\thomelink\t.trash/{batch}/homelink" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
+    assert f"stale-temp\tdocs/dev/tmp/homelink\t.trash/{batch}/homelink" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
 
 
 def test_expiring_a_trash_batch_never_touches_a_trashed_symlinks_target(tmp_path):

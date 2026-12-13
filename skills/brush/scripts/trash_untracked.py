@@ -10,8 +10,8 @@ outside the repo, and anything fresher than --min-age-days.
 Stdout is JSON: "applied" is false for a preview (nothing moved; "moved" then
 lists what would move) and true for an --apply run; "moved" and "refused" list
 the per-path results.
-Restore: mv docs/dev/tmp/<fourth field> back to the original path (second
-to last manifest column).
+Restore, from the repo root: mv docs/dev/tmp/<fourth field> <third field>.
+The third field is repo-relative in rows from both brush and purge-devtmp.
 """
 
 from __future__ import annotations

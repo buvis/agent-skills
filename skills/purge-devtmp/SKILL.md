@@ -60,14 +60,22 @@ older than 30 days are removed on later apply runs. Use
 defaults.
 
 The manifest at `docs/dev/tmp/.trash/manifest.tsv` records date, rule,
-original relative path, and trash path, both relative to `docs/dev/tmp`.
-Pruning may have removed the original parent directory, for a trashed file or
-a trashed directory unit alike. Create it before moving the path back:
+original path, and trash path. brush appends to the same manifest. In the
+rows both tools write, the original path is relative to the repo root and the
+trash path is relative to `docs/dev/tmp`. Pruning may have removed the
+original parent directory, for a trashed file or a trashed directory unit
+alike. From the repo root, create it before moving the path back:
 
 ```bash
-mkdir -p docs/dev/tmp/<original path's parent>
-mv docs/dev/tmp/<trash path> docs/dev/tmp/<original path>
+mkdir -p <original path's parent>
+mv docs/dev/tmp/<trash path> <original path>
 ```
+
+Rows written before this format change can hold the old base. A
+`stale-temp` row whose original path does not start with `docs/dev/tmp/` is
+relative to `docs/dev/tmp`: put `docs/dev/tmp/` in front of it before you use
+the commands above. Every other row's original path is already relative to
+the repo root.
 
 A candidate path containing a tab or any line-break character (newline,
 carriage return, and the other `str.splitlines` separators) is refused and left in place,
