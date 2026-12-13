@@ -109,6 +109,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **debrief-meeting**: `assets/template.html` is rebuilt with svelte 5.57.3, vite 8.3.5, @sveltejs/vite-plugin-svelte 7.3.1, vite-plugin-singlefile 2.3.4 and jsdom 30.1.3; CI moves to actions/setup-node v7 and astral-sh/setup-uv v10.3.2.
 - **debrief-meeting**: speaker matching in `parse.py` compares a new label only with groups that share its initials, so transcripts with thousands of distinct speaker labels no longer take quadratic time; the resulting speaker names and merges are unchanged.
 - **debrief-meeting**: CI now fails when `assets/template.html` differs from a fresh `npm run build`, and Renovate groups the app's dependency bumps into one PR.
+- **purge-devtmp**: a `docs/dev/tmp` symlink that leads out of its repo is skipped and reported as `refused-outward-store`, in `--all` and `--repo` runs alike, unless `DEVTMP_OUTWARD_STORES` names its target; before, a cloned repo could aim the 30-day trash delete at any directory you own.
+- **brush**: `trash_untracked.py` refuses every path with `refused-outward-store` when `docs/dev/tmp` leads out of the repo, unless `DEVTMP_OUTWARD_STORES` names its target.
 
 ### Removed
 

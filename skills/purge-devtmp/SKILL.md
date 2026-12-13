@@ -23,6 +23,18 @@ python3 ~/.agents/skills/purge-devtmp/scripts/purge_devtmp.py --all
 Use `--repo <repo-root>` for explicit roots; a `docs/dev/tmp` path is also
 accepted. The script refuses every other path.
 
+A `docs/dev/tmp` that is a symlink leading out of its repo is an outward
+store. This skill and brush skip an outward store and report
+`refused-outward-store`, in `--all` and `--repo` runs alike, because a cloned
+repo could otherwise aim the trash moves and the 30-day trash delete at any
+directory you own. To use your own linked stores, list their real target
+directories, or a parent of them, in `DEVTMP_OUTWARD_STORES`, separated by
+`:` (`;` on Windows):
+
+```bash
+export DEVTMP_OUTWARD_STORES="$HOME/scratch-stores"
+```
+
 Review the candidates, then apply:
 
 ```bash

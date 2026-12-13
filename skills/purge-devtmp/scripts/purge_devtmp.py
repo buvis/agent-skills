@@ -18,6 +18,21 @@ DAY = 86400
 # and not the start of a 20+ character hex run (a git object or other hash).
 PRD_NUM = re.compile(r"(?<![^\W_])(\d{5})(?!\d)(?![0-9a-fA-F]{15})")
 TRASH_DIR = ".trash"
+OUTWARD_STORES_ENV = "DEVTMP_OUTWARD_STORES"
+
+
+def allowed_outward_roots() -> list[Path]:
+    """Real paths of the absolute entries in DEVTMP_OUTWARD_STORES."""
+    entries = (os.path.expanduser(e) for e in os.environ.get(OUTWARD_STORES_ENV, "").split(os.pathsep) if e)
+    return [Path(os.path.realpath(e)) for e in entries if os.path.isabs(e)]
+
+
+def is_refused_outward_store(store: Path, repo_root: Path) -> bool:
+    """True when the store resolves outside the repo and no allowed root holds it."""
+    real = Path(os.path.realpath(store))
+    if real.is_relative_to(os.path.realpath(repo_root)):
+        return False
+    return not any(real.is_relative_to(root) for root in allowed_outward_roots())
 
 
 def find_stores(home: Path) -> dict[str, tuple[Path, Path]]:
@@ -324,6 +339,9 @@ def main(argv=None) -> int:
 
     total = Counter()
     for label, (store, repo_root) in stores.items():
+        if is_refused_outward_store(store, repo_root):
+            print(f"{label}: refused-outward-store {os.path.realpath(store)}")
+            continue
         total.update(process_store(label, store, args, now, repo_root=repo_root))
     mode = "APPLIED" if args.apply else "DRY-RUN (use --apply)"
     print(f"{mode}: trash={total['stale-temp']} across {len(stores)} store(s)")

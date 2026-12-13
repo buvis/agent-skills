@@ -31,6 +31,24 @@ PROTECT_SUFFIXES = (".md", ".rst", ".txt", ".adoc")
 PROTECT_PREFIXES = ("docs/", "doc/", "docs/dev/project-management/", ".git/")
 PROTECT_GLOBS = (".env*", "*.pem", "*.key", "id_rsa*", "id_ed25519*",
                  "readme*", "license*", "changelog*")
+OUTWARD_STORES_ENV = "DEVTMP_OUTWARD_STORES"
+OUTWARD_REASON = ("refused-outward-store (docs/dev/tmp resolves outside the "
+                  "repo; allow it in DEVTMP_OUTWARD_STORES)")
+
+
+def allowed_outward_roots() -> list[Path]:
+    """Real paths of the absolute entries in DEVTMP_OUTWARD_STORES."""
+    entries = (os.path.expanduser(e) for e in
+               os.environ.get(OUTWARD_STORES_ENV, "").split(os.pathsep) if e)
+    return [Path(os.path.realpath(e)) for e in entries if os.path.isabs(e)]
+
+
+def is_refused_outward_store(store: Path, repo_root: Path) -> bool:
+    """True when the store resolves outside the repo and no allowed root holds it."""
+    real = Path(os.path.realpath(store))
+    if real.is_relative_to(os.path.realpath(repo_root)):
+        return False
+    return not any(real.is_relative_to(r) for r in allowed_outward_roots())
 
 
 def repo_root(start: Path) -> Path:
@@ -161,7 +179,11 @@ def main() -> int:
     tracked = load_tracked(root)
     date = datetime.date.today().isoformat()
     moved, refused = [], []
+    outward = is_refused_outward_store(root / "docs/dev/tmp", root)
     for raw in args.paths:
+        if outward:
+            refused.append({"path": raw, "reason": OUTWARD_REASON})
+            continue
         cand = Path(raw)
         joined = cand if cand.is_absolute() else root / cand
         if joined.name in ("", ".."):

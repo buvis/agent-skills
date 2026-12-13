@@ -57,7 +57,9 @@ Untracked never means disposable: default is KEEP. File removals are
 trash-first moves into `docs/dev/tmp/.trash/<date>/` with a manifest line
 (purge-devtmp's columns, batch dir and 30-day cleanup window). Restore is
 `mv` back. Tracked `docs/dev/project-management/` records are never
-cleanup targets.
+cleanup targets. If `docs/dev/tmp` is a symlink that leads out of the repo,
+every trash move is refused with `refused-outward-store` unless
+`DEVTMP_OUTWARD_STORES` names its target (see purge-devtmp).
 
 ## Recovery
 
