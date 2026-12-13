@@ -151,8 +151,9 @@ read it with git.
 ### Result
 
 18 candidates qualify: 5 multi-file and 13 single-file, from 4 repos, in
-Python and Bash. The design needs 6 multi-file tasks. Multi-file slot 12 is
-open: shortfall, see `candidates.md` "Gaps".
+Python and Bash. The design needs 6 multi-file tasks. Multi-file slot 12 was
+short at this point (see `candidates.md` "Gaps") and was later filled by task
+12 (#22, D3).
 
 ### Chunk 1b result and the multi-file ruling
 
@@ -160,8 +161,8 @@ Chunk 1b (hand mapping of 58 unmapped multi-file pairs, see `candidates.md`
 "Chunk 1b") raised the clean multi-file count to 3 (#1, #2, #19). Six are
 needed. Ruling by the user, 2026-12-11, asked as a decision with three options
 (accept fallbacks / stop with shortfall / widen the multi-file rule): accept
-three fallbacks, each with a recorded deviation (copy these into protocol.md
-§ Deviations from 00050):
+three fallbacks, each with a recorded deviation (copied into
+§ Deviations from 00050 below):
 
 - D1, slot 8, #5 gems `3241fe2e`..`0aadb0dc`: the packet screen word `llama`
   matches only inside `ollama` (a model-provider setting, not an engine
@@ -191,8 +192,9 @@ Authored, mutant-checked on scratch clones, and vetted with
 `run_eval_harness.py vet <evidence-dir> --gate-bound 1800 --shapes tdd` on
 2026-12-11. Ready: tasks 1, 2, 5, 6 (each: side_effects command `candidate`,
 stray `[]`, rc 0; every coverage entry killed; necessity holds; baseline
-failure_kind `test`; canonical rc 0). Open: slots 3 and 4 (multi-file, no
-clean spare; see Replacements). Baseline and canonical output for each task is
+failure_kind `test`; canonical rc 0). Open at that point: slots 3 and 4
+(multi-file, no clean spare; see Replacements). Both were filled later, in
+chunk 1e, by tasks 3 and 4. Baseline and canonical output for each task is
 in `behavior/<n>-<slug>-{baseline,canonical}.txt` (run with `-rA`). Columns
 baseline/canonical give the oracle test status at `first^` and at `last`.
 
@@ -518,8 +520,8 @@ Chunk 1f notes:
   (`test_run_admits_a_freshly_vetted_eleven_key_record` and every rounds-based
   test), so a candidate that breaks it still fails the gate; it is not a
   scored behavior. This departs from the letter of design Q2 ("never delete an
-  invariant to pass coverage"); the coordinator should confirm or replace the
-  task (no multi-file spare is ruled).
+  invariant to pass coverage"). The departure was ruled final and task 11
+  stayed (no multi-file spare was ruled; see Deviations from 00050).
 - Task 11 (D2): `rg -i` for the screen set over `canonical.patch` and the 7
   mutants hits only the `diff --git`, `---` and `+++` path lines
   (`skills/use-qwen/...`); no context line and no hunk header carries a screen
@@ -562,12 +564,14 @@ Chunk 1f notes:
   `rejected/1-gate-sudo-prime-and-log-runs/`.
 - Task 3: #1 claude-autopilot `5ad98766`..`33e15b21` rejected at vet
   (baseline failure_kind `tool`, `ERROR collecting`: ImportError of
-  `last_task_wall`). No clean multi-file spare: slot 3 open. Evidence in
+  `last_task_wall`). Slot 3 was filled by task 3 (#24 claude-autopilot
+  `e90b957b`..`1c43cc88`, D4). Evidence in
   `rejected/3-stamp-task-wall-times/`.
 - Task 4: #2 claude-autopilot `2d04977a`..`7a4b60cb` rejected before vet
   (necessity: the verification.py change is docstring-only; canonical minus
   verification.py passes the oracle, rc 0, so the pair is single-file in
-  effect). No clean multi-file spare: slot 4 open. Evidence in
+  effect). Slot 4 was filled by task 4 (#19 gems
+  `e5bbdd27`..`d909003c`). Evidence in
   `rejected/4-diff-the-committed-range/`.
 
 ## Deviations from 00050
@@ -600,6 +604,16 @@ Chunk 1f notes:
   pre-check vetting.json keeps its `ready` marker". Fresh-record admission is
   still asserted by the oracle, so a candidate that breaks it fails the gate,
   but it is not a scored behavior.
+- Task 11 reported count: design Review log Q2 asks to retain the invariant
+  and add a named pre-existing check, or replace the task. The run instead
+  replaced the invariant (reason in chunk 1f notes). The departure is final.
+  The reported 7/7 behaviors killed therefore excludes the original
+  fresh-record admission invariant, which no mutant could kill.
+- Tasks 3 and 4 were completed with one requirement each dropped or left
+  unkilled: task 3 `worktree_removed` save requirement was dropped from
+  task_text and behaviors; task 4 `handle_patch` success path has no killing
+  test (see chunk 1e notes). This departs from the "replaced, never patched
+  past the check" rule.
 - Task 3 requirement left out: PRD 00242 also asks to save `worktree_removed`
   right after the worktree remove. No oracle test observes it, so its mutant
   survived and the requirement was taken out of the task text and behaviors
