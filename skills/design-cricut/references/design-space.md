@@ -2,7 +2,7 @@
 
 For an existing project, open My Stuff > My Projects and match its full name. A desktop project may be cloud-only or saved offline. On macOS an observed offline layout is `~/.cricut-design-space/LocalData/<account>/Canvas/<id>/`, with `Details`, `JSON` and `Preview.png`. Read the matching record locally. Treat its structure as version-specific. The documented authoring route is SVG upload followed by a save in Design Space. Editing the cache can interfere with sync. [Offline projects](https://help.cricut.com/hc/en-us/articles/360033894014-Design-Space-Offline-Feature) · [Upload images](https://help.cricut.com/hc/en-us/articles/360009556313-How-to-upload-images-into-Design-Space)
 
-With the `backup-cricut-projects` skill installed, run its `compare` command on the offline project and the export. It checks the source, layer names, operations, hidden layers, Attach, mirror and size, and it documents the record fields. Without it, read the record by hand.
+With the `backup-cricut-projects` skill installed, run its `compare` command on the offline project and the export. It checks the source, layer names, operations, hidden layers, Attach, mirror and size, and it documents the record fields. Without it, read the record by hand. The offline record is a snapshot: a later save in Design Space does not update it. Before the check, the user turns "Save for Offline" off and on again for a changed project.
 
 Where available, compare the saved source name, layer IDs, operation assignments, visible and active contours, contour counts, per-layer bounds, scale, mirror and attachment to the export. An edited, resized or untraceable source needs a fresh check. Say exactly which geometry was measured and which facts the saved record corroborates.
 

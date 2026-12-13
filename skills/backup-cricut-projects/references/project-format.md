@@ -15,13 +15,15 @@ Observed on macOS with Design Space desktop in December 2026. Cricut does not do
 
 ## Readable fields
 
-`Details` is JSON: `canvasId`, `name`, `lastModified` (the time of the offline save).
+`Details` is JSON: `canvasId`, `name`, `lastModified` and `lastModifiedOffline` (both the time of the offline save, UTC).
+
+The offline copy is a snapshot. Design Space writes it when the user turns on "Save for Offline". A later save changes only the cloud. To get the change on disk, the user turns "Save for Offline" off and on again (measured 2026-12-13: after the save the three files kept their old content, after off and on they held the change). No readable local file shows that the cloud is newer.
 
 `JSON` is the project:
 
 | Field | Meaning |
 |---|---|
-| `projectName`, `lastModified` | Name and last change of the project |
+| `projectName`, `lastModified` | Name and last change of the project (UTC) that this snapshot holds |
 | `previewImage` | URL that holds the account ID |
 | `metaData.images.ids`, `metaData.features` | Image IDs and features used. An upload has a negative ID, a Cricut library image a positive ID. |
 | `canvasRootGroup` | Tree of records. Children are in `groupGroups`. A `UNION` or `DIFFERENCE` also keeps its result in `clientLayers`. |

@@ -21,7 +21,9 @@ Use the backup repository path from the request or the conversation. If none is 
 
 ## Workflow
 
-1. Ask the user to save each project for offline use in Design Space ("Save for Offline" on the project). A project without it is only in the cloud and is not copied.
+1. Ask the user which projects are new or changed since the last backup. The user sets "Save for Offline" on each one in Design Space:
+   - New project: turn it on. A project without it is only in the cloud and is not copied.
+   - Changed project: turn it off, then turn it on again. A normal save goes only to the cloud. The offline copy stays as it was at the last turn-on.
 2. Copy and list:
 
 ```bash
@@ -29,7 +31,7 @@ python3 ~/.agents/skills/backup-cricut-projects/scripts/cricut_projects.py backu
 ```
 
    The command copies `Canvas`, `Images` and `metadata.db` to `design-space/`, writes `PROJECTS.md` and prints one `BACKUP:` line. It adds and updates. It never deletes and never copies the login files.
-3. Read `PROJECTS.md`. Report the projects, each hidden layer and the `Public` column.
+3. Read `PROJECTS.md`. Report the projects, each hidden layer and the `Public` column. The script cannot see a stale offline copy. For each project that the user changed, check that `Changed` shows the date of that change (UTC). An older date means a stale copy: go back to step 1.
 4. For each project that has an SVG source, compare:
 
 ```bash
