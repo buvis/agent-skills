@@ -35,6 +35,9 @@ directories, or a parent of them, in `DEVTMP_OUTWARD_STORES`, separated by
 export DEVTMP_OUTWARD_STORES="$HOME/scratch-stores"
 ```
 
+Only the user sets this variable. An agent that gets `refused-outward-store`
+reports it and does not set the variable.
+
 Review the candidates, then apply:
 
 ```bash

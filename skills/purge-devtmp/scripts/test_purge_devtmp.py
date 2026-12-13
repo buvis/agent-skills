@@ -644,16 +644,47 @@ def test_all_refuses_an_outward_store_that_is_not_allowlisted(tmp_path, monkeypa
     assert_untouched(real_store, files, expired)
 
 
-def test_repo_refuses_an_outward_store_that_is_not_allowlisted(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("apply", [[], ["--apply"]], ids=["dry-run", "apply"])
+def test_repo_refuses_an_outward_store_that_is_not_allowlisted(tmp_path, monkeypatch, capsys, apply):
     monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
     repo, store = linked_repo_store(tmp_path)
     files, expired = seed_outward(store)
-    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    assert gc.main(["--repo", str(repo), *apply]) == 0
     lines = capsys.readouterr().out.splitlines()
     expected = f"{repo}: refused-outward-store {os.path.realpath(store)}"
     assert expected in lines
-    assert lines[-1].startswith("APPLIED:")
+    assert not any(line.startswith(f"{repo}: trash=") for line in lines)
+    assert lines[-1].startswith("APPLIED:" if apply else "DRY-RUN")
     assert_untouched(store, files, expired)
+
+
+def test_repo_refuses_a_dangling_outward_link_without_creating_its_target(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    repo = tmp_path / "repo"
+    missing = tmp_path / "missing-store"
+    (repo / "docs" / "dev").mkdir(parents=True)
+    (repo / "docs" / "dev" / "tmp").symlink_to(missing, target_is_directory=True)
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    assert f"{repo}: refused-outward-store" in capsys.readouterr().out
+    assert not missing.exists()
+
+
+def test_all_refused_link_does_not_hide_the_store_it_points_at(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    org = tmp_path / "scratch-home" / "git" / "src" / "github.com" / "an-org"
+    victim_store = org / "zzz-victim" / "docs" / "dev" / "tmp"
+    victim_store.mkdir(parents=True)
+    (org / "aaa-evil" / "docs" / "dev").mkdir(parents=True)
+    (org / "aaa-evil" / "docs" / "dev" / "tmp").symlink_to(victim_store, target_is_directory=True)
+    stale = victim_store / "unrelated-old.txt"
+    stale.write_text("stale")
+    age(stale, 60)
+    monkeypatch.setattr(gc.Path, "home", classmethod(lambda cls: tmp_path / "scratch-home"))
+    assert gc.main(["--all", "--apply"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert any(line.startswith("an-org/aaa-evil: refused-outward-store") for line in lines)
+    assert any(line.startswith("an-org/zzz-victim: trash=1") for line in lines)
+    assert not stale.exists()
 
 
 def test_outward_allowlist_compares_path_components_not_string_prefixes(tmp_path, monkeypatch, capsys):
@@ -678,18 +709,18 @@ def test_allowed_outward_roots_ignores_empty_and_relative_entries(tmp_path, monk
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("DEVTMP_OUTWARD_STORES", os.pathsep.join(["", "relative/dir", str(alias)]))
     assert gc.allowed_outward_roots() == [Path(os.path.realpath(real_root))]
-    home = tmp_path / "home"
-    (home / "stores").mkdir(parents=True)
-    monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", os.pathsep.join(["~/stores", str(alias)]))
-    assert gc.allowed_outward_roots() == [
-        Path(os.path.realpath(home / "stores")),
-        Path(os.path.realpath(real_root)),
-    ]
     monkeypatch.setenv("DEVTMP_OUTWARD_STORES", "")
     assert gc.allowed_outward_roots() == []
     monkeypatch.delenv("DEVTMP_OUTWARD_STORES")
     assert gc.allowed_outward_roots() == []
+
+
+def test_allowed_outward_roots_expands_a_leading_tilde(tmp_path, monkeypatch, isolate_home):
+    home = tmp_path / "home"
+    (home / "stores").mkdir(parents=True)
+    isolate_home(home)
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", "~/stores")
+    assert gc.allowed_outward_roots() == [Path(os.path.realpath(home / "stores"))]
 
 
 def test_allowlisted_outward_store_is_purged(tmp_path, monkeypatch, capsys):

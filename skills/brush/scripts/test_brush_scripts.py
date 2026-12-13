@@ -1516,14 +1516,76 @@ def test_main_refuses_every_path_when_the_store_leaves_the_repo(
     outside = repo.parent / "outside-store"
     _link_store(repo, outside)
     junk = _old_file(repo, "junk.bin")
+    other = _old_file(repo, "other.bin")
     argv = ["--apply"] if apply else []
 
-    out, _ = _run_main(repo, monkeypatch, capsys, *argv, "junk.bin")
+    out, _ = _run_main(repo, monkeypatch, capsys, *argv, "junk.bin",
+                       "./other.bin")
 
     assert out["moved"] == []
+    assert out["refused"] == [{"path": "junk.bin", "reason": OUTWARD_REASON},
+                              {"path": "./other.bin", "reason": OUTWARD_REASON}]
+    assert junk.read_text() == "j"
+    assert other.read_text() == "j"
+    assert not (outside / ".trash").exists()
+
+
+def test_main_refuses_a_dangling_outward_link_without_creating_its_target(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    missing = repo.parent / "missing-store"
+    (repo / "docs/dev").mkdir(parents=True, exist_ok=True)
+    (repo / "docs/dev/tmp").symlink_to(missing, target_is_directory=True)
+    junk = _old_file(repo, "junk.bin")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+
+    assert out["refused"] == [{"path": "junk.bin", "reason": OUTWARD_REASON}]
+    assert junk.read_text() == "j"
+    assert not missing.exists()
+
+
+def test_main_outward_allowlist_compares_path_components_not_string_prefixes(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    outside = repo.parent / "outside-store"
+    _link_store(repo, outside)
+    (repo.parent / "outside").mkdir()
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", str(repo.parent / "outside"))
+    junk = _old_file(repo, "junk.bin")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+
     assert out["refused"] == [{"path": "junk.bin", "reason": OUTWARD_REASON}]
     assert junk.read_text() == "j"
     assert not (outside / ".trash").exists()
+
+
+def test_allowed_outward_roots_ignores_empty_and_relative_entries(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    real_root = tmp_path / "real-root"
+    real_root.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(real_root, target_is_directory=True)
+    (tmp_path / "relative" / "dir").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES",
+                       os.pathsep.join(["", "relative/dir", str(alias)]))
+    assert tu.allowed_outward_roots() == [Path(os.path.realpath(real_root))]
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", "")
+    assert tu.allowed_outward_roots() == []
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES")
+    assert tu.allowed_outward_roots() == []
+
+
+def test_allowed_outward_roots_expands_a_leading_tilde(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolate_home) -> None:
+    home = tmp_path / "home"
+    (home / "stores").mkdir(parents=True)
+    isolate_home(home)
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", "~/stores")
+    assert tu.allowed_outward_roots() == [Path(os.path.realpath(home / "stores"))]
 
 
 def test_main_trashes_into_an_allowlisted_outward_store(

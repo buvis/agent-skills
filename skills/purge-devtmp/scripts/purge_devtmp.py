@@ -43,7 +43,9 @@ def find_stores(home: Path) -> dict[str, tuple[Path, Path]]:
     def add(label: str, repo_root: Path, store: Path) -> None:
         real = Path(os.path.realpath(store))
         if real.is_dir() and str(real) not in seen:
-            seen.add(str(real))
+            # A refused link must not claim the real path its owner's store holds.
+            if not is_refused_outward_store(real, repo_root):
+                seen.add(str(real))
             stores[label] = (real, repo_root)
 
     src = home / "git" / "src"
