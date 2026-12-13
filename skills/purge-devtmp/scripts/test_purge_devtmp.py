@@ -387,8 +387,15 @@ def add_prd(repo: Path, bucket: str, number: str) -> None:
     (prds / f"{number}-feature.md").write_text("# Feature")
 
 
+@pytest.fixture
+def allow_linked_stores(tmp_path, monkeypatch):
+    """Allowlist the outside directories the linked-store tests link to."""
+    entries = [str(tmp_path / "linked-store"), str(tmp_path / "outside")]
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", os.pathsep.join(entries))
+
+
 @pytest.mark.parametrize("bucket,number", [("backlog", "00111"), ("wip", "00112"), ("hold", "00113")])
-def test_linked_store_dry_run_reports_live_linked_per_bucket(tmp_path, capsys, bucket, number):
+def test_linked_store_dry_run_reports_live_linked_per_bucket(tmp_path, capsys, allow_linked_stores, bucket, number):
     repo, store = linked_repo_store(tmp_path, name=f"repo-{bucket}")
     add_prd(repo, bucket, number)
     note = store / f"{number}-review-prompt.md"
@@ -401,7 +408,7 @@ def test_linked_store_dry_run_reports_live_linked_per_bucket(tmp_path, capsys, b
     assert note.is_file()
 
 
-def test_linked_store_distinguishes_live_numbers_from_near_miss_and_fresh(tmp_path, capsys):
+def test_linked_store_distinguishes_live_numbers_from_near_miss_and_fresh(tmp_path, capsys, allow_linked_stores):
     repo, store = linked_repo_store(tmp_path)
     add_prd(repo, "backlog", "00123")
     add_prd(repo, "wip", "00456")
@@ -423,7 +430,7 @@ def test_linked_store_distinguishes_live_numbers_from_near_miss_and_fresh(tmp_pa
     assert "fresh=1" in out
 
 
-def test_linked_store_with_no_prds_treats_everything_by_age_only(tmp_path, capsys):
+def test_linked_store_with_no_prds_treats_everything_by_age_only(tmp_path, capsys, allow_linked_stores):
     repo, store = linked_repo_store(tmp_path)
     old = store / "old.md"
     old.write_text("x")
@@ -434,7 +441,7 @@ def test_linked_store_with_no_prds_treats_everything_by_age_only(tmp_path, capsy
     assert "stale-temp=1" in out
 
 
-def test_linked_store_dry_run_works_via_explicit_store_path_input(tmp_path, capsys):
+def test_linked_store_dry_run_works_via_explicit_store_path_input(tmp_path, capsys, allow_linked_stores):
     repo, store = linked_repo_store(tmp_path)
     add_prd(repo, "hold", "00789")
     note = store / "00789-prompt.md"
@@ -446,7 +453,7 @@ def test_linked_store_dry_run_works_via_explicit_store_path_input(tmp_path, caps
     assert "stale-temp=0" in out
 
 
-def test_all_discovery_reports_live_linked_for_symlinked_store(tmp_path, monkeypatch, capsys):
+def test_all_discovery_reports_live_linked_for_symlinked_store(tmp_path, monkeypatch, capsys, allow_linked_stores):
     home = tmp_path / "scratch-home"
     repo = home / "git" / "src" / "github.com" / "an-org" / "a-repo"
     real_store = tmp_path / "outside" / "a-repo" / "docs" / "dev" / "tmp"
@@ -578,7 +585,7 @@ def test_dangling_and_ordinary_entries_are_each_counted_once_beside_a_directory_
     assert "stale-temp=3" in capsys.readouterr().out
 
 
-def test_apply_keeps_live_linked_note_but_trashes_ordinary_stale_file(tmp_path, capsys):
+def test_apply_keeps_live_linked_note_but_trashes_ordinary_stale_file(tmp_path, capsys, allow_linked_stores):
     repo, store = linked_repo_store(tmp_path)
     add_prd(repo, "wip", "00999")
     note = store / "00999-prompt.md"
@@ -596,3 +603,123 @@ def test_apply_keeps_live_linked_note_but_trashes_ordinary_stale_file(tmp_path, 
     assert not stale.exists()
     batch = time.strftime("%Y-%m-%d", time.localtime())
     assert (store / gc.TRASH_DIR / batch / "unrelated-old.txt").is_file()
+
+
+def seed_outward(store: Path) -> tuple[list[Path], Path]:
+    """Three old files and an expired trash batch in an outside store."""
+    files = []
+    for name in ("one.txt", "two.bin", "nested/three.log"):
+        path = store / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(name)
+        age(path, 60)
+        files.append(path)
+    expired = store / gc.TRASH_DIR / "2000-01-01" / "old.txt"
+    expired.parent.mkdir(parents=True)
+    expired.write_text("old")
+    return files, expired
+
+
+def assert_untouched(store: Path, files: list[Path], expired: Path) -> None:
+    for path in files:
+        assert path.read_text() == path.relative_to(store).as_posix()
+    assert expired.read_text() == "old"
+    assert sorted(p.name for p in (store / gc.TRASH_DIR).iterdir()) == ["2000-01-01"]
+
+
+def test_all_refuses_an_outward_store_that_is_not_allowlisted(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    home = tmp_path / "scratch-home"
+    repo = home / "git" / "src" / "github.com" / "an-org" / "a-repo"
+    real_store = tmp_path / "outside" / "a-repo" / "docs" / "dev" / "tmp"
+    real_store.mkdir(parents=True)
+    (repo / "docs" / "dev").mkdir(parents=True)
+    (repo / "docs" / "dev" / "tmp").symlink_to(real_store, target_is_directory=True)
+    files, expired = seed_outward(real_store)
+    monkeypatch.setattr(gc.Path, "home", classmethod(lambda cls: home))
+    assert gc.main(["--all", "--apply"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert any(line.startswith("an-org/a-repo: refused-outward-store") for line in lines)
+    assert not any(line.startswith("an-org/a-repo: trash=") for line in lines)
+    assert_untouched(real_store, files, expired)
+
+
+def test_repo_refuses_an_outward_store_that_is_not_allowlisted(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    repo, store = linked_repo_store(tmp_path)
+    files, expired = seed_outward(store)
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    expected = f"{repo}: refused-outward-store {os.path.realpath(store)}"
+    assert expected in lines
+    assert lines[-1].startswith("APPLIED:")
+    assert_untouched(store, files, expired)
+
+
+def test_outward_allowlist_compares_path_components_not_string_prefixes(tmp_path, monkeypatch, capsys):
+    repo, store = linked_repo_store(tmp_path)
+    (tmp_path / "linked").mkdir()
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", str(tmp_path / "linked"))
+    stale = store / "unrelated-old.txt"
+    stale.write_text("stale")
+    age(stale, 60)
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    assert "refused-outward-store" in capsys.readouterr().out
+    assert stale.read_text() == "stale"
+    assert not (store / gc.TRASH_DIR).exists()
+
+
+def test_allowed_outward_roots_ignores_empty_and_relative_entries(tmp_path, monkeypatch):
+    real_root = tmp_path / "real-root"
+    real_root.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(real_root, target_is_directory=True)
+    (tmp_path / "relative" / "dir").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", os.pathsep.join(["", "relative/dir", str(alias)]))
+    assert gc.allowed_outward_roots() == [Path(os.path.realpath(real_root))]
+    home = tmp_path / "home"
+    (home / "stores").mkdir(parents=True)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", os.pathsep.join(["~/stores", str(alias)]))
+    assert gc.allowed_outward_roots() == [
+        Path(os.path.realpath(home / "stores")),
+        Path(os.path.realpath(real_root)),
+    ]
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", "")
+    assert gc.allowed_outward_roots() == []
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES")
+    assert gc.allowed_outward_roots() == []
+
+
+def test_allowlisted_outward_store_is_purged(tmp_path, monkeypatch, capsys):
+    repo, store = linked_repo_store(tmp_path)
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", str(tmp_path / "linked-store"))
+    stale = store / "unrelated-old.txt"
+    stale.write_text("stale")
+    age(stale, 60)
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    out = capsys.readouterr().out
+    assert "refused-outward-store" not in out
+    assert "stale-temp=1" in out
+    assert not stale.exists()
+    batch = time.strftime("%Y-%m-%d", time.localtime())
+    assert (store / gc.TRASH_DIR / batch / "unrelated-old.txt").read_text() == "stale"
+
+
+def test_store_linked_inside_the_repo_needs_no_allowlist(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    repo = tmp_path / "repo"
+    scratch = repo / ".scratch"
+    scratch.mkdir(parents=True)
+    (repo / "docs" / "dev").mkdir(parents=True)
+    (repo / "docs" / "dev" / "tmp").symlink_to(scratch, target_is_directory=True)
+    stale = scratch / "unrelated-old.txt"
+    stale.write_text("stale")
+    age(stale, 60)
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    out = capsys.readouterr().out
+    assert "refused-outward-store" not in out
+    assert not stale.exists()
+    batch = time.strftime("%Y-%m-%d", time.localtime())
+    assert (scratch / gc.TRASH_DIR / batch / "unrelated-old.txt").read_text() == "stale"

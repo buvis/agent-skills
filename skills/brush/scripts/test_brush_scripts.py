@@ -1496,3 +1496,65 @@ def test_veto_permits_a_mixed_case_junk_name(repo: Path) -> None:
     _old_file(repo, "Build.LOG")
 
     assert _veto(repo, "Build.LOG") is None
+
+
+OUTWARD_REASON = ("refused-outward-store (docs/dev/tmp resolves outside the "
+                  "repo; allow it in DEVTMP_OUTWARD_STORES)")
+
+
+def _link_store(repo: Path, target: Path) -> None:
+    target.mkdir(parents=True, exist_ok=True)
+    (repo / "docs/dev").mkdir(parents=True, exist_ok=True)
+    (repo / "docs/dev/tmp").symlink_to(target, target_is_directory=True)
+
+
+@pytest.mark.parametrize("apply", [False, True])
+def test_main_refuses_every_path_when_the_store_leaves_the_repo(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], apply: bool) -> None:
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    outside = repo.parent / "outside-store"
+    _link_store(repo, outside)
+    junk = _old_file(repo, "junk.bin")
+    argv = ["--apply"] if apply else []
+
+    out, _ = _run_main(repo, monkeypatch, capsys, *argv, "junk.bin")
+
+    assert out["moved"] == []
+    assert out["refused"] == [{"path": "junk.bin", "reason": OUTWARD_REASON}]
+    assert junk.read_text() == "j"
+    assert not (outside / ".trash").exists()
+
+
+def test_main_trashes_into_an_allowlisted_outward_store(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    outside = repo.parent / "outside-store"
+    _link_store(repo, outside)
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", str(outside))
+    junk = _old_file(repo, "junk.bin")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+
+    assert out["refused"] == []
+    assert [e["path"] for e in out["moved"]] == ["junk.bin"]
+    assert not os.path.lexists(junk)
+    assert (outside / ".trash" / FROZEN_DATE / "junk.bin").read_text() == "j"
+    row = (outside / ".trash/manifest.tsv").read_text().strip().split("\t")
+    assert row[2] == "junk.bin"
+
+
+def test_main_trashes_through_a_store_linked_inside_the_repo(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    scratch = repo / ".scratch"
+    _link_store(repo, scratch)
+    junk = _old_file(repo, "junk.bin")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+
+    assert out["refused"] == []
+    assert [e["path"] for e in out["moved"]] == ["junk.bin"]
+    assert not os.path.lexists(junk)
+    assert (scratch / ".trash" / FROZEN_DATE / "junk.bin").read_text() == "j"
