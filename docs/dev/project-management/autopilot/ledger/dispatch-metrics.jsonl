@@ -3466,3 +3466,25 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1797155957,"phase":"done","prd":"00223-brush-trash-path-case-differs-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797157777,"phase":"done","prd":"00223-brush-trash-path-case-differs-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797157825,"phase":"build","prd":"00223-brush-trash-path-case-differs-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797187321,"phase":"build","prd":"00224-brush-trash-symlink-trashes-target-v1.md"}
+{"id":"f0b26252","kind":"fast-track:tess","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797187375,"prompt_bytes":194823}
+{"id":"f0b26252","ended_at":1797187431,"elapsed_s":56,"outcome":"ok","detail":null}
+{"id":"2bd845fd","kind":"fast-track:ivan","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797187446,"prompt_bytes":63973}
+{"id":"2bd845fd","ended_at":1797187495,"elapsed_s":49,"outcome":"ok","detail":null}
+{"id":"b6631185","kind":"fast-track:fanout","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797188180,"prompt_bytes":6468}
+{"id":"b2029014","kind":"fast-track:blake","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797188181,"prompt_bytes":11866}
+{"id":"abebf596","kind":"fast-track:eve","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797188182,"prompt_bytes":4400}
+{"id":"917dee09","kind":"fast-track:bob","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797188183,"prompt_bytes":8272}
+{"id":"fb94a015","kind":"fast-track:carl","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797188184,"prompt_bytes":6824}
+{"id":"b6631185","ended_at":1797188188,"elapsed_s":8,"outcome":"error","detail":"workflow not used, alice subagent fallback (no persona args built)"}
+{"id":"763ca81a","kind":"fast-track:alice","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797188189,"prompt_bytes":6468}
+{"id":"917dee09","ended_at":1797188234,"elapsed_s":51,"outcome":"ok","detail":null}
+{"id":"b2029014","ended_at":1797188239,"elapsed_s":58,"outcome":"ok","detail":null}
+{"id":"763ca81a","ended_at":1797188261,"elapsed_s":72,"outcome":"ok","detail":null}
+{"id":"fb94a015","ended_at":1797188319,"elapsed_s":135,"outcome":"ok","detail":null}
+{"id":"a955e8f9","kind":"fast-track:ivan","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797191039,"prompt_bytes":14179}
+{"id":"a955e8f9","ended_at":1797191091,"elapsed_s":52,"outcome":"ok","detail":null}
+{"id":"071537af","kind":"fast-track:delta","task":"00224-brush-trash-symlink-trashes-target-v1-c1","queued_at":1797191146,"prompt_bytes":5148}
+{"id":"071537af","ended_at":1797191468,"elapsed_s":322,"outcome":"ok","detail":null}
+{"id":"abebf596","ended_at":1797192064,"elapsed_s":null,"outcome":"lost","detail":"open at done/leave handoff"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797192064,"phase":"done","prd":"00224-brush-trash-symlink-trashes-target-v1.md"}
