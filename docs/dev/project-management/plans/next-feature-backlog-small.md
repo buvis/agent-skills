@@ -2,13 +2,13 @@
 
 Run the PRDs one at a time, in this order. Start each in a fresh session with
 `/autopilot:run-autopilot <file>`. Each build ends with a hand-off to a fresh
-review session. 00210 is in `prds/wip/`; the other seven are in `prds/backlog/` (checked 2026-12-13).
+review session. 00210 is in `prds/done/`; the other seven are in `prds/backlog/` (checked 2026-12-13).
 
->>> 1. Run 00210
+1. Run 00210 DONE 2026-12-13.
    /autopilot:run-autopilot 00210-trust-check-passes-empty-directory-v1.md
    Built, gated and reviewed on 2026-12-13 (commits fbfa7d7, 86cb331). State is `phase: done`.
    Only the done session is left: run the command above once to finalize it into `prds/done/`.
-2. Finish 00210 follow-ups
+>>> 2. Finish 00210 follow-ups
    Add a trailing-slash reject case to the `check_trust.py` tests, so the raw directory echo is pinned.
    Wrap the message in the `CHANGELOG.md` entry in a code span.
    Mention the new refusal in `SKILL.md` step 2 of `review-abap-solution-documentation`.
