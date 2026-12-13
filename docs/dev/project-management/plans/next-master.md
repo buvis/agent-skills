@@ -20,9 +20,27 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies.
 6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. Hand off to a fresh session for the full Autopilot completion review.
 
-## Independent follow-up
+## Agoge walk (done 2026-12-13)
 
-- Resume `/run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-06.md` at finding 26 of 34. The local minutes cover findings 1–25. File the accepted items still marked pending and track the agent-plugins issue for finding 7 separately.
-- Backlog now holds PRDs 00200-00228 (all from the agoge 2026-12-06 walkthrough). `wip/` holds 00183 only. `hold/` is empty.
-- Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
-- For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
+- [x] **All 34 findings walked.** 30 accepted, 4 rejected, finding 3 fixed before the walk. PRDs 00201-00228 are in `prds/backlog/` (00228: sibling defects in `confluence_embed_images.py`). The report is tracked: `docs/dev/project-management/audit-results/agoge-2026-12-06.md`.
+- [x] **Finding 7 option C filed** as buvis/agent-plugins#34.
+- [ ] **Unchecked:** the git-ferry copy of `list-dep-prs.sh` may have the loop from finding 33 (agent-plugins repo, no issue).
+
+## Backlog lanes (beside 00183)
+
+Each lane is one worktree and one fresh session. Run its PRDs in order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. Do not batch use-qwen PRDs (00221, 00222, 00227) or debrief-meeting PRDs (00218, 00219, 00220) while 00183 and the `bugfix/debrief-dependency-audit` worktree are open.
+
+- [ ] **Lane A, `feature/backlog-small`:** 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
+- [ ] **Lane B, `feature/backlog-confluence`:** 00204, 00205, 00206, 00207, 00208, 00209, 00228. 00207 needs 00205 and 00206 done first.
+- [ ] **Lane C, `feature/backlog-brush`:** 00223, 00224, 00225, 00226. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
+
+## HOLD: release group (do not start)
+
+- [ ] 00201, 00202, then 00203 (the 0.3.0 release). Hold until lanes A to C have merged, so the changelog backfill (00202) sees every fix. 00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
+
+## Later
+
+- [ ] use-qwen PRDs 00221, 00222, 00227 after 00183 closes.
+- [ ] debrief-meeting PRDs 00218, 00219, 00220 after the debrief audit worktree merges.
+- [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
+- [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
