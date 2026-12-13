@@ -9,6 +9,8 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 >>> 2. Run 00224 (brush trash: symlink trashes target)
    Command: /autopilot:run-autopilot 00224-brush-trash-symlink-trashes-target-v1.md
    Give the filename. Without it, autopilot picks 00183 from wip/ (an older batch).
+   Status 2026-12-13: fast-track lane built and reviewed (commits f85c2f0, 4092750, 407f25b); PRD still in prds/wip/ until the done gate finalizes it. Re-run the command above to resume at the done gate.
+   Review: Alice, Blake, Eve, Carl reported; Bob (codex) failed twice, sandbox did not start. Five LOW residuals recorded in the batch deferred file (see step 12).
 3. Export DEVTMP_OUTWARD_STORES before 00225 runs
    Run this in the launching shell, before step 4. Without it, linked stores stop being purged.
    Value: absolute store directories (or a parent of them), separated by `:`.
@@ -26,10 +28,19 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Items: mixed-case tracked-name test cases; `.lower()` misses casefold aliases; `.git` gitlink file passes every veto.
    Tool: /autopilot:run-autopilot review-batch, or /create-prd.
 8. Find why codex (Bob) sandbox fails to start
-   In the 00223 review, codex failed twice with "sandbox failed to start", so the Bob lens did not run.
+   In the 00223 review, codex failed twice with "sandbox failed to start", so the Bob lens did not run. It failed the same way twice in the 00224 review (2026-12-13).
    Fix it before more reviews, if possible. A fix outside this repo goes in the repo that owns it.
 9. Check the 00223 case-sensitive e2e test branch on Linux CI (never ran on this macOS volume)
 10. Add LOW 00223 items to the step 7 triage: dot argument crashes shutil, unused pairs element, redundant os.utime, quadratic tracked-side check
 11. Run 00200 (brush: integrity, remote branch, tag and history-secret facts) after step 5 and before step 6
    Command: /autopilot:run-autopilot 00200-brush-remote-and-integrity-facts-v1.md
    Added to this lane on 2026-12-13 by the user. The PRD is in prds/backlog/ of this worktree. It was in no lane before.
+12. Triage the five 00224 review residuals (new PRD or intake)
+   Source: the batch deferred file under docs/dev/project-management/autopilot/deferred/ (all LOW) and reviews/00224-brush-trash-symlink-trashes-target-v1-review-1.md.
+   Items: parent and leaf .dup<ts> collision gives a wrong manifest row (use while); trash_dest raises ValueError for rel '.'; no test for the not-is_dir parent branch; CHANGELOG omits the .git/docs exact-name refusal and the nested-trash fix; stale trash_dest docstring.
+   Fold into the step 7 triage.
+13. Decide where the purge-devtmp dedup fix goes
+   purge_devtmp._dedup_dest (skills/purge-devtmp/scripts/purge_devtmp.py) uses .exists(): a dangling link at the trash leaf gets no .dup suffix, and a link parent is accepted. Same defect 00224 fixed in brush.
+   Options: own PRD, or a line in 00225/00226.
+14. Check the flaky use-qwen warmup test
+   test_a_later_warmup_segment_gets_what_the_earlier_ones_left_of_the_bound (skills/use-qwen/scripts/test_run_eval_vet.py) failed once in the full gate under load (5410 passed, 1 failed), then passed alone (17 passed). Related: PRD 00086 (budgets survive load).
