@@ -36,6 +36,8 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 
 - [ ] **Merge the lanes one at a time: A, then B, then C.** Rebase each on `master` first. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines. Also expect the `feature/follow-up-skill` worktree to touch `CHANGELOG.md`.
 
+- [ ] **Check while lane B runs 00204:** its AppArmor step was written without a test on a real AppArmor host. Confirm the step in the review. The same applies to the new env var names in 00201 (release group): check them when 00201 runs.
+
 ## HOLD: release group (do not start)
 
 - [ ] 00201, 00202, then 00203 (the 0.3.0 release). Hold until lanes A to C have merged, so the changelog backfill (00202) sees every fix. 00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
