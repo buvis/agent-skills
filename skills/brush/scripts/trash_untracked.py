@@ -79,7 +79,7 @@ def _static_veto(rel: str, tracked: set[str]) -> str | None:
     if any(t.lower() == folded or t.lower().startswith(folded + "/")
            for t in tracked):
         return "tracked (use git rm via a reviewed commit instead)"
-    if folded.startswith(PROTECT_PREFIXES):
+    if (folded + "/").startswith(PROTECT_PREFIXES):
         return "protected path (docs/dev/project-management, docs, .git)"
     if PurePosixPath(folded).suffix in PROTECT_SUFFIXES:
         return "documentation suffix - never auto-trashed"
@@ -116,9 +116,15 @@ def trash_dest(root: Path, rel: str, date: str) -> Path:
     Reads only `os.path.lexists` for the `.dup<ts>` suffix. A file created at
     the destination between a preview and the apply run changes the answer.
     """
-    dest = root / "docs/dev/tmp/.trash" / date / rel
+    ts = int(datetime.datetime.now().timestamp())
+    dest = root / "docs/dev/tmp/.trash" / date
+    *parents, leaf = Path(rel).parts
+    for part in parents:
+        dest = dest / part
+        if os.path.lexists(dest) and (dest.is_symlink() or not dest.is_dir()):
+            dest = dest.with_name(f"{dest.name}.dup{ts}")
+    dest = dest / leaf
     if os.path.lexists(dest):
-        ts = int(datetime.datetime.now().timestamp())
         dest = dest.with_name(f"{dest.name}.dup{ts}")
     return dest
 

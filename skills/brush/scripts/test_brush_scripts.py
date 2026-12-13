@@ -806,6 +806,55 @@ def test_trash_dest_appends_a_dup_suffix_when_a_dangling_link_holds_the_dest(
     assert dest.name.startswith("old_junk.log.dup")
 
 
+def test_veto_refuses_a_symlink_named_dot_git(tmp_path: Path) -> None:
+    (tmp_path / "old").mkdir()
+    link = tmp_path / ".git"
+    link.symlink_to("old", target_is_directory=True)
+
+    reason = tu.veto_reason(".git", link, set(), 0)
+
+    assert reason is not None and reason.startswith("protected path")
+
+
+def test_main_refuses_a_symlink_named_docs(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _old_file(repo, "shared/x.bin")
+    (repo / "docs").symlink_to("shared", target_is_directory=True)
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       "--min-age-days", "0", "docs")
+
+    assert out["moved"] == []
+    assert out["refused"][0]["reason"].startswith("protected path")
+    assert (repo / "docs").is_symlink()
+
+
+def test_trash_dest_does_not_route_through_a_trashed_link_parent(
+        tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    link = root / "docs/dev/tmp/.trash/2026-07-13/a"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(outside, target_is_directory=True)
+
+    dest = tu.trash_dest(root, "a/junk.log", "2026-07-13")
+
+    assert dest.resolve().is_relative_to(root.resolve())
+    assert not dest.resolve().is_relative_to(outside.resolve())
+
+
+def test_main_refuses_a_path_that_ends_in_dotdot(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
+                       "--min-age-days", "0", "..")
+
+    assert out["moved"] == []
+    assert out["refused"] == [{"path": "..", "reason": "outside repo"}]
+
+
 def test_dry_run_without_apply_reports_the_trash_dest_path(
         repo: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
