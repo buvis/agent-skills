@@ -3511,3 +3511,5 @@
 {"id":"571135ba","kind":"fast-track:delta","task":"00225-outward-devtmp-link-leaves-repo-v1-c1","queued_at":1797197178,"prompt_bytes":3897}
 {"id":"571135ba","ended_at":1797198293,"elapsed_s":1115,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797198335,"phase":"done","prd":"00225-outward-devtmp-link-leaves-repo-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797198617,"phase":"done","prd":"00225-outward-devtmp-link-leaves-repo-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797198648,"phase":"build","prd":"00225-outward-devtmp-link-leaves-repo-v1.md"}
