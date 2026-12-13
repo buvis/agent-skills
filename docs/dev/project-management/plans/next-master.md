@@ -33,7 +33,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 
 - [ ] **Lane A, `feature/backlog-small` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-small`):** 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
 - [ ] **Lane B, `feature/backlog-confluence` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-confluence`):** 00204, 00205, 00206, 00207, 00208, 00209, 00228. 00207 needs 00205 and 00206 done first.
-- [ ] **Lane C, `feature/backlog-brush` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-brush`):** 00223, 00224, 00225, 00226. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
+- [ ] **Lane C, `feature/backlog-brush` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-brush`):** 00223, 00224, 00225, 00226, then 00200. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
 
 - [ ] **Merge the lanes one at a time: A, then B, then C.** Rebase each on `master` first. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines. Also expect the `feature/follow-up-skill` worktree to touch `CHANGELOG.md`.
 
@@ -50,4 +50,4 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
 - [ ] Lay the links of the new `follow-up` skill: run `braid` (waiting for the user; `braid --check` showed 3 missing links on 2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
-- [ ] PRD 00200 (`brush` remote and integrity facts, in `prds/backlog/` since 2026-12-06) is in no lane. Add it to Lane C, or run it after Lane C merges.
+- [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
