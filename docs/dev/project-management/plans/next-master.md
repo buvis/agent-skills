@@ -57,4 +57,4 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Proposed change: when N names more than one step, exit 1 and list each candidate with its line number. Accept a line number as the address, for example `done L52`.
   Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
   Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
-- [ ] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
+- [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
