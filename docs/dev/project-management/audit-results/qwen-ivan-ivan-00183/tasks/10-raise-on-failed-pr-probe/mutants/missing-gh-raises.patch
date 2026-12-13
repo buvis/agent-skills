@@ -1,0 +1,13 @@
+diff --git a/skills/brush/scripts/collect_facts.py b/skills/brush/scripts/collect_facts.py
+index 74a0d33..27116d3 100755
+--- a/skills/brush/scripts/collect_facts.py
++++ b/skills/brush/scripts/collect_facts.py
+@@ -209,7 +209,7 @@ def gather_branches(root: Path, default: str, fast: bool) -> list[dict]:
+ 
+ def gather_prs(root: Path) -> list[dict]:
+     if not shutil.which("gh"):
+-        raise RuntimeError("gh: command not found")
++        return None
+     try:
+         p = subprocess.run(["gh", "pr", "list", "--json",
+                             "number,headRefName,state", "--limit", "100"],

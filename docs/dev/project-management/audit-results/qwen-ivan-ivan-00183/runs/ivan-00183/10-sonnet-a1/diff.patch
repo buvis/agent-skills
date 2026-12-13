@@ -1,0 +1,35 @@
+diff --git a/skills/brush/scripts/collect_facts.py b/skills/brush/scripts/collect_facts.py
+index 578f8cd..9c9c63a 100755
+--- a/skills/brush/scripts/collect_facts.py
++++ b/skills/brush/scripts/collect_facts.py
+@@ -207,17 +207,20 @@ def gather_branches(root: Path, default: str, fast: bool) -> list[dict]:
+     return out
+ 
+ 
+-def gather_prs(root: Path) -> list[dict] | None:
++def gather_prs(root: Path) -> list[dict]:
++    """Raise when the answer is unknown; [] means confirmed no open PRs."""
+     if not shutil.which("gh"):
+-        return None
+-    try:
+-        p = subprocess.run(["gh", "pr", "list", "--json",
+-                            "number,headRefName,state", "--limit", "100"],
+-                           capture_output=True, text=True, timeout=15,
+-                           cwd=root)
+-        return json.loads(p.stdout) if p.returncode == 0 else None
+-    except (subprocess.SubprocessError, json.JSONDecodeError):
+-        return None
++        raise RuntimeError("gh not installed")
++    p = subprocess.run(["gh", "pr", "list", "--json",
++                        "number,headRefName,state", "--limit", "100"],
++                       capture_output=True, text=True, timeout=15, cwd=root)
++    if p.returncode != 0:
++        raise RuntimeError(
++            f"gh pr list rc={p.returncode}: {p.stderr.strip()[:200]}")
++    prs = json.loads(p.stdout)
++    if not isinstance(prs, list):
++        raise ValueError(f"gh pr list returned no list: {p.stdout[:200]}")
++    return prs
+ 
+ 
+ def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:

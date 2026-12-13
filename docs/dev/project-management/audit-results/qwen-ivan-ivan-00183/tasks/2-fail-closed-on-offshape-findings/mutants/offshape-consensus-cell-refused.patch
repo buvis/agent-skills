@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..f2a944c 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -121,7 +121,7 @@ TABLE_DATA_ROW_RE = re.compile(r"^\|(?:\s*R\d+\s*\|)?\s*\[\d+/\d+\]\s*\|", re.MU
+ _CANDIDATE_ROW_RE = re.compile(r"^\|")
+ _SEPARATOR_ROW_RE = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+\s*$")
+ _REF_CELL_RE = re.compile(r"^R(\d+)$", re.IGNORECASE)
+-_CONSENSUS_CELL_RE = re.compile(r"^\[\d+/\d+\]$")
++_CONSENSUS_CELL_RE = re.compile(r"^\[?\d+/\d+\]?$")
+ # `| Consensus | Severity | Issue | File | Task | Found By |`
+ _TABLE_HEADER_RE = re.compile(r"^\|(.+)\|\s*$", re.MULTILINE)
+ # The three columns a findings table must name; a header missing any of them

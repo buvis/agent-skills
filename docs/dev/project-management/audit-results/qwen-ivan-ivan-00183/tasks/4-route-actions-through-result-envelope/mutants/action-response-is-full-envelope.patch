@@ -1,0 +1,10 @@
+diff --git a/src/tools/bim/commands/serve/_routes.py b/src/tools/bim/commands/serve/_routes.py
+index 84a3e8c..8d327f7 100644
+--- a/src/tools/bim/commands/serve/_routes.py
++++ b/src/tools/bim/commands/serve/_routes.py
+@@ -238,4 +238,4 @@ async def exec_action(
+     result = await handler(body.file_path, resolved_args, request.app.state)
+     if not result.success:
+         response.status_code = 422
+-    return result.to_dict()
++    return {"success": result.success, "error": result.error}

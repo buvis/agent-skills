@@ -1,0 +1,13 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..9e65887 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -209,7 +209,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
+             removed += 1
+             removed_batches.add(batch.name)
+ 
+-    if removed_batches:
++    if False:
+         manifest = trash / "manifest.tsv"
+         if manifest.is_file():
+             lines = manifest.read_text(encoding="utf-8").splitlines()

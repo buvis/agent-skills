@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/serve/_routes.py b/src/tools/bim/commands/serve/_routes.py
+index 84a3e8c..8f4a7b7 100644
+--- a/src/tools/bim/commands/serve/_routes.py
++++ b/src/tools/bim/commands/serve/_routes.py
+@@ -214,7 +214,7 @@ async def open_file(
+ 
+     open_in_os(fp)
+ 
+-    return CommandResult(success=True).to_dict()
++    return {"status": "ok"}
+ 
+ 
+ class ActionBody(BaseModel):

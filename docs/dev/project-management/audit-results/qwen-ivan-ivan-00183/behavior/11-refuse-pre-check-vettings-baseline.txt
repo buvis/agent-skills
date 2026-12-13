@@ -1,0 +1,358 @@
+$ uv run --offline --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/use-qwen/scripts/test_report_content.py skills/use-qwen/scripts/test_run_eval_vet_coverage.py skills/use-qwen/scripts/test_run_eval_vet_side_effects.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 24ms
+.............FFFFFFFF..F................................................ [ 26%]
+.....................F.................................................. [ 52%]
+........................................................................ [ 79%]
+.....................................................FF.                 [100%]
+=================================== FAILURES ===================================
+_ test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray0-  side_effects (raw): stray none] _
+skills/use-qwen/scripts/test_report_content.py:357: in test_vetting_lines_render_the_side_effects_command_and_stray_paths
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x109619600>('  side_effects (raw): stray none')
+E    +    where <built-in method count of list object at 0x109619600> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_side_effects_command_and_stray_paths[candidate-stray1-  side_effects (candidate): stray build/out.txt, data.db] _
+skills/use-qwen/scripts/test_report_content.py:357: in test_vetting_lines_render_the_side_effects_command_and_stray_paths
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x109463b00>('  side_effects (candidate): stray build/out.txt, data.db')
+E    +    where <built-in method count of list object at 0x109463b00> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray2-  side_effects (raw): stray README.md] _
+skills/use-qwen/scripts/test_report_content.py:357: in test_vetting_lines_render_the_side_effects_command_and_stray_paths
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x1093751c0>('  side_effects (raw): stray README.md')
+E    +    where <built-in method count of list object at 0x1093751c0> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage0-  coverage: 2/3 mutants killed; survived c-rule] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x1093e2c40>('  coverage: 2/3 mutants killed; survived c-rule')
+E    +    where <built-in method count of list object at 0x1093e2c40> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage1-  coverage: 2/2 mutants killed; survived none] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x1093ce780>('  coverage: 2/2 mutants killed; survived none')
+E    +    where <built-in method count of list object at 0x1093ce780> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage2-  coverage: 0/1 mutants killed; survived x-rule] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x1094fdec0>('  coverage: 0/1 mutants killed; survived x-rule')
+E    +    where <built-in method count of list object at 0x1094fdec0> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage3-  coverage: 0/2 mutants killed; survived a-rule, b-rule] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10358cb00>('  coverage: 0/2 mutants killed; survived a-rule, b-rule')
+E    +    where <built-in method count of list object at 0x10358cb00> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage4-  coverage: 0/0 mutants killed; survived none] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10939dfc0>('  coverage: 0/0 mutants killed; survived none')
+E    +    where <built-in method count of list object at 0x10939dfc0> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_______ test_vetting_lines_render_one_new_line_when_only_one_key_is_set ________
+skills/use-qwen/scripts/test_report_content.py:393: in test_vetting_lines_render_one_new_line_when_only_one_key_is_set
+    assert "  coverage: 0/0 mutants killed; survived none" in only_coverage
+E   AssertionError: assert '  coverage: 0/0 mutants killed; survived none' in ['  baseline rc: 1', '  canonical rc: 0']
+__________________ test_run_refuses_vetting_without_coverage ___________________
+skills/use-qwen/scripts/test_run_eval_vet_coverage.py:566: in test_run_refuses_vetting_without_coverage
+    assert rc == 1
+E   assert 0 == 1
+____________ test_run_refuses_vetting_without_side_effects[one-key] ____________
+skills/use-qwen/scripts/test_run_eval_vet_side_effects.py:662: in test_run_refuses_vetting_without_side_effects
+    assert rc == 1
+E   assert 0 == 1
+___________ test_run_refuses_vetting_without_side_effects[both-keys] ___________
+skills/use-qwen/scripts/test_run_eval_vet_side_effects.py:662: in test_run_refuses_vetting_without_side_effects
+    assert rc == 1
+E   assert 0 == 1
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED skills/use-qwen/scripts/test_report_content.py::test_evidence_tree_line_renders_the_records_clone_path
+PASSED skills/use-qwen/scripts/test_report_content.py::test_evidence_engine_identity_line_renders_the_records_identity
+PASSED skills/use-qwen/scripts/test_report_content.py::test_evidence_baseline_line_renders_baseline_rc_and_first_failure_from_the_record
+PASSED skills/use-qwen/scripts/test_report_content.py::test_evidence_own_gate_ablate_exit_codes_line_renders_the_records_gate_rcs
+PASSED skills/use-qwen/scripts/test_report_content.py::test_evidence_result_line_renders_bare_outcome_or_outcome_colon_class_for_real_records
+PASSED skills/use-qwen/scripts/test_report_content.py::test_run_section_renders_run_id_started_tasks_engines_flags_versions_and_server
+PASSED skills/use-qwen/scripts/test_report_content.py::test_vetting_section_renders_baseline_canonical_rc_and_necessity_holds_for_a_task
+PASSED skills/use-qwen/scripts/test_report_content.py::test_classification_section_renders_engine_task_class_and_field_for_a_fail_record
+PASSED skills/use-qwen/scripts/test_report_content.py::test_counts_section_renders_exact_fail_class_lines_and_drops_scored_not_started
+PASSED skills/use-qwen/scripts/test_report_content.py::test_single_engine_run_renders_the_one_configured_engine_and_never_invents_a_second
+PASSED skills/use-qwen/scripts/test_report_content.py::test_retry_then_incomplete_pair_renders_exact_scores_and_counts_lines_and_excludes_scored
+PASSED skills/use-qwen/scripts/test_report_content.py::test_measurements_section_renders_unavailable_for_null_usage_and_zero_for_a_real_effort
+PASSED skills/use-qwen/scripts/test_report_content.py::test_audit_queue_renders_final_message_session_log_gate_exit_and_changed_files
+PASSED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_neither_new_line_without_the_keys[legacy-keys-absent]
+PASSED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_neither_new_line_without_the_keys[both-keys-null]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_behavior_is_a_frozen_record_of_id_text_and_mutant
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_behaviors_field_follows_candidate_cmd_and_defaults_empty
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_without_behaviors_loads_an_empty_tuple[description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_without_behaviors_loads_an_empty_tuple[tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_loads_each_behavior_in_order[two-behaviors]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_loads_each_behavior_in_order[one-behavior]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_loads_each_behavior_in_order[shared-prefixes]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_loads_behaviors_in_a_tdd_spec
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_reads_behaviors_from_the_spec_dir_it_was_given
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[empty-list]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[explicit-null]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[non-list-str]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[non-list-int]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[non-list-dict]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[non-object-str-entry]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[non-object-int-entry]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[non-object-null-entry]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[non-object-list-entry]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[missing-id]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[missing-text]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[missing-mutant]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[empty-entry]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[extra-key]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[extra-key-severity]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[extra-key-on-second-entry]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[duplicate-id]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[duplicate-id-not-adjacent]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-uppercase]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-underscore]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-space]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-double-hyphen]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-leading-hyphen]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-trailing-hyphen]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-non-ascii]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-dot]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-trailing-newline]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-leading-tab]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-empty]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-int]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[id-null]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[text-empty]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[text-int]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[text-null]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[text-list]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-int]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-null]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-empty]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-outside-mutants]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-at-task-root]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-dir-name-prefix]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-dir-name-suffix]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-nested-mutants]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-wrong-suffix]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-patch-not-last]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-patch-without-dot]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-absolute]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-parent-escape]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-escape-from-mutants]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-escape-to-task-root]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-backslash-escape]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors[mutant-backslash-separator]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors_with_an_absolute_path_into_mutants
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_spec_rejects_malformed_behaviors_in_a_tdd_spec_too
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_vet_fails_the_coverage_check_when_the_oracle_survives_a_mutant
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_vet_fails_the_coverage_check_for_a_spec_without_behaviors
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_vet_records_every_surviving_mutant_and_does_not_stop_at_the_first
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_vet_records_an_unappliable_mutant_as_not_killed_with_the_failed_apply
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_vet_passes_when_every_mutant_is_killed_and_hashes_each_mutant_file
+PASSED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_vet_leaves_coverage_null_when_an_earlier_check_fails
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_candidate_cmd_follows_declared_kind_and_defaults_to_an_empty_tuple
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_without_candidate_cmd_loads_an_empty_tuple[minimal-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_without_candidate_cmd_loads_an_empty_tuple[minimal-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_without_candidate_cmd_loads_an_empty_tuple[other-optional-keys-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_without_candidate_cmd_loads_an_empty_tuple[other-optional-keys-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate0-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate0-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate1-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate1-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate2-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate2-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate3-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate3-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate4-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate4-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate5-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate5-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate6-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_loads_candidate_cmd_as_a_tuple_in_order[candidate6-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[empty-list-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[empty-list-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-str-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-str-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-int-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-int-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-dict-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-dict-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[null-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[null-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-true-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-true-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-false-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-false-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-float-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[non-list-float-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[only-empty-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[only-empty-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[empty-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[empty-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[int-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[int-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[none-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[none-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[nested-list-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[nested-list-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[dict-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[dict-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[bool-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[bool-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[float-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[float-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[empty-middle-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[empty-middle-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[int-middle-element-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_spec_rejects_malformed_candidate_cmd[int-middle-element-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_adding_candidate_cmd_changes_no_other_parsed_field[pytest-with-overrides-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_adding_candidate_cmd_changes_no_other_parsed_field[pytest-with-overrides-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_adding_candidate_cmd_changes_no_other_parsed_field[cargo-with-warmup-description]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_adding_candidate_cmd_changes_no_other_parsed_field[cargo-with-warmup-tdd]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_keys_append_side_effects_then_coverage
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_legacy_vetting_record_still_validates[0]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_legacy_vetting_record_still_validates[1]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_eleven_key_vetting_record_with_null_new_keys_validates[0]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_eleven_key_vetting_record_with_null_new_keys_validates[1]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[only-side-effects-null]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[only-coverage-null]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[only-side-effects-set]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[only-coverage-set]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[only-side-effects-raw]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[only-coverage-empty]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[legacy-extra-key]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[full-extra-key]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[near-miss-side-effect]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[near-miss-coverages]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[full-plus-prefixed-key]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[legacy-missing-ready]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[full-missing-template-sha]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[nine-known-keys-not-legacy]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[new-keys-only]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vetting_record_with_any_other_key_set_is_refused[empty]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_side_effects_entry[side_effects0]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_side_effects_entry[side_effects1]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_side_effects_entry[side_effects2]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_side_effects_entry[side_effects3]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_side_effects_entry[side_effects4]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[[]]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry['candidate']
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[['candidate', {'rc': 0, 'timed_out': False, 'first_failure':]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa0]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'stray': []}]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'result': {'rc': 0, 'timed_out': False, 'first_failure': No]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa1]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{}]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'Candidate', 'result': {'rc': 0, 'timed_out': Fa]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidates', 'result': {'rc': 0, 'timed_out': F]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'raw_test_cmd', 'result': {'rc': 0, 'timed_out':]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'ra', 'result': {'rc': 0, 'timed_out': False, 'f]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': '', 'result': {'rc': 0, 'timed_out': False, 'fir]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': None, 'result': {'rc': 0, 'timed_out': False, 'f]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 0, 'result': {'rc': 0, 'timed_out': False, 'firs]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'cxx', 'result': {'rc': 0, 'timed_out': False, ']
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'rat', 'result': {'rc': 0, 'timed_out': False, ']
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'rotations', 'result': {'rc': 0, 'timed_out': Fa]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': None, 'stray': []}]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa2]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa3]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa4]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': '0', 'timed_out': ]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa5]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': 'n]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa6]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa7]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa8]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa9]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa10]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa11]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa12]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa13]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa14]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa15]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa16]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_side_effects_entry[{'command': 'candidate', 'result': {'rc': 0, 'timed_out': Fa17]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_coverage_map[coverage0]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_coverage_map[coverage1]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_coverage_map[coverage2]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_coverage_map[coverage3]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_accepts_a_well_formed_coverage_map[coverage4]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[None]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[[]]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry['50007bceb1b4a897e980ee85187b1ff25602a85381aefaff57d9d9a3c74]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_0]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_1]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'result': {'rc': 1, 'timed_out': False, 'first_failure': 't]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_2]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{}]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007BCEB1B4A897E980EE85187B1FF25602A8538]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_3]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_4]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_5]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_6]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': ' 0007bceb1b4a897e980ee85187b1ff25602a8538]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_7]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': 'sha256:50007bceb1b4a897e980ee85187b1ff256]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '', 'result': {'rc': 1, 'timed_out': False]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': None, 'result': {'rc': 1, 'timed_out': Fal]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': 0, 'result': {'rc': 1, 'timed_out': False,]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '0x50007bceb1b4a897e980ee85187b1ff25602a85]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff2_602a8538]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_8]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_9]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_10]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_11]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_12]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_13]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_14]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_15]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_16]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_17]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_18]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_malformed_coverage_entry[{'mutant_sha256': '50007bceb1b4a897e980ee85187b1ff25602a8538_19]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_coverage_value_that_is_not_a_map[empty-list]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_coverage_value_that_is_not_a_map[list-of-entries]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_coverage_value_that_is_not_a_map[str]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_coverage_value_that_is_not_a_map[bare-entry]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_refuses_a_coverage_value_that_is_not_a_map[int]
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_both_new_keys_set_together_validate
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_fails_when_the_test_command_edits_a_tracked_file_outside_writable
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_lists_every_stray_path_sorted_and_not_the_writable_or_oracle_files
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_probes_candidate_cmd_instead_of_raw_test_cmd_when_it_is_set
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_probes_candidate_cmd_so_a_stray_raw_command_alone_does_not_fail
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_runs_raw_test_cmd_and_records_a_full_row_when_no_candidate_cmd_is_set
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_ignores_gitignored_output_the_test_command_writes
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_does_not_fail_the_check_on_a_nonzero_exit_that_touches_no_file
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_fails_the_side_effects_check_when_the_command_times_out
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_vet_leaves_side_effects_and_coverage_null_when_an_earlier_check_fails
+PASSED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_run_admits_a_freshly_vetted_eleven_key_record
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray0-  side_effects (raw): stray none]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_side_effects_command_and_stray_paths[candidate-stray1-  side_effects (candidate): stray build/out.txt, data.db]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray2-  side_effects (raw): stray README.md]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage0-  coverage: 2/3 mutants killed; survived c-rule]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage1-  coverage: 2/2 mutants killed; survived none]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage2-  coverage: 0/1 mutants killed; survived x-rule]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage3-  coverage: 0/2 mutants killed; survived a-rule, b-rule]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage4-  coverage: 0/0 mutants killed; survived none]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_one_new_line_when_only_one_key_is_set
+FAILED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_run_refuses_vetting_without_coverage
+FAILED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_run_refuses_vetting_without_side_effects[one-key]
+FAILED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_run_refuses_vetting_without_side_effects[both-keys]
+12 failed, 260 passed in 51.63s
+
+exit: 1

@@ -1,0 +1,58 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+  "first": "526ee9d0",
+  "last": "fd0a0b6a",
+  "kind": "single-file",
+  "writable": [
+    "hooks/guard_phase_delegation.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider hooks/test_guard_phase_delegation.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest hooks/test_guard_phase_delegation.py"
+  ],
+  "task_text": "In hooks/guard_phase_delegation.py, the negation check lets a negation from an earlier clause hide a real phase delegation. Treat a comma as a clause boundary too, so in \"Never stop, run the work phase for PRD 7.\" the delegation is still denied. When the 20-character window before a delegation phrase holds several boundaries, only the text after the last one may be searched for a negation, so in \"OK; not now. Run the work phase for PRD 7.\" the delegation is still denied.",
+  "architecture": "guard_phase_delegation.py is a PreToolUse hook for Agent calls. `is_phase_delegation(tool_input)` joins the prompt and description, runs each pattern in `_DELEGATION_PATTERNS` over the text, and counts a match unless `_negated_before(text, start)` finds a negation word (`_NEGATION_RE`) in the window of characters just before the match, cut at a sentence boundary (`_SENTENCE_BOUNDARY_RE`). `main()` reads the hook payload and allows or blocks through hooks/_common.py (read-only). The implementation edits only guard_phase_delegation.py.",
+  "invariants": [
+    "A negation in the same clause right before the delegation phrase still turns it into an allowed prohibition: \"Do not run the work phase.\" is not a delegation.",
+    "A negation in an earlier sentence, before a period, semicolon or newline, still never hides a later delegation.",
+    "Only Agent calls are guarded: another tool name passes with exit 0 and no stderr, whatever the payload."
+  ],
+  "read_anchors": [
+    {
+      "path": "hooks/_common.py",
+      "symbol": "read_input, block, allow",
+      "start_line": 24,
+      "end_line": 50
+    }
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "comma-is-a-clause-boundary",
+      "text": "A comma counts as a clause boundary: in \"Never stop, run the work phase for PRD 7.\" the delegation is still denied.",
+      "mutant": "mutants/comma-is-a-clause-boundary.patch"
+    },
+    {
+      "id": "last-boundary-wins",
+      "text": "With several boundaries in the window, only the text after the last one is searched for a negation: \"OK; not now. Run the work phase for PRD 7.\" is still denied.",
+      "mutant": "mutants/last-boundary-wins.patch"
+    },
+    {
+      "id": "same-clause-negation-allows",
+      "text": "Invariant: a negation in the same clause right before the delegation phrase still turns it into an allowed prohibition.",
+      "mutant": "mutants/same-clause-negation-allows.patch"
+    },
+    {
+      "id": "earlier-sentence-negation-ignored",
+      "text": "Invariant: a negation in an earlier sentence, before a period, semicolon or newline, still never hides a later delegation.",
+      "mutant": "mutants/earlier-sentence-negation-ignored.patch"
+    },
+    {
+      "id": "only-agent-calls-guarded",
+      "text": "Invariant: only Agent calls are guarded; another tool name passes with exit 0 and no stderr.",
+      "mutant": "mutants/only-agent-calls-guarded.patch"
+    }
+  ]
+}

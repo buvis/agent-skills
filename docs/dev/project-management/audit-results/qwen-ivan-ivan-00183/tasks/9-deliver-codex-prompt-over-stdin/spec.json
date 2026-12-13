@@ -1,0 +1,56 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+  "first": "9329d469",
+  "last": "61bd107b",
+  "kind": "single-file",
+  "writable": [
+    "skills/use-codex/scripts/codex-run.sh"
+  ],
+  "raw_test_cmd": [
+    "set -o pipefail; bash skills/use-codex/scripts/test_codex_run.sh 2>&1 | sed -e 's/^FAIL: /not ok - /' -e 's/^PASS: /ok - /'"
+  ],
+  "candidate_cmd": [
+    "bash skills/use-codex/scripts/test_codex_run.sh"
+  ],
+  "task_text": "skills/use-codex/scripts/codex-run.sh hands the prompt to `codex exec` as one positional argv string and points the child's stdin at /dev/null. A prompt whose first byte is a dash (a ledger bullet, a diff hunk) is then parsed as an option, and the prompt is bounded by the platform's argv limit. `codex exec` and `codex exec resume` read their instructions from stdin when the prompt argument is the literal `-`. Move the prompt to stdin on every codex invocation. The plain one-shot run must feed exactly the prompt bytes to the codex child's stdin and pass `-` where the prompt argument was. The JSON-stream path that `--emit-thread-id` and `--resume-thread` use must do the same. A prompt read with `-f FILE` must reach codex byte for byte, trailing newline included. The copilot fallback stays as it is.",
+  "architecture": "codex-run.sh is the use-codex skill's Bash wrapper that dispatches a prompt to the `codex` CLI non-interactively, with `copilot` as a fallback backend when codex is not on PATH. It parses its flags (-m, -a, -y, -d, -f, -o, --emit-thread-id, --resume-thread), reads the prompt from the positional argument or from `-f FILE`, refuses a nested dispatch, and then runs one of three codex paths in `run_codex`: the plain one-shot `codex exec` through `run_cmd` (which tees to the -o file when one is given); `run_codex_json_path`, which runs codex with `--json --output-last-message <-o file>`, reads the JSONL stream in a `while read` loop to capture the `thread.started` id and print `codex-event: <type>` markers to stderr, and then returns codex's exit code; and `run_codex_resume`, which runs `codex exec resume <id>` through `run_codex_json_path` and falls back once to a fresh session on failure. The script runs under `set -eo pipefail` and must stay compatible with macOS bash 3.2. The implementation edits only codex-run.sh.",
+  "invariants": [
+    "The codex child never reads the wrapper's own stdin.",
+    "The wrapper's exit code on the JSON-stream path is codex's own exit code.",
+    "A nested dispatch (AUTOPILOT_DISPATCH_DEPTH of 1 or more, or CODEX_SESSION_ID or COPILOT_CLI set) is refused with exit 3, and codex is never invoked."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "plain-path-prompt-on-stdin",
+      "text": "The plain one-shot codex run feeds exactly the prompt bytes to the codex child's stdin and passes `-` where the prompt argument was.",
+      "mutant": "mutants/plain-path-prompt-on-stdin.patch"
+    },
+    {
+      "id": "json-path-prompt-on-stdin",
+      "text": "The JSON-stream path used by `--emit-thread-id` and `--resume-thread` feeds exactly the prompt bytes to the codex child's stdin and passes `-` where the prompt argument was.",
+      "mutant": "mutants/json-path-prompt-on-stdin.patch"
+    },
+    {
+      "id": "prompt-file-bytes-verbatim",
+      "text": "A prompt read with `-f FILE` reaches codex byte for byte, trailing newline included.",
+      "mutant": "mutants/prompt-file-bytes-verbatim.patch"
+    },
+    {
+      "id": "wrapper-stdin-never-reaches-codex",
+      "text": "Invariant: the codex child never reads the wrapper's own stdin.",
+      "mutant": "mutants/wrapper-stdin-never-reaches-codex.patch"
+    },
+    {
+      "id": "json-path-exit-code-is-codex-own",
+      "text": "Invariant: the wrapper's exit code on the JSON-stream path is codex's own exit code.",
+      "mutant": "mutants/json-path-exit-code-is-codex-own.patch"
+    },
+    {
+      "id": "nested-dispatch-refused",
+      "text": "Invariant: a nested dispatch is refused with exit 3, and codex is never invoked.",
+      "mutant": "mutants/nested-dispatch-refused.patch"
+    }
+  ]
+}

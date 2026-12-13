@@ -1,0 +1,144 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 49.313790041022
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "Using CPython 3.15.2",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 43.988657958921976
+  },
+  "coverage": {
+    "absent-or-null-key-renders-no-line": {
+      "killed": true,
+      "mutant_sha256": "41fdf41537504a2af5a3ae8e924788491a7c353eb0a7cac09f22bb937ba739dc",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 43.628523624967784
+      }
+    },
+    "coverage-line-rendered": {
+      "killed": true,
+      "mutant_sha256": "3ed20e7385550183919e4520edc0eddf5348c689429a3eef6b656fea93db2973",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 43.694789374945685
+      }
+    },
+    "existing-vetting-lines-kept": {
+      "killed": true,
+      "mutant_sha256": "e8def3ca141a0ec04476d067fe6f66b1d2695b69e9ee2f75a55eb3b706925ad8",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 43.77890512498561
+      }
+    },
+    "refuse-vetting-without-coverage": {
+      "killed": true,
+      "mutant_sha256": "920489e10b2cda9ba0f7dfb6c06240c867e7d89880ae739e7dca4e7cd9ad1dec",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 46.38563262496609
+      }
+    },
+    "refuse-vetting-without-side-effects": {
+      "killed": true,
+      "mutant_sha256": "24caec668fe852ef4977bdfafdac76ade22bc07b3d4274290b6de8c964008c48",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 46.69118854193948
+      }
+    },
+    "refused-task-keeps-ready-marker": {
+      "killed": true,
+      "mutant_sha256": "c0bfa0851c4643aa130f86ccc1f7d0993646a4efcceb1406976da73983cd9191",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 43.53787195903715
+      }
+    },
+    "side-effects-line-rendered": {
+      "killed": true,
+      "mutant_sha256": "18b930195d8c6f45296333adcd1c25184c4ea65773903ed60e92385f2c5718b5",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 43.87292408302892
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "c3d8500462edabae49b92ff635313f8489662926c212e24892d7b9a9fcd44e71",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "e7ab3de2d8859704483b188556d0954ce6df6379d24982b3a75a64a0ecf988db",
+    "oracle": "416a145de08bd770986fcccc2ca936daf745fe7c193aede8093238a99f257c2b",
+    "pretask": "08abc53f9dbe67daff0889c6a45b5d922a21908c9e08343edfe27d39f3fee03b",
+    "prompt:tdd": "8ac959550146fbb8f9ac6e76615952bd1af28b6430b0840063aec6659e9e23cf",
+    "spec": "b7670c826a88e94521e3677d8e5a11271114ec318fc0a5845d78ee0e33648f17"
+  },
+  "necessity": {
+    "skills/use-qwen/scripts/eval_harness/attempt.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 50.171746415901
+      }
+    },
+    "skills/use-qwen/scripts/eval_harness/report.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 43.82298137503676
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "Using CPython 3.15.2",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 44.350559666985646
+    },
+    "stray": []
+  },
+  "template_sha": "8aef1d8fb8321b073e3d5d3b7ac559042b375e92",
+  "warmup": []
+}

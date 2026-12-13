@@ -1,0 +1,13 @@
+diff --git a/src/tools/dot/tui/widgets/status_bar.py b/src/tools/dot/tui/widgets/status_bar.py
+index d9aa6de..28e285b 100644
+--- a/src/tools/dot/tui/widgets/status_bar.py
++++ b/src/tools/dot/tui/widgets/status_bar.py
+@@ -47,7 +47,7 @@ class StatusBar(Static):
+         if self._info.secret_count > 0:
+             output.append(f"  \U0001f512{self._info.secret_count} secrets", style="magenta")
+ 
+-        if self._link_problems > 0:
++        if self._link_problems >= 0:
+             output.append(f"  {self._link_problems} link problem(s)", style="bold yellow")
+ 
+         if self._error:

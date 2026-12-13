@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..a420438 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -120,7 +120,7 @@ TABLE_DATA_ROW_RE = re.compile(r"^\|(?:\s*R\d+\s*\|)?\s*\[\d+/\d+\]\s*\|", re.MU
+ # finding it carried). The cells themselves are then checked one by one.
+ _CANDIDATE_ROW_RE = re.compile(r"^\|")
+ _SEPARATOR_ROW_RE = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+\s*$")
+-_REF_CELL_RE = re.compile(r"^R(\d+)$", re.IGNORECASE)
++_REF_CELL_RE = re.compile(r"^R(\d+)", re.IGNORECASE)
+ _CONSENSUS_CELL_RE = re.compile(r"^\[\d+/\d+\]$")
+ # `| Consensus | Severity | Issue | File | Task | Found By |`
+ _TABLE_HEADER_RE = re.compile(r"^\|(.+)\|\s*$", re.MULTILINE)

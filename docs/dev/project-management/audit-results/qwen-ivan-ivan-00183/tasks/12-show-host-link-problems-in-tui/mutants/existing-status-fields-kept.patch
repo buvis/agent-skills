@@ -1,0 +1,14 @@
+diff --git a/src/tools/dot/tui/widgets/status_bar.py b/src/tools/dot/tui/widgets/status_bar.py
+index d9aa6de..8223f35 100644
+--- a/src/tools/dot/tui/widgets/status_bar.py
++++ b/src/tools/dot/tui/widgets/status_bar.py
+@@ -44,9 +44,6 @@ class StatusBar(Static):
+             arrows_down = "\u2193" * min(self._info.behind, 5)
+             output.append(f"  {arrows_down} {self._info.behind} unpulled", style="bold red")
+ 
+-        if self._info.secret_count > 0:
+-            output.append(f"  \U0001f512{self._info.secret_count} secrets", style="magenta")
+-
+         if self._link_problems > 0:
+             output.append(f"  {self._link_problems} link problem(s)", style="bold yellow")
+ 

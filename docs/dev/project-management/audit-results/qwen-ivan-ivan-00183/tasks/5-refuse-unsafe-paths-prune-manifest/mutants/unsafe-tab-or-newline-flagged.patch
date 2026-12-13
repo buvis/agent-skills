@@ -1,0 +1,13 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..64a40d2 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -128,8 +128,6 @@ def path_has_unsafe_characters(path: Path) -> str | None:
+     for part in path.parts:
+         if "\t" in part:
+             return f"{part!r}: contains a tab"
+-        if "\n" in part:
+-            return f"{part!r}: contains a newline"
+     return None
+ 
+ 

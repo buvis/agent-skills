@@ -1,0 +1,13 @@
+diff --git a/hooks/guard_phase_delegation.py b/hooks/guard_phase_delegation.py
+index a429aab..f9ad50a 100644
+--- a/hooks/guard_phase_delegation.py
++++ b/hooks/guard_phase_delegation.py
+@@ -120,8 +120,6 @@ def main() -> None:
+     if not payload:
+         print("guard_phase_delegation: empty/unparseable payload, allowing", file=sys.stderr)
+         allow()
+-    if payload.get("tool_name") != "Agent":
+-        allow()
+     tool_input = payload.get("tool_input")
+     if not isinstance(tool_input, dict):
+         print("guard_phase_delegation: unparseable tool_input, allowing", file=sys.stderr)

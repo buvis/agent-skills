@@ -1,0 +1,13 @@
+diff --git a/skills/brush/scripts/collect_facts.py b/skills/brush/scripts/collect_facts.py
+index 74a0d33..da1f46e 100755
+--- a/skills/brush/scripts/collect_facts.py
++++ b/skills/brush/scripts/collect_facts.py
+@@ -226,7 +226,7 @@ def gather_prs(root: Path) -> list[dict]:
+         raise ValueError(f"gh pr list returned malformed JSON: {e}") from e
+     if isinstance(data, dict):
+         raise RuntimeError(f"gh pr list returned an error: {data}")
+-    return data
++    return data or None
+ 
+ 
+ def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:

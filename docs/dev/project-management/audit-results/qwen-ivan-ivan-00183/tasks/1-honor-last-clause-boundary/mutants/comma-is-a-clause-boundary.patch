@@ -1,0 +1,13 @@
+diff --git a/hooks/guard_phase_delegation.py b/hooks/guard_phase_delegation.py
+index a429aab..e88388f 100644
+--- a/hooks/guard_phase_delegation.py
++++ b/hooks/guard_phase_delegation.py
+@@ -48,7 +48,7 @@ _NEGATION = (
+     r"shouldn't|wasn't|weren't)\b"
+ )
+ _NEGATION_RE = re.compile(_NEGATION, re.IGNORECASE)
+-_SENTENCE_BOUNDARY_RE = re.compile(r"[.;,\n]")
++_SENTENCE_BOUNDARY_RE = re.compile(r"[.;\n]")
+ 
+ # Tight (immediate-adjacency) phase-jargon pattern, forward direction only:
+ # "run the work phase" / "run work phase" matches; "run by the work phase"

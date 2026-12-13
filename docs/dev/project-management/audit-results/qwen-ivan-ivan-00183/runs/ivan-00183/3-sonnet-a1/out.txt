@@ -1,0 +1,14 @@
+Done. The 29 tests in the two named files pass (exit 0). I did not run the full suite, and nothing is committed.
+
+- `cli/wave_cli.py`: `wave assemble` now turns an `OSError` into one `autopilot: ...` line with exit 1. Other exceptions, such as `KeyError`, still propagate.
+- `cli/wave_assemble.py`: `_drain_lane` now saves `wave.json` after migrating a lane and before removing its worktree and branch.
+- That save also runs when the migration fails partway (`try/finally`). Without it, a rerun after a later copy error would append the jsonl records again. No test covers this failure case.
+- A crash or failed save between the jsonl append and the `wave.json` write can still duplicate records on rerun.
+
+ASSUMPTIONS:
+- Saving after a failed migration is wanted, to keep the "records are migrated once" rule.
+- `uv run --with pytest` is an acceptable way to run the tests, since the default `python3` has no pytest.
+
+FILES_TOUCHED:
+- skills/run-autopilot/cli/wave_assemble.py
+- skills/run-autopilot/cli/wave_cli.py

@@ -1,0 +1,20 @@
+Done. All 67 tests in `tests/tools/bim/test_serve.py` pass, with no skips, on Python 3.12. The changes are in the clone, uncommitted.
+
+- **`_actions.py`:** every handler now returns a `CommandResult`. Command results pass through unchanged.
+- **`_routes.py`:** `/api/actions/*` returns the full result, with 200 on success and 422 on failure. `/api/open` returns the same shape. `health` and `PATCH /api/zettels` are unchanged.
+
+The test run needed `--with httpx`, because the project's extras don't install it. Without it, the whole file is skipped and nothing is tested.
+
+`Call to action`
+- **Required:** none.
+- **Follow-up:**
+  - The WebUI may still read the old `{"status", "message"}` body. I did not check the frontend, which was outside my file list. Check how it handles action and open responses before release.
+  - Add `httpx` to the dev dependencies, so these tests don't skip silently.
+  - Add a `CHANGELOG.md` entry when you commit, because the API response shape changes (breaking).
+
+ASSUMPTIONS:
+- A failed command's `error` is passed through as is. The old fallback texts such as "Sync failed" are gone.
+
+FILES_TOUCHED:
+- `src/tools/bim/commands/serve/_actions.py`
+- `src/tools/bim/commands/serve/_routes.py`

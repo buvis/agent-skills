@@ -1,0 +1,12 @@
+{
+  "head_sha": "4e109457c29e24741a91d6a392455842ac17da6d",
+  "oracle": {
+    "tests/tools/dot/test_status_bar.py": "42fab8c51b28d3a0e7a5b3ed86d1f993677b3c80f7913eecd0ffd418ce89e8f0",
+    "tests/tools/dot/test_tui_host_links.py": "absent"
+  },
+  "writable": {
+    "src/tools/dot/tui/app.py": "0ef5b922c5b701231a96b941ce20ebc92c38fad9107b1ff598c329903ee60b93",
+    "src/tools/dot/tui/screens/main.py": "56969112d13911607cbddafed350a660a978f892591514e0f5af2fb4c2c79805",
+    "src/tools/dot/tui/widgets/status_bar.py": "0de719f3352be0d51e8384a2e51e8e936c0c97f9e27819a5ffe9d12d1275f3bc"
+  }
+}

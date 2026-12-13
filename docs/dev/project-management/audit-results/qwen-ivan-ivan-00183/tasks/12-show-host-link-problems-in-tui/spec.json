@@ -1,0 +1,84 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "eaafa4ce",
+  "last": "07fc8f9d",
+  "kind": "multi-file",
+  "writable": [
+    "src/tools/dot/tui/app.py",
+    "src/tools/dot/tui/screens/main.py",
+    "src/tools/dot/tui/widgets/status_bar.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal --with textual --with anyio python -m pytest -q --tb=short -p no:cacheprovider tests/tools/dot/test_status_bar.py tests/tools/dot/test_tui_host_links.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal --with textual --with anyio python -m pytest tests/tools/dot/test_status_bar.py tests/tools/dot/test_tui_host_links.py"
+  ],
+  "task_text": "Show host link problems in the `dot` TUI and let the user fix them from there. `StatusBar.update_info` in src/tools/dot/tui/widgets/status_bar.py gets a `link_problems` count (default 0); when it is above zero the bar shows `<n> link problem(s)` after the secret count and before any error, and nothing about links when it is zero. `DotApp` in src/tools/dot/tui/app.py passes its dotfiles root on to `MainScreen` in src/tools/dot/tui/screens/main.py. Whenever `MainScreen` refreshes its status, it counts the problems `CommandLinkStatus` reports for that root and hands the count to the status bar. A new `L` key (\"Links\") runs `CommandMaterialize` for the root, shows the lines it reports (what it linked, then any problems) in the diff pane, or `Host links current` when it reports nothing, and then refreshes the status.",
+  "architecture": "src/tools/dot/tui/ is the Textual TUI of the `dot` dotfiles tool. `DotApp` (app.py) builds a `DotGitService` from a `ShellAdapter` and the dotfiles root it is given, and pushes `MainScreen` on mount. `MainScreen` (screens/main.py) holds the unstaged and staged file lists, the diff pane (`#diff`, a `DiffView`; `_show_message(msg)` writes a message there) and the status bar (`#status-bar`); `refresh_status()` re-reads `git_ops.status()` and `git_ops.branch_info()` and calls `StatusBar.update_info(info, error=...)`, and key actions are declared in `BINDINGS`. `StatusBar` (widgets/status_bar.py) renders the branch name, unpushed and unpulled counts, the secret count and the hide-secrets error as one rich `Text`. Read-only collaborators: `CommandLinkStatus(dotfiles_root).execute()` (dot/commands/links/links.py) returns a `CommandResult` whose `warnings` list the host-link problems without changing anything; `CommandMaterialize(shell, dotfiles_root, *, install_hooks=True, git_service=None).execute()` (dot/commands/materialize/materialize.py) creates the missing host links and returns a `CommandResult` with what it linked in `info` and the problems in `warnings`; the git service exposes its shell as `git_ops.shell`. The implementation edits only app.py, screens/main.py and widgets/status_bar.py.",
+  "invariants": [
+    "The status bar still renders the branch name, the unpushed and unpulled counts and the secret count, each hidden when zero, as it does today."
+  ],
+  "read_anchors": [
+    {
+      "path": "src/tools/dot/commands/links/links.py",
+      "symbol": "CommandLinkStatus",
+      "start_line": 10,
+      "end_line": 16
+    },
+    {
+      "path": "src/tools/dot/commands/materialize/materialize.py",
+      "symbol": "CommandMaterialize",
+      "start_line": 15,
+      "end_line": 39
+    }
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "status-bar-shows-link-problem-count",
+      "text": "`StatusBar.update_info` takes a `link_problems` count and shows `<n> link problem(s)` when it is above zero.",
+      "mutant": "mutants/status-bar-shows-link-problem-count.patch"
+    },
+    {
+      "id": "status-bar-hides-zero-link-problems",
+      "text": "With `link_problems` zero or not given, the status bar shows nothing about links.",
+      "mutant": "mutants/status-bar-hides-zero-link-problems.patch"
+    },
+    {
+      "id": "link-problems-between-secrets-and-error",
+      "text": "The link problem count sits after the secret count and before any error.",
+      "mutant": "mutants/link-problems-between-secrets-and-error.patch"
+    },
+    {
+      "id": "app-passes-dotfiles-root",
+      "text": "`DotApp` passes its dotfiles root on to `MainScreen`.",
+      "mutant": "mutants/app-passes-dotfiles-root.patch"
+    },
+    {
+      "id": "status-refresh-counts-link-problems",
+      "text": "Each status refresh counts the problems `CommandLinkStatus` reports for the root and hands the count to the status bar.",
+      "mutant": "mutants/status-refresh-counts-link-problems.patch"
+    },
+    {
+      "id": "l-key-materializes-and-reports",
+      "text": "The `L` key runs `CommandMaterialize` for the root and shows what it linked, then any problems, in the diff pane.",
+      "mutant": "mutants/l-key-materializes-and-reports.patch"
+    },
+    {
+      "id": "l-key-reports-current-when-nothing",
+      "text": "When `CommandMaterialize` reports nothing, the `L` key shows `Host links current`.",
+      "mutant": "mutants/l-key-reports-current-when-nothing.patch"
+    },
+    {
+      "id": "l-key-refreshes-status",
+      "text": "After the `L` key runs, the status is refreshed.",
+      "mutant": "mutants/l-key-refreshes-status.patch"
+    },
+    {
+      "id": "existing-status-fields-kept",
+      "text": "Invariant: the branch name, unpushed and unpulled counts and secret count still render, each hidden when zero.",
+      "mutant": "mutants/existing-status-fields-kept.patch"
+    }
+  ]
+}

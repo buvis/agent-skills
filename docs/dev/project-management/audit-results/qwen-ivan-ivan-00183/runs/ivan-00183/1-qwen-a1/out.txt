@@ -1,0 +1,13 @@
+Done. All 68 tests in hooks/test_guard_phase_delegation.py pass (was 66 passed, 2 failed).
+
+Two changes in `hooks/guard_phase_delegation.py`:
+
+1. `_SENTENCE_BOUNDARY_RE` now includes `,` — "Never stop, run the work phase" is a delegation; the negation sits in an earlier clause.
+2. `_negated_before` cuts the window at the LAST boundary in the window, not the first — "OK; not now. Run the work phase" previously still saw "not" after cutting only at the `;`, wrongly suppressing the real delegation.
+
+Same-clause negation ("Do not run the work phase.") still suppresses, per the passing `test_direct_negation_still_allows`.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+hooks/guard_phase_delegation.py

@@ -1,0 +1,189 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.5407097499119118
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": ".................                                                   [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.5653664169367403
+  },
+  "coverage": {
+    "carry-rows-checked": {
+      "killed": true,
+      "mutant_sha256": "1a7671a7f49a9c99a6cfc7a282986e128fcf0fa3c3e64d07c9f40900234bf887",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5986413749633357
+      }
+    },
+    "duplicate-ref-refused": {
+      "killed": true,
+      "mutant_sha256": "73a3aafb445de70f483c8b0e90d39f22f394b8a7899a91d7ae868ac629251999",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5647927500540391
+      }
+    },
+    "known-classification-exact": {
+      "killed": true,
+      "mutant_sha256": "801a4c022d0c9eb24143a08ec245c8f0f57cb39ead2ef874b1c11cbb53da3e76",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5714276669314131
+      }
+    },
+    "missing-section-exits-1": {
+      "killed": true,
+      "mutant_sha256": "58f5b39236706eb6db7dd806652eef1979e2b6ec8e9fb953d68074fea69b3cab",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5747354590566829
+      }
+    },
+    "offshape-consensus-cell-refused": {
+      "killed": true,
+      "mutant_sha256": "c3a5d2547e7f33f793b68500115189cb808dd83dba57d13f789310a600274423",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5640623329672962
+      }
+    },
+    "offshape-ref-cell-refused": {
+      "killed": true,
+      "mutant_sha256": "32f9f679704a0673e3066af0d8fd3e8726da12478ec8bb07da23145f15dbc6f2",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5716205829521641
+      }
+    },
+    "one-classification-per-ref": {
+      "killed": true,
+      "mutant_sha256": "f8fe62b329fff4a116ed823311737e66bcc4464fb89827415b4fec8075d7b142",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.6128256249940023
+      }
+    },
+    "pipe-rows-never-skipped": {
+      "killed": true,
+      "mutant_sha256": "39a52b6fa5640530fabdfc8a3822343783a066acba8abbfa1dc3e5ea37787d13",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5759203749476001
+      }
+    },
+    "ref-cell-read-upper-case": {
+      "killed": true,
+      "mutant_sha256": "6b1179f597dcd16a7840e67e767716815e0b549006e1c591fbfabcc49c58acf7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5929397499421611
+      }
+    },
+    "refless-row-refused": {
+      "killed": true,
+      "mutant_sha256": "3b4c5f6e04a5be52230191571420595ebe7f51c98ca73c1c385e8bc8d1ad3788",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5229261249769479
+      }
+    },
+    "unreadable-table-exits-2": {
+      "killed": true,
+      "mutant_sha256": "da6702c2e8aa4dd4e4d08877841703119de29486094b9279f4b46f9d236b1c5b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5935668750898913
+      }
+    },
+    "verify-discard-exempt": {
+      "killed": true,
+      "mutant_sha256": "c80410fa4f639dbb4cfc235d460a942d1d7b3624f6e84c9088261bf627716dab",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5639229170046747
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "c204e63a1204605170e41da48335b99940c94711e9fd8e4b9385439645bbbb88",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "8157a1ba27620fd307982472053a039dbbde7f9e315ffbb30426284f3ffe82f0",
+    "oracle": "9f35ba8c0573c66a7e61402807ff5a11536aec18c4999dc58dbbc57dcbc2667e",
+    "pretask": "85a45d820a846b15bf80989ec801d1922118f3c63c34383f5d851c19124194d1",
+    "prompt:tdd": "23881ebd1795f910f8d96f99bad10b45d905f3485ab04196317db53ceb7a25d1",
+    "spec": "9ca7692065acd497dbee801415ae74adb00b12a71002ad0aeaedfa57cd261142"
+  },
+  "necessity": {
+    "skills/run-autopilot/cli/gate.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5425350409932435
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.5582540419418365
+    },
+    "stray": []
+  },
+  "template_sha": "817c6ae62a5ad16043cd71245324a4b760c252ed",
+  "warmup": []
+}

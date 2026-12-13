@@ -1,0 +1,10 @@
+{
+  "head_sha": "cd891e3afac4efcd61fa85dfd2c19db64e606012",
+  "oracle": {
+    "skills/run-autopilot/cli/test_store_tree.py": "e3e7d445b3a0ddab7ecc9450b822fb5d73559ec6238b8743b8003a882c6b334f"
+  },
+  "writable": {
+    "skills/run-autopilot/cli/__main__.py": "e91b4e6de8b1b6531637745ecb4ea73a1a429d76aecbae287105a66869fd882f",
+    "skills/run-autopilot/cli/custody.py": "a9afe8824701188b5430e68f4adfd987c3a7dc445f7988385fba5080966cb706"
+  }
+}

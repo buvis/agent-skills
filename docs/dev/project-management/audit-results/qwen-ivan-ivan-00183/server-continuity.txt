@@ -1,0 +1,53 @@
+PRD 00183 server continuity record (run ivan-00183)
+
+== PRE-RUN SAMPLE (taken 2026-12-13 20:43-20:44 +0100, before `run`) ==
+
+listener (lsof -nP -iTCP:8002 -sTCP:LISTEN), one listener, loopback:
+llama-ser 90494 you 10u IPv4 TCP 127.0.0.1:8002 (LISTEN)
+
+ps -o pid=,lstart=,command= -p 90494  (through warrant request 473121681e23fe24746fd903bda3bcf5):
+90494 Sun Dec 13 11:34:04 2026     llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.00 --ctx-size 131072 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --jinja --port 8002 --no-log-timestamps --reasoning-effort high
+
+command line contains: --reasoning-effort high : yes
+command line contains: --port 8002 : yes
+command line contains: unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL : yes
+
+provider base URL (llamacpp8002, from Pi models.json, credential-free): http://127.0.0.1:8002/v1  (loopback, port 8002)
+
+GET http://127.0.0.1:8002/v1/models -> model id: unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL (n_ctx 131072, owned_by llamacpp)
+GET http://127.0.0.1:8002/props -> model_alias unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL, n_ctx 131072, build_info b12977-1579b0254, chat_template_caps.reasoning_effort_levels [low, high, xhigh], reasoning_effort_rejected [minimal, medium, max]
+POST /v1/chat/completions probe (max_tokens 300, right after the restart, same PID 90494): HTTP 200, reply "ok"
+
+Pi config files that define llamacpp8002 (sha256, frozen for the run):
+eb5d7a3ee795e0c24a4348152ba4866732265613ca3da1c83619db5e177e03aa  models.json
+67a9b646acd213394f9ff95ffbaf5284a8f523a4a3e677bf11d3c84c0a1a0873  settings.json
+
+Notes:
+- The first restart (PID 6856, 10:26:52) used --reasoning-effort medium. Qwen4's chat
+  template rejects medium (HTTP 500, "Unexpected reasoning effort medium"), so the
+  user restarted with high (deviation D5). PID 6856 served no attempt.
+- The pre-run sample is re-checked (lsof, PID and lstart) immediately before `run`.
+
+== POST-RUN SAMPLE (taken 2026-12-13 after `run` exited 0, 24 of 24 attempts terminal) ==
+
+listener (lsof -nP -iTCP:8002 -sTCP:LISTEN), one listener, loopback:
+llama-ser 90494 you 10u IPv4 TCP 127.0.0.1:8002 (LISTEN)
+
+ps -o pid=,lstart=,command= -p 90494  (through warrant request 77e53be3ea3b36cf100ad9a974615ce1):
+90494 Sun Dec 13 11:34:04 2026     llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.00 --ctx-size 131072 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --jinja --port 8002 --no-log-timestamps --reasoning-effort high
+
+GET http://127.0.0.1:8002/v1/models -> model id: unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL (n_ctx 131072, owned_by llamacpp)
+run.json: server.declared_effort "high", build_info b12977-1579b0254, n_ctx 131072
+
+Pi config files (sha256):
+eb5d7a3ee795e0c24a4348152ba4866732265613ca3da1c83619db5e177e03aa  models.json
+67a9b646acd213394f9ff95ffbaf5284a8f523a4a3e677bf11d3c84c0a1a0873  settings.json
+
+== COMPARISON ==
+PID 90494 = 90494, lstart equal, command line byte-identical, model id equal, both Pi config
+hashes equal. One instance served every Qwen attempt. Continuity holds.
+Provider URL: run.json does not record it (server block keys: build_info, declared_effort,
+metadata_error, model_alias, n_ctx, sampling, supports_reasoning_effort). The pre-run URL
+http://127.0.0.1:8002/v1 was read from Pi models.json, whose hash is unchanged, so the
+resolved URL is unchanged by construction. This is a gap against the design's "run.json
+provider URL" check, recorded here and not hidden.

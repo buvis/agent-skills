@@ -1,0 +1,82 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 68.08906633290462
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "skills/use-qwen/scripts/eval_harness/attempt.py",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "skills/use-qwen/scripts/eval_harness/report.py",
+      "status": "M"
+    }
+  ],
+  "class": null,
+  "clone": "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/11-sonnet-a1/clone",
+  "dropped": [],
+  "engine": "sonnet",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-sonnet/scripts/sonnet-run.sh",
+      "-y",
+      "-m",
+      "claude-sonnet-5-5",
+      "-d",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/11-sonnet-a1/clone",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/11-sonnet-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/11-sonnet-a1/out.txt",
+      "-S",
+      "d905f8ff-1ff5-40af-855e-03a3af1acfcd"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 1652,
+    "first_edit_s": null,
+    "identity": "claude-sonnet-5-5",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 481854,
+      "cache_write_tokens": 147196,
+      "cost_usd": null,
+      "input_tokens": 16,
+      "output_tokens": 3231
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 703.0641437500017
+  },
+  "finished": "2026-12-13T20:39:09Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "Using CPython 3.15.2",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 49.87617341708392
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "PASS",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-12-13T20:25:23Z",
+  "stray": [],
+  "task": 11,
+  "validity": "VALID"
+}

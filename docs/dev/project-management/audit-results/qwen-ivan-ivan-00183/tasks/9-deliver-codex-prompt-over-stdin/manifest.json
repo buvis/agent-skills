@@ -1,0 +1,2054 @@
+{
+  ".claude-plugin": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  ".claude-plugin/marketplace.json": {
+    "mode": 420,
+    "sha256": "01d2714005cf3ef25a825fd05f98151e2fb4a1245d4c2a9e0dbbf08020603daa",
+    "target": null,
+    "type": "file"
+  },
+  ".claude-plugin/plugin.json": {
+    "mode": 420,
+    "sha256": "6eb3180c7c1b31aad879ecea8031e0c94631a112977ad9b1fbb8825d99948d58",
+    "target": null,
+    "type": "file"
+  },
+  ".gitignore": {
+    "mode": 420,
+    "sha256": "1bd01d3f27829b59b00a382c6fbde51103a6a76e43a0b241daec9cd9e0bb6337",
+    "target": null,
+    "type": "file"
+  },
+  "CHANGELOG.md": {
+    "mode": 420,
+    "sha256": "4414520442ee0fe9409b8b2262457a57ca5971bf7f794f6310d6298b32d78bc2",
+    "target": null,
+    "type": "file"
+  },
+  "LICENSE": {
+    "mode": 420,
+    "sha256": "6a5980ae83936cd7bc891c141fae75e8e4672357ce363522c330442b909540ca",
+    "target": null,
+    "type": "file"
+  },
+  "README.md": {
+    "mode": 420,
+    "sha256": "da62ea5841136969e9ebbc8dbc830f1dfd76ab060b0cfcb5ddf1bb1a09ad6c61",
+    "target": null,
+    "type": "file"
+  },
+  "agents": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "agents/alice.md": {
+    "mode": 420,
+    "sha256": "b6ef609ac1605beca80daf2d8966c93272eeb8d62d0bd4881f581174a9ffa26c",
+    "target": null,
+    "type": "file"
+  },
+  "agents/blake.md": {
+    "mode": 420,
+    "sha256": "3be1fbf4f0720df4e816e4e6849ac705eead994dea34d6333bc60762dda437eb",
+    "target": null,
+    "type": "file"
+  },
+  "agents/you.md": {
+    "mode": 420,
+    "sha256": "97e5a1264a7069176ebb79209dd022c7396d01948073c5a445eb9b2ae82191a2",
+    "target": null,
+    "type": "file"
+  },
+  "agents/carl.md": {
+    "mode": 420,
+    "sha256": "c93e8ffd511672f30247f5f832b3611b53af6a488510ba0cc28f14cec00031b8",
+    "target": null,
+    "type": "file"
+  },
+  "agents/cora.md": {
+    "mode": 420,
+    "sha256": "5ace2e88918c77a14daf8d159b8708ee592e473a27b6c9fbf2d3614b9b97c65c",
+    "target": null,
+    "type": "file"
+  },
+  "agents/eve.md": {
+    "mode": 420,
+    "sha256": "ee4355fba4670b17734a6bd0b257a440bee60e4cab7d76e5d6006ba6579f367e",
+    "target": null,
+    "type": "file"
+  },
+  "agents/grace.md": {
+    "mode": 420,
+    "sha256": "1a39a1b3be8b45bddfb6ccad6e1b4c7920f7fb9b75f9cbc77dda2e3a2f8a930d",
+    "target": null,
+    "type": "file"
+  },
+  "agents/ivan.md": {
+    "mode": 420,
+    "sha256": "c1dacebb882ebed64dc89cff3729c4e7481506a69048b199631cf800b2f0e759",
+    "target": null,
+    "type": "file"
+  },
+  "agents/mallory.md": {
+    "mode": 420,
+    "sha256": "f1b42bfd1679ac83f86986066b4617f272d592f922bb8c622b07335aae2c7526",
+    "target": null,
+    "type": "file"
+  },
+  "agents/pat.md": {
+    "mode": 420,
+    "sha256": "3f06ec3ad11737bb05f5a0acf53411cd90dd45b47825a80b0fc68d591964a489",
+    "target": null,
+    "type": "file"
+  },
+  "agents/rita.md": {
+    "mode": 420,
+    "sha256": "6aa233c49c5db3148767f7fbdb7df0c181869000805192975eb47ea43cdf063b",
+    "target": null,
+    "type": "file"
+  },
+  "agents/toby.md": {
+    "mode": 420,
+    "sha256": "f1900cf5b5b3261647e87f474b2c5ae0102ac551326fc547f9017ae9a9ed8fa5",
+    "target": null,
+    "type": "file"
+  },
+  "agents/trent.md": {
+    "mode": 420,
+    "sha256": "48ded487ab786a9ac7b4f347c2c116aa95ca0f7a6f4ba8f3060a4959397440f0",
+    "target": null,
+    "type": "file"
+  },
+  "agents/victor.md": {
+    "mode": 420,
+    "sha256": "3579a0527a4a08c41f5147504979746319f7e6cbf451252126f80114c4dbe3e5",
+    "target": null,
+    "type": "file"
+  },
+  "dev": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "dev/bin": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "dev/bin/release": {
+    "mode": 493,
+    "sha256": "055ce513d25811db7fd1a96b61187c91d0aeb058d0947fd6d99f7ff8d34dc9b8",
+    "target": null,
+    "type": "file"
+  },
+  "dev/bin/release-checks": {
+    "mode": 493,
+    "sha256": "1106d59f59b07be37850575df70fc9e3c822e26bc0c7376be03143e8147c3285",
+    "target": null,
+    "type": "file"
+  },
+  "hooks": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "hooks/_common.py": {
+    "mode": 420,
+    "sha256": "3c312b7eca4ef26d10676402fa510499e063b225d052aa1dfbd395517ebe84f6",
+    "target": null,
+    "type": "file"
+  },
+  "hooks/enforce_prd_location.py": {
+    "mode": 420,
+    "sha256": "2ca7988feea87e37f70cd4f6159f7131578a358105623eb80320e005e6f69083",
+    "target": null,
+    "type": "file"
+  },
+  "hooks/hooks.json": {
+    "mode": 420,
+    "sha256": "fd600519d5602571be599d9c58b40b15688896811f63c12ccd719e27a7dbdb04",
+    "target": null,
+    "type": "file"
+  },
+  "plugin.json": {
+    "mode": 420,
+    "sha256": "7365b8f98610049ebca9ef7632338ac9fab3b2b9bdbe08e6f3ef09d156b1565f",
+    "target": null,
+    "type": "file"
+  },
+  "skills": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/design-solution": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/design-solution/SKILL.md": {
+    "mode": 420,
+    "sha256": "185fc09c3f8caecd8f813b0b93161b193b815ccbf56d818d88fd1345ddc72b15",
+    "target": null,
+    "type": "file"
+  },
+  "skills/design-solution/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/design-solution/references/cardinal-sins.md": {
+    "mode": 420,
+    "sha256": "33355b451814500a891981df14c8cecc657e679ed6bdc1d32dffa461dfa8af48",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/plan-tasks/SKILL.md": {
+    "mode": 420,
+    "sha256": "5f66ceb56ef51350c022a729ca1a242aec6354e28c8ce1626aa39318e04fcaf2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/plan-tasks/references/design-rationale.md": {
+    "mode": 420,
+    "sha256": "37207073868b6ba6a8ea04a88ab744a09633de1379db9edc88c34f3bda757ac2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/references/task-examples.md": {
+    "mode": 420,
+    "sha256": "a5680600524ef7ff5422eb0a396a2a045c976d85851c6e83c7630b3079012c4d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/plan-tasks/scripts/_classify_tier_test_support.py": {
+    "mode": 420,
+    "sha256": "76db9171f8b5f5d1033b87cddc73a4284c1ae7b166c860c75993d1aa4d50a64a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/classify_tier.py": {
+    "mode": 420,
+    "sha256": "0ec398a731dad5779754cb4e44de04e5c7a194a6648bf3ed380c66dff3b3fca3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/list-prds.sh": {
+    "mode": 493,
+    "sha256": "f5a4f2c7d89d42d40277f98c2a02d928f8a6e2854cc97d96ad1225a78e308322",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/test_classify_tier_cli.py": {
+    "mode": 420,
+    "sha256": "5d7a01fce5edeffc9e219d8ee6ab66ed937954daa19222b3255f4afda368e419",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/test_classify_tier_default_floor.py": {
+    "mode": 420,
+    "sha256": "f8034a942775951fd9a5c2089a44e79e54d82b9f61165ee1b916698ce85577f8",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/test_classify_tier_mechanical.py": {
+    "mode": 420,
+    "sha256": "5c06abe2d0ba71cf3cf73a6b08e05b4235da793d01a48d6d80ce108e7a833f94",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/test_classify_tier_risk_flags.py": {
+    "mode": 420,
+    "sha256": "5bd2a0439c3dcee27a3e36f375b0421578b586f41f9f32482be67b6a6e5488c9",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/test_classify_tier_sonnet_paths.py": {
+    "mode": 420,
+    "sha256": "e005523b56d033844036b858b183ee16db3d24f9d776a6851f86b3e6930ff4d3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/plan-tasks/scripts/test_plan_tasks_prose.py": {
+    "mode": 420,
+    "sha256": "0c1922728238cb505698e04b1e78ad9a1a20179117b7b4c4659a59f5d0e5bf63",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-blindly": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/review-blindly/SKILL.md": {
+    "mode": 493,
+    "sha256": "c9dad8e5bba38da4f147cfc982009bebd7dbedb35c7d22c09f464ad0f0e47740",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-blindly/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/review-blindly/references/rubric.md": {
+    "mode": 420,
+    "sha256": "e0636e0c2f5332e02e43bc9a42ca1917852e67ed675dbcf9dba5688afe7a9576",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-plan": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/review-plan/SKILL.md": {
+    "mode": 420,
+    "sha256": "c85ddf01b7d93472a66fd4cf4128b0ea83bd629132b92c1bafc015228643dd28",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-plan/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/review-plan/references/question-examples.md": {
+    "mode": 420,
+    "sha256": "e7bcd4ce7f6c7577db9ac228165b160acaf0432b8cb4ed266ebce3acf90087e9",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/review-work-completion/SKILL.md": {
+    "mode": 420,
+    "sha256": "b881f8b50d6616d6ee90b6077e6fe777d4771ba76ff820186c25f00d682d9f15",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/review-work-completion/references/agent-invocation.md": {
+    "mode": 420,
+    "sha256": "30451d95be5c5f309133b2820b7f22e0e2b2ef311b52cd8d86a7954cb170978c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references/agent-registry.md": {
+    "mode": 420,
+    "sha256": "aa87ea16bd52b540625b0ac334692a141c706febcd054eeda8ae13f0a0a448c1",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references/design-rationale.md": {
+    "mode": 420,
+    "sha256": "96e6c115c3e92451de88066b2c979b70840d4f772a059605f020d8a64fbab082",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references/output-formats.md": {
+    "mode": 420,
+    "sha256": "79c552d93d3b31625f0d959c8eda55841b55e86015b4f569eb178fa359b6122a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references/retry-policy.md": {
+    "mode": 420,
+    "sha256": "d9543a834b31976e062bae160fa91a518bb0a7280a11b7e331393369d01c9d67",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references/review-coverage-format.md": {
+    "mode": 420,
+    "sha256": "fe38ce01b1e1f88759b79384dcc09b8a23943eb5aebf714e0181489a7c259906",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references/review-dimensions.md": {
+    "mode": 420,
+    "sha256": "e0c429477204d0032f265651996d284de9d7b4c506106ff9cf9d075c8944c919",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/references/rubric.md": {
+    "mode": 420,
+    "sha256": "f3c03933a8f40a9f1934d4b7e9e8c87e6d5664f31c6814897e215f26442c717d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/review-work-completion/scripts/await_reviewer_outputs.py": {
+    "mode": 420,
+    "sha256": "f185603a6ffe505efd753b6fa6c1fc9291601a859f94cea8c15df445b9e93dd4",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/check_review_file.py": {
+    "mode": 420,
+    "sha256": "325748acd8d3160fa8d6a200497787ac7222302c3c774dcd66fbd62e9a0d34b6",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/compute_mech_facts.py": {
+    "mode": 493,
+    "sha256": "f5ebb241607b67ad26a2047cdca3b2eac9578cddef907631878e7b129d146f7d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/consolidate_findings.py": {
+    "mode": 420,
+    "sha256": "c8e7cb477c976b543412562d053e1e7ae7dc7120be2c83dc7454cb1bbff1527d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/detect_tautological_tests.py": {
+    "mode": 420,
+    "sha256": "413190a2e6b7b3735b70cc28013509f8857c4e68cfd0bb8930e460f0941979cf",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/gather-context.sh": {
+    "mode": 493,
+    "sha256": "846148caf4668e4da6588cf8e5579af11858bcc7112f22150ceaf1c2e2a52c86",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/replay_tests_against_base.py": {
+    "mode": 420,
+    "sha256": "f0a289ee3fa88bb90d149ab67f6806bd17af84bfdd8e8f0f69ec5f4e6e07415c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_agent_registry.py": {
+    "mode": 420,
+    "sha256": "624027c6b14ac8a28b8586296e0c30747049d58674c6c9a80c68a3509971760d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_await_reviewer_outputs.py": {
+    "mode": 420,
+    "sha256": "81145f4d93769eda6d287f93bfe90be8d525e465825a966f9a640d1306513981",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_carl_skip_prose.py": {
+    "mode": 420,
+    "sha256": "fb3cb40819219031dc4a5510c540ab7697a2da536b90a5329f4bfc0af1139f71",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_check_review_file.py": {
+    "mode": 420,
+    "sha256": "8972f75d93409c39e4a2ad6e7540b05a671f7d96772a63297718f3d8c17b942a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_codex_doubt_guard.sh": {
+    "mode": 493,
+    "sha256": "dafbe48d815c067e58e245075e679f4ada15e7da3e9c29eb0b7d996c3efa03f6",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_codex_resume_contract.py": {
+    "mode": 420,
+    "sha256": "871b2628eb173192b062195df778908ec40f59e9e3abbfef76e0fff72e645b55",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_compute_mech_facts.py": {
+    "mode": 420,
+    "sha256": "4ecbec0537ca1d0e3670813126247e06870810fca7fd1a929e74267802c160c3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_consolidate_findings.py": {
+    "mode": 420,
+    "sha256": "13b9fddecbccfacfd7e4c8077dc8ce156860f16dc2adb80bc697d944d875b536",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_detect_tautological_tests.py": {
+    "mode": 420,
+    "sha256": "21185dcb55ea6d5cd930d723f4da8d298c4e0a5b9b55d06f1391da99918bf1dd",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_gather_context_id.sh": {
+    "mode": 420,
+    "sha256": "bc39feb6f2def70a6aaa1352965cdc848618283a49c47d555862fafc7e86e8de",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_replay_tests_against_base.py": {
+    "mode": 420,
+    "sha256": "344513101fe4e18c07c8ccc29c6db25e93307d2397508c460a923400138ae5ba",
+    "target": null,
+    "type": "file"
+  },
+  "skills/review-work-completion/scripts/test_retry_policy_prose.py": {
+    "mode": 420,
+    "sha256": "bdbd14a2df8009c8e751ef3e3a57ffbffb291a171a64952794cd884ab79d37ad",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/.gitignore": {
+    "mode": 420,
+    "sha256": "f9374a449fa1816a663a78b4d7e67acc6fe453b47c0ebcd24fc8d4fbd036bbaa",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/SKILL.md": {
+    "mode": 420,
+    "sha256": "3f89d1c22bd1647fe2731ed6966e0f603da5cd3f57b8879eb55e64c8c48bc2db",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/cli/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/__main__.py": {
+    "mode": 420,
+    "sha256": "150dcc1070d8b84c92ac23f6d492c47486a58e8009f942963d5bb369cbbe5d70",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/eligibility.py": {
+    "mode": 420,
+    "sha256": "fe67e24fd994b9226f3a0c456737102e5d9875d69cc1b03d5e9e88d34d1f3389",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/frontmatter.py": {
+    "mode": 420,
+    "sha256": "b453a86d6d62b693610a7d7a61a0e6fc18e3a0009505a85adb36c4c60ecc432b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/gate.py": {
+    "mode": 420,
+    "sha256": "796a855f2c33993ec61d8898ed71dc27921e94f9c7bafcc2d0161874170ab204",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/cli/golden/deferred-00140-cycle2.json": {
+    "mode": 420,
+    "sha256": "fe9092735fdf7289c551ed1cf9a4b4efa0b498ad163385df1346c8e98895a145",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/expected": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/cli/golden/expected/audit.md": {
+    "mode": 420,
+    "sha256": "98cdfa1784e8900762b9d45e94e9cfef99de128a14ebaa0f178ee76518b79187",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/expected/metrics.md": {
+    "mode": 420,
+    "sha256": "11046233a066ffc8d6dbeda7eb1328292b12fccded93ad589e23a7f7b814e614",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/expected/report-section.md": {
+    "mode": 420,
+    "sha256": "19230b1affaa744320f4377e251453b534ba06bb36b8b087237f482847362d79",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/expected/report-summary.md": {
+    "mode": 420,
+    "sha256": "bece6ca42d2c4857a294e9be49bb97d04c0bc37142f0b0f495ff62f6f5334662",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/expected/status.txt": {
+    "mode": 420,
+    "sha256": "6016e49b9f8a5f5a507f2c33d7bf61e749511e70b817094a7b4c8095ea3f429d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/metrics-render.jsonl": {
+    "mode": 420,
+    "sha256": "707072bd343e2720878f840481126a1ad9d61436eb751add3508939627c6372b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/state-batch-202608162223-reconstructed.json": {
+    "mode": 420,
+    "sha256": "1215a78390670010079872550fb902abbc7f0abba1d2e00ed4865b8eefcfee8f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/state-batch-202608162223.json": {
+    "mode": 420,
+    "sha256": "8bbb45274d396d165aecc31061d61a396e86a39f224c4a526c4c925c7f12eb36",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/golden/state-render.json": {
+    "mode": 420,
+    "sha256": "22a5de6356a0da804906a7b6a088b28e5b3f5328d3581e09971e94b9c862bd1c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/loop.py": {
+    "mode": 420,
+    "sha256": "91c3d7b4f534dff342e8bf521f0a7ee5c95d88c7ce07032eede606ae6ccfe0fd",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/migration_manifest.txt": {
+    "mode": 420,
+    "sha256": "b91ced59ef332facd668015e7706c21ec0fa23cce1908aa41d0d95951134cd26",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/migration_map.md": {
+    "mode": 420,
+    "sha256": "e5b94aa99c114dcc5f7cb6e237ca1985e847c04271ea1613608c4b39e02835a2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/notify_out.py": {
+    "mode": 420,
+    "sha256": "44e50481a7daef4f845f35a951ea63456fc9befb4fe74d3023810a27251d64f1",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/pause.py": {
+    "mode": 420,
+    "sha256": "46e0a8a52472cbd15bcc3c4fd0849f1080fe11fe9f388e71ac8b8ab122fdf1d5",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/policy.py": {
+    "mode": 420,
+    "sha256": "fa4c076284cf6a5241114ed0b80b0b9eacdeb5c8d558c13fcad041b3656cf082",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/records.py": {
+    "mode": 420,
+    "sha256": "4db3be4ce8202b0495b6f1cc703ce0a62f049eb11497495aaa2ba28d7b0b5c40",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/render_audit.py": {
+    "mode": 420,
+    "sha256": "719208ca6ee789b27874c6b82bda49d51254a308acb3dbf2e9efa2d2b35bd971",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/render_metrics.py": {
+    "mode": 420,
+    "sha256": "8a7c2b92511ae720910f9a2b6c329fb204317d7533e0b82e25c0997d51df4e2b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/render_report.py": {
+    "mode": 420,
+    "sha256": "4e7514c6d012361cf6fdea06a4b50a2d18c7ee95554ce48f5d90bb8a0383525b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/resume.py": {
+    "mode": 420,
+    "sha256": "67f17461a9c18cfa42e05815699882ab199da14ac7120608ec1fe19fae090152",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/routing.py": {
+    "mode": 420,
+    "sha256": "12b25a60641a3267b605160aae6145e699616b18b0f1df1ba423059e7a75ef37",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/runner.py": {
+    "mode": 420,
+    "sha256": "44fc3b1ca2924dadd77873a9162bf4d9bf39a7979dec079610bc7a6fdbeff22d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/schema.py": {
+    "mode": 420,
+    "sha256": "4e66478debce8939d390c6634ac380302c04a67e806b3ce34d6f323a74c5be59",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/selection.py": {
+    "mode": 420,
+    "sha256": "beb760bb17842db5313a83e352dc39d341964eef15a8f6ce0b1d2a633786f291",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/state.py": {
+    "mode": 420,
+    "sha256": "a32a982bc6808fc35dc9f103669c20c34ef1b3325f655a656940917fee5decfd",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/statectl.py": {
+    "mode": 420,
+    "sha256": "7de8018b4ba51e7c28f0e4eb44bde15f5fda11af4dc16e2a20381246ec9bccd3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/status.py": {
+    "mode": 420,
+    "sha256": "4a45aeb859daa29acec0c6ede5dda3681b6b954e27fcce700b63624682f2803e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_cli.py": {
+    "mode": 420,
+    "sha256": "23fc68f53d7f981308f0b93fa247a6e5adc03f0620e89e62eb08387707ab5c8b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_cli_default_paths.py": {
+    "mode": 420,
+    "sha256": "dd9ab82fcc2d54262e97ca0dc05895b536cba753622990f0d1aeea04a26a0a18",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_cli_init.py": {
+    "mode": 420,
+    "sha256": "a691c99041cdf827157197885de17e06a53ba073b8d31f0eff0aefea5fd4efdd",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_cli_schema_version.py": {
+    "mode": 420,
+    "sha256": "2481c718f1a8e161fc81c85d1fbb2051757fe095e038ac00e5ea7f23256425e1",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_doc_contract.py": {
+    "mode": 420,
+    "sha256": "ad5146152348deeac794e1ec766355fe829c37c5320d52fc1d21534014a06e5f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_eligibility.py": {
+    "mode": 420,
+    "sha256": "9eedeb532c7916e93a4577aee5d21fbd1a7161406a2bb931fb5a99c102ef7e5a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_frontmatter.py": {
+    "mode": 420,
+    "sha256": "f3a492070690d7e8e9dd2c6ada2198948a08c657af0c6f39a9e86e142dca96a3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_gate.py": {
+    "mode": 420,
+    "sha256": "1bacab5c9778291cd59d3557bdd8779028b9b3118fbd9360dbf565e850707e12",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_lifecycle_cli.py": {
+    "mode": 420,
+    "sha256": "1b34364db6a4524bed47c4a6152f7af998c0b5ebfd5084df3432c35852d9dec9",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_loop.py": {
+    "mode": 420,
+    "sha256": "4c3cce4d96fc2ad8f63e9666e492b9d12278d46eed7a920ccf3c63af34ab70c2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_loop_review_once.py": {
+    "mode": 420,
+    "sha256": "5c61d3fa113683444d9042c9b0c5bb3c2a2ba7b4b72d4532abca2fdfdc904077",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_migration_map.py": {
+    "mode": 420,
+    "sha256": "096d633923afaabd1fd7a2304516a135fad6fa94830f8a1e6e05e7f62f4ca9c7",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_notify_out.py": {
+    "mode": 420,
+    "sha256": "0790be49ff44d83cd2a7fcc397a2d56a72f2e842fb6f68ce335712334cb2cd76",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_policy.py": {
+    "mode": 420,
+    "sha256": "9f5bc1898e00f7b8ba1a9bc55d36d42cc002186aad77dee20f0567569d84ff73",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_qwen_exclusion_report.py": {
+    "mode": 420,
+    "sha256": "6223b031fe9f4b3ac02c2d980bade371760491701cccac6e7dad431a6c2636d8",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_records.py": {
+    "mode": 420,
+    "sha256": "4ebf330e972ee48710e88d7378ead77ba2baf628aa444d0de3bf32b504cfaab0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_records_failure_paths.py": {
+    "mode": 420,
+    "sha256": "4f09ce1c14c43f38b1a8746434cb3fa7d53938828c9f87e207df58711a60673c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_records_import_hygiene.py": {
+    "mode": 420,
+    "sha256": "41fd68bec826bb2378b62f51c52425451522c466b136b7fcabaaaec116fcad8e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_records_park.py": {
+    "mode": 420,
+    "sha256": "241fdd66e8da0496676e94ee37890fe21710c034fd4f4b598e03011b68695db2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_records_stall.py": {
+    "mode": 420,
+    "sha256": "06b5dd7dce4ec307f52b16b4911c00ad5fd2b1f2a10a391391cfccceb700e78f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_render.py": {
+    "mode": 420,
+    "sha256": "bc4ad5b486f486ccbbe2475389fad6263dffb701c5d4b9188f6e7d219a117d8c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_render_autonomous_blank_rows.py": {
+    "mode": 420,
+    "sha256": "c90f42591c8d54fea0c9afa22c7f34554990c080dd570e060bfd02980ca538fe",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_render_batch_summary_nonzero_binding.py": {
+    "mode": 420,
+    "sha256": "10bba172927dd8b0c5c4f104697009c3c01f7e75a170eb678fd8493bcba487ee",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_render_deferrals.py": {
+    "mode": 420,
+    "sha256": "506018daecd3b29c31a954774a75504b16c7ccbcfcc864b6d7930f6df9bfdc41",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_render_replace_section.py": {
+    "mode": 420,
+    "sha256": "320ac0b34bed65fc32d02d6d93ddbc3c11a1c047e15530265ededca40fa4cdb6",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_render_skips.py": {
+    "mode": 420,
+    "sha256": "658832c6baf36404d82f226dfdd1e9fdc184f67640efd1b8a73a63572f68705c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_resume.py": {
+    "mode": 420,
+    "sha256": "2afa5206bd245f12232312ecc2a5841f3abd5269ba6a2f0fc3b08e293bd9d6ec",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_routing.py": {
+    "mode": 420,
+    "sha256": "1d711612f2903be9c2574eeee038c11d0b37f657edbcc39c68d44b96864b7038",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_runner.py": {
+    "mode": 420,
+    "sha256": "377c51e4b14e51b95246c8477721ae9532b9780f26ee9a9905bb68b00e3e76d4",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_schema.py": {
+    "mode": 420,
+    "sha256": "041417860953027e21598a5d07c9b11851f3f3612202c088257c7289bedbf6b7",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_schema_completed_prds.py": {
+    "mode": 420,
+    "sha256": "5887e7132e9592abd403e5296215f6555230ca1d6e59b8e3775a01cf2005e596",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_schema_skips.py": {
+    "mode": 420,
+    "sha256": "7c6e1e4523f326fb5ab09b3ad097240a42a337ee09b209fe578d86a2914a2b5a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_schema_task_entries.py": {
+    "mode": 420,
+    "sha256": "a40582281603d8fdbdd3730e541cb04530075111df2ff86e9fd07aa4cc0c5e49",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_selection.py": {
+    "mode": 420,
+    "sha256": "3fdd4bbd80831ef03f4e8d58e9f41f1b2c7c02cd56742aeafadb7955954724fa",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_state.py": {
+    "mode": 420,
+    "sha256": "c959d18bd768e670b414620b1bedb1964a44f56035ae919fd7dce1ef7782226c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_transitions.py": {
+    "mode": 420,
+    "sha256": "e0f0a53b2aa2478a0e646176beacdf2e465ef34081d64b9ca01574d36cfea43c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_usage_limit.py": {
+    "mode": 420,
+    "sha256": "69cecfa56f4c99508181963a873807e7a25b5869ea86159ec47cfe5301888658",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/test_watchdog.py": {
+    "mode": 420,
+    "sha256": "c9998d70673e0f5f87404547e96265f38bd12c44443e7bd96062c5093d956477",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/transitions.py": {
+    "mode": 420,
+    "sha256": "e8ddd9876f57bd965970021abe95a921088547517f1c7e927e51a45ceedcde88",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/usage_limit.py": {
+    "mode": 420,
+    "sha256": "6583f0b962250bd807f608d37fa26374ec5cc93be3866a0719ab0d3aba40f21f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/cli/watchdog.py": {
+    "mode": 420,
+    "sha256": "3afd3642cfa0b5d2496978472232aa88f6167d53cb2ad7700272b6990be1f9b2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/prompts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/prompts/de-sloppify.md": {
+    "mode": 420,
+    "sha256": "a9bc7c851e1ea4710c51c4d69f166c6aef72ff57ba303fe646f6698d928c1451",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/references/audit-log-format.md": {
+    "mode": 420,
+    "sha256": "d74d8aea8b1f44487bf2c8cd996fd0aa4f8d2b40bd808bd34c1d39a6629b64c3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/batch-report-format.md": {
+    "mode": 420,
+    "sha256": "b19b0e89760753f95f6f56e758773283de0822bfc26ac8d447bf4a51b4ca42fd",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/dashboard-format.md": {
+    "mode": 420,
+    "sha256": "e5e20bf51ccd8f4db6ba07ccb5d3f5f6af30222fe67a259cf3e1a5f3cbb71a5f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/decision-framework.md": {
+    "mode": 420,
+    "sha256": "fa06cd4adf8b505d088b5a655e9a848d408de536e5409d436d2ef2d1309623fa",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/design-rationale.md": {
+    "mode": 420,
+    "sha256": "697cdc51adccae462fe4c2bf2e5c88cee3d368214c32181c4cf0d8e6b6069870",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/doubt-review-rubric.md": {
+    "mode": 420,
+    "sha256": "b793ce17b0df1c9772d8899d5b24a554bdb8af2cb6318fd1caab92be73beadd0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/hook-recovery.md": {
+    "mode": 420,
+    "sha256": "a4b6d3dcb9a26d4bfade1ac95281f98cd87bc0b4d2a6a6d407e1e6051738d091",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/model-ladder.md": {
+    "mode": 420,
+    "sha256": "5fd8d63fb4d9c52ba0bd4ca6417f98752152dc85814be963722ee36ae62c8445",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/phase-build.md": {
+    "mode": 420,
+    "sha256": "02666d64882ece9966baf1d3b5d50d6def6d9daadd986a1c06ff1d3a57dec068",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/phase-done.md": {
+    "mode": 420,
+    "sha256": "bc2e7ffccaab24142ff2d09c9823b246f82f63d0dbfd4655eddd52cc98aa860f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/phase-review.md": {
+    "mode": 420,
+    "sha256": "b4ae1a48b3043e6339f4697405d5f0d70e4c55a877aa9b44b509f373a3fed4a3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/recovery.md": {
+    "mode": 420,
+    "sha256": "b4ed2e517d5c842d231ca7991bb6f8f759f09f43bf9a086275352aeadf7142f2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/state-schema.md": {
+    "mode": 420,
+    "sha256": "580aea51eecd68988132c8d11d85d9abfc6977efc0b1fc452a964f84d4c5ccfe",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/references/unattended-contract.md": {
+    "mode": 420,
+    "sha256": "839606add9e335b39870e526cf2fe74aa03ff2c8e371bfc43a88950d5ca07fdb",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/scripts/README.md": {
+    "mode": 420,
+    "sha256": "3d248b4ef2ceccd79fd92725a1250f8006e86527ad5364b23a1dd1e9a4fd82c4",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/_walk_up.py": {
+    "mode": 420,
+    "sha256": "13bac2b1b5a8037a074f6cbc3446ed7ff8ac2e7ca869d02109aea2c2a7e7abea",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/autopilot_context_cap_hook.py": {
+    "mode": 420,
+    "sha256": "b4ab65ce1826085b9c1952a2ef8d7665c7687d720b12e2a73c4bbecdbf0218c3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/codex_review_run.py": {
+    "mode": 420,
+    "sha256": "a46af3a2eadac1af339447f7704c0cb26c8d52e33a6e032883de2b65321782ad",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/detect_usage_limit.py": {
+    "mode": 420,
+    "sha256": "2f7b5064dbfd768d2a72413ba8283ec20347e322b1011beb4c51287079ba9d23",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/fablectl.py": {
+    "mode": 420,
+    "sha256": "84ed962d06c0134a615d5d95ad8e1bfb02583044be49320fd047d7b21d21d6f0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/golden": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/scripts/golden/prd-frontmatter.md": {
+    "mode": 420,
+    "sha256": "11a88a9760b1c7dc693ddfa719b24bc51d877a2b1e6d56e5ba5dad93f044ca0b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/golden/review-converged.md": {
+    "mode": 420,
+    "sha256": "6050eccdb73f20ff29a106ca8af892f014ed8827a5860b286c937d180426a4cb",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/golden/state-build-pending.json": {
+    "mode": 420,
+    "sha256": "8dd98de07f78915e0b0cf6756cf96bebe041d2cece24ee447a00d0c1d47aeb10",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/golden/state-review-converged.json": {
+    "mode": 420,
+    "sha256": "0b238d0670774c01ca5a39681ecd2758a65185449c077672ade49e7c44e03d9b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/golden/state-review-cycle2.json": {
+    "mode": 420,
+    "sha256": "aca7161a93e3d0e8a8590847611f814973077d404d546409700d221317fc54b6",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/golden/work-footer.txt": {
+    "mode": 420,
+    "sha256": "739dc34fc4d254f277681809edc9b1ff1647299c8963bfd2748b233272833605",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/render_stream.py": {
+    "mode": 420,
+    "sha256": "525abfae4de53e3402f1f167e84e12a83358727dc431652d6e3b8b11f421ad1f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/resume_target.py": {
+    "mode": 420,
+    "sha256": "56a6342df578fa9aa376f61123108ddef956ce2dd787d4f03be9fc94854276f2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/review_coverage_hook.py": {
+    "mode": 493,
+    "sha256": "75e58205308cc4fc11c8f50ddaaf0651cd593885a16729070973a9421dc114a7",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/statectl.py": {
+    "mode": 420,
+    "sha256": "a585f58ba2815750504e1c0ceba9114877b8f41d5a17a58276988fbeaa1c4988",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_autoclaude_fable_subcommands.sh": {
+    "mode": 420,
+    "sha256": "38699b7e8636e550c30bae42f10a15cea2ea7cc3268583ed85e45595b000380b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_autoclaude_tracon_launch.sh": {
+    "mode": 420,
+    "sha256": "85f1fd50f2cb7d6dcf539ceb7a4681936a618f366692e92a8c1f1b88bd985778",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_autopilot_cap_rotation.py": {
+    "mode": 420,
+    "sha256": "e314d1f92564231cd5a058c2fd884bbc6efddda8a60f9bd980a733cadd6de97c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_autopilot_context_cap_hook.py": {
+    "mode": 420,
+    "sha256": "4fb9372231ea43a5452111f757317b78a75a7897e3c2474a4948558415cea79f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_autopilot_lifecycle.py": {
+    "mode": 420,
+    "sha256": "671cb51e2ad128245f96d6077654e17e5203294c3a079c8c71bfe3c27def92bb",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_autopilot_phase2_stall.py": {
+    "mode": 420,
+    "sha256": "afa0dde2dffcaceaf0a35e8ca62c28b5428c107dc8255556b6b5c458423cd922",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_autopilot_resume.py": {
+    "mode": 420,
+    "sha256": "de7c106451cf7e0be3891479190a2747870b915d45e468d32692d5b887cc3f25",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_cap_hook_halt_guarantee.py": {
+    "mode": 420,
+    "sha256": "64d7bf1b345d4f027764ff365d52c80a2f1528e6c8dee15ccdcf62af0d6741d6",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_codex_review_run.py": {
+    "mode": 420,
+    "sha256": "6e7105e294ba7eefb915e989b2bef2efc5695792fb8c1a8d55f6a4c6c1723c96",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_design_review_contract.py": {
+    "mode": 420,
+    "sha256": "d49a998b158a506af25968fa5f737f61a84501ae406404982e28c1056988d113",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_detect_usage_limit.py": {
+    "mode": 420,
+    "sha256": "7de95e982759c31bb1431b971ef7e0f411a82b767dfb3f59b0a7e78108391444",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_fablectl.py": {
+    "mode": 420,
+    "sha256": "c3fa5714933ab31716d2a636299c2a0d92c2520cf9e3270fe22f285450be77be",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_golden_contracts.py": {
+    "mode": 420,
+    "sha256": "157b822dd3ba21ebeb79c339147e675ac1a6e8314e6a1162a52da578cda8792f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_render_stream.py": {
+    "mode": 420,
+    "sha256": "514d4beb98f7314b40c921f9408024d4dd335144e23bd70762feb4142f21522d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_review_coverage_hook.py": {
+    "mode": 420,
+    "sha256": "3715e811329e1c7d5a546e29176aaef759b882da08e88d441a3eecdaacfe2749",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_review_coverage_hook_registration.py": {
+    "mode": 420,
+    "sha256": "45b69bcea4dc347fb77f975f995167471702bd904ea1ab1e70d75d7fe4a12e3a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_review_prompt_contracts.py": {
+    "mode": 420,
+    "sha256": "4052972b8e1483bb1a17537b006d906f7c5bed7b39a0a148cd28e39de0b3a70f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_shims.py": {
+    "mode": 420,
+    "sha256": "015e6226cadf91c84303484bbc15aa6bcaeebb99bfb33f224d8509ad49a766a6",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_statectl.py": {
+    "mode": 420,
+    "sha256": "587fa1a1609de507923bea119350b71caa2a7ddcc956f8f3bb158579d2b95dac",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_statectl_complete_prd.py": {
+    "mode": 420,
+    "sha256": "3c0252ca32eff4666f8d83abdc6de983cc763cdf3b98ad495ed5cac089a00b26",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_statectl_ledger.py": {
+    "mode": 420,
+    "sha256": "ffa4772430844f1afbb564a19374c2f28bfeb56c4b22115d6313ce103e0c65db",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_statectl_new_task_verbs.py": {
+    "mode": 420,
+    "sha256": "606f2e67d00a71e7402f334d40ed67024aa5f504e445327e80b6cf5e50dac71c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_statectl_task_verbs.py": {
+    "mode": 420,
+    "sha256": "d3a638d3f9d2b088ba6c4b3fc021b6e3d72aa1b63941a9cbe1d15803b81e8ac1",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_tune_routing.py": {
+    "mode": 420,
+    "sha256": "d1a4b0502a6c9419aca0c9b44989b0c54fc5562acfdef4f90778f142b1637f26",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_validate_state_json_hook.py": {
+    "mode": 420,
+    "sha256": "eb03b3c4867ce5162f103c6631ea9567415d9f4c7b5c8eec9cd1642b6e579a53",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/test_walk_up.py": {
+    "mode": 420,
+    "sha256": "7eee92e14d2dfe3b03fe094e7eaf7d57bb0a2554c3ccf329b2bee39eb124bdcb",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-autopilot/scripts/tracon.py": {
+    "mode": 420,
+    "sha256": "7f8ae1cee65eedc27590f37a23b287fcd7e8c78bcd1033ce694ab9ab410aa24c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/conftest.py": {
+    "mode": 420,
+    "sha256": "7b70e544f81d57334f934bf874f48503dce0c76f331ff3cf2fbba2e06bdc2fd4",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/discovery.py": {
+    "mode": 420,
+    "sha256": "25bf5ab9374621828ad65477f0817339374092d4009d27727eba23855f8255b8",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/model.py": {
+    "mode": 420,
+    "sha256": "2e9053d2da2e2536015844d4a8e80adc1369d4aba74ae92c47aa0684ed16ffea",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/panels.py": {
+    "mode": 420,
+    "sha256": "88504161f9cf7ebb29a7212b2eff34218109ccb95847bf7fbde9958a3292449c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/screens.py": {
+    "mode": 420,
+    "sha256": "da866db9ffe704d11fc8818efa104d05e22a1aeb3526852725c61fbcb23f5ccb",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/stream.py": {
+    "mode": 420,
+    "sha256": "afef64062d69b50b3e8445eef948d55c0867b3ca7d9384e9519f6f2a54eb4e72",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/test_discovery.py": {
+    "mode": 420,
+    "sha256": "0aa4dced30bf2e283c242296e52eb80753958bb054b96802221579cb52085a7d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/test_model.py": {
+    "mode": 420,
+    "sha256": "49a3913892c68b9e6a40da4b9ca67e357579be92a4987ba599216b7ab81712c8",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/test_panels.py": {
+    "mode": 420,
+    "sha256": "e8f4610c327d59db0176ba815a66bf04e0165f93ed009594075cb2dcc06be7aa",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/test_screens.py": {
+    "mode": 420,
+    "sha256": "9d56714cc10f493fe09e07c8c979fcd040ba589bc8ce5ec2b96992d194155d40",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon/test_stream.py": {
+    "mode": 420,
+    "sha256": "2d941a931790eeb811021c8fafcf58695d28225c9f792722038f5a024b7d44a0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tracon_wrapper_alive.py": {
+    "mode": 420,
+    "sha256": "273163a7864bc412204029c00184314e8226f322d32c5554eb52bc133555d251",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/tune_routing.py": {
+    "mode": 420,
+    "sha256": "da2563ed9086df3f037caf0368675d804d5680f1924cdf5d3cce961bb5ffc673",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-autopilot/scripts/validate_state_json_hook.py": {
+    "mode": 420,
+    "sha256": "046224ca8027f2c5e705222e0be0e0c6bf54662c53534c4870becf15ae2abdd0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/use-codex/SKILL.md": {
+    "mode": 420,
+    "sha256": "eb6b977de437a1243454fb41e65a8ec5824bf42e0edcd85054c71367bc0a755b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/use-codex/references/dispatch-contract.md": {
+    "mode": 420,
+    "sha256": "71e0b2831682727060bc5574265e7494d2adafa934b454b362658210e1d96f2e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/references/host-markers.md": {
+    "mode": 420,
+    "sha256": "3883538cbe66a859ed2c56d2c1044ca0641d35f322a8bca7b99559ab747b86c3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/use-codex/scripts/codex-run.sh": {
+    "mode": 493,
+    "sha256": "559029951db7ccced93bb51b1fc2a388f9579d44ab6e1f472ac97f58851ecb1a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts/codex_hook_doctor.py": {
+    "mode": 420,
+    "sha256": "a1483f9cdbf171bb5fc003745f292e0759bbca9902d9bbd7a812e38db6ba22c2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts/test_codex_hook_doctor.py": {
+    "mode": 420,
+    "sha256": "c12779b7eddf133f8997df460f6a5878266647b661c41330c203483c59782480",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts/test_codex_hook_doctor_extra.py": {
+    "mode": 420,
+    "sha256": "80218c9ec16b6ee80f7548775612dacfcd10517a48b54d93f107098e806b5834",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts/test_codex_hook_doctor_parse_errors.py": {
+    "mode": 420,
+    "sha256": "3041b81e6cc05ca26b71ff2373e0db228d28ac05e67566c65a1ebab402c901a7",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts/test_codex_hook_doctor_repair.py": {
+    "mode": 420,
+    "sha256": "e2a56eb9199cdf3a5ac1695c218101ce570ce50d8c989fccc8b366521a4f41c1",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts/test_codex_hook_doctor_repair_cycle.py": {
+    "mode": 420,
+    "sha256": "3cf677edc3bbd5d83c781b796d6ae1c73247eb89fdc2300a1b35e3fe6738f011",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-codex/scripts/test_codex_run.sh": {
+    "mode": 493,
+    "sha256": "e7312ce61c02e2d2b547b75c90caca3da1fe9bfb25e8283d9f55e3a75d74df73",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-gemini": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/use-gemini/SKILL.md": {
+    "mode": 420,
+    "sha256": "df95f0ca9c5e70e64a67b89c841fa1633f7e6bee482d2a4eed1287021cd09ba5",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-gemini/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/use-gemini/scripts/gemini-run.sh": {
+    "mode": 493,
+    "sha256": "6b80accec0e4a13cb5bb8240c1cb4bf90a566afcadf19e162a80f8e767d03355",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-gemini/scripts/test_gemini_run.sh": {
+    "mode": 493,
+    "sha256": "da0049454a1347bdec56470fbbf4e3c20ed5d3b392874374df1e93e512180f67",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-sonnet": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/use-sonnet/SKILL.md": {
+    "mode": 420,
+    "sha256": "be3af0ab27593792b58bd195ab82f9c344929f32723c1f4cb827033a8d88f8a0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-sonnet/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/use-sonnet/scripts/sonnet-run.sh": {
+    "mode": 493,
+    "sha256": "950aabcd9060ebe31eca0c2a2ba2e74fd83a7463077683a534a05c8e85c92e22",
+    "target": null,
+    "type": "file"
+  },
+  "skills/use-sonnet/scripts/test_sonnet_run.sh": {
+    "mode": 493,
+    "sha256": "d2f97eb27617f59d57077cad533447d778c5da03f8195fe3ac0de6bfff936b96",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/work/SKILL.md": {
+    "mode": 420,
+    "sha256": "77a9bf0d964ac4219335b203d0ee77bd15343f5cbf4356372f2d1e9861a527fb",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/work/references/adversarial-test-prompt.md": {
+    "mode": 420,
+    "sha256": "4699e132c6b8a84ae7642ace9e808d489e349408f445ea8834fd22acdfc6bf23",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/attempt-logging.md": {
+    "mode": 420,
+    "sha256": "a23166765d9fc219e9d18e799f85593fc1adfcd8cf25cc6ce57523a7bcdd470e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/code-quality-examples.md": {
+    "mode": 420,
+    "sha256": "f071588d8ddcabfb8c485f65f01f8463617c94e8c431187484613328657f8ae2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/code-quality-principles.md": {
+    "mode": 420,
+    "sha256": "5f914b8284a59615d93af824ba3553ff9e7c9809ee398c06066bb0bc28546c14",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/codex-implementor.md": {
+    "mode": 420,
+    "sha256": "935273b83c6a7af4eb9d8478bad25609f27f6534729ff27fe330c98d9a5c2c68",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/codex-integration.md": {
+    "mode": 420,
+    "sha256": "bb8e75293188829a6b1f5331a29a671f07f9ab866bb7a72c50cf856af5fb6500",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/design-rationale.md": {
+    "mode": 420,
+    "sha256": "3d990eef250ce97014d904e4e6ed9b0105ca4f59603687f66b4af95ac8cc8516",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/final-verification.md": {
+    "mode": 420,
+    "sha256": "725e3f92f8384a3846705211a45ea6ccb12d2cec2343b5ed2d1c16818efc9b64",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/gate-failure.md": {
+    "mode": 420,
+    "sha256": "f41d953ca3f36a1ee8c0a444007678b8af279e3543f1ec7f95a41c4d05bc6287",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/gemini-integration.md": {
+    "mode": 420,
+    "sha256": "ca1398a7bf96ec4eab1f63f11fd3ae4257ea0ca294135b410abea12e5c8ea58d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/pat-rerun-prompt.md": {
+    "mode": 420,
+    "sha256": "2869c9d654bf36e9bf33c979ce108f661c347c0d162e312a24aa3dfd272fe6ed",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/per-task-review.md": {
+    "mode": 420,
+    "sha256": "17918272bb04e6f930de8e5e8fdeede04db6f74863284da172281bc3ae7d161e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/qwen-integration.md": {
+    "mode": 420,
+    "sha256": "028e021528fe319f921985389817506fab19b7188ecef5e7f840e78059db1529",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/red-check.md": {
+    "mode": 420,
+    "sha256": "294b4729af7ae63a1329f9c5a2f5916a91c5d80e686c1ba6377bd5821487d037",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/rework-mode.md": {
+    "mode": 420,
+    "sha256": "39db417c8a13abe41424d0f86cd6cf4246f70b62f81fd0a9d4784f63d0aef351",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/self-deslop-prompt.md": {
+    "mode": 420,
+    "sha256": "cbc897ba9c5c042707960c01c9ed1c42c347104c25821d5cfe2d481e9ad5207c",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/simplification-mandate.md": {
+    "mode": 420,
+    "sha256": "6956c1e5e75ebb7a900fc7ca74796aff4cacc0b8920f16e9d036d647b197292e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/style-gate.md": {
+    "mode": 420,
+    "sha256": "1bce82a180833732de72c8ce0fc067bc3ed1e48336abd50445645f335cf3006d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/subagent-dispatch.md": {
+    "mode": 420,
+    "sha256": "5f7668f389eafb7f4dcfd9f66b25bc91daf8d64fedacff34f76178f2dce51187",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/task-boundary-handoff.md": {
+    "mode": 420,
+    "sha256": "899892f873675a41886cdfd7c024852a4aa11dd44d01e9cba9004e546d7793b0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/task-splitting.md": {
+    "mode": 420,
+    "sha256": "acc29e543d3bc789d3da94d3ade5510943fdd79c0e687edb0e490d8809b40d31",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/tess-prompt.md": {
+    "mode": 420,
+    "sha256": "38be2f40750330fe654a1f5c833a6e3a2aa646006091dde28085cf195112064b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/tess-retry-prompt.md": {
+    "mode": 420,
+    "sha256": "f8bf19c87007e100956a1d5b986ef45d53372e504887468331f9e301a2d9e377",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/references/test-author-prompt.md": {
+    "mode": 420,
+    "sha256": "d483873340e0eeeccfaac72be5cf95281c7123f8051615c842fc44de9cd76564",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/work/scripts/check_build_overhead.py": {
+    "mode": 420,
+    "sha256": "82d717cb52c3846fd6f169a2301768173bfc13b8cdcc4987738589822a0d1ebe",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/check_memory_pressure.py": {
+    "mode": 420,
+    "sha256": "4f0ff60f5d87c37489b8f5d211ffb555b25d55ae24cd643ac1b35779378ab1d6",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/check_qwen_output.py": {
+    "mode": 420,
+    "sha256": "5a502aaa49bbb6ed0cbea0fea5c6be4bc344bc58e2d00dc16d072222e1e12427",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/check_reflow.py": {
+    "mode": 420,
+    "sha256": "9cd87e905534c6b4956189eba0a0ea3f6df88efa37ec404066e6a96c7df18ec2",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/check_split_hygiene.py": {
+    "mode": 420,
+    "sha256": "872bb802be7f678d57806bf794d06ebf90e6d2f3f41a1436c882ff6ef5ce4fb5",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/check_style_limits.py": {
+    "mode": 420,
+    "sha256": "d8a0e83180426eac0e5422f57222e5c9301e2af49066ca0743ec258f94ad9562",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/diagnose_task.py": {
+    "mode": 420,
+    "sha256": "59725df4144d8152ea1cc4813c22de797a66145a8df182786a2aa4489262e0ab",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/fixtures": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/work/scripts/fixtures/prd00136-cycle1": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/work/scripts/fixtures/prd00136-cycle1/changes.diff": {
+    "mode": 420,
+    "sha256": "b9f2a13a150722985f75dcc381f398453ce566bdee9572e76bfe5f3974540162",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/fixtures/prd00136-cycle1/dispatch.py.txt": {
+    "mode": 420,
+    "sha256": "d33bab89084e83ce16b6a2a38a81822ff71121a14743f43f0703333ef1d21e31",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/fixtures/prd00136-cycle1/enforce_write_scope.py.txt": {
+    "mode": 420,
+    "sha256": "d5e9207386574ed86a639705930f3d2aa8da8523d859e4cb955dab85457cea0a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/fixtures/prd00136-cycle1/test_dispatch.py.txt": {
+    "mode": 420,
+    "sha256": "7a0650f2a0649a02c082598d3a7fd32c13cdbc44989de5034c5fb97fb2935834",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/fixtures/prd00136-cycle1/test_enforce_write_scope.py.txt": {
+    "mode": 420,
+    "sha256": "d57d80fca98b458aadc777629ba40829d55a9e253842486fd297747ca36114fe",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/fixtures/prd00136-cycle1/test_handler_run_parity.py.txt": {
+    "mode": 420,
+    "sha256": "9205119bb4072179d33e6469eea54afccd66c6e37e2e43af8af857054cd49127",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/parse_review.py": {
+    "mode": 420,
+    "sha256": "01e6881ffc4a78724891ea9972d3cfba735a2ac2c0b2f46868ff087130738710",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/record_dispatch.py": {
+    "mode": 420,
+    "sha256": "7cd46aba9cb8324d6224594174d696c0ed8be60c3b4bff4bcbdb383ed5aaf31b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/render_prompt.py": {
+    "mode": 420,
+    "sha256": "27df7c290c25b10be7bac0949116031c9c4198e66f2495f551ceabdaace530c5",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_adversarial_cap_prose.py": {
+    "mode": 420,
+    "sha256": "3b7b863e11dd3b8432e6011d3fba2fbdf362549172aa57d80d73adadc8c8c37b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_check_build_overhead.py": {
+    "mode": 420,
+    "sha256": "4ddfa9422ff539b08fb69531b998e8dd09bccb619322088f2139595013b18ea0",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_check_memory_pressure.py": {
+    "mode": 420,
+    "sha256": "e479fefaf2f045a3a381cc34fe96aed872d9f34de5b491f4b323df77aad4a716",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_check_qwen_output.py": {
+    "mode": 420,
+    "sha256": "f0fd50ac58d8ad24c1408938e1882b3e9e5550e720964e1f036edb8523224674",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_check_reflow.py": {
+    "mode": 420,
+    "sha256": "5f418760ad78884d1d9a4738a98250a6bebd0d6d600034623a56c0c20bcad733",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_check_split_hygiene.py": {
+    "mode": 420,
+    "sha256": "bfc0c7c4b599290e08e9233c3f1ee160bfc077ed17b247f60e6927b6f658f29f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_check_style_limits.py": {
+    "mode": 420,
+    "sha256": "72d2373d02f637101c47465a5ec4323df14493c0faa9a125160e08611cc25195",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_check_style_limits_prd00136.py": {
+    "mode": 420,
+    "sha256": "abf70ccb64af2a8a7309fde75fa6eeaad8ce792ab507983aa605c16c4cfb929d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_command_budget_prose.py": {
+    "mode": 420,
+    "sha256": "0144211409c4bdaba0a34dd36c42ed4ee7c42b0fc14a341e51b48a39dadb16ee",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_diagnose_task.py": {
+    "mode": 420,
+    "sha256": "ea73f3a30f6910294ee26e3869feb8ea0c8247ec4bd197915aa7f523b85eb5e7",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_dispatch_prose.py": {
+    "mode": 420,
+    "sha256": "abc9274520e5a32a165208569578ea4dbd473d36348fb1eb6872f5aa3fbff944",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_dispatch_telemetry_prose.py": {
+    "mode": 420,
+    "sha256": "cf34bb4c6309e6aa3a3cb92cd7ad4d17ce99a2ee3661653f2e62daf5890e3f9e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_parse_review.py": {
+    "mode": 420,
+    "sha256": "30b4eb5b47bfe6d37f9a3ab7f9e888ff58e39f366a23082897b83855c75a50e9",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_qwen_trust.py": {
+    "mode": 420,
+    "sha256": "919536d4fc03257f0435bd66e5ff088830c764d949bedc8aafa1790697147707",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_qwen_trust_prose.py": {
+    "mode": 420,
+    "sha256": "28bca64c25ff8b6620bea8b8beb349d209a9c9f13a562530b17b412547d888ae",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_record_dispatch.py": {
+    "mode": 420,
+    "sha256": "a059a5516f361a6f6a8b03cac204186470fac2ee125a76c56a66c683aa87013a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_render_prompt.py": {
+    "mode": 420,
+    "sha256": "2c7f9cb3b6fe6505f6aa342dfdc3e5a99a794a486708e5d7ade7d5a71e4891e3",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_render_prompt_dispatch.py": {
+    "mode": 420,
+    "sha256": "014bafc7af9654c6bceea437288a14f460a6c8431e620ba577d401a4b91893df",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_style_gate_prose.py": {
+    "mode": 420,
+    "sha256": "381162886458e0c2b51d54814643654f5ce904a81c33e545c3c6aaa73a309996",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_verify_queue_prose.py": {
+    "mode": 420,
+    "sha256": "f80fd05d321f8b56117c5881b06fd12ba5af0c8fd0d4ec4ac6a949b940d76d09",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_work_routing.py": {
+    "mode": 420,
+    "sha256": "eae932eb780bcc114f88066c6d466f3d4a6b3050f6a8fef0140fbedf3f43a30e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_work_routing_attempt_outcome.py": {
+    "mode": 420,
+    "sha256": "54c5b410b9576b23106a57d9af6a93355ebb82fd44a41f16009e9746358058c7",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/test_work_routing_ladder_fence.py": {
+    "mode": 420,
+    "sha256": "e00b419d57b83fc52014d52fcc56e2be100ef57c2494cb60f8a351ded913a61a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/work/scripts/work_routing.py": {
+    "mode": 420,
+    "sha256": "5d2be39b0bdcca4ddd45bba0d58d8f981695257155a55ee061d97b5915a48119",
+    "target": null,
+    "type": "file"
+  }
+}

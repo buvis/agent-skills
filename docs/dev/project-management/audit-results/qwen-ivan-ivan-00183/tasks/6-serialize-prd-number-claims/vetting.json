@@ -1,0 +1,101 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.38612241693772376
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "..............                                                           [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.38870695896912366
+  },
+  "coverage": {
+    "bad-slug-refused": {
+      "killed": true,
+      "mutant_sha256": "0659d4c3bc27ce3caca465170cd4e7c44268ee27f1ea4d742fd0004e3221cb2e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.40418912505265325
+      }
+    },
+    "no-lock-file-left": {
+      "killed": true,
+      "mutant_sha256": "c0586bb923195a6873c3700cc20033f6a32b6e1092d12910f7ff20d7b3b0d5ad",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4120597499422729
+      }
+    },
+    "parallel-claims-get-distinct-numbers": {
+      "killed": true,
+      "mutant_sha256": "5f41f7c75ce87e4f4a26b60c557979c6792123f5e0d50abe15e769fb9fb79507",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.41687112499494106
+      }
+    },
+    "scan-every-lifecycle-directory": {
+      "killed": true,
+      "mutant_sha256": "c1de84dd4f93ed30cd10ef4133979177460e8594e5c4887bb8f8400c0c1b6468",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.40478924999479204
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "d270acd5a1fd37202e4429e920e283223e27d255753dbcd4ba8fa57f22e92fd1",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "e4e6546bb2c473741105eecca0d1226bb98c18409ef0ff510c556a57f08b4299",
+    "oracle": "49363fafc5a1c0ef04f7e3f6ecbbc33c59afadd0396e4d0f013634d37a3621e1",
+    "pretask": "c2cdb4b334504ac5befc3d47cfe96552b347311103a2741f4abd507d13dda94a",
+    "prompt:tdd": "aa69d5bccc4d1dce5e03f0ab2625964106dbe84c4ee29b635dd24e3a3a7417fb",
+    "spec": "bcc617deb43fb1bf9c4da834d4d446ee2f28dc76f4a2e5b99b68368be466adcb"
+  },
+  "necessity": {
+    "skills/run-agoge/scripts/allocate_prd_number.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.3900109169771895
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.38966274994891137
+    },
+    "stray": []
+  },
+  "template_sha": "b9975ad848c0cee0fde4421c975aced97eb1cfe2",
+  "warmup": []
+}

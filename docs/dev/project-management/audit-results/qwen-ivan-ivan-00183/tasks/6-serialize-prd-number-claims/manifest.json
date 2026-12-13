@@ -1,0 +1,728 @@
+{
+  ".claude-plugin": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  ".claude-plugin/marketplace.json": {
+    "mode": 420,
+    "sha256": "1e38f04a62b70a87b40cdc0a19f18dbb33473e783f192900a80c2ecceda9714c",
+    "target": null,
+    "type": "file"
+  },
+  ".claude-plugin/plugin.json": {
+    "mode": 420,
+    "sha256": "4df499f86b82ca5cf8d2c9dd81860182dbc4430f498a2162b8f383cd378e701c",
+    "target": null,
+    "type": "file"
+  },
+  ".github": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  ".github/workflows": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  ".github/workflows/test.yml": {
+    "mode": 420,
+    "sha256": "41294649ee14b618045740613f75c9871e844b49c14f88e65e67c8799d9368f1",
+    "target": null,
+    "type": "file"
+  },
+  ".gitignore": {
+    "mode": 420,
+    "sha256": "6f8716ea04744df815fa78a80b82a69a3fa6febd6ddd9d0743ca96e5ad57ec61",
+    "target": null,
+    "type": "file"
+  },
+  ".herdr": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  ".herdr/icon.svg": {
+    "mode": 420,
+    "sha256": "b288835d95b07179d9907d96e5d50d6514690bef74c98cc3d5e0b0ad6cfe6641",
+    "target": null,
+    "type": "file"
+  },
+  "CHANGELOG.md": {
+    "mode": 420,
+    "sha256": "f1645498f4afe0c25de69226eb7d052d92772ddbf113f805ef8b3fd54dda84dd",
+    "target": null,
+    "type": "file"
+  },
+  "LICENSE": {
+    "mode": 420,
+    "sha256": "6a5980ae83936cd7bc891c141fae75e8e4672357ce363522c330442b909540ca",
+    "target": null,
+    "type": "file"
+  },
+  "README.md": {
+    "mode": 420,
+    "sha256": "90b33236ce284c5cd5e7cfcae189028d8708eaa4ad5810f5cebf2d7f9bf4174b",
+    "target": null,
+    "type": "file"
+  },
+  "agents": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "agents/heidi.md": {
+    "mode": 420,
+    "sha256": "5066b5d5056c1a5a4c6c62db19aa44b62681be2a54cab40f2906ed703968e8fc",
+    "target": null,
+    "type": "file"
+  },
+  "agents/judy.md": {
+    "mode": 420,
+    "sha256": "aa20c99df3e3e267822dd56e3f634b6dc9f9a401d4f0dfc92f4e68f79f38b894",
+    "target": null,
+    "type": "file"
+  },
+  "agents/olivia.md": {
+    "mode": 420,
+    "sha256": "1fea54c66f6f0b5b724fa69c546c8573000660607da7834fd03255de7c487f49",
+    "target": null,
+    "type": "file"
+  },
+  "agents/peggy.md": {
+    "mode": 420,
+    "sha256": "08884028dd0cf70921b1cd471c68a63aeb86a941adb015525d7d8695639062a9",
+    "target": null,
+    "type": "file"
+  },
+  "agents/trudy.md": {
+    "mode": 420,
+    "sha256": "7bb77b15852c19fa3c00099a6a0d05fa9c419e1fdf5531a0fcb10afd05f29109",
+    "target": null,
+    "type": "file"
+  },
+  "agents/walter.md": {
+    "mode": 420,
+    "sha256": "b19b7d04ed9e77165c46f973d44be23a1da113859b6576ad0af7b520d09a0577",
+    "target": null,
+    "type": "file"
+  },
+  "agents/wendy.md": {
+    "mode": 420,
+    "sha256": "3973b2db00850d5a727463a82aa116890fdca9bfcdb44256ca25f2338acaeff2",
+    "target": null,
+    "type": "file"
+  },
+  "dev": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "dev/bin": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "dev/bin/release": {
+    "mode": 493,
+    "sha256": "055ce513d25811db7fd1a96b61187c91d0aeb058d0947fd6d99f7ff8d34dc9b8",
+    "target": null,
+    "type": "file"
+  },
+  "dev/bin/release-checks": {
+    "mode": 493,
+    "sha256": "8523acff6649e925761390a84a1bf67ef45bc1832fee971f20bde57ff83a6243",
+    "target": null,
+    "type": "file"
+  },
+  "docs": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/.gitkeep": {
+    "mode": 420,
+    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/.gitignore": {
+    "mode": 420,
+    "sha256": "4a7de72f33cd6613fc9e3f65214c067dfe2d0c1c99be0ae4bdcabb424a117fb9",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/.gitkeep": {
+    "mode": 420,
+    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/audit-results": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/audit-results/agoge-2026-11-08.json": {
+    "mode": 420,
+    "sha256": "d0bc5c3355222635bd2fb3f1c5075bf27083aaf16d021cc39b4bd5e20203f1b0",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/audit-results/agoge-2026-11-08.md": {
+    "mode": 420,
+    "sha256": "9330aaad32d0013317e714b5bf183833232b96c483358592716999bbb47de9cc",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/audit-results/agoge-build-2026-11-02.md": {
+    "mode": 420,
+    "sha256": "61f0a9e4488e9bbb5ca401f83d2ed189b96e02fd2d1a1ba01bf9f51e9608e2fd",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/audit-results/agoge-followups-2026-11-02.md": {
+    "mode": 420,
+    "sha256": "fd14670ea0d1b56cbf33af8a41b24bce0bba620e5b70e280502adbb97cf236c3",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/audit-results/backlog-review-2026-11-08.md": {
+    "mode": 420,
+    "sha256": "528501bdb42a98d7d7a5b397dd3ed95e7ccf3e2572ecaca432d20039d04082ae",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/autopilot/deferred": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/autopilot/deferred/202611012029-deferred.json": {
+    "mode": 420,
+    "sha256": "b79221882d0af75b3012c3643a1d63ef03c47bf6bbc192634053864da8c023b7",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/dispatch-metrics.jsonl": {
+    "mode": 420,
+    "sha256": "1080abf4878d1caaa5dcb708ff837459cf1151c120fb76759db21615d44f8086",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/ledger": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/autopilot/ledger/attempts.jsonl": {
+    "mode": 420,
+    "sha256": "7a614872fca915b7694634ba93c3e02fe0bbe23c3b26bbc871877e269794c34d",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl": {
+    "mode": 420,
+    "sha256": "1080abf4878d1caaa5dcb708ff837459cf1151c120fb76759db21615d44f8086",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/ledger/loop-metrics.jsonl": {
+    "mode": 420,
+    "sha256": "5030ace37ff93f7df66a255cae2591c7315ebc62b9dcccc9699faab5ac5e6f4a",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/loop-metrics.jsonl": {
+    "mode": 420,
+    "sha256": "5030ace37ff93f7df66a255cae2591c7315ebc62b9dcccc9699faab5ac5e6f4a",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/reports": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/autopilot/reports/202611012029-agoge.log": {
+    "mode": 420,
+    "sha256": "0b36027bcd37479516a6a4c9cfa497f5cb494b57f011882fdf36fb5b4e62c18f",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/reports/202611012029-report.md": {
+    "mode": 420,
+    "sha256": "ebec974df34e668e59d8968ccfcce5008e21dacae51a2a30703564ca7781ed66",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/reports/202611012029-state-final.json": {
+    "mode": 420,
+    "sha256": "5150eb7099af9c557d2f3ab35cdf82717b195f94bd3170ae785f576d1cd4495e",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/autopilot/reports/202611021020-report.md": {
+    "mode": 420,
+    "sha256": "9ae42f55416ec2b9a93b33736382f373e84e467556bc92c24094ae36782b077d",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/designs": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/designs/00003-fence-lane-scratch-work-out-of-target-v1-design.md": {
+    "mode": 420,
+    "sha256": "750d0657367908808dd9b0c521c2aa5eccefb01e7de0af52518bec4be40be59a",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/designs/00005-check-run-leaves-target-unchanged-v1-design.md": {
+    "mode": 420,
+    "sha256": "a3830ea88d859270fa145c71eb0956962f9b457841c07596e0ba1e562cf0d98e",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/intake": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/intake/processed": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/intake/processed/00003-heidi-scratch-git-guard": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/intake/processed/00003-heidi-scratch-git-guard/idea.md": {
+    "mode": 420,
+    "sha256": "475c3750cbc2b6188c53b6d32a336fd2674fb89a3fc3253559ac667531eb9a6d",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/intake/processed/00004-sidecar-fields-for-gym-scoring": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/intake/processed/00004-sidecar-fields-for-gym-scoring/idea.md": {
+    "mode": 420,
+    "sha256": "bfaa1b01b818766cda469bcf25fa968058d685ce243ebcabdfee971fe8836d31",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/meta": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/meta/agoge-profile.md": {
+    "mode": 420,
+    "sha256": "78ac6956519ef603341840afb12b4a1e0e9c60dedf797af1201fc86c9b245ddf",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/meta/assumptions.md": {
+    "mode": 420,
+    "sha256": "999a5595e6479107bdfbc51101c7ef28701d4b37b39f8f258b5bc58b6c58d836",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/meta/project-capsule.md": {
+    "mode": 420,
+    "sha256": "1d84e504418be9f94fec989d255931225caa63cac11e68813c1c72f0162880f5",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/prds/backlog": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/prds/backlog/00007-parallel-claims-share-prd-number-v1.md": {
+    "mode": 420,
+    "sha256": "94cbdfe481d7ae5050294b2a8c6b2a28e499eeb8515212d601d16ba58ec32643",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00008-integrity-check-misses-git-hooks-v1.md": {
+    "mode": 420,
+    "sha256": "090eb2cad589ddc41b17be58b238827cfea0c429a7589e10af7b902cbd75b6e5",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00009-integrity-check-misses-untracked-edits-v1.md": {
+    "mode": 420,
+    "sha256": "fbd5647331fcabb7caaef01bb12a154f7ffee4941c50c7d966c38d84e82c5600",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00010-snapshot-runs-repo-configured-programs-v1.md": {
+    "mode": 420,
+    "sha256": "60238b2e1061e9f6bb20bc1556d73cc4a6e868769635b9bf8b550ddb3ce0b459",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00011-snapshot-hangs-on-fifo-v1.md": {
+    "mode": 420,
+    "sha256": "e1ed2ecf8280e88163e0c0ed688d671e084830ae408c23dd4488975632e3d470",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00012-inherited-git-dir-misreads-target-v1.md": {
+    "mode": 420,
+    "sha256": "2ab97d86e22dca9cb246979982d06d24c06e62f75c282cb40ab27160ec4beed3",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00013-integrity-check-misses-worktrees-submodules-v1.md": {
+    "mode": 420,
+    "sha256": "9cc9b78fad8c55884593a75926877b42aeac3882ce0c62e9515ed437dee2fddb",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00014-allocator-accepts-non-repo-path-v1.md": {
+    "mode": 420,
+    "sha256": "6af5f400e77063fb2a3fc3a1a24496985ebfce649f8635b7b447236f3ed03a0d",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00015-allocator-follows-symlinked-prds-v1.md": {
+    "mode": 420,
+    "sha256": "b051b94fa3b1ed27bca08f7b24f2d88bda4b3fe9fe2712fecc362cd380253461",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00016-slug-trailing-newline-accepted-v1.md": {
+    "mode": 420,
+    "sha256": "529d683c5326cc6038e2e30ab9708c0581c364364629c4673b07e091d44af2f2",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00017-crafted-snapshot-injects-restore-options-v1.md": {
+    "mode": 420,
+    "sha256": "090580df65348340d6c16257149adfb66944e0b378f2b5f47cd46d162aa607e6",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00018-non-utf8-ref-restore-fails-v1.md": {
+    "mode": 420,
+    "sha256": "cb78a8543faa04e14a934de76ad617ed014fcf9635b80a78cde70c435e7b7a58",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00019-snapshot-memory-grows-with-dirty-file-v1.md": {
+    "mode": 420,
+    "sha256": "ad63f571ff9f1513579e665cab21f9e6abd0aec873d588677b39c7429b6fc8a7",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00020-allocator-errors-print-traceback-v1.md": {
+    "mode": 420,
+    "sha256": "78efa5b72368f022ad13014fb24c691e8a59475d8350d4c2d4e40d27fcb10238",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00021-lane-git-identity-overridden-v1.md": {
+    "mode": 420,
+    "sha256": "7fe64b9f2c5137082a81a4f4476d9ff315d6f7385b32c5e909e8604d4dfef03b",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00022-readme-gym-link-404-v1.md": {
+    "mode": 420,
+    "sha256": "a4852a28baf2733f920a4b852cfe973c0812137206268d184b73d82d6e176b91",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/backlog/00023-ci-release-checks-suite-drift-v1.md": {
+    "mode": 420,
+    "sha256": "bfb5cfc818d922842fa3ef7ce51a59df07c34b3de4481dc40d34f615379d59e9",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/done": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/prds/done/00001-read-profile-from-devlocal-meta-v1.md": {
+    "mode": 420,
+    "sha256": "d227aa119ac638fa885e489a302794d633602c37245b533f6bec9cf35bfbd72d",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/done/00002-namespace-agent-dispatch-names-v1.md": {
+    "mode": 420,
+    "sha256": "1eccae8acae42c1d10df95fd48cbf43529e05ef320be3b44180654d4f157d93e",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/done/00003-fence-lane-scratch-work-out-of-target-v1.md": {
+    "mode": 420,
+    "sha256": "3d2f3128a6544b61a3bf1d438487efc4829526cafca6e209e48874e5ecfd15cd",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/done/00005-check-run-leaves-target-unchanged-v1.md": {
+    "mode": 420,
+    "sha256": "d8267256eb67aa07719fd6e56615b1f43f0253199d5ed3fdd418f144d5803a42",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/prds/done/00006-decode-git-output-as-filesystem-bytes-v1.md": {
+    "mode": 420,
+    "sha256": "06e0fae85a8353335956471faf59f76294a396952f28757aef87114f22963118",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "docs/dev/project-management/reviews/00003-fence-lane-scratch-work-out-of-target-v1-audit.md": {
+    "mode": 420,
+    "sha256": "6eca0b9acc6ff6c9db0702b3eca434e02e16f93138500d40d30adbc1f69e0073",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00003-fence-lane-scratch-work-out-of-target-v1-ledger.json": {
+    "mode": 420,
+    "sha256": "374f5380da0ec5973dda6255689fe7f78f1a44d561b0cfc85cd6bd57cc888867",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00003-fence-lane-scratch-work-out-of-target-v1-review-1.md": {
+    "mode": 420,
+    "sha256": "09777797d78977658061a406699f67c3073e187e3d24bc3f68f52e844ed74c32",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00003-fence-lane-scratch-work-out-of-target-v1-review-2.md": {
+    "mode": 420,
+    "sha256": "d6469b8a7fb1c144df88e34dabce2643bf3af1841dcd960734b7bd5ae2daea54",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00005-check-run-leaves-target-unchanged-v1-audit.md": {
+    "mode": 420,
+    "sha256": "13703c566275341c9b603e1faa8bea3eb45ea00a3928077405319ea94bc3a296",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00005-check-run-leaves-target-unchanged-v1-ledger.json": {
+    "mode": 420,
+    "sha256": "38da2f68a608d091ebb77ec0ab36530ca644cc6a302a4915eb1ffe082505d3f6",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00005-check-run-leaves-target-unchanged-v1-review-1.md": {
+    "mode": 420,
+    "sha256": "18556b5a372ebfd9d4d861828bdcee88655857b6187c63ff760022cc5474bf9b",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00005-check-run-leaves-target-unchanged-v1-review-2.md": {
+    "mode": 420,
+    "sha256": "c9b303539e50f45ebf62e8f8b1c335cd360990b720214fb3bc81f3234cf239d9",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00006-decode-git-output-as-filesystem-bytes-v1-audit.md": {
+    "mode": 420,
+    "sha256": "114d4cf0954c895bb222765822e79d120b874433e319d120757161b5c4c34c38",
+    "target": null,
+    "type": "file"
+  },
+  "docs/dev/project-management/reviews/00006-decode-git-output-as-filesystem-bytes-v1-review-1.md": {
+    "mode": 420,
+    "sha256": "563f9d3a44569ccaf9ccdc18927d4a1eb3b2cc9cbdced04814c2d16eecadcd64",
+    "target": null,
+    "type": "file"
+  },
+  "skills": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-agoge": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-agoge/SKILL.md": {
+    "mode": 420,
+    "sha256": "e28fdb9ff58c651617ccc7bfd790fec0541182c9c2c36dde653a2c2df1d41a4a",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/references": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-agoge/references/authoring-playbook.md": {
+    "mode": 420,
+    "sha256": "e4467cfa6be86680e43161ea7b573ff7cf9fa2cf270210394b394b89e33b1bdf",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/references/browser-playbook.md": {
+    "mode": 420,
+    "sha256": "f3facd5532d84d70e2e35a3f48cae57ebb00de035fa5710891f3e5d267fb443f",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/references/data-playbook.md": {
+    "mode": 420,
+    "sha256": "2e75384dc08320537e86bfd7b903e7a0df06c5e7f86561bcee6697a02d5bda27",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/references/finding-contract.md": {
+    "mode": 420,
+    "sha256": "8273f48e837b6e0ed3612ced18b76bdade06f0c6e484fb6cfc918aa56a911880",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/references/perf-playbook.md": {
+    "mode": 420,
+    "sha256": "6d4f8957808461a80fcf7cb19914a245ef26a9aa62c7d77b1ad20f40cbee590e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/references/prd-emission.md": {
+    "mode": 420,
+    "sha256": "a3a5e5cb6688adfaf51ca662dba1593e727eb3f53474a73b10d16e692c79da9e",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/references/security-playbook.md": {
+    "mode": 420,
+    "sha256": "219ceb27cedcc8a82b307bb5c5b06ae83356b2befa98014e16ebff0bb321c8a7",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts": {
+    "mode": 493,
+    "sha256": null,
+    "target": null,
+    "type": "dir"
+  },
+  "skills/run-agoge/scripts/allocate_prd_number.py": {
+    "mode": 420,
+    "sha256": "624c00967964a1ff8a09370fd12d015b6f33016437f0f7e0dcb3268fcf0c9f3b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/target_snapshot.py": {
+    "mode": 420,
+    "sha256": "99a0a0def5d3840cee2623fa0b62d9b5a0af0b4993f10e3be00c65c85a1e896d",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_agoge_authorization_gate.py": {
+    "mode": 420,
+    "sha256": "3ba41bb4d8f6e3f8625bf927dad32cc967a257d8a8f933d2b09377e09c2833b9",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_agoge_registry.py": {
+    "mode": 420,
+    "sha256": "4469d1f917a05105070ed9dbaaf90a291b5f0c826dc58eeb15c90fa13b88a5cb",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_allocate_prd_number.py": {
+    "mode": 420,
+    "sha256": "88343ea2ddd119e9e3a30d31c8260e9355b398446af89aba2ee2bc07ef6ba120",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_prd_emission_contract.py": {
+    "mode": 420,
+    "sha256": "1369c476888baa80d887238463499286e02d020d0681fa83b9ac49f66a0cbb2b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_run_integrity.py": {
+    "mode": 420,
+    "sha256": "0f54feea0b63658ffc499a2d35cea60e8f677ca80ccf06c218a9e0fb930ae37b",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_scratch_contract.py": {
+    "mode": 420,
+    "sha256": "d329d699d5ec6a91a5f003f21fc7f85a533a57c33c9377910e71c4299496ac58",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_sidecar_contract.py": {
+    "mode": 420,
+    "sha256": "968ed3354ec9b4efe19ed795ca90381cc6b21cc699e047863b176d76e06321ba",
+    "target": null,
+    "type": "file"
+  },
+  "skills/run-agoge/scripts/test_target_snapshot.py": {
+    "mode": 420,
+    "sha256": "12b5814b0fe0064e0e6173b0b79c28993942ff4c2b224c5de634ac44d8692736",
+    "target": null,
+    "type": "file"
+  }
+}

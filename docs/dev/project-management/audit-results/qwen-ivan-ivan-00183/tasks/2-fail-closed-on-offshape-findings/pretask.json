@@ -1,0 +1,9 @@
+{
+  "head_sha": "817c6ae62a5ad16043cd71245324a4b760c252ed",
+  "oracle": {
+    "skills/run-autopilot/cli/test_gate_findings_shapes.py": "absent"
+  },
+  "writable": {
+    "skills/run-autopilot/cli/gate.py": "d8dcab044b7b8b7e1a250f180cec13b115f76c89d527ad7f35a763ff20b15d49"
+  }
+}

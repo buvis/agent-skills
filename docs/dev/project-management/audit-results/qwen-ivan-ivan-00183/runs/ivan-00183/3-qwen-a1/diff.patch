@@ -1,0 +1,79 @@
+diff --git a/skills/run-autopilot/cli/wave_assemble.py b/skills/run-autopilot/cli/wave_assemble.py
+index 8c6f638..949c880 100644
+--- a/skills/run-autopilot/cli/wave_assemble.py
++++ b/skills/run-autopilot/cli/wave_assemble.py
+@@ -505,29 +505,39 @@ def _drain_lane(
+     *,
+     run_git: Callable[..., subprocess.CompletedProcess],
+ ) -> set[str]:
+-    """Migrate one lane, then drop a merged lane's worktree and branch; the PRDs
+-    it held when the migration started. A lane whose worktree a previous call
++    """Migrate one lane's records and PRDs into the main checkout; the PRDs it
++    held when the migration started. A lane whose worktree a previous call
+     already removed has nothing left to scan, so it is skipped - what it held is
+     read back from `lane["held_prds"]`, the only record left of PRDs no lane
+-    listed in its own `prds`. The removal flag is set WITH the removal: a crash
+-    between the two still reads as not removed, so the git calls that follow
+-    check what is actually still there rather than assume the flag's absence
+-    means their target still exists."""
++    listed in its own `prds`. The caller saves the lane's new state before
++    calling `_remove_lane`, so a crash between the two still leaves the
++    worktree and branch on disk for a rerun to take down."""
+     names = set(lane.get("held_prds") or [])
+     if lane.get("worktree_removed"):
+         return names
+     names |= _lane_prd_names(Path(lane["worktree"]))
+     lane["held_prds"] = sorted(names)
+     migrate_lane(repo, wave["id"], lane)
+-    if lane["status"] == "assembled":
+-        if Path(lane["worktree"]).exists():
+-            run_git(["worktree", "remove", "--force", lane["worktree"]], cwd=repo)
+-        if run_git(["branch", "--list", lane["branch"]], cwd=repo).stdout.strip():
+-            run_git(["branch", "-D", lane["branch"]], cwd=repo)
+-        lane["worktree_removed"] = True
+     return names
+ 
+ 
++def _remove_lane(
++    repo: Path,
++    lane: dict,
++    *,
++    run_git: Callable[..., subprocess.CompletedProcess],
++) -> None:
++    """Drop a merged lane's worktree and branch. The removal flag is set WITH
++    the removal: a crash between the two still reads as not removed, so the git
++    calls check what is actually still there rather than assume the flag's
++    absence means their target still exists."""
++    if Path(lane["worktree"]).exists():
++        run_git(["worktree", "remove", "--force", lane["worktree"]], cwd=repo)
++    if run_git(["branch", "--list", lane["branch"]], cwd=repo).stdout.strip():
++        run_git(["branch", "-D", lane["branch"]], cwd=repo)
++    lane["worktree_removed"] = True
++
++
+ def _open_assembly(
+     repo: Path,
+     wave: dict,
+@@ -589,6 +599,9 @@ def assemble(
+             held = _drain_lane(repo, wave, lane, run_git=run_git)
+             prd_names[lane["name"]] = set(lane["prds"]) | held
+             save(wave_path, wave)
++            if lane["status"] == "assembled":
++                _remove_lane(repo, lane, run_git=run_git)
++                save(wave_path, wave)
+         kept = [each["name"] for each in ordered if each["status"] != "assembled"]
+         wave["assembly"] = {
+             "worktree": str(assembly),
+diff --git a/skills/run-autopilot/cli/wave_cli.py b/skills/run-autopilot/cli/wave_cli.py
+index c47adb6..c7f6a23 100644
+--- a/skills/run-autopilot/cli/wave_cli.py
++++ b/skills/run-autopilot/cli/wave_cli.py
+@@ -71,7 +71,7 @@ def run(args: argparse.Namespace, repo: Path, wave_path: Path) -> int:
+     if args.verb == "assemble":
+         return _guarded(
+             lambda: wave_assemble.assemble(repo, wave_path),
+-            (subprocess.CalledProcessError, wave.WaveCorruptError),
++            (OSError, subprocess.CalledProcessError, wave.WaveCorruptError),
+         )
+     if args.verb == "run":
+         return _guarded(
