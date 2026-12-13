@@ -32,6 +32,16 @@ def test_check_trust_rejects_a_directory_without_documentation_files(tmp_path, l
     assert result.stderr == f"no documentation files found in {tmp_path}\n"
 
 
+def test_check_trust_rejection_echoes_the_directory_argument_verbatim(tmp_path):
+    arg = f"{tmp_path}/"
+    result = subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS / "check_trust.py"), arg],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 2
+    assert result.stderr == f"no documentation files found in {arg}\n"
+
+
 def test_check_trust_still_audits_a_directory_with_one_documentation_file(tmp_path):
     (tmp_path / "README.md").write_text("# Solution\n", encoding="utf-8")
     result = subprocess.run(
