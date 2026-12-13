@@ -3446,3 +3446,16 @@
 {"kind":"handoff","site":"done","edge":"resume","at":1796937599,"phase":"done","prd":"00182-qwen-eval-vet-side-effects-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1796937641,"phase":"build","prd":"00182-qwen-eval-vet-side-effects-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1796938031,"phase":"build","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"id":"8e331bb5","kind":"ivan","task":"1","queued_at":1796939350,"prompt_bytes":6849}
+{"id":"8e331bb5","ended_at":1796940700,"elapsed_s":1350,"outcome":"ok","detail":null}
+{"id":"0eda7bc5","kind":"ivan","task":"1","queued_at":1796940725,"prompt_bytes":4620}
+{"id":"0eda7bc5","ended_at":1796941709,"elapsed_s":984,"outcome":"ok","detail":null}
+{"id":"d731e4e2","kind":"ivan","task":"1","queued_at":1796969041,"prompt_bytes":6873}
+{"id":"d731e4e2","ended_at":1796970670,"elapsed_s":1629,"outcome":"ok","detail":null}
+{"id":"52503a2a","kind":"ivan","task":"1","queued_at":1796971122,"prompt_bytes":5937}
+{"id":"52503a2a","ended_at":1796972494,"elapsed_s":1372,"outcome":"ok","detail":null}
+{"id":"ec7bdd3d","kind":"ivan","task":"1","queued_at":1796972517,"prompt_bytes":4455}
+{"id":"ec7bdd3d","ended_at":1796973445,"elapsed_s":928,"outcome":"ok","detail":null}
+{"id":"30bf8318","kind":"ivan","task":"1","queued_at":1796973445,"prompt_bytes":4970}
+{"id":"30bf8318","ended_at":1797116803,"elapsed_s":143358,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797197534,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
