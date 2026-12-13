@@ -1,0 +1,27 @@
+# Plan for lane A, `feature/backlog-small`
+
+Run the PRDs one at a time, in this order. Start each in a fresh session with
+`/autopilot:run-autopilot <file>`. Each build ends with a hand-off to a fresh
+review session. All eight PRDs are in `prds/backlog/` (checked 2026-12-13).
+
+>>> 1. Run 00210
+   /autopilot:run-autopilot 00210-trust-check-passes-empty-directory-v1.md
+2. Run 00211
+   /autopilot:run-autopilot 00211-abap-checkers-treat-help-directory-v1.md
+3. Run 00212
+   /autopilot:run-autopilot 00212-rerun-sweep-scans-own-report-v1.md
+4. Run 00213
+   /autopilot:run-autopilot 00213-sweep-out-limit-undocumented-v1.md
+5. Run 00214
+   /autopilot:run-autopilot 00214-rich-copy-unescaped-html-files-v1.md
+6. Run 00215
+   /autopilot:run-autopilot 00215-list-dep-prs-errors-splitting-v1.md
+7. Run 00216
+   /autopilot:run-autopilot 00216-failed-triage-report-looks-successful-v1.md
+8. Run 00217
+   /autopilot:run-autopilot 00217-glean-git-dir-escapes-home-v1.md
+9. Rebase on master, merge and push
+   Start only after 00217 is done.
+   Rebase `feature/backlog-small` on `master`.
+   Resolve a `CHANGELOG.md` conflict by keeping both lines.
+   Merge into `master` and push.
