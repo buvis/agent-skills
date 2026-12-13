@@ -5,7 +5,7 @@ tasks/1-honor-last-clause-boundary/vetting.json: mismatch manifest
 tasks/10-raise-on-failed-pr-probe/template: missing
 tasks/10-raise-on-failed-pr-probe/vetting.json: mismatch spec
 tasks/11-refuse-pre-check-vettings/template: missing
-tasks/11-refuse-pre-check-vettings/vetting.json: mismatch spec
+tasks/11-refuse-pre-check-vettings/vetting.json: mismatch oracle
 tasks/12-show-host-link-problems-in-tui/template: missing
 tasks/12-show-host-link-problems-in-tui/vetting.json: mismatch spec
 tasks/2-fail-closed-on-offshape-findings/template: missing
@@ -26,7 +26,7 @@ tasks/9-deliver-codex-prompt-over-stdin/template: missing
 tasks/9-deliver-codex-prompt-over-stdin/vetting.json: mismatch manifest
 runs/ivan-00183/sealed-inputs.json: mismatch 1-honor-last-clause-boundary manifest
 runs/ivan-00183/sealed-inputs.json: mismatch 10-raise-on-failed-pr-probe spec
-runs/ivan-00183/sealed-inputs.json: mismatch 11-refuse-pre-check-vettings spec
+runs/ivan-00183/sealed-inputs.json: mismatch 11-refuse-pre-check-vettings oracle
 runs/ivan-00183/sealed-inputs.json: mismatch 12-show-host-link-problems-in-tui spec
 runs/ivan-00183/sealed-inputs.json: mismatch 2-fail-closed-on-offshape-findings canonical_patch
 runs/ivan-00183/sealed-inputs.json: mismatch 3-persist-lane-before-teardown manifest
@@ -36,4 +36,4 @@ runs/ivan-00183/sealed-inputs.json: mismatch 6-serialize-prd-number-claims spec
 runs/ivan-00183/sealed-inputs.json: mismatch 7-add-dirty-and-record-store-verbs manifest
 runs/ivan-00183/sealed-inputs.json: mismatch 8-write-imported-notes-atomically spec
 runs/ivan-00183/sealed-inputs.json: mismatch 9-deliver-codex-prompt-over-stdin manifest
-run: 2026-12-13, on the public export after the privacy pass. Judgment: expected copy-only findings. 12 template lines (templates are not exported) and 24 digest lines (vetting.json and sealed-inputs.json per task) on spec.json, manifest.json and canonical.patch files that the privacy rewrite changed. No attempt, oracle or run-record line.
+run: 2026-12-13, on the public export after the privacy pass. Judgment: expected copy-only findings. 12 template lines (templates are not exported) and 24 digest lines (vetting.json and sealed-inputs.json per task) on spec.json, manifest.json and canonical.patch files that the privacy rewrite changed, and on the task 11 oracle copy, whose one placeholder path was rewritten after the privacy pass. No attempt or run-record line.

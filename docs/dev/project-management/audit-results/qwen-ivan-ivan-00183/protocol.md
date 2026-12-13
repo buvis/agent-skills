@@ -818,8 +818,9 @@ Plan task 5, 2026-12-13.
   24 digest lines: one `vetting.json: mismatch` per task and one
   `sealed-inputs.json: mismatch` per task. Every digest line names a file that
   the privacy rewrite changed (`spec.json`, `manifest.json`,
-  `canonical.patch`). No line names an attempt, an oracle file or a run
-  record. These are the expected copy-only findings.
+  `canonical.patch`), except the task 11 line, which names the oracle copy
+  (see "Privacy"). No line names an attempt or a run record. These are the
+  expected copy-only findings.
 - Exported to `docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/`
   by an allowlist copy (design "Module placement"): 528 files.
 - Not exported: `tasks/*/template/`, every `clone/` and `*-clone/`,
@@ -866,3 +867,11 @@ time. They are not written in any repo file. This section gives counts only.
     The public server project `llama.cpp` hits 3 lines of this file and one
     file name in a task 11 manifest. It names the model server on purpose;
     kept.
+- After the export and the privacy pass, `scripts/test_public_doc_paths.py`
+  flagged the `me` placeholder home path in the task 11 oracle copy. The
+  export alone was rewritten to the `you` form. The private evidence dir and
+  the archive keep the original text. The `verify` run on the export changed:
+  the task 11 `vetting.json` and `sealed-inputs.json` lines now name `oracle`
+  where they named `spec` (`runs/ivan-00183/verify-copy.txt` was refreshed;
+  still 12 template lines and 24 digest lines, exit 1).
+  `test_public_doc_paths.py` passes on the export.
