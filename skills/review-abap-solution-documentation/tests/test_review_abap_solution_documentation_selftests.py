@@ -18,6 +18,31 @@ def test_selftest_passes(name):
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.parametrize("layout", ["empty", "research_notes_only"])
+def test_check_trust_rejects_a_directory_without_documentation_files(tmp_path, layout):
+    if layout == "research_notes_only":
+        (tmp_path / "research").mkdir()
+        (tmp_path / "research" / "notes.md").write_text("Status: COMPLETE\n", encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS / "check_trust.py"), str(tmp_path)],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert result.stderr == f"no documentation files found in {tmp_path}\n"
+
+
+def test_check_trust_still_audits_a_directory_with_one_documentation_file(tmp_path):
+    (tmp_path / "README.md").write_text("# Solution\n", encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS / "check_trust.py"), str(tmp_path)],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0
+    assert "Checked 1 doc files" in result.stdout
+    assert result.stderr == ""
+
+
 def test_check_trust_fails_loudly_without_document_skill(tmp_path):
     scripts = tmp_path / "skills" / "review-abap-solution-documentation" / "scripts"
     scripts.mkdir(parents=True)
