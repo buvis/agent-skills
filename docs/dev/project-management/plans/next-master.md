@@ -15,7 +15,7 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 
 1. [x] Continue batch `202612102227` from its saved build state.
 2. [x] Seal and vet 12 fresh tasks.
-3. >>> Verify the server on port 8002 before dispatch. It now serves Qwen4-35B (PID 57349, 2026-12-13). Warrant request `4a4f2c595e15d91fa5c0b55daf90c841` for `ps` is waiting for the user. Check `--reasoning-effort medium`, then record the listener PID, start time, and launch flags in `protocol.md` and `server-continuity.txt`. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout.
+>>> 3. Verify the server on port 8002 before dispatch. It now serves Qwen4-35B (PID 57349, 2026-12-13). Warrant request `4a4f2c595e15d91fa5c0b55daf90c841` for `ps` is waiting for the user. Check `--reasoning-effort medium`, then record the listener PID, start time, and launch flags in `protocol.md` and `server-continuity.txt`. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout.
 4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails.
 5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies.
 6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. Hand off to a fresh session for the full Autopilot completion review.
