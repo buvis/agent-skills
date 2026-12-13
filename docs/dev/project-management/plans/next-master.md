@@ -47,3 +47,4 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
 - [ ] Merge `feature/follow-up-skill`, the new `follow-up` skill, from the worktree `~/git/src/worktrees/agent-skills/follow-up-skill` (waiting for the user: review of the skill text). Then lay its links with braid and remove the worktree.
+- [ ] PRD 00200 (`brush` remote and integrity facts, in `prds/backlog/` since 2026-12-06) is in no lane. Add it to Lane C, or run it after Lane C merges.
