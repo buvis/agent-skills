@@ -49,6 +49,8 @@ def load_tracked(root: Path) -> set[str]:
 
 
 def newest_mtime(p: Path) -> float:
+    if p.is_symlink():
+        return p.lstat().st_mtime
     if p.is_file():
         return p.stat().st_mtime
     times = [f.stat().st_mtime for f in p.rglob("*") if f.is_file()]
@@ -90,12 +92,12 @@ def _static_veto(rel: str, tracked: set[str]) -> str | None:
 def veto_reason(rel: str, p: Path, tracked: set[str],
                 min_age_days: int) -> str | None:
     rel = normalise_rel(rel)
-    if not p.exists():
+    if not os.path.lexists(p):
         return "missing"
     reason = _static_veto(rel, tracked)
     if reason:
         return reason
-    if p.is_dir():
+    if p.is_dir() and not p.is_symlink():
         for f in p.rglob("*"):
             if f.is_file():
                 child_rel = f"{rel}/{f.relative_to(p).as_posix()}"
@@ -111,11 +113,11 @@ def veto_reason(rel: str, p: Path, tracked: set[str],
 def trash_dest(root: Path, rel: str, date: str) -> Path:
     """Where `rel` would land under root/docs/dev/tmp/.trash/<date>/.
 
-    Reads only `.exists()` for the `.dup<ts>` suffix. A file created at the
-    destination between a preview and the apply run changes the answer.
+    Reads only `os.path.lexists` for the `.dup<ts>` suffix. A file created at
+    the destination between a preview and the apply run changes the answer.
     """
     dest = root / "docs/dev/tmp/.trash" / date / rel
-    if dest.exists():
+    if os.path.lexists(dest):
         ts = int(datetime.datetime.now().timestamp())
         dest = dest.with_name(f"{dest.name}.dup{ts}")
     return dest
@@ -155,7 +157,11 @@ def main() -> int:
     moved, refused = [], []
     for raw in args.paths:
         cand = Path(raw)
-        p = (cand if cand.is_absolute() else root / cand).resolve()
+        joined = cand if cand.is_absolute() else root / cand
+        if joined.name in ("", ".."):
+            p = joined.resolve()
+        else:
+            p = joined.parent.resolve() / joined.name
         if not p.is_relative_to(root):
             refused.append({"path": raw, "reason": "outside repo"})
             continue
