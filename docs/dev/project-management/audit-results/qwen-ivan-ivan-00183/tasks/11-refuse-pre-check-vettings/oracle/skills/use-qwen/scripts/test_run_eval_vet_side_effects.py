@@ -220,7 +220,7 @@ def test_spec_rejects_malformed_candidate_cmd(tmp_path, shape, value):
         ),
         (
             {
-                "repo": "/home/me/proj",
+                "repo": "/home/you/proj",
                 "first": "deadbee",
                 "last": "f00dcaf",
                 "raw_test_cmd": ["cargo", "test"],
