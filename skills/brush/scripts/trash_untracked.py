@@ -73,11 +73,13 @@ def normalise_rel(rel: str) -> str:
 
 
 def _static_veto(rel: str, tracked: set[str]) -> str | None:
-    if rel in tracked or any(t.startswith(rel + "/") for t in tracked):
+    folded = rel.lower()
+    if any(t.lower() == folded or t.lower().startswith(folded + "/")
+           for t in tracked):
         return "tracked (use git rm via a reviewed commit instead)"
-    if rel.startswith(PROTECT_PREFIXES):
+    if folded.startswith(PROTECT_PREFIXES):
         return "protected path (docs/dev/project-management, docs, .git)"
-    if PurePosixPath(rel).suffix in PROTECT_SUFFIXES:
+    if PurePosixPath(folded).suffix in PROTECT_SUFFIXES:
         return "documentation suffix - never auto-trashed"
     if any(fnmatch.fnmatch(PurePosixPath(rel).name.lower(), g)
            for g in PROTECT_GLOBS):
