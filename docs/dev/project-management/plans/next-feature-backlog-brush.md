@@ -11,14 +11,15 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Give the filename. Without it, autopilot picks 00183 from wip/ (an older batch).
    Status: finalized 2026-12-13 (commits 4092750, 407f25b, 79debf6); PRD in prds/done/.
    Review: Alice, Blake, Eve, Carl reported; Bob (codex) failed twice, sandbox did not start. Five LOW residuals sit in the stray deferred file (see steps 12 and 15).
->>> 3. Export DEVTMP_OUTWARD_STORES before 00225 runs
+3. Export DEVTMP_OUTWARD_STORES before 00225 runs DONE 2026-12-13
+   Skipped 2026-12-13: none of the 25 clones under ~/git/src/github.com has a docs/dev/tmp symlink, so no export is needed. Set it only if you link a store outside a repo later.
    Run this in the launching shell, before step 4. Without it, linked stores stop being purged.
    Value: absolute store directories (or a parent of them), separated by `:`.
    Example: export DEVTMP_OUTWARD_STORES="$HOME/scratch-stores"
    Name the target of every linked docs/dev/tmp you want purged. Avoid broad entries such as $HOME.
-4. Run 00225 (outward devtmp link leaves repo)
+>>> 4. Run 00225 (outward devtmp link leaves repo)
    Command: /autopilot:run-autopilot 00225-outward-devtmp-link-leaves-repo-v1.md
-   Needs step 3 done in the same shell.
+   Step 3 was skipped: no export needed.
 5. Run 00226 (trash manifest mixes path bases)
    Command: /autopilot:run-autopilot 00226-trash-manifest-mixes-path-bases-v1.md
 6. Open the pull request
