@@ -2,7 +2,7 @@
 
 Run the PRDs one at a time, in this order. Start each in a fresh session with
 `/autopilot:run-autopilot <file>`. Each build ends with a hand-off to a fresh
-review session. 00210 is in `prds/done/`; the other seven are in `prds/backlog/` (checked 2026-12-13).
+review session. 00210 is in `prds/done/`; 00211 is in `prds/wip/`; the other six are in `prds/backlog/` (checked 2026-12-14).
 
 1. Run 00210 DONE 2026-12-13.
    /autopilot:run-autopilot 00210-trust-check-passes-empty-directory-v1.md
@@ -13,9 +13,11 @@ review session. 00210 is in `prds/done/`; the other seven are in `prds/backlog/`
    Wrap the message in the `CHANGELOG.md` entry in a code span.
    Mention the new refusal in `SKILL.md` step 2 of `review-abap-solution-documentation`.
    Do it in a separate commit before 00211 rewrites `main`.
->>> 3. Run 00211
+3. Run 00211 DONE 2026-12-14.
    /autopilot:run-autopilot 00211-abap-checkers-treat-help-directory-v1.md
-4. Run 00212
+   Built, gated and reviewed on 2026-12-14 (commits fbfbdc6, 00feeef, d15db2c). Gate: PASS 5407 FAIL 0. State is `phase: done`.
+   Only the done session is left: run the command above once to finalize it into `prds/done/`.
+>>> 4. Run 00212
    /autopilot:run-autopilot 00212-rerun-sweep-scans-own-report-v1.md
 5. Run 00213
    /autopilot:run-autopilot 00213-sweep-out-limit-undocumented-v1.md
@@ -27,8 +29,11 @@ review session. 00210 is in `prds/done/`; the other seven are in `prds/backlog/`
    /autopilot:run-autopilot 00216-failed-triage-report-looks-successful-v1.md
 9. Run 00217
    /autopilot:run-autopilot 00217-glean-git-dir-escapes-home-v1.md
-10. Rebase on master, merge and push
-   Start only after 00217 is done.
+10. Fix `check_review.py --help`
+   It still prints `not a directory: --help` and exits 2. Same cause as 00211. 00211 left it out of scope.
+   No PRD tracks it yet: write one with `/create-prd`, or add it to a PRD already in `prds/backlog/`.
+11. Rebase on master, merge and push
+   Start only after 00217 and step 10 are done.
    Rebase `feature/backlog-small` on `master`.
    Resolve a `CHANGELOG.md` conflict by keeping both lines.
    Merge into `master` and push.
