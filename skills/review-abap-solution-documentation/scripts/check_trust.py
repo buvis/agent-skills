@@ -15,6 +15,7 @@ Exit 2 with one stderr line when <output_dir> holds no documentation files.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -721,20 +722,24 @@ def selftest() -> int:
 # ─── Main ──────────────────────────────────────────────────────────────────────
 
 def main(argv: list[str]) -> int:
-    args = argv[1:]
-    if len(args) != 1:
-        print(__doc__)
-        return 2
-    if args[0] == "--selftest":
+    parser = argparse.ArgumentParser(
+        prog="check_trust.py", description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("output_dir", nargs="?")
+    parser.add_argument("--selftest", action="store_true")
+    args = parser.parse_args(argv[1:])
+    if (args.output_dir is None) == (not args.selftest):
+        parser.error("give exactly one of <output_dir> or --selftest")
+    if args.selftest:
         return selftest()
-    root = Path(args[0])
+    root = Path(args.output_dir)
     if not root.is_dir():
         print("not a directory: %s" % root, file=sys.stderr)
         return 2
 
     findings, metadata = run_audit(root)
     if metadata["doc_files_checked"] == 0:
-        print("no documentation files found in %s" % args[0], file=sys.stderr)
+        print("no documentation files found in %s" % args.output_dir, file=sys.stderr)
         return 2
     report = format_report(findings, metadata)
     print(report)
