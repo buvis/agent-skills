@@ -27,3 +27,5 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 8. Find why codex (Bob) sandbox fails to start
    In the 00223 review, codex failed twice with "sandbox failed to start", so the Bob lens did not run.
    Fix it before more reviews, if possible. A fix outside this repo goes in the repo that owns it.
+9. Check the 00223 case-sensitive e2e test branch on Linux CI (never ran on this macOS volume)
+10. Add LOW 00223 items to the step 7 triage: dot argument crashes shutil, unused pairs element, redundant os.utime, quadratic tracked-side check
