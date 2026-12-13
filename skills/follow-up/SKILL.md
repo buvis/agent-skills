@@ -16,7 +16,7 @@ This invocation is the user's approval for two things that other rules gate: to 
 - Personal skill, named and never invoked: `review-discovery-doc`. Step 7 skips it on purpose.
 - Harness tool: `AskUserQuestion` for step 6. Without it, ask in plain text, one question per message.
 - CLI: `git`, `rg`.
-- Optional: the plan command `~/.config/herdr-app/bin/plan.mjs` (needs `node`). Without it, step 4 writes the plan by hand.
+- Optional: the plan command `~/.config/herdr-app/bin/plan.mjs` (needs `node`). Without it, report any steps that still need to be marked done.
 - Optional: the user's own rules for the plan format and for decisions (their instruction files, `~/.config/herdr-app/docs/worktree-plan.md`). Where they exist, they win over the short forms in steps 4, 6 and 8.
 
 ## Workflow
@@ -67,8 +67,8 @@ Before work on any item, add one open step for each Decision, Waiting and PRD it
 The plan is `docs/dev/project-management/plans/next-<branch>.md` below `git rev-parse --show-toplevel`. Write each `/` of the branch as `-`. Without a branch the file is `next.md`. When the file is missing, create it with a `# Plan for <branch>` title.
 
 - Read the file again immediately before each change. Other sessions and the user change it.
-- When `~/.config/herdr-app/bin/plan.mjs` exists, change steps with `node ~/.config/herdr-app/bin/plan.mjs`: `add "text"` for a new step, `done N` to finish one. Run it inside the checkout of the plan. `done N` takes the first step in the file that has the number N, and a bullet counts from 1 below each heading: when another step has the same number, write `[x]` by hand. `check` must pass. Edit by hand only what the command cannot do: that case, the details, and the text of your own step.
-- Without the command, write the steps by hand. A step is one list line in the style of its list (`- [ ] text`, or the next number), at the end of the list that it belongs to or below the step that it follows. A finished step has `[x]`.
+- Run `node ~/.config/herdr-app/bin/plan.mjs` inside the checkout of the plan. Use `add "text"` for a new step and `done N` to finish one. If `done N` refuses because N names several steps, repeat it with the line of the intended step from the list, for example `done L52`. Run `check` and make sure it passes.
+- Never edit a mark by hand. You can edit the details and text of your own step by hand. Without the command, you can still add an open step in the style of its list (`- [ ] text`, or the next number), at the end of the list or below the step that it follows.
 - Change only your own steps. Do not reorder, renumber or reword other steps. Do not move `>>>`.
 - Put details on lines indented below the step.
 - Decision item: `- [ ] Decide: <question>`
