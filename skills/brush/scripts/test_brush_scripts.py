@@ -1438,6 +1438,37 @@ def test_brush_and_purge_devtmp_manifest_rows_share_one_store_base(
         assert (repo / "docs/dev/tmp" / row[3]).is_file()
 
 
+def test_restore_recipe_puts_rows_from_both_tools_back_in_place(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    """One recipe, `mv docs/dev/tmp/<fourth> <third>` from the repo root,
+    must restore a purge-devtmp row and a brush row with the same name."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]
+                           / "purge-devtmp" / "scripts"))
+    import purge_devtmp as pd
+
+    store = repo / "docs" / "dev" / "tmp"
+    (store / "sub").mkdir(parents=True)
+    (store / "sub" / "x.log").write_text("purge")
+    pd.trash_file(store, Path("sub/x.log"), "2026-07-13")
+
+    _old_file(repo, "sub/x.log", "brush")
+    _run_main(repo, monkeypatch, capsys, "--apply", "sub/x.log")
+    assert not (repo / "sub/x.log").exists()
+    assert not (store / "sub" / "x.log").exists()
+
+    rows = [line.split("\t") for line in
+            (store / ".trash" / "manifest.tsv").read_text().splitlines()]
+    assert len(rows) == 2
+    for row in rows:
+        original = repo / row[2]
+        original.parent.mkdir(parents=True, exist_ok=True)
+        (store / row[3]).rename(original)
+
+    assert (repo / "sub/x.log").read_text() == "brush"
+    assert (store / "sub" / "x.log").read_text() == "purge"
+
+
 @pytest.mark.parametrize("rel,tracked,prefix", [
     ("DOCS/dev/project-management/record.json", set(), "protected path"),
     (".GIT/description", set(), "protected path"),

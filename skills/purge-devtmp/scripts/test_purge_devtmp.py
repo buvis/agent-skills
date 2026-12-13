@@ -122,6 +122,28 @@ def test_apply_moves_to_trash_and_records_manifest(tmp_path):
     assert "stale-temp\tnested/old.txt" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
 
 
+def test_manifest_original_path_is_repo_relative(tmp_path):
+    repo, store = repo_store(tmp_path)
+    target = store / "nested" / "old.txt"
+    target.parent.mkdir()
+    target.write_text("x")
+    age(target, 8)
+    now = time.time()
+    gc.process_store("repo", store, args(apply=True), now)
+    batch = time.strftime("%Y-%m-%d", time.localtime(now))
+    rows = (store / gc.TRASH_DIR / "manifest.tsv").read_text().splitlines()
+    assert len(rows) == 1
+    fields = rows[0].split("\t")
+    assert fields[2] == "docs/dev/tmp/nested/old.txt"
+    assert fields[3] == f".trash/{batch}/nested/old.txt"
+    # Follow the SKILL.md recipe from the repo root: mkdir -p parent; mv docs/dev/tmp/<trash> <original>.
+    assert not target.exists()
+    original = repo / fields[2]
+    original.parent.mkdir(parents=True, exist_ok=True)
+    (repo / "docs" / "dev" / "tmp" / fields[3]).rename(original)
+    assert target.read_text() == "x"
+
+
 def test_nested_repo_fixture_moves_as_one_unit(tmp_path, monkeypatch):
     _repo, store = repo_store(tmp_path)
     fixture = store / "fixture"
