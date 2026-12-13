@@ -669,21 +669,22 @@ def test_repo_refuses_a_dangling_outward_link_without_creating_its_target(tmp_pa
     assert not missing.exists()
 
 
-def test_all_refused_link_does_not_hide_the_store_it_points_at(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("evil,victim", [("aaa-evil", "zzz-victim"), ("zzz-evil", "aaa-victim")])
+def test_all_refused_link_does_not_hide_the_store_it_points_at(tmp_path, monkeypatch, capsys, evil, victim):
     monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
     org = tmp_path / "scratch-home" / "git" / "src" / "github.com" / "an-org"
-    victim_store = org / "zzz-victim" / "docs" / "dev" / "tmp"
+    victim_store = org / victim / "docs" / "dev" / "tmp"
     victim_store.mkdir(parents=True)
-    (org / "aaa-evil" / "docs" / "dev").mkdir(parents=True)
-    (org / "aaa-evil" / "docs" / "dev" / "tmp").symlink_to(victim_store, target_is_directory=True)
+    (org / evil / "docs" / "dev").mkdir(parents=True)
+    (org / evil / "docs" / "dev" / "tmp").symlink_to(victim_store, target_is_directory=True)
     stale = victim_store / "unrelated-old.txt"
     stale.write_text("stale")
     age(stale, 60)
     monkeypatch.setattr(gc.Path, "home", classmethod(lambda cls: tmp_path / "scratch-home"))
     assert gc.main(["--all", "--apply"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert any(line.startswith("an-org/aaa-evil: refused-outward-store") for line in lines)
-    assert any(line.startswith("an-org/zzz-victim: trash=1") for line in lines)
+    assert any(line.startswith(f"an-org/{evil}: refused-outward-store") for line in lines)
+    assert any(line.startswith(f"an-org/{victim}: trash=1") for line in lines)
     assert not stale.exists()
 
 
