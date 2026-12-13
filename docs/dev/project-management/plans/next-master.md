@@ -15,7 +15,7 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 
 1. [x] Continue batch `202612102227` from its saved build state.
 2. [x] Seal and vet 12 fresh tasks.
->>> 3. Verify the server on port 8002 before dispatch. It now serves Qwen4-35B (PID 57349, 2026-12-13). Warrant request `4a4f2c595e15d91fa5c0b55daf90c841` for `ps` is waiting for the user. Check `--reasoning-effort medium`, then record the listener PID, start time, and launch flags in `protocol.md` and `server-continuity.txt`. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout.
+>>> 3. Verify the server on port 8002 before dispatch. It now serves Qwen4-35B (PID 57349, 2026-12-13). Warrant `4a4f2c595e15d91fa5c0b55daf90c841` for `ps` already ran (read the result with `~/bin/warrant wait 4a4f2c595e15d91fa5c0b55daf90c841`): the process started 2026-12-12 21:59:04 and its launch flags have no `--reasoning-effort`. The server answered on 8002 at 2026-12-13 10:19. Check `--reasoning-effort medium`, then record the listener PID, start time, and launch flags in `protocol.md` and `server-continuity.txt`. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout.
 4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails.
 5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies.
 6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. Hand off to a fresh session for the full Autopilot completion review.
@@ -30,9 +30,11 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 
 Each lane is one worktree and one fresh session. Run its PRDs in order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. Do not batch use-qwen PRDs (00221, 00222, 00227) or debrief-meeting PRDs (00218, 00219, 00220) while 00183 and the `bugfix/debrief-dependency-audit` worktree are open.
 
-- [ ] **Lane A, `feature/backlog-small`:** 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
-- [ ] **Lane B, `feature/backlog-confluence`:** 00204, 00205, 00206, 00207, 00208, 00209, 00228. 00207 needs 00205 and 00206 done first.
-- [ ] **Lane C, `feature/backlog-brush`:** 00223, 00224, 00225, 00226. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
+- [ ] **Lane A, `feature/backlog-small` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-small`):** 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
+- [ ] **Lane B, `feature/backlog-confluence` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-confluence`):** 00204, 00205, 00206, 00207, 00208, 00209, 00228. 00207 needs 00205 and 00206 done first.
+- [ ] **Lane C, `feature/backlog-brush` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-brush`):** 00223, 00224, 00225, 00226. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
+
+- [ ] **Merge the lanes one at a time: A, then B, then C.** Rebase each on `master` first. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines. Also expect the `feature/follow-up-skill` worktree to touch `CHANGELOG.md`.
 
 ## HOLD: release group (do not start)
 
@@ -44,3 +46,4 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] debrief-meeting PRDs 00218, 00219, 00220 after the debrief audit worktree merges.
 - [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
+- [ ] Merge `feature/follow-up-skill`, the new `follow-up` skill, from the worktree `~/git/src/worktrees/agent-skills/follow-up-skill` (waiting for the user: review of the skill text). Then lay its links with braid and remove the worktree.
