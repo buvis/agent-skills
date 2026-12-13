@@ -51,3 +51,4 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
 - [ ] Lay the links of the new `follow-up` skill: run `braid` (waiting for the user; `braid --check` showed 3 missing links on 2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
 - [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
+- [ ] herdr-app: make `plan.mjs done N` and `point N` name one step without doubt. They take the first step with label N, and bullets count from 1 below each heading, so `done 6` here would untick a step in the Done list.
