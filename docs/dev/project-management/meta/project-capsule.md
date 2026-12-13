@@ -54,6 +54,12 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 
 ## Active Work
 
+### Batch 202612131945
+- [x] 00210-trust-check-passes-empty-directory-v1 (1 cycle, fast-track lane).
+  `review-abap-solution-documentation` trust check now refuses a directory
+  with no documentation files.
+- [ ] 00183-qwen-ivan-capability-eval-v2 (wip)
+
 ### Batch 202612102227
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
   experiment PRD: twelve sealed tasks, 24 attempts (qwen vs sonnet), blind

@@ -3462,3 +3462,5 @@
 {"id":"fda4022e","ended_at":1797189035,"elapsed_s":50,"outcome":"ok","detail":null}
 {"id":"adeb4646","ended_at":1797190969,"elapsed_s":2036,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797191035,"phase":"done","prd":"00210-trust-check-passes-empty-directory-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797191160,"phase":"done","prd":"00210-trust-check-passes-empty-directory-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797191185,"phase":"build","prd":"00210-trust-check-passes-empty-directory-v1.md"}
