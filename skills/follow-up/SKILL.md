@@ -65,7 +65,7 @@ Before work on any item, add one open step for each Decision, Waiting and PRD it
 The plan is `docs/dev/project-management/plans/next-<branch>.md` below `git rev-parse --show-toplevel`. Write each `/` of the branch as `-`. Without a branch the file is `next.md`. When the file is missing, create it with a `# Plan for <branch>` title.
 
 - Read the file again immediately before each change. Other sessions and the user change it.
-- When `~/.config/herdr-app/bin/plan.mjs` exists, change steps with `node ~/.config/herdr-app/bin/plan.mjs`: `add "text"` for a new step, `done N` to finish one. `check` must pass. Edit by hand only what the command cannot do: the details and the text of your own step.
+- When `~/.config/herdr-app/bin/plan.mjs` exists, change steps with `node ~/.config/herdr-app/bin/plan.mjs`: `add "text"` for a new step, `done N` to finish one. Run it inside the checkout of the plan. `done N` takes the first step in the file that has the number N, and a bullet counts from 1 below each heading: when another step has the same number, write `[x]` by hand. `check` must pass. Edit by hand only what the command cannot do: that case, the details, and the text of your own step.
 - Without the command, write the steps by hand. A step is one list line in the style of its list (`- [ ] text`, or the next number), at the end of the list that it belongs to or below the step that it follows. A finished step has `[x]`.
 - Change only your own steps. Do not reorder, renumber or reword other steps. Do not move `>>>`.
 - Put details on lines indented below the step.
