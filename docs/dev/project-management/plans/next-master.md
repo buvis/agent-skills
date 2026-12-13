@@ -16,8 +16,8 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 
 1. [x] Continue batch `202612102227` from its saved build state.
 2. [x] Seal and vet 12 fresh tasks.
->>> 3. Verify the server on port 8002 before dispatch. BLOCKED on a user restart. The server serves Qwen4-35B (PID 6856, started 2026-12-13 10:26:52) with `--reasoning-effort medium`, but the Qwen4 chat template rejects `medium` and every chat request returns HTTP 500. The user chose `high` (deviation D5; PRD and design updated in `a3a2bc2`). The user must stop PID 6856 and run `bash ~/.local/state/agent-evidence/00183/restart-server.sh`. Then: run a 1-token chat probe (needs HTTP 200), file a `ps` warrant for the new PID, check `--reasoning-effort high`, `--port 8002` and the Qwen4 id, and record PID, start time and flags in `protocol.md` and `server-continuity.txt`. Add D5 to `protocol-draft.md`. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout.
-4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails.
+3. Verify the server on port 8002 before dispatch. Verified Qwen4-35B with high effort and an HTTP 200 chat probe. The private protocol and continuity record contain the warrant-backed process check. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout. DONE 2026-12-13.
+>>> 4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails.
 5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies.
 6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. Hand off to a fresh session for the full Autopilot completion review.
 
