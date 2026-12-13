@@ -516,7 +516,7 @@ def selftest() -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        prog="check_run.py", description=__doc__,
+        prog="check_run.py", description=__doc__, allow_abbrev=False,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output_dir", nargs="?")
     parser.add_argument("--research-only", action="store_true")

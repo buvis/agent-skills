@@ -723,7 +723,7 @@ def selftest() -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        prog="check_trust.py", description=__doc__,
+        prog="check_trust.py", description=__doc__, allow_abbrev=False,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output_dir", nargs="?")
     parser.add_argument("--selftest", action="store_true")
