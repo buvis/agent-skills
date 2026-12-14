@@ -3531,3 +3531,5 @@
 {"id":"f0e45020","kind":"fast-track:victor","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797236803,"prompt_bytes":2588}
 {"id":"f0e45020","ended_at":1797236816,"elapsed_s":13,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"done","edge":"leave","at":1797236862,"phase":"done","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797256952,"phase":"done","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797256990,"phase":"build","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}

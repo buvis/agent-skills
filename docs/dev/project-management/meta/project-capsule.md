@@ -58,7 +58,7 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 - [x] 00223-brush-trash-path-case-differs-v1 (1 cycle, fast-track lane)
 - [x] 00224-brush-trash-symlink-trashes-target-v1 (1 cycle, fast-track lane)
 - [x] 00225-outward-devtmp-link-leaves-repo-v1 (1 cycle, fast-track lane; batch 202612132010)
-- [ ] 00226-trash-manifest-mixes-path-bases-v1
+- [x] 00226-trash-manifest-mixes-path-bases-v1 (1 cycle, fast-track lane; batch 202612132010)
 
 Observations: Bob (codex) failed twice with "sandbox failed to start" in the
 00223 review; counted as a failed lens.
