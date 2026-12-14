@@ -3513,3 +3513,21 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1797198335,"phase":"done","prd":"00225-outward-devtmp-link-leaves-repo-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797198617,"phase":"done","prd":"00225-outward-devtmp-link-leaves-repo-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797198648,"phase":"build","prd":"00225-outward-devtmp-link-leaves-repo-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797198715,"phase":"build","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}
+{"id":"89cd3400","kind":"fast-track:tess","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797198820,"prompt_bytes":66989}
+{"id":"89cd3400","ended_at":1797198894,"elapsed_s":74,"outcome":"ok","detail":null}
+{"id":"b4eac85e","kind":"fast-track:ivan","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797198908,"prompt_bytes":102293}
+{"id":"b4eac85e","ended_at":1797198988,"elapsed_s":80,"outcome":"ok","detail":null}
+{"id":"b0dde677","kind":"fast-track:alice","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797199665,"prompt_bytes":6253}
+{"id":"25f2a9f8","kind":"fast-track:blake","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797199666,"prompt_bytes":10552}
+{"id":"6bb100c8","kind":"fast-track:eve","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797199667,"prompt_bytes":4356}
+{"id":"de708532","kind":"fast-track:bob","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797199668,"prompt_bytes":9438}
+{"id":"9d381bcd","kind":"fast-track:carl","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797199669,"prompt_bytes":6609}
+{"id":"b0dde677","ended_at":1797199710,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"25f2a9f8","ended_at":1797199743,"elapsed_s":77,"outcome":"ok","detail":null}
+{"id":"de708532","ended_at":1797199770,"elapsed_s":102,"outcome":"ok","detail":"first run sandbox failed; retry inlined ok"}
+{"id":"9d381bcd","ended_at":1797199854,"elapsed_s":185,"outcome":"ok","detail":null}
+{"id":"6bb100c8","ended_at":1797236780,"elapsed_s":37113,"outcome":"ok","detail":null}
+{"id":"f0e45020","kind":"fast-track:victor","task":"00226-trash-manifest-mixes-path-bases-v1-c1","queued_at":1797236803,"prompt_bytes":2588}
+{"id":"f0e45020","ended_at":1797236816,"elapsed_s":13,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"done","edge":"leave","at":1797236862,"phase":"done","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}
