@@ -58,6 +58,9 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 - [x] 00210-trust-check-passes-empty-directory-v1 (1 cycle, fast-track lane).
   `review-abap-solution-documentation` trust check now refuses a directory
   with no documentation files.
+- [x] 00211-abap-checkers-treat-help-directory-v1 (1 cycle, fast-track lane).
+  ABAP checkers answer `-h`/`--help` with usage instead of treating it as a
+  directory.
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip)
 
 ### Batch 202612102227

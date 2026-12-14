@@ -3481,3 +3481,5 @@
 {"id":"411abc04","ended_at":1797193457,"elapsed_s":834,"outcome":"ok","detail":null}
 {"id":"e21a5d2b","ended_at":1797202098,"elapsed_s":9477,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"done","edge":"leave","at":1797202869,"phase":"done","prd":"00211-abap-checkers-treat-help-directory-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797256936,"phase":"done","prd":"00211-abap-checkers-treat-help-directory-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797256979,"phase":"build","prd":"00211-abap-checkers-treat-help-directory-v1.md"}
