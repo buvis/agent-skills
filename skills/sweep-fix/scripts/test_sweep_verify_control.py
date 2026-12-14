@@ -363,3 +363,57 @@ def test_verify_control_with_ample_deadline_still_raises_runtime_error_for_a_mis
     assert str(control_repo) in str(exc_info.value)
 
 
+# -- verify_control: exclude skips the run's own --out report ---------------
+
+
+def _control_repo_with_out_report(tmp_path, report_text):
+    control_repo = tmp_path / "control"
+    control_repo.mkdir()
+    (control_repo / "file.txt").write_text("nothing relevant here\n")
+    (control_repo / "sweep.md").write_text(report_text)
+    return control_repo, (control_repo / "sweep.md").resolve()
+
+
+def test_verify_control_ignores_the_control_term_inside_the_excluded_out_report(
+    tmp_path,
+):
+    control_repo, excluded = _control_repo_with_out_report(
+        tmp_path, "Reason: OUTREPORTTERM was the bug\n"
+    )
+
+    result = sweep.verify_control(
+        "NOTPRESENTPATTERN", "rg", control_repo, "OUTREPORTTERM", exclude=excluded
+    )
+
+    assert result is False
+
+
+def test_verify_control_ignores_pattern_hits_inside_the_excluded_out_report(tmp_path):
+    control_repo, excluded = _control_repo_with_out_report(
+        tmp_path, "OUTREPORTPATTERN quoted\n"
+    )
+
+    result = sweep.verify_control(
+        "OUTREPORTPATTERN", "rg", control_repo, "ABSENTTERM", exclude=excluded
+    )
+
+    assert result is False
+
+
+def test_verify_control_still_sees_the_control_term_in_a_same_named_file_elsewhere(
+    tmp_path,
+):
+    control_repo, excluded = _control_repo_with_out_report(
+        tmp_path, "Reason: SUBDIRTERM was the bug\n"
+    )
+    (control_repo / "sub").mkdir()
+    (control_repo / "sub" / "sweep.md").write_text("SUBDIRTERM here\n")
+
+    with pytest.raises(SystemExit) as exc_info:
+        sweep.verify_control(
+            "NOTPRESENTPATTERN", "rg", control_repo, "SUBDIRTERM", exclude=excluded
+        )
+
+    assert exc_info.value.code == 1
+
+
