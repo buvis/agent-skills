@@ -28,9 +28,10 @@ review session. 00210 and 00211 are in `prds/done/`; the other six are in `prds/
    /autopilot:run-autopilot 00216-failed-triage-report-looks-successful-v1.md
 9. Run 00217
    /autopilot:run-autopilot 00217-glean-git-dir-escapes-home-v1.md
-10. Fix `check_review.py --help`
-   It still prints `not a directory: --help` and exits 2. Same cause as 00211. 00211 left it out of scope.
-   No PRD tracks it yet: write one with `/create-prd`, or add it to a PRD already in `prds/backlog/`.
+10. Save PRD draft docs/dev/tmp/00229-check-review-treats-help-directory-v1.md (waiting for the autopilot loop to end: `state.json` exists, so `/create-prd` refuses to save)
+   Fix `check_review.py --help`: it still prints `not a directory: --help` and exits 2. Same cause as 00211, which left it out of scope.
+   The draft is grounded and numbered 00229 (highest number on every ref: 00228). Save it with `/create-prd` on `master`, then merge `master` into this branch.
+   After the save, change this step to `Run PRD 00229`: `/autopilot:run-autopilot 00229-check-review-treats-help-directory-v1.md`.
 11. Rebase on master, merge and push
    Start only after 00217 and step 10 are done.
    Rebase `feature/backlog-small` on `master`.
