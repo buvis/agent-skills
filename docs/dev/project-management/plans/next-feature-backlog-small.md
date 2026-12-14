@@ -2,7 +2,7 @@
 
 Run the PRDs one at a time, in this order. Start each in a fresh session with
 `/autopilot:run-autopilot <file>`. Each build ends with a hand-off to a fresh
-review session. 00210 is in `prds/done/`; 00211 is in `prds/wip/`; the other six are in `prds/backlog/` (checked 2026-12-14).
+review session. 00210 and 00211 are in `prds/done/`; the other six are in `prds/backlog/` (checked 2026-12-14).
 
 1. Run 00210 DONE 2026-12-13.
    /autopilot:run-autopilot 00210-trust-check-passes-empty-directory-v1.md
@@ -16,7 +16,6 @@ review session. 00210 is in `prds/done/`; 00211 is in `prds/wip/`; the other six
 3. Run 00211 DONE 2026-12-14.
    /autopilot:run-autopilot 00211-abap-checkers-treat-help-directory-v1.md
    Built, gated and reviewed on 2026-12-14 (commits fbfbdc6, 00feeef, d15db2c). Gate: PASS 5407 FAIL 0. State is `phase: done`.
-   Only the done session is left: run the command above once to finalize it into `prds/done/`.
 >>> 4. Run 00212
    /autopilot:run-autopilot 00212-rerun-sweep-scans-own-report-v1.md
 5. Run 00213
