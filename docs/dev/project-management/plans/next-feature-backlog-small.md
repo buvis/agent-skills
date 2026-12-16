@@ -2,7 +2,7 @@
 
 Run the PRDs one at a time, in this order. Start each in a fresh session with
 `/autopilot:run-autopilot <file>`. Each build ends with a hand-off to a fresh
-review session. 00210 and 00211 are in `prds/done/`; the other six are in `prds/backlog/` (checked 2026-12-14).
+review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (build running); 00213 to 00217 are in `prds/backlog/`; 00229 is on `master` only (checked 2026-12-16).
 
 1. Run 00210 DONE 2026-12-13.
    /autopilot:run-autopilot 00210-trust-check-passes-empty-directory-v1.md
