@@ -241,22 +241,23 @@ def gather_integrity(root: Path) -> dict:
 
 
 def gather_remote_branches(root: Path, default: str) -> list[dict]:
-    base = (f"origin/{default}" if git_rc(
-        root, "show-ref", "--verify", "-q",
-        f"refs/remotes/origin/{default}") == 0 else default)
+    remote_ref = f"refs/remotes/origin/{default}"
+    base = (remote_ref if git_rc(root, "show-ref", "--verify", "-q",
+                                 remote_ref) == 0
+            else f"refs/heads/{default}")
     out: list[dict] = []
     for line in git_out(
             root, "for-each-ref", "refs/remotes/origin",
             "--format=%(refname:short)|%(objectname:short)|"
-            "%(committerdate:unix)").splitlines():
-        name, sha, cdate = line.split("|")
+            "%(committerdate:unix)|%(objectname)").splitlines():
+        name, sha, cdate, full = line.split("|")
         if name in ("origin", "origin/HEAD", f"origin/{default}"):
             continue
         out.append({"name": name, "branch": name.removeprefix("origin/"),
                     "sha": sha,
                     "age_days": int((time.time() - int(cdate)) // 86400),
                     "merged": git_rc(root, "merge-base", "--is-ancestor",
-                                     sha, base) == 0})
+                                     full, base) == 0})
     return out[:200]
 
 
@@ -293,10 +294,15 @@ def gather_history_secrets(root: Path) -> dict:
         report = json.loads(Path(tmp).read_text())
     finally:
         os.unlink(tmp)
-    return {"tool": "gitleaks", "count": len(report),
-            "findings": [{"rule": e["RuleID"], "file": e["File"],
-                          "commit": e["Commit"][:12], "line": e["StartLine"]}
-                         for e in report[:50]]}
+    if not isinstance(report, list):
+        raise ValueError("gitleaks report: not a list")
+    try:
+        findings = [{"rule": e["RuleID"], "file": e["File"],
+                     "commit": e["Commit"][:12], "line": e["StartLine"]}
+                    for e in report[:50]]
+    except (KeyError, TypeError) as e:
+        raise ValueError(f"gitleaks report: bad entry ({e!r})") from e
+    return {"tool": "gitleaks", "count": len(report), "findings": findings}
 
 
 def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:
@@ -368,6 +374,35 @@ def probe_gitignore(root: Path) -> list[str]:
     return [p for p in probes if git_rc(root, "check-ignore", "-q", p) != 0]
 
 
+def build_sections(root: Path, default: str, fast: bool) -> dict:
+    sections = {
+        "dirty": lambda: [l for l in git_out(
+            root, "status", "--porcelain").splitlines()
+            if not l.startswith("??")][:50],
+        "untracked": lambda: gather_untracked(root, fast),
+        "tracked_junk": lambda: list(filter(None, git_out(
+            root, "ls-files", "-z", "--", ".DS_Store", "**/.DS_Store",
+            "Thumbs.db", "**/Thumbs.db", "*.pyc").split("\0")))[:50],
+        "branches": lambda: gather_branches(root, default, fast),
+        "open_prs": lambda: gather_prs(root),
+        "worktrees": lambda: gather_worktrees(root, default, fast),
+        "stashes": lambda: gather_stashes(root),
+        "sizes": lambda: gather_sizes(root, fast),
+        "gitignore_missing": lambda: probe_gitignore(root),
+        "submodules": lambda: git_out(root, "submodule",
+                                      "status").splitlines(),
+        "maintenance_registered": lambda: str(root) in git_out(
+            root, "config", "--global", "--get-all", "maintenance.repo",
+            ok_rc=(0, 1)),
+        "remote_branches": lambda: gather_remote_branches(root, default),
+        "tags": lambda: gather_tags(root),
+    }
+    if not fast:
+        sections["integrity"] = lambda: gather_integrity(root)
+        sections["history_secrets"] = lambda: gather_history_secrets(root)
+    return sections
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", default=".")
@@ -386,32 +421,7 @@ def main() -> int:
     default = detect_default_branch(root)
     facts["default_branch"] = default
 
-    sections = {
-        "dirty": lambda: [l for l in git_out(
-            root, "status", "--porcelain").splitlines()
-            if not l.startswith("??")][:50],
-        "untracked": lambda: gather_untracked(root, args.fast),
-        "tracked_junk": lambda: list(filter(None, git_out(
-            root, "ls-files", "-z", "--", ".DS_Store", "**/.DS_Store",
-            "Thumbs.db", "**/Thumbs.db", "*.pyc").split("\0")))[:50],
-        "branches": lambda: gather_branches(root, default, args.fast),
-        "open_prs": lambda: gather_prs(root),
-        "worktrees": lambda: gather_worktrees(root, default, args.fast),
-        "stashes": lambda: gather_stashes(root),
-        "sizes": lambda: gather_sizes(root, args.fast),
-        "gitignore_missing": lambda: probe_gitignore(root),
-        "submodules": lambda: git_out(root, "submodule",
-                                      "status").splitlines(),
-        "maintenance_registered": lambda: str(root) in git_out(
-            root, "config", "--global", "--get-all", "maintenance.repo",
-            ok_rc=(0, 1)),
-        "remote_branches": lambda: gather_remote_branches(root, default),
-        "tags": lambda: gather_tags(root),
-    }
-    if not args.fast:
-        sections["integrity"] = lambda: gather_integrity(root)
-        sections["history_secrets"] = lambda: gather_history_secrets(root)
-    for key, fn in sections.items():
+    for key, fn in build_sections(root, default, args.fast).items():
         try:
             facts[key] = fn()
         except (RuntimeError, subprocess.SubprocessError, ValueError) as e:

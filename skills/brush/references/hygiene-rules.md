@@ -88,7 +88,7 @@ key material.
 - Detached HEAD in the main worktree: skip every branch action; flag it in the report as leftover state.
 - Heavy dirs (node_modules, target, dist, build, venv): never moved; the fix is a `.gitignore` entry only.
 - docs/dev/project-management content: tracked work management; never hand-clean it.
-- Integrity: facts `integrity.ok` false blocks every branch deletion and worktree removal, AUTO and ASK; put the fsck errors at the top of the report as MANUAL (repo-integrity) with cmd `git fsck --full`.
+- Integrity: facts `integrity.ok` false blocks every branch deletion and worktree removal, AUTO and ASK; put the fsck errors at the top of the report as MANUAL (repo-integrity) with cmd `git fsck --full`. `integrity` null (fsck failed or timed out) blocks the same as false.
 - Apply mode re-verifies each item's recorded sha/path before executing; mismatch means the repo moved on: mark STALE, skip, note.
 
 Junk patterns live in `scripts/collect_facts.py` (code is the source of truth); this file owns only the action classes.

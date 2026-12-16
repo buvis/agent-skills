@@ -7,6 +7,7 @@ import datetime
 import json
 import os
 import posixpath
+import stat
 import subprocess
 import sys
 import time
@@ -1695,7 +1696,9 @@ def test_integrity_is_ok_on_a_healthy_repo(repo: Path) -> None:
 
 def test_integrity_reports_errors_for_a_missing_object(repo: Path) -> None:
     sha = _git_out(repo, "rev-parse", "HEAD:tracked.log")
-    (repo / ".git/objects" / sha[:2] / sha[2:]).unlink()
+    obj = repo / ".git/objects" / sha[:2] / sha[2:]
+    os.chmod(obj, stat.S_IWRITE)
+    obj.unlink()
 
     out = cf.gather_integrity(repo)
 
@@ -1785,7 +1788,7 @@ def test_history_secrets_reports_no_tool_when_gitleaks_is_missing(
 
 
 def _fake_gitleaks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-                   body: str) -> Path:
+                   body: str) -> None:
     bindir = tmp_path / "fakebin"
     bindir.mkdir()
     script = bindir / "gitleaks"
@@ -1793,9 +1796,13 @@ def _fake_gitleaks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
                       f"argv = sys.argv[1:]\n{body}\n")
     script.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
-    return bindir
 
 
+POSIX_ONLY = pytest.mark.skipif(
+    os.name == "nt", reason="fake gitleaks is a POSIX shebang script")
+
+
+@POSIX_ONLY
 def test_history_secrets_maps_findings_and_drops_secret_values(
         repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     commit = "abcdef0123456789" * 3
@@ -1833,6 +1840,7 @@ def test_history_secrets_maps_findings_and_drops_secret_values(
     assert str(repo) in argv
 
 
+@POSIX_ONLY
 def test_history_secrets_raises_when_gitleaks_fails(
         repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _fake_gitleaks(tmp_path, monkeypatch, (
@@ -1844,6 +1852,67 @@ def test_history_secrets_raises_when_gitleaks_fails(
 
     assert "unknown command git" in str(exc.value)
     assert len(str(exc.value)) < 400
+
+
+@POSIX_ONLY
+@pytest.mark.parametrize("report", [
+    {"message": "oops"},
+    [{"RuleID": "r", "File": "f", "Commit": "c" * 20}],
+    ["not-a-dict"],
+])
+def test_history_secrets_raises_value_error_on_a_malformed_report(
+        repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        report: object) -> None:
+    _fake_gitleaks(tmp_path, monkeypatch, (
+        "path = argv[argv.index('--report-path') + 1]\n"
+        f"json.dump({report!r}, open(path, 'w'))"))
+
+    with pytest.raises(ValueError, match="gitleaks report"):
+        cf.gather_history_secrets(repo)
+
+
+def _collect_full(repo: Path, monkeypatch: pytest.MonkeyPatch,
+                  capsys: pytest.CaptureFixture[str]) -> dict:
+    monkeypatch.setattr(
+        "sys.argv", ["collect_facts.py", "--repo", str(repo)])
+    cf.main()
+    return json.loads(capsys.readouterr().out)
+
+
+def test_full_mode_reports_integrity_and_history_secrets(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _fake_gh_run(monkeypatch, rc=0, stdout="[]")
+
+    facts = _collect_full(repo, monkeypatch, capsys)
+
+    assert facts["integrity"] == {"ok": True, "errors": []}
+    assert facts["history_secrets"] == {
+        "tool": None, "count": None, "findings": []}
+
+
+@POSIX_ONLY
+def test_full_mode_warns_and_nulls_history_secrets_when_gitleaks_fails(
+        repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _fake_gh_run(monkeypatch, rc=0, stdout="[]")
+    monkeypatch.setattr(cf.shutil, "which", lambda name: name)
+    _fake_gitleaks(tmp_path, monkeypatch, "sys.exit(2)")
+
+    facts = _collect_full(repo, monkeypatch, capsys)
+
+    assert facts["history_secrets"] is None
+    assert any(w.startswith("history_secrets:") for w in facts["warnings"])
+
+
+def test_remote_branches_ignores_a_tag_shadowing_the_default_branch(
+        origin_repo: Path) -> None:
+    _push_branch(origin_repo, "work", commit=True)
+    _git(origin_repo, "tag", "origin/master", "origin/work")
+
+    got = _remote_by_name(origin_repo)
+
+    assert got["origin/work"]["merged"] is False
 
 
 def test_fast_mode_skips_integrity_and_history_secrets(
