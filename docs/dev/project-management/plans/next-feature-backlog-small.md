@@ -2,7 +2,7 @@
 
 Run the PRDs one at a time, in this order. Start each in a fresh session with
 `/autopilot:run-autopilot <file>`. Each build ends with a hand-off to a fresh
-review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (build running); 00213 to 00217 are in `prds/backlog/`; 00229 is on `master` only (checked 2026-12-16).
+review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (built and reviewed, done session pending); 00213 to 00217 are in `prds/backlog/`; 00229 is on `master` only (checked 2026-12-16).
 
 1. Run 00210 DONE 2026-12-13.
    /autopilot:run-autopilot 00210-trust-check-passes-empty-directory-v1.md
@@ -16,9 +16,11 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
 3. Run 00211 DONE 2026-12-14.
    /autopilot:run-autopilot 00211-abap-checkers-treat-help-directory-v1.md
    Built, gated and reviewed on 2026-12-14 (commits fbfbdc6, 00feeef, d15db2c). Gate: PASS 5407 FAIL 0. State is `phase: done`.
->>> 4. Run 00212
+4. Run 00212 DONE 2026-12-16.
    /autopilot:run-autopilot 00212-rerun-sweep-scans-own-report-v1.md
-5. Run 00213
+   Built and reviewed on 2026-12-16 (fast-track lane; commits 0b2a3c1, 7cfc8a8). Gate: PASS 5414 FAIL 0. State is `phase: done`.
+   Only the done session is left: it finalizes the PRD into `prds/done/`.
+>>> 5. Run 00213
    /autopilot:run-autopilot 00213-sweep-out-limit-undocumented-v1.md
 6. Run 00214
    /autopilot:run-autopilot 00214-rich-copy-unescaped-html-files-v1.md
@@ -38,3 +40,4 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
    Rebase `feature/backlog-small` on `master`.
    Resolve a `CHANGELOG.md` conflict by keeping both lines.
    Merge into `master` and push.
+12. Process 00212 review follow-ups: run /follow-up on docs/dev/project-management/reviews/00212-rerun-sweep-scans-own-report-v1-review-1.md (open MEDIUMs: Windows slash in same-named test, weak Unverified assertion, _scan_repo resolve outside error handler, cap/astgrep tests, verify_control 53 lines, SKILL.md wording 'never')
