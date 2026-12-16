@@ -10,13 +10,16 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 TIMEOUT = 30
+FSCK_TIMEOUT = 300
 GREP_CAP = 30
 SQUASH_CAP = 20
 
@@ -229,6 +232,73 @@ def gather_prs(root: Path) -> list[dict]:
     return data
 
 
+def gather_integrity(root: Path) -> dict:
+    p = subprocess.run(
+        ["git", "-C", str(root), "fsck", "--no-dangling", "--no-progress"],
+        capture_output=True, text=True, timeout=FSCK_TIMEOUT)
+    lines = [l for l in (p.stdout + p.stderr).splitlines() if l.strip()]
+    return {"ok": p.returncode == 0, "errors": lines[:20]}
+
+
+def gather_remote_branches(root: Path, default: str) -> list[dict]:
+    base = (f"origin/{default}" if git_rc(
+        root, "show-ref", "--verify", "-q",
+        f"refs/remotes/origin/{default}") == 0 else default)
+    out: list[dict] = []
+    for line in git_out(
+            root, "for-each-ref", "refs/remotes/origin",
+            "--format=%(refname:short)|%(objectname:short)|"
+            "%(committerdate:unix)").splitlines():
+        name, sha, cdate = line.split("|")
+        if name in ("origin", "origin/HEAD", f"origin/{default}"):
+            continue
+        out.append({"name": name, "branch": name.removeprefix("origin/"),
+                    "sha": sha,
+                    "age_days": int((time.time() - int(cdate)) // 86400),
+                    "merged": git_rc(root, "merge-base", "--is-ancestor",
+                                     sha, base) == 0})
+    return out[:200]
+
+
+def gather_tags(root: Path) -> dict:
+    if "origin" not in git_out(root, "remote").split():
+        return {"remote": None, "local_only": [], "differs": []}
+    local = dict(l.split("|") for l in git_out(
+        root, "for-each-ref", "refs/tags",
+        "--format=%(refname:strip=2)|%(objectname)").splitlines())
+    remote: dict = {}
+    for line in git_out(root, "ls-remote", "--tags", "origin").splitlines():
+        sha, _, ref = line.partition("\t")
+        if not ref.endswith("^{}"):
+            remote[ref.removeprefix("refs/tags/")] = sha
+    return {"remote": "origin",
+            "local_only": sorted(t for t in local if t not in remote),
+            "differs": sorted(t for t in local
+                              if t in remote and local[t] != remote[t])}
+
+
+def gather_history_secrets(root: Path) -> dict:
+    if not shutil.which("gitleaks"):
+        return {"tool": None, "count": None, "findings": []}
+    fd, tmp = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    try:
+        p = subprocess.run(
+            ["gitleaks", "git", "--no-banner", "--redact", "--exit-code", "0",
+             "--report-format", "json", "--report-path", tmp, str(root)],
+            capture_output=True, text=True, timeout=300)
+        if p.returncode != 0:
+            raise RuntimeError(
+                f"gitleaks rc={p.returncode}: {p.stderr[:200]}")
+        report = json.loads(Path(tmp).read_text())
+    finally:
+        os.unlink(tmp)
+    return {"tool": "gitleaks", "count": len(report),
+            "findings": [{"rule": e["RuleID"], "file": e["File"],
+                          "commit": e["Commit"][:12], "line": e["StartLine"]}
+                         for e in report[:50]]}
+
+
 def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:
     blocks = git_out(root, "worktree", "list", "--porcelain").split("\n\n")
     out = []
@@ -302,7 +372,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", default=".")
     ap.add_argument("--fast", action="store_true",
-                    help="skip squash probes, greps, size and dirty scans")
+                    help="skip squash probes, greps, size, dirty, fsck and "
+                         "history-secret scans")
     args = ap.parse_args()
 
     facts = gather_repo_ctx(Path(args.repo).resolve())
@@ -334,7 +405,12 @@ def main() -> int:
         "maintenance_registered": lambda: str(root) in git_out(
             root, "config", "--global", "--get-all", "maintenance.repo",
             ok_rc=(0, 1)),
+        "remote_branches": lambda: gather_remote_branches(root, default),
+        "tags": lambda: gather_tags(root),
     }
+    if not args.fast:
+        sections["integrity"] = lambda: gather_integrity(root)
+        sections["history_secrets"] = lambda: gather_history_secrets(root)
     for key, fn in sections.items():
         try:
             facts[key] = fn()

@@ -32,6 +32,8 @@ Unchecked = skipped. Apply re-verifies sha/path first; stale items are skipped a
 
 - MANUAL BR-5 (remote-delete) `origin/old-feature` looks dead - you run: `git push origin --delete old-feature`
 - MANUAL BR-6 (repo-size) pack 1.2GB - consider LFS or `git filter-repo`; investigate before acting
+- MANUAL BR-7 (tag-push) tag `v1.2.0` exists only locally - you run: `git push origin v1.2.0`
+- MANUAL BR-8 (secret-history) 2 gitleaks findings: generic-api-key in `config/old.yml` @ `abc123def456` - rotate first; rewriting history is yours
 
 ## 4. Phase digests
 
@@ -54,4 +56,4 @@ Unchecked = skipped. Apply re-verifies sha/path first; stale items are skipped a
 
 Item grammar: `- [ ] BR-<n> (<kind>) <facts> - <why> - cmd: <exact command>`.
 Kinds: branch-delete, stash-drop, trash-scratch, git-rm, config, other.
-MANUAL items carry no checkbox and start with `MANUAL`.
+MANUAL items carry no checkbox and start with `MANUAL`. MANUAL kinds: remote-delete, repo-size, repo-integrity, tag-push, tag-diverged, secret-history.

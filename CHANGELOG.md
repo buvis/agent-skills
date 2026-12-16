@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **brush**: reports repo corruption (`git fsck`), merged branches on `origin`, tags missing or different on `origin`, and gitleaks history findings, as manual report items; a failed fsck blocks branch and worktree deletion.
 - **backup-cricut-projects**: new skill. Copies the Cricut Design Space projects that are saved for offline use to a private repository and lists them. It marks a project as public-eligible only when every layer comes from the user's own uploads and it has no text. Its `compare` command checks a saved project against its SVG source: layer names, operations, hidden layers, Attach, mirror, the place and size of each layer, and the total size.
 - **design-cricut**: the Design Space handoff points at the `compare` command of `backup-cricut-projects` for the saved-project check.
 - **catchup-herdr-gallery**: new skill. Checks the herdr.dev mod gallery against a Herdr setup and asks only about mods that fit. Every mod seen gets a verdict in `gallery-ledger.jsonl` in the Herdr home, so a decided mod is not asked about again; a skipped mod returns only after strong star growth, a deferred one on its date.

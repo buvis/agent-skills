@@ -64,6 +64,9 @@ Safety taxonomy. Every candidate action falls in exactly one class:
   never auto-sync.
 - Live-upstream branch drift: rebasing implies push semantics brush does not
   own; report behind/ahead and leave the rebase to the human.
+- Merged remote branches (facts `remote_branches`, `merged` true): one MANUAL (remote-delete) item each, cmd `git push origin --delete <branch>`; skip a branch with an open PR, and skip all when `open_prs` is null.
+- Local-only tags (facts `tags.local_only`): MANUAL (tag-push), cmd `git push origin <tag>`. Tags in `tags.differs`: MANUAL (tag-diverged), investigate; never force-push a tag.
+- History secrets (facts `history_secrets.count` > 0): one MANUAL (secret-history) item, first in section 3, listing rule, file and commit per finding, never a value; rotate any live secret first, history rewrite is the human's. `history_secrets.tool` null: note "gitleaks not installed, history scan skipped" in section 5.
 - Anything involving files matching secret patterns. A TRACKED secret is CRITICAL: put it at the top of the report and stop hygiene until acknowledged.
 
 ## NEVER
@@ -85,6 +88,7 @@ key material.
 - Detached HEAD in the main worktree: skip every branch action; flag it in the report as leftover state.
 - Heavy dirs (node_modules, target, dist, build, venv): never moved; the fix is a `.gitignore` entry only.
 - docs/dev/project-management content: tracked work management; never hand-clean it.
+- Integrity: facts `integrity.ok` false blocks every branch deletion and worktree removal, AUTO and ASK; put the fsck errors at the top of the report as MANUAL (repo-integrity) with cmd `git fsck --full`.
 - Apply mode re-verifies each item's recorded sha/path before executing; mismatch means the repo moved on: mark STALE, skip, note.
 
 Junk patterns live in `scripts/collect_facts.py` (code is the source of truth); this file owns only the action classes.

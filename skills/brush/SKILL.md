@@ -125,5 +125,4 @@ is present in an interactive session.
 
 ## Non-goals
 
-Remote branch/tag lifecycle, history rewriting, secret scanning depth, CI
-config, cross-repo sweeps (run brush per repo).
+Acting on remote branches and tags (brush reports them as MANUAL items, never pushes or deletes), history rewriting, secret remediation, CI config, cross-repo sweeps (run brush per repo).
