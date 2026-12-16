@@ -403,7 +403,7 @@ def _scan_astgrep(pattern, cwd, targets, timeout=DEFAULT_SCAN_TIMEOUT, registry=
     return hits
 
 
-def _scan_repo(repo, pattern, kind, ast_grep_error, timeout, registry=None, deadline=None, start=None):
+def _scan_repo(repo, pattern, kind, ast_grep_error, timeout, registry=None, deadline=None, start=None, exclude=None):
     """Scan a single `repo` entry. Returns `(cwd_key, hits, error)`, where
     `error` is set (and `hits` empty) when the repo could not be scanned.
     The search process is tracked in `registry` under `cwd_key`. Past
@@ -427,6 +427,11 @@ def _scan_repo(repo, pattern, kind, ast_grep_error, timeout, registry=None, dead
     except Exception as exc:
         return str(cwd), [], str(exc)
 
+    if exclude is not None:
+        repo_hits = [
+            h for h in repo_hits
+            if not (Path(h["file"]).name == exclude.name and (Path(cwd) / h["file"]).resolve() == exclude)
+        ]
     return str(cwd), repo_hits, None
 
 
@@ -489,7 +494,7 @@ def _probe_ast_grep(kind):
     return None
 
 
-def scan(pattern, kind, repos, cap=20, timeout=DEFAULT_SCAN_TIMEOUT, deadline=None):
+def scan(pattern, kind, repos, cap=20, timeout=DEFAULT_SCAN_TIMEOUT, deadline=None, exclude=None):
     """Search `pattern` across `repos` using `kind` ("rg" or "astgrep").
 
     Read-only: never writes to a repo. Returns `(hits, suppressed, failed)`.
@@ -512,6 +517,8 @@ def scan(pattern, kind, repos, cap=20, timeout=DEFAULT_SCAN_TIMEOUT, deadline=No
     passes is recorded in `failed` under DEADLINE_REASON instead of being
     awaited further. Its search process tree is killed, queued repos are
     never started, and no search scan() launched outlives its return.
+
+    Hits in the `exclude` file (resolved path) are dropped before the cap.
     """
     if kind not in ("rg", "astgrep"):
         raise ValueError(f"unknown kind: {kind!r}")
@@ -526,7 +533,7 @@ def scan(pattern, kind, repos, cap=20, timeout=DEFAULT_SCAN_TIMEOUT, deadline=No
     executor = ThreadPoolExecutor(max_workers=8)
     try:
         futures = [
-            executor.submit(_scan_repo, repo, pattern, kind, ast_grep_error, timeout, registry, deadline, start)
+            executor.submit(_scan_repo, repo, pattern, kind, ast_grep_error, timeout, registry, deadline, start, exclude)
             for repo in repos
         ]
         results, deadline_hit = _collect_scan_results(repos, futures, deadline, start, registry)
@@ -551,7 +558,7 @@ def _search_control_term(control_repo, control_term, deadline, verify_start, exp
         timeout = min(remaining, DEFAULT_SCAN_TIMEOUT)
     try:
         return _run_rg(
-            ["-F", "--glob", AUDIT_RESULTS_GLOB, "--", control_term, "."], control_repo, timeout=timeout
+            ["-F", "-l", "--glob", AUDIT_RESULTS_GLOB, "--", control_term, "."], control_repo, timeout=timeout
         )
     except subprocess.TimeoutExpired as exc:
         if timeout < DEFAULT_SCAN_TIMEOUT:
@@ -567,7 +574,7 @@ def _search_control_term(control_repo, control_term, deadline, verify_start, exp
         ) from exc
 
 
-def verify_control(pattern, kind, control_repo, control_term, deadline=None, label=None):
+def verify_control(pattern, kind, control_repo, control_term, deadline=None, label=None, exclude=None):
     """Verify `pattern` actually matches in `control_repo` before trusting a
     sweep run elsewhere.
 
@@ -588,6 +595,7 @@ def verify_control(pattern, kind, control_repo, control_term, deadline=None, lab
     the budget runs out first, raises `TimeoutError` instead.
 
     `label`, when set, names the control in messages in place of `control_repo`.
+    Hits for `pattern` or `control_term` only in the `exclude` file are ignored.
     """
     verify_start = time.monotonic()
     where = label or control_repo
@@ -595,7 +603,7 @@ def verify_control(pattern, kind, control_repo, control_term, deadline=None, lab
         f"sweep unverified: deadline expired before control verification "
         f"could confirm the result in {where}"
     )
-    hits, _suppressed, failed = scan(pattern, kind, [control_repo], deadline=deadline)
+    hits, _suppressed, failed = scan(pattern, kind, [control_repo], deadline=deadline, exclude=exclude)
     if failed:
         raw_reason = next(iter(failed.values()))
         if raw_reason == DEADLINE_REASON:
@@ -607,7 +615,10 @@ def verify_control(pattern, kind, control_repo, control_term, deadline=None, lab
         return None
 
     result = _search_control_term(control_repo, control_term, deadline, verify_start, expired, where)
-    if result.returncode == 1:
+    listed = result.stdout.split()
+    if result.returncode == 1 or (
+        exclude is not None and all((Path(control_repo) / p).resolve() == exclude for p in listed)
+    ):
         return False
 
     message = (
@@ -673,17 +684,18 @@ def _resolve_report_path(cwd_path, out, reason):
     return out_path
 
 
-def _verify_control_by(args, control_dir, deadline_at, expired, label=None):
+def _verify_control_by(args, control_dir, deadline_at, expired, label=None, exclude=None):
     """`verify_control` on `control_dir` with the time left to `deadline_at`."""
     remaining = deadline_at - time.monotonic()
     if remaining <= 0:
         raise TimeoutError(expired)
     return verify_control(
-        args.pattern, args.kind, control_dir, args.control_term, deadline=remaining, label=label
+        args.pattern, args.kind, control_dir, args.control_term, deadline=remaining, label=label,
+        exclude=exclude,
     )
 
 
-def _verify_zero_hit_sweep(args, start, repos):
+def _verify_zero_hit_sweep(args, start, repos, exclude=None):
     """Run the control check on what `--deadline` left since `start`.
     Raises `TimeoutError` when nothing is left for it to run.
 
@@ -698,7 +710,7 @@ def _verify_zero_hit_sweep(args, start, repos):
         f"verification could run in {args.control_repo}"
     )
     if not args.control_rev:
-        return _verify_control_by(args, control_repo, deadline_at, expired)
+        return _verify_control_by(args, control_repo, deadline_at, expired, exclude=exclude)
     with tempfile.TemporaryDirectory(prefix="sweep-preimage-") as preimage:
         if any(
             Path(preimage).resolve().is_relative_to(_repo_cwd_and_targets(repo)[0].resolve())
@@ -730,7 +742,7 @@ def main(argv=None):
     false "clean" report.
 
     The report is written under `--cwd`; an `--out` resolving outside that
-    repo is refused.
+    repo is refused. The `--out` file itself is excluded from scan and control check.
 
     An inconclusive control check saves the report with an Unverified line
     and returns 1. Returns 0 on success. Returns 1 with one stderr line,
@@ -748,9 +760,9 @@ def main(argv=None):
         resolve_rg() if args.kind == "rg" else resolve_ast_grep()
         repos, gaps = enumerate_repos(args.registry, args.cwd)
         scan_deadline = _scan_deadline_after_setup(args, start)
-        hits, suppressed, failed = scan(args.pattern, args.kind, repos, cap=args.cap, deadline=scan_deadline)
+        hits, suppressed, failed = scan(args.pattern, args.kind, repos, cap=args.cap, deadline=scan_deadline, exclude=out_path)
         # False means inconclusive: zero hits and the control term absent too.
-        unverified = not hits and _verify_zero_hit_sweep(args, start, repos) is False
+        unverified = not hits and _verify_zero_hit_sweep(args, start, repos, out_path) is False
     except (RuntimeError, TimeoutError) as exc:
         print(exc, file=sys.stderr)
         return 1
