@@ -21,8 +21,9 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails. DONE 2026-12-13 (24 of 24 terminal; PID 90494 unchanged).
 5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies. DONE 2026-12-13 (22 reviews by `gpt-6.2-sol`; task 12 has no call).
 6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. DONE 2026-12-13 (`52b342a`; gate `PASS 5392 FAIL 0 SKIP 12`).
->>> 7. Run `/autopilot:review-work-completion` cycle 2 for 00183 in a fresh session (state `phase: review`, `cycle: 2`). Never run it in the work session. Cycle 1 is done (`docs/dev/project-management/reviews/00183-qwen-ivan-capability-eval-v2-review-1.md`, 25 findings, rework tasks 6-9 committed, gate `PASS 5392 FAIL 0 SKIP 12` at `71fcaf4`). `rework_cap` is 2, so cycle 2 converges or defers.
-8. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
+7. Run `/autopilot:review-work-completion` cycle 2 for 00183 in a fresh session (state `phase: review`, `cycle: 2`). Never run it in the work session. Cycle 1 is done (`docs/dev/project-management/reviews/00183-qwen-ivan-capability-eval-v2-review-1.md`, 25 findings, rework tasks 6-9 committed, gate `PASS 5392 FAIL 0 SKIP 12` at `71fcaf4`). `rework_cap` is 2, so cycle 2 converges or defers. DONE 2026-12-16 (did not converge: cap pause, state `phase: paused`; review file `...-review-2.md`, 9 findings; Carl failed, model gemini-3.8-flash unavailable).
+>>> 8. Re-invoke `/autopilot:run-autopilot 00183-qwen-ivan-capability-eval-v2.md` and choose resume at the cap-pause prompt. Open: R1 HIGH (the cycle 1 review file `...-review-1.md` lines 50 and 82 quote the fixture home path, so `scripts/test_public_doc_paths.py` fails), R3 (add a ruling on missing post-run `/props` sample in `server-continuity.txt`), R2 (reword `protocol.md:612`). Rerun `uv run python scripts/gate.py` after the fix.
+9. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
 
 ## Agoge walk (done 2026-12-13)
 
@@ -64,3 +65,4 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] Check the first `/follow-up` run that writes a PRD or asks a decision: those two paths of the skill have not run yet (waiting for a report with such an item).
 - [ ] At 00183 finalize, fix the stale 'qualified Q6 model' wording at PRD line 30 (Qwen4 Q4 at high was run). The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and 22 of 24 blind reviews.
 - [ ] After 00183 closes, open a PRD for the use-qwen vet gap on task 12: a vet with --no-project missed the stray-edit that engines hit with uv run pytest and uv sync (deferred R5/R8 in the 00183 review ledger).
+- [ ] Carl: copilot reports model gemini-3.8-flash not available (cycle 2 review, 2026-12-16); check the use-gemini model pin before the next review.
