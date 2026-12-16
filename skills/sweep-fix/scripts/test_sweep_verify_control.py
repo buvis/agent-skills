@@ -388,6 +388,22 @@ def test_verify_control_ignores_the_control_term_inside_the_excluded_out_report(
     assert result is False
 
 
+def test_verify_control_ignores_the_excluded_out_report_when_its_path_holds_a_space(
+    tmp_path,
+):
+    control_repo = tmp_path / "control"
+    (control_repo / "my reports").mkdir(parents=True)
+    (control_repo / "file.txt").write_text("nothing relevant here\n")
+    report = control_repo / "my reports" / "sweep.md"
+    report.write_text("Reason: SPACETERM was the bug\n")
+
+    result = sweep.verify_control(
+        "NOTPRESENTPATTERN", "rg", control_repo, "SPACETERM", exclude=report.resolve()
+    )
+
+    assert result is False
+
+
 def test_verify_control_ignores_pattern_hits_inside_the_excluded_out_report(tmp_path):
     control_repo, excluded = _control_repo_with_out_report(
         tmp_path, "OUTREPORTPATTERN quoted\n"

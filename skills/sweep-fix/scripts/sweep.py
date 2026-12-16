@@ -615,7 +615,7 @@ def verify_control(pattern, kind, control_repo, control_term, deadline=None, lab
         return None
 
     result = _search_control_term(control_repo, control_term, deadline, verify_start, expired, where)
-    listed = result.stdout.split()
+    listed = result.stdout.splitlines()
     if result.returncode == 1 or (
         exclude is not None and all((Path(control_repo) / p).resolve() == exclude for p in listed)
     ):
