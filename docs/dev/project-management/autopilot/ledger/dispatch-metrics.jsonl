@@ -3533,3 +3533,8 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1797236862,"phase":"done","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797256952,"phase":"done","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797256990,"phase":"build","prd":"00226-trash-manifest-mixes-path-bases-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797457885,"phase":"build","prd":"00200-brush-remote-and-integrity-facts-v1.md"}
+{"id":"5be171ae","kind":"fast-track:tess","task":"00200-brush-remote-and-integrity-facts-v1-c1","queued_at":1797457944,"prompt_bytes":88213}
+{"id":"5be171ae","ended_at":1797458020,"elapsed_s":76,"outcome":"ok","detail":null}
+{"id":"688aa6ff","kind":"fast-track:ivan","task":"00200-brush-remote-and-integrity-facts-v1-c1","queued_at":1797458029,"prompt_bytes":79126}
+{"id":"688aa6ff","ended_at":1797458091,"elapsed_s":62,"outcome":"ok","detail":null}
