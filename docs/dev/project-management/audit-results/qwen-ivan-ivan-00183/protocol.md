@@ -58,13 +58,12 @@ through warrant request `473121681e23fe24746fd903bda3bcf5`
 - Post-run check (after `run` exited 0, 24 of 24 attempts terminal): warrant
   request `77e53be3ea3b36cf100ad9a974615ce1`. PID 90494, `lstart`
   `Sun Dec 13 11:34:04 2026`, command line, model id and both Pi config hashes
-  equal the pre-run sample. Continuity holds: one instance served every Qwen
-  attempt. `run.json` does not record the provider URL, so that check rests on
-  the unchanged `models.json` hash (see `server-continuity.txt`).
-- Both samples, pre-run and post-run, are in `server-continuity.txt`. A pre and
-  post pair equal in PID, `lstart`, command line and model id means one
-  instance served every Qwen attempt. Any difference marks every Qwen attempt
-  invalid in `comparison.md` and leaves the PRD unfinished.
+  equal the pre-run sample. The late `/props` probe also matched the pre-run
+  fields. See `server-continuity.txt` for all three samples.
+- Continuity is unverified under the design. The immediate post-run `/props`
+  sample is missing, and `run.json` lacks the resolved provider URL. The
+  design treats this as a mismatch, so all 12 Qwen attempts are invalid for
+  the comparison and PRD 00183 stays unfinished.
 
 ## Versions
 
@@ -609,22 +608,20 @@ Chunk 1f notes:
   replaced the invariant (reason in chunk 1f notes). The departure is final.
   The reported 7/7 behaviors killed therefore excludes the original
   fresh-record admission invariant, which no mutant could kill.
-- Tasks 3 and 4 were completed with one requirement each dropped or left
-  unkilled: task 3 `worktree_removed` save requirement was dropped from
-  task_text and behaviors; task 4 `handle_patch` success path has no killing
-  test (see chunk 1e notes). This departs from the "replaced, never patched
-  past the check" rule.
+- Task 4 coverage gap: the sealed oracle lacks a test that kills a mutant
+  for the `handle_patch` success path (see chunk 1e notes). Retaining the
+  task with this gap departs from the design's replacement rule.
 - Task 3 requirement left out: PRD 00242 also asks to save `worktree_removed`
   right after the worktree remove. No oracle test observes it, so its mutant
   survived and the requirement was taken out of the task text and behaviors
-  before the first vet. It is not scored.
+  before the first vet, as the design permits. Scoring excludes it.
 - Operator work: experiment-operator work (sealing, mutants, vetting, protocol)
   was done by `opus` workers under the orchestrator and not by the Ivan persona.
   The engines under test are unaffected.
 - Reviewer: reviews use `codex-run.sh` (OpenAI family, no `-m`), not 00050's
   `sonnet-run.sh -m opus`. See "Review".
-- Task and run size: 12 tasks (6 in 00050), one run, and every attempt is
-  reviewed.
+- Task and run size: 12 tasks (6 in 00050), one run, and 22 blind reviews
+  for 24 attempts. Both task 12 diffs were recorded as unverifiable.
 
 ## Scoring rules
 

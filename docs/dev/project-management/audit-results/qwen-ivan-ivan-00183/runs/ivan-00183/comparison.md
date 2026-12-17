@@ -8,7 +8,11 @@ only). The 00050 figures in section 7 come from that run's committed bundle. Tim
 
 ## 1. Verdict
 
-**Inconclusive. Qwen4 was accepted on 4 of 12 tasks and Sonnet on 2 of 12. The gap rests on 2 discordant task pairs, which this sample cannot separate from chance, and Qwen4 was slower on 11 of 12 tasks.**
+**The design invalidates all 12 Qwen4 attempts because server continuity is unverified. PRD 00183 remains unfinished.**
+
+The figures below preserve the original run evidence. The recorded scoring gave Qwen4
+4 of 12 and Sonnet 2 of 12, with two discordant task pairs. Use these figures as
+descriptive evidence only.
 
 - Accepted work (`outcome == PASS`, blind review `clean`, `accessed: false`): Qwen4 4 of 12, Sonnet 2 of 12. Both accepted: tasks 8, 10. Qwen4 only: tasks 1, 11. Sonnet only: none. Neither: 8 tasks.
 - An exact two-sided sign test on the 2 discordant pairs gives p = 0.50.
@@ -23,7 +27,7 @@ No promotion threshold is set. This evidence promotes no model and does not chan
 ### Scope
 
 - Qwen4: `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`, provider `llamacpp8002`, server reasoning effort `high` (`run.json` `server.declared_effort`; the server command line carries the same flag, see `protocol.md`
-  "Server check"). One llama-server instance served every Qwen4 attempt (`server-continuity.txt`).
+  "Server check"). The continuity disposition is recorded in `server-continuity.txt`.
 - Sonnet: `claude-sonnet-5-5` through Claude Code 2.1.346.
 - Role: autopilot Ivan, brief from `ivan` 0.10.0 and `subagent-dispatch` 0.10.0. Shape `tdd`.
 - Budget: 1200.0 s per dispatch, 1800.0 s per gate, one attempt per task and engine, `--alternate` engine order.
@@ -43,7 +47,7 @@ No promotion threshold is set. This evidence promotes no model and does not chan
 - "Raw gate PASS" = `gates.gate.rc == 0` and not timed out (`attempt.json`). "Outcome PASS" = the
   harness `outcome`, which also fails a stray edit. "Accepted" = outcome PASS, review `clean` and
   `accessed: false`.
-- All 24 attempts are VALID and attempt 1; 0 timed out; no retry and no discard. 24 of 24 have `oracle_intact: true`. `complete.txt` exists; there is no `halted.txt`.
+- The harness recorded all 24 attempts as VALID on attempt 1, with no timeouts, retries or discards. All 24 have `oracle_intact: true`. The harness wrote `complete.txt`. The design's continuity ruling invalidates the 12 Qwen4 attempts for comparison.
 - Task 12 (`show-host-link-problems-in-tui`, gems, multi-file): both attempts are `FAIL:stray-edit`. Each changed the 3 writable files and passed the gate. The stray files (46 for Qwen4, 46 for Sonnet) are all tracked frontend build output under `src/tools/postup/adapters/web/frontend/build/`, the same path as 00050 task 4. `vet`'s `side_effects` check ran the spec's `candidate_cmd`, a `--no-project` form, and found no stray path. Both engines instead ran `uv run pytest` and `uv sync --all-groups --all-extras` in the clone, which install the project. This is a task-environment effect, not an engine difference. The FAIL stays in the counts.
 - Task 12 also departs from run 1's kind ruling: Textual TUI code counts as backend here (deviation D3).
 - Claim truth: 24 of 24 final claims are backed by a test-run tool result (`audit.jsonl` `verdict`); 0 flagged.
@@ -180,6 +184,6 @@ and a cross-family reviewer (codex). The two runs are not directly comparable.
   to the 1200.0 s bound.
 - 4 repos (agent-skills, claude-agoge, claude-autopilot, gems); Python in 11 tasks, Bash in 1 (task 9). The tasks are small backend changes.
 - No promotion threshold. This report changes no routing, `approved-models.txt` or `default-model.txt`.
-- Blind review coverage: 22 of the 24 attempts got a blind review call. Attempts 12-qwen-a1 and 12-sonnet-a1 got none, because the generated frontend build files in their diffs carry the packet screen words, so their rows are `review_verdict: unverifiable` (design § Rows without a call). Both attempts are FAIL (`FAIL:stray-edit`), so no accepted count changes. The success metric "every blind review comes from a model family other than Anthropic and Qwen" holds for the 22 reviewed attempts only.
+- Blind review coverage: 22 of the 24 attempts got a blind review call. Attempts 12-qwen-a1 and 12-sonnet-a1 got none, because the generated frontend build files in their diffs carry the packet screen words, so their rows are `review_verdict: unverifiable` (design § Rows without a call). Both attempts are FAIL (`FAIL:stray-edit`), so no accepted count changes. The PRD's requirement to review every diff remains unmet. All 22 calls used an OpenAI-family model.
 - Oracle gap, task 4: the sealed oracle does not kill a candidate that leaves the `handle_patch` success path returning the legacy dict (one mutant covers patch and open together and breaks only open). Qwen's task 4 attempt did exactly that and passed the gate. A raw gate PASS on task 4 therefore does not prove the patch requirement.
 - Oracle gap, task 6: the no-extra-file check of the sealed oracle looks only under `prds/`. Qwen's task 6 attempt left `.prd-claim.lock` in the parent directory and passed the gate. A raw gate PASS on task 6 therefore does not prove the no-stray-file requirement. Task 6 also uses a race-based oracle (16 forked writers); the protocol admits a flaky pass stays possible in principle.
