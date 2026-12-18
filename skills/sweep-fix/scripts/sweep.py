@@ -424,14 +424,17 @@ def _scan_repo(repo, pattern, kind, ast_grep_error, timeout, registry=None, dead
             repo_hits = _scan_rg(pattern, cwd, targets, timeout=timeout, registry=registry, key=str(cwd))
         else:
             repo_hits = _scan_astgrep(pattern, cwd, targets, timeout=timeout, registry=registry, key=str(cwd))
+        if exclude is not None:
+            repo_hits = [
+                hit for hit in repo_hits
+                if not (
+                    Path(hit["file"]).name == exclude.name
+                    and (Path(cwd) / hit["file"]).resolve() == exclude
+                )
+            ]
     except Exception as exc:
         return str(cwd), [], str(exc)
 
-    if exclude is not None:
-        repo_hits = [
-            h for h in repo_hits
-            if not (Path(h["file"]).name == exclude.name and (Path(cwd) / h["file"]).resolve() == exclude)
-        ]
     return str(cwd), repo_hits, None
 
 
@@ -545,11 +548,8 @@ def scan(pattern, kind, repos, cap=20, timeout=DEFAULT_SCAN_TIMEOUT, deadline=No
     return _apply_scan_cap(results, cap)
 
 
-def _search_control_term(control_repo, control_term, deadline, verify_start, expired, where):
-    """Search `control_repo` for `control_term` within what `deadline` left
-    since `verify_start`. Raises `TimeoutError(expired)` when that budget
-    runs out, `RuntimeError` naming `where` when the search fails for any
-    other reason."""
+def _search_control_term(control_repo, control_term, deadline, verify_start, expired, where, exclude):
+    """Return whether the term occurs outside `exclude` in the time left."""
     timeout = DEFAULT_SCAN_TIMEOUT
     if deadline is not None:
         remaining = deadline - (time.monotonic() - verify_start)
@@ -557,8 +557,12 @@ def _search_control_term(control_repo, control_term, deadline, verify_start, exp
             raise TimeoutError(expired)
         timeout = min(remaining, DEFAULT_SCAN_TIMEOUT)
     try:
-        return _run_rg(
+        result = _run_rg(
             ["-F", "-l", "--glob", AUDIT_RESULTS_GLOB, "--", control_term, "."], control_repo, timeout=timeout
+        )
+        return result.returncode == 0 and (
+            exclude is None
+            or any((Path(control_repo) / file).resolve() != exclude for file in result.stdout.splitlines())
         )
     except subprocess.TimeoutExpired as exc:
         if timeout < DEFAULT_SCAN_TIMEOUT:
@@ -614,11 +618,7 @@ def verify_control(pattern, kind, control_repo, control_term, deadline=None, lab
     if hits:
         return None
 
-    result = _search_control_term(control_repo, control_term, deadline, verify_start, expired, where)
-    listed = result.stdout.splitlines()
-    if result.returncode == 1 or (
-        exclude is not None and all((Path(control_repo) / p).resolve() == exclude for p in listed)
-    ):
+    if not _search_control_term(control_repo, control_term, deadline, verify_start, expired, where, exclude):
         return False
 
     message = (
@@ -695,7 +695,7 @@ def _verify_control_by(args, control_dir, deadline_at, expired, label=None, excl
     )
 
 
-def _verify_zero_hit_sweep(args, start, repos, exclude=None):
+def _verify_zero_hit_sweep(args, start, repos, exclude):
     """Run the control check on what `--deadline` left since `start`.
     Raises `TimeoutError` when nothing is left for it to run.
 
@@ -744,11 +744,9 @@ def main(argv=None):
     The report is written under `--cwd`; an `--out` resolving outside that
     repo is refused. The `--out` file itself is excluded from scan and control check.
 
-    An inconclusive control check saves the report with an Unverified line
-    and returns 1. Returns 0 on success. Returns 1 with one stderr line,
-    writing no report, on a setup failure (scan tool, registry, control check) or when
-    `--deadline` runs out before the control check can confirm a zero-hit
-    sweep: the deadline bounds the sweep and the control check together.
+    Returns 0 on success. An inconclusive control check saves an Unverified
+    report and returns 1. Setup failures and deadline expiry before control
+    confirmation return 1, print a diagnostic, and write no report.
     """
     args = _parse_args(argv)
 

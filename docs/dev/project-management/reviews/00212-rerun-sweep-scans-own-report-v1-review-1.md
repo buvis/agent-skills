@@ -37,3 +37,20 @@ reviewers: alice, blake, eve, bob
 Verdict: converged
 Tests: 5414 passed, 0 failed, 12 skipped (fast-track batch suite)
 codex_rung_guard: not fired
+
+## Follow-up dispositions
+
+- The spaced output path fix is covered by the regression test in `7cfc8a8`.
+- The same-name test accepts both path separators. The control-term rerun
+  test checks for the new reason in the saved report. The scan cap test covers
+  report exclusion with ripgrep and ast-grep.
+- Path resolution failures use the per-repo scan result or the control
+  search diagnostic. `verify_control` and `main` are each 49 lines, and the
+  unused default on `_verify_zero_hit_sweep` is gone.
+- The skill says to reuse the report destination on reruns.
+- `scan` checks the basename before resolving a hit path. The literal
+  control search resolves every listed path, as specified by PRD 00212.
+  Keep both checks so each search preserves its path rules.
+- `--control-rev` checks an exported pre-image. PRD 00212 excludes the
+  resolved live report path. Files exported from the parent commit stay
+  in the historical control check.

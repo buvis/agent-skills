@@ -744,7 +744,7 @@ def test_the_out_exclusion_keeps_a_same_named_file_elsewhere_in_the_repo(
     assert "Hits (4):" in second
     hit_lines = re.findall(r"^- .+:\d+: .*SAMENAMEMARKER.*$", second, re.MULTILINE)
     assert len(hit_lines) == 4
-    same_named = [line for line in hit_lines if "sub/report.md" in line]
+    same_named = [line for line in hit_lines if re.search(r"sub[/\\]report\.md:", line)]
     assert len(same_named) == 1
 
 
@@ -774,8 +774,12 @@ def test_a_rerun_does_not_read_its_previous_report_as_a_present_control_term(
     assert sweep.main(argv) == 1
     assert "Unverified: control term not found" in report.read_text()
 
+    rerun_reason = "the RERUNTERM call was the bug on this rerun"
+    argv[argv.index("--reason") + 1] = rerun_reason
     assert sweep.main(argv) == 1
-    assert "Unverified: control term not found" in report.read_text()
+    rerun_report = report.read_text()
+    assert f"Reason: {rerun_reason}\n" in rerun_report
+    assert "Unverified: control term not found" in rerun_report
 
 
 # -- main as a real CLI process, deadline-bounded: moved to

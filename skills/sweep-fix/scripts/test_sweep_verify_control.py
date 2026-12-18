@@ -3,6 +3,7 @@ import os
 import signal
 import subprocess
 import time
+from pathlib import Path
 
 import pytest
 
@@ -386,6 +387,25 @@ def test_verify_control_ignores_the_control_term_inside_the_excluded_out_report(
     )
 
     assert result is False
+
+
+def test_verify_control_reports_an_unresolvable_control_term_path(tmp_path, monkeypatch):
+    control_repo, excluded = _control_repo_with_out_report(
+        tmp_path, "Reason: OUTREPORTTERM was the bug"
+    )
+    resolve = Path.resolve
+
+    def resolve_report(path, *args, **kwargs):
+        if path == control_repo / excluded.name:
+            raise OSError("cannot resolve control term path")
+        return resolve(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", resolve_report)
+
+    with pytest.raises(RuntimeError, match="could not search control term.*cannot resolve"):
+        sweep.verify_control(
+            "NOTPRESENTPATTERN", "rg", control_repo, "OUTREPORTTERM", exclude=excluded
+        )
 
 
 def test_verify_control_ignores_the_excluded_out_report_when_its_path_holds_a_space(

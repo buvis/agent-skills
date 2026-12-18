@@ -97,10 +97,11 @@ registered-but-not-a-repo path, so the two unresolved-registry cases read as
 distinct rather than one undifferentiated gap.
 
 A `kind: rg` scan excludes `docs/dev/project-management/audit-results/**` from
-every repo it searches, so a sweep never counts an earlier report (or the one
-it is about to write) as a source hit.
+every repo it searches.
 
-The scan and the control check also skip the one file `--out` resolves to, so a rerun whose report sits outside `audit-results/` never counts its previous report either.
+The scan and the control check also skip the one file `--out` resolves to.
+Reuse that destination on a rerun to skip the previous report outside
+`audit-results/`.
 
 When the scan tool cannot be resolved, the registry is missing or unreadable,
 or the control repo cannot be scanned or searched, `main()` exits 1 with one
