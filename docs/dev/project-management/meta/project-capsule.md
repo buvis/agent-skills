@@ -54,11 +54,18 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 
 ## Active Work
 
+### Batch 202612132010 (branch feature/backlog-brush)
+- [x] 00225-outward-devtmp-link-leaves-repo-v1 (1 cycle, fast-track lane)
+- [x] 00226-trash-manifest-mixes-path-bases-v1 (1 cycle, fast-track lane)
+- [x] 00200-brush-remote-and-integrity-facts-v1 (1 cycle, fast-track lane)
+
+The [batch report](../autopilot/reports/202612132010-report.md) lists the
+00200 follow-ups for step 24. Check the branch name and configured remote
+before using a manual deletion suggestion.
+
 ### Batch 202612131200 (branch feature/backlog-brush)
 - [x] 00223-brush-trash-path-case-differs-v1 (1 cycle, fast-track lane)
 - [x] 00224-brush-trash-symlink-trashes-target-v1 (1 cycle, fast-track lane)
-- [x] 00225-outward-devtmp-link-leaves-repo-v1 (1 cycle, fast-track lane; batch 202612132010)
-- [x] 00226-trash-manifest-mixes-path-bases-v1 (1 cycle, fast-track lane; batch 202612132010)
 
 Observations: Bob (codex) failed twice with "sandbox failed to start" in the
 00223 review; counted as a failed lens.
@@ -69,12 +76,37 @@ Observations: Bob (codex) failed twice with "sandbox failed to start" in the
   review by a non-Anthropic, non-Qwen reviewer via `codex-run.sh`. Output is
   an evidence bundle under `audit-results/qwen-ivan-ivan-00183/`, no code.
 
+### Backlog in this worktree (2026-12-18)
+- [ ] 00201-upgrading-020-leaves-braid-broken-v1
+- [ ] 00202-fixes-lack-changelog-entries-v1
+- [ ] 00203-breaking-change-unreleased-under-020-v1
+- [ ] 00204-mermaid-cli-fix-never-rendered-v1
+- [ ] 00205-confluence-token-on-curl-argv-v1
+- [ ] 00206-attach-crashes-on-non-json-v1
+- [ ] 00207-attach-misreads-semicolon-file-names-v1
+- [ ] 00208-two-mermaid-diagrams-lose-first-v1
+- [ ] 00209-converters-traceback-on-help-v1
+- [ ] 00210-trust-check-passes-empty-directory-v1
+- [ ] 00211-abap-checkers-treat-help-directory-v1
+- [ ] 00212-rerun-sweep-scans-own-report-v1
+- [ ] 00213-sweep-out-limit-undocumented-v1
+- [ ] 00214-rich-copy-unescaped-html-files-v1
+- [ ] 00215-list-dep-prs-errors-splitting-v1
+- [ ] 00216-failed-triage-report-looks-successful-v1
+- [ ] 00217-glean-git-dir-escapes-home-v1
+- [ ] 00218-debrief-docx-member-size-uncapped-v1
+- [ ] 00219-debrief-full-name-shown-initial-v1
+- [ ] 00220-debrief-build-unchecked-turn-shapes-v1
+- [ ] 00221-template-git-symlink-plants-hook-v1
+- [ ] 00222-template-build-grows-with-symlinks-v1
+- [ ] 00227-use-qwen-tests-dominate-suite-v1
+- [ ] 00228-embed-images-crashes-and-unvalidated-page-id-v1
+
 ### Batch 202612080004 (prior)
 - [x] 00182-qwen-eval-vet-side-effects-v1 (2 cycles, full lane, design
   skipped by frontmatter). Merged to master in `a172a23` (2026-12-10). Adds
   `side_effects` and `coverage` vet checks plus `candidate_cmd`/`behaviors`
   spec keys to `skills/use-qwen/scripts/eval_harness/`.
-- [ ] 00200-brush-remote-and-integrity-facts-v1 (backlog)
 
 Observations: 00182 converged at cycle 2 with no CRITICAL/HIGH left; 16
 single-voice Medium/Low findings went to the settled-decisions ledger, none
