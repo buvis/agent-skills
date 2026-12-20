@@ -307,7 +307,11 @@ def test_accepts_an_eight_key_schema_1_run_unchanged(record):
 
 
 @pytest.mark.parametrize("url", [None, URL, OTHER_URL, "http://localhost:8080",
-                                 "https://llm.example.com:8443/v1/"])
+                                 "https://llm.example.com:8443/v1/",
+                                 # varied hosts, ports and paths: no fixed allowlist
+                                 "http://10.0.0.5:8080", "http://[::1]:8080/v1",
+                                 "https://api.example.net/v1", "http://example.org",
+                                 "https://h:443/a/b/v1/"])
 def test_accepts_a_schema_2_run_with_a_null_or_public_provider_url(url):
     assert records.validate_record("run", run_v2(provider_url=url)) is None
 
@@ -445,8 +449,14 @@ def samples_with(before=None, after=None):
 
 
 def continuity(run, samples):
+    """server_continuity, plus its shape rule: problems are empty iff the status is not
+    `unverified` (`verified` and `not-applicable` always carry [])."""
     status, problems = records.server_continuity(run, samples)
-    assert (status == "verified") == (problems == []), (status, problems)
+    assert type(status) is str, (status, problems)
+    assert status in {"verified", "unverified", "not-applicable"}, (status, problems)
+    assert isinstance(problems, list), (status, problems)
+    assert status != "unverified" or problems != [], (status, problems)
+    assert status == "unverified" or problems == [], (status, problems)
     return status, problems
 
 
@@ -458,6 +468,25 @@ def test_matching_complete_samples_are_verified(run, samples):
     assert records.validate_record("run", run) is None
     assert records.validate_record("server_samples", samples) is None
     assert records.server_continuity(run, samples) == ("verified", [])
+
+
+QWEN_ENGINE = {"id": "qwen", "command": "pi --provider llama"}
+CMD1 = {"id": "cmd1", "command": "cmd:fake pass"}
+SONNET = {"id": "sonnet", "command": "claude"}
+
+
+@pytest.mark.parametrize("engines", [
+    [QWEN_ENGINE, CMD1],
+    [CMD1, QWEN_ENGINE, SONNET],
+    [QWEN_ENGINE],
+], ids=["qwen-first", "qwen-middle", "qwen-alone"])
+@pytest.mark.parametrize("samples, expected", [
+    (server_samples_record(), ("verified", [])),
+    (samples_with(after={"n_ctx": 65536}), ("unverified", ["n_ctx changed: 131072 -> 65536"])),
+], ids=["verified-pair", "changed-field"])
+def test_the_qwen_engine_counts_wherever_it_is_listed(engines, samples, expected):
+    assert continuity(qwen_run(), samples) == expected  # qwen listed last
+    assert continuity(qwen_run(engines=engines), samples) == expected
 
 
 @pytest.mark.parametrize("engines", [

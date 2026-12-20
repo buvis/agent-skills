@@ -472,6 +472,30 @@ def test_refuses_a_malformed_five_key_side_effects_entry(side_effects):
         records.validate_record("vetting", _vetting(side_effects=side_effects))
 
 
+_REFUSAL = "candidate_cmd writes outside the clone"
+
+
+# A valid refusal excuses a null result, never a bad value in any other field.
+@pytest.mark.parametrize("override, field", [
+    ({"command": "cand", "result": None}, "command"),
+    ({"command": "Raw"}, "command"),
+    ({"command": None, "result": None}, "command"),
+    ({"stray": ["/etc/x"], "result": None}, "stray"),
+    ({"stray": ["z.md", "a.md"]}, "stray"),
+    ({"stray": None, "result": None}, "stray"),
+    ({"setup": 7, "result": None}, "setup"),
+    ({"setup": "make deps"}, "setup"),
+    ({"result": "x"}, "result"),
+    ({"result": _result(failure_kind="lint")}, "result"),
+], ids=lambda value: repr(value)[:60])
+def test_a_refusal_does_not_excuse_a_bad_field(override, field):
+    side_effects = _side_effects_v2(refusal=_REFUSAL, **override)
+    with pytest.raises(records.RecordError) as exc:
+        records.validate_record("vetting", _vetting(side_effects=side_effects))
+    # the field path, before the value's repr: the whole block's repr names every key
+    assert field in str(exc.value).split(": ", 1)[0], str(exc.value)
+
+
 @pytest.mark.parametrize("coverage", [
     {},
     {"accept-null-corrections": _mutant()},
