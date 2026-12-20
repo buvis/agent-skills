@@ -31,9 +31,10 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Source for the 00223 MEDIUM findings: docs/dev/project-management/autopilot/deferred/202612131200-deferred.json.
    Items: mixed-case tracked-name test cases; `.lower()` misses casefold aliases; `.git` gitlink file passes every veto.
    Tool: /autopilot:run-autopilot review-batch, or /create-prd.
->>> 8. Find why codex (Bob) sandbox fails to start
+8. Find why codex (Bob) sandbox fails to start DONE 2026-12-20.
    In the 00223 review, codex failed twice with "sandbox failed to start", so the Bob lens did not run. It failed the same way twice in the 00224 review (2026-12-13).
    Fix it before more reviews, if possible. A fix outside this repo goes in the repo that owns it.
+>>> 9a. Verify the installed Bob runner or inline the complete review inputs before the next review
 9. Triage the 00226 review residuals (new PRD or intake, all LOW): brush docstring skills/brush/scripts/trash_untracked.py:13-14 lacks an old-row caveat (Eve); skills/brush/README.md:66 restore text is vague (Blake); test_brush_scripts.py is over 800 lines. Fold into the step 7 triage. Source: reviews/00226-trash-manifest-mixes-path-bases-v1-review-1.md. DONE 2026-12-20.
 10. Add LOW 00223 items to the step 7 triage: dot argument crashes shutil, unused pairs element, redundant os.utime, quadratic tracked-side check DONE 2026-12-20.
 11. Run 00200 (brush: integrity, remote branch, tag and history-secret facts) after step 5 and before step 22 DONE 2026-12-16.
