@@ -3475,3 +3475,8 @@
 {"id":"d7c91922","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
 {"id":"0e6f5c7e","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797200644,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797458001,"phase":"build","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"id":"62895050","kind":"bob","task":"review-c2","queued_at":1797458039,"prompt_bytes":42726}
+{"id":"4d2ff309","kind":"carl","task":"review-c2","queued_at":1797458039,"prompt_bytes":35847}
+{"id":"4d2ff309","ended_at":1797458080,"elapsed_s":41,"outcome":"error","detail":"exit 1: copilot model gemini-3.8-flash not available"}
+{"id":"62895050","ended_at":1797458211,"elapsed_s":172,"outcome":"ok","detail":null}
