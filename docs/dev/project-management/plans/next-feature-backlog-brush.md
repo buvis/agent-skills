@@ -34,7 +34,7 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 8. Find why codex (Bob) sandbox fails to start DONE 2026-12-20.
    In the 00223 review, codex failed twice with "sandbox failed to start", so the Bob lens did not run. It failed the same way twice in the 00224 review (2026-12-13).
    Fix it before more reviews, if possible. A fix outside this repo goes in the repo that owns it.
->>> 9a. Verify the installed Bob runner or inline the complete review inputs before the next review
+9a. Verify the installed Bob runner or inline the complete review inputs before the next review DONE 2026-12-20.
 9. Triage the 00226 review residuals (new PRD or intake, all LOW): brush docstring skills/brush/scripts/trash_untracked.py:13-14 lacks an old-row caveat (Eve); skills/brush/README.md:66 restore text is vague (Blake); test_brush_scripts.py is over 800 lines. Fold into the step 7 triage. Source: reviews/00226-trash-manifest-mixes-path-bases-v1-review-1.md. DONE 2026-12-20.
 10. Add LOW 00223 items to the step 7 triage: dot argument crashes shutil, unused pairs element, redundant os.utime, quadratic tracked-side check DONE 2026-12-20.
 11. Run 00200 (brush: integrity, remote branch, tag and history-secret facts) after step 5 and before step 22 DONE 2026-12-16.
@@ -47,7 +47,7 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 13. Decide where the purge-devtmp dedup fix goes DONE 2026-12-20.
    purge_devtmp._dedup_dest (skills/purge-devtmp/scripts/purge_devtmp.py) uses .exists(): a dangling link at the trash leaf gets no .dup suffix, and a link parent is accepted. Same defect 00224 fixed in brush.
    Assess with step 15. PRDs 00225 and 00226 are closed.
-14. Check the flaky use-qwen warmup test
+>>> 14. Check the flaky use-qwen warmup test
    test_a_later_warmup_segment_gets_what_the_earlier_ones_left_of_the_bound (skills/use-qwen/scripts/test_run_eval_vet.py) failed once in the full gate under load (5410 passed, 1 failed), then passed alone (17 passed). Related: PRD 00086 (budgets survive load).
 15. Save PRD draft docs/dev/tmp/discovery-devtmp-store-containment-beyond-the-top-link.md (waiting for the autopilot state to clear: step 16 is done, but docs/dev/project-management/autopilot/state.json is still in this worktree, and the save step of elicit-requirements refuses to run while it exists; the draft is a ready discovery doc, only the save and /create-prd remain). Then run /elicit-requirements save step and /create-prd on it; PRD title: devtmp store containment beyond the top link (Scope: worktree feature/backlog-brush). Source: reviews/00225-outward-devtmp-link-leaves-repo-v1-review-1.md (Eve). Items: links below an ordinary store (.trash, batch dir, manifest.tsv) still leave the repo, so the CHANGELOG and SKILL.md claim "cannot aim the delete outside" is too strong; an inward link to the repo root is trusted (purge lists .git files as stale-temp); the allowlist does not bind a store to a repo.
 16. Finalize 00225: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00225 from wip/ to done/ and writes the report. Do this before step 5. Build and review finished 2026-12-13: review file reviews/00225-outward-devtmp-link-leaves-repo-v1-review-1.md, head 473bdbc. DONE 2026-12-13.
