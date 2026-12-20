@@ -5,10 +5,13 @@ records.py imports it lazily inside validate_record, so the helpers below can
 be imported here at load time without closing a cycle.
 """
 import re
+from urllib.parse import urlsplit
 
 from eval_harness.records import (
     _ENGINES,
     SERVER_KEYS,
+    SERVER_SAMPLE_KEYS,
+    SERVER_SAMPLES_KEYS,
     _check_keys,
     _is_int,
     _is_native_absolute,
@@ -32,6 +35,19 @@ def _is_digest(value: object) -> bool:
 
 def _is_nonempty_str(value: object) -> bool:
     return isinstance(value, str) and value != ""
+
+
+def _is_public_url(value: object) -> bool:
+    """An http(s) URL with a host, no credentials, no query and no fragment."""
+    if not isinstance(value, str) or "@" in value:
+        return False
+    try:
+        parts = urlsplit(value)
+        parts.port  # raises ValueError on a port that does not parse
+    except ValueError:
+        return False
+    return (parts.scheme in ("http", "https") and parts.netloc != "" and parts.query == ""
+            and parts.fragment == "")
 
 
 def _check_template(record: dict, where: str) -> None:
@@ -59,6 +75,31 @@ def _check_server(server: object, where: str) -> None:
     _require(flag is None or isinstance(flag, bool), where + ".supports_reasoning_effort", flag)
 
 
+def _check_server_sample(sample: object, where: str) -> None:
+    """One probe of the server: what it served, or why a probe failed."""
+    _check_keys(sample, SERVER_SAMPLE_KEYS, where)
+    _require(_is_stamp(sample["taken"]), where + ".taken", sample["taken"])
+    url = sample["provider_url"]
+    _require(url is None or _is_public_url(url), where + ".provider_url", url)
+    for name in ("props_error", "models_error"):
+        _require(sample[name] is None or _is_nonempty_str(sample[name]), where + "." + name,
+                 sample[name])
+    ids = sample["model_ids"]
+    _require(ids is None or (isinstance(ids, list) and all(_is_nonempty_str(i) for i in ids)
+                             and ids == sorted(ids)), where + ".model_ids", ids)
+    for name in ("model_alias", "build_info"):
+        _require(sample[name] is None or isinstance(sample[name], str), where + "." + name,
+                 sample[name])
+    _require(sample["n_ctx"] is None or _is_int(sample["n_ctx"]), where + ".n_ctx",
+             sample["n_ctx"])
+
+
+def _check_server_samples(record: dict) -> None:
+    _check_server_sample(record["before"], "server_samples.before")
+    if record["after"] is not None:
+        _check_server_sample(record["after"], "server_samples.after")
+
+
 def _check_run_task(task: object) -> None:
     _check_keys(task, _TASK_KEYS, "run.tasks[]")
     _require(_is_int(task["id"]), "run.tasks[].id", task["id"])
@@ -72,8 +113,12 @@ def _check_run_task(task: object) -> None:
 
 
 def _check_run(record: dict) -> None:
+    legacy = "provider_url" not in record  # the eight-key form is schema 1, the nine-key form 2
     version = record["schema_version"]
-    _require(_is_int(version) and version == 1, "run.schema_version", version)
+    _require(_is_int(version) and version == (1 if legacy else 2), "run.schema_version", version)
+    if not legacy:
+        url = record["provider_url"]
+        _require(url is None or _is_public_url(url), "run.provider_url", url)
     _require(_is_nonempty_str(record["run_id"]), "run.run_id", record["run_id"])
     _require(_is_stamp(record["started"]), "run.started", record["started"])
     _require(isinstance(record["config"], dict), "run.config", record["config"])
@@ -95,4 +140,6 @@ def _check_run(record: dict) -> None:
 CHECKS = {"run": _check_run,
           "pretask": lambda record: _check_template(record, "pretask"),
           "sealed": lambda record: _check_template(record, "sealed"),
-          "server": lambda record: _check_server(record, "server")}
+          "server": lambda record: _check_server(record, "server"),
+          "server_sample": lambda record: _check_server_sample(record, "server_sample"),
+          "server_samples": _check_server_samples}
