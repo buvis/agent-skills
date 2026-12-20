@@ -373,12 +373,30 @@ def _spy_engine_probes(patch, run_id: str) -> SimpleNamespace:
     """Replace the CLI and server probes with spies whose answers are unique to this run.
 
     `server_calls` lists the values every `fetch_server_props` call was given, in call
-    order; `server` is what the last call returned.
+    order; `server` is what the last call returned. `sample_calls` lists the URL every
+    `probe_server` call was given, in call order, and `replies` what each call returned;
+    `sample_reply(url, call_no)` builds that answer (a healthy server unless a test swaps it).
     """
     probes = SimpleNamespace(
         version_calls=[], server_calls=[], versions={"pi": None, "claude": f"spy {run_id}"},
-        server=None,
+        server=None, sample_calls=[], replies=[],
     )
+
+    def healthy_reply(url, call_no):
+        return {
+            "provider_url": engines.public_url(url), "props_error": None, "models_error": None,
+            "model_ids": [f"spy-{run_id}"], "model_alias": f"spy {run_id}",
+            "build_info": f"spy build {call_no}", "n_ctx": 4096 * call_no,
+        }
+
+    probes.sample_reply = healthy_reply
+
+    def spy_sample(*args, **kwargs):
+        url = args[0] if args else kwargs["provider_url"]
+        probes.sample_calls.append(url)
+        reply = probes.sample_reply(url, len(probes.sample_calls))
+        probes.replies.append(reply)
+        return dict(reply)
 
     def spy_versions(engine_ids, settings):
         probes.version_calls.append(list(engine_ids))
@@ -395,6 +413,7 @@ def _spy_engine_probes(patch, run_id: str) -> SimpleNamespace:
 
     patch.setattr(engines, "record_versions", spy_versions)
     patch.setattr(engines, "fetch_server_props", spy_server)
+    patch.setattr(engines, "probe_server", spy_sample)
     return probes
 
 
