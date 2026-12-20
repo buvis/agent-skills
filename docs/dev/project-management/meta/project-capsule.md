@@ -63,7 +63,8 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
   directory.
 - [x] 00213-sweep-out-limit-undocumented-v1 (1 cycle, solo lane). `sweep-fix`
   now documents that `--out` must stay inside `--cwd`.
-- [ ] 00183-qwen-ivan-capability-eval-v2 (wip)
+- [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane; Qwen server healthy
+  on 8002 at 2026-12-20 catchup; 00212 also in wip)
 
 ### Batch 202612102227
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
@@ -155,6 +156,12 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
+- Measured 2026-12-20: 1 open issue (#54 sweep.py skips hidden files); 5 open
+  Renovate PRs (#55, #57, #58, #59, #60; CI failing on three). 654 commits on
+  master since v0.2.0. Master CI red 2026-12-14 (run 49331427197): home-prefix
+  test `test_public_doc_paths.py` flagged a 00183 task-11 oracle file under
+  `audit-results/qwen-ivan-ivan-00183/`; that dir is absent now. Re-run the
+  test before exporting the 00183 bundle.
 - Measured 2026-12-10: 0 open issues; 1 open Renovate PR (#44
   debrief-meeting svelte/vite, CI failed 2026-12-08, rerun in progress; #53
   merged). Releases v0.1.0 and v0.2.0 (2026-11-10); 582 commits on master

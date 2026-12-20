@@ -3502,3 +3502,10 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1797795739,"phase":"done","prd":"00213-sweep-out-limit-undocumented-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797799453,"phase":"done","prd":"00213-sweep-out-limit-undocumented-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797799490,"phase":"build","prd":"00213-sweep-out-limit-undocumented-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797800475,"phase":"build","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797800775,"phase":"build","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
+{"id":"171444a8","kind":"fast-track:tess","task":"00212-rerun-sweep-scans-own-report-v1-c1","queued_at":1797800894,"prompt_bytes":69508}
+{"id":"3a7963a6","kind":"fast-track:tess","task":"00212-rerun-sweep-scans-own-report-v1-c1","queued_at":1797800904,"prompt_bytes":35443}
+{"id":"171444a8","ended_at":1797800906,"elapsed_s":12,"outcome":"error","detail":"oversize prompt 69508, re-rendered"}
+{"id":"3a7963a6","ended_at":1797801074,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797801074,"phase":"done","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
