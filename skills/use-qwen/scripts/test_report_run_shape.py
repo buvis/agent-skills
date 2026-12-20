@@ -70,6 +70,10 @@ RUN_JSON_UNRENDERABLE = [
     pytest.param(_schema_2_with(), "provider_url", id="schema-2-missing-provider-url"),
     pytest.param(_schema_2_with(provider_url=8080), "provider_url",
                  id="provider-url-is-not-a-string"),
+    pytest.param(_schema_2_with(provider_url=["http://x"]), "provider_url",
+                 id="provider-url-is-a-list"),
+    pytest.param(_schema_2_with(provider_url={}), "provider_url", id="provider-url-is-a-dict"),
+    pytest.param(_schema_2_with(provider_url=True), "provider_url", id="provider-url-is-a-bool"),
 ]
 
 

@@ -631,8 +631,17 @@ def test_verify_passes_a_schema_2_qwen_run_with_a_valid_server_samples_file(
         "{not json",
         json.dumps({"before": server_sample_record()}),
         json.dumps({"before": None, "after": server_sample_record()}),
+        # Shapes only the server_samples record contract rejects:
+        json.dumps({
+            "before": {k: v for k, v in server_sample_record().items() if k != "build_info"},
+            "after": server_sample_record(),
+        }),
+        json.dumps({"before": 5, "after": server_sample_record()}),
+        json.dumps(dict(server_samples_record(), note="extra")),
+        json.dumps(server_samples_record(before=server_sample_record(n_ctx="131072"))),
     ],
-    ids=["not-json", "missing-after-key", "null-before"],
+    ids=["not-json", "missing-after-key", "null-before", "before-missing-a-sample-key",
+         "before-is-a-number", "extra-top-level-key", "n-ctx-is-a-string"],
 )
 def test_verify_reports_a_server_samples_file_the_contract_rejects_as_invalid(
     bundle, capsys, record, samples_text

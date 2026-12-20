@@ -561,6 +561,48 @@ def test_a_null_after_sample_renders_unverified_no_final_sample_and_blocked(
     assert block[3:] == ["after: unavailable", _QUALIFICATION]
 
 
+def _changed(**sides) -> dict:
+    """server_samples_record() with `sides` = {which: {key: value}} laid over each sample."""
+    base = server_samples_record()
+    return {which: dict(base[which], **sides.get(which, {})) for which in ("before", "after")}
+
+
+_OTHER_MODEL = ["qwen2.5-coder-7b"]
+DISAGREEING = [
+    pytest.param(_changed(after={"build_info": "b6001"}),
+                 "problem: build_info changed: b6000 -> b6001", id="build-info-changed"),
+    pytest.param(_changed(before={"props_error": "connection refused"}),
+                 "problem: before props_error: connection refused", id="before-props-error"),
+    pytest.param(_changed(after={"models_error": "HTTP 503"}),
+                 "problem: after models_error: HTTP 503", id="after-models-error"),
+    pytest.param(_changed(before={"model_ids": _OTHER_MODEL}, after={"model_ids": _OTHER_MODEL}),
+                 "problem: after does not serve %s" % _LOCAL_MODEL, id="model-not-served"),
+]
+
+
+@pytest.mark.parametrize("samples, literal", DISAGREEING)
+def test_valid_samples_that_disagree_render_unverified_their_problems_and_blocked(
+    rounds, samples, literal,
+):
+    round_ = rounds("r1")
+    run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
+    records.validate_record("server_samples", samples)  # each sample is valid on its own
+    status, problems = records.server_continuity(run, samples)
+    assert status == "unverified" and problems
+
+    report_md = _render_with(round_, run, json.dumps(samples))
+
+    block = _continuity_block(report_md)
+    assert len(block) == len(problems) + 4, block
+    assert block[0] == "status: unverified"
+    assert block[1:1 + len(problems)] == ["problem: %s" % text for text in problems]
+    assert literal in block
+    _assert_sample_line(block[-3], "before", samples["before"])
+    _assert_sample_line(block[-2], "after", samples["after"])
+    assert block[-1] == _QUALIFICATION
+    assert "status: verified" not in report_md.splitlines()
+
+
 def test_a_schema_1_qwen_run_renders_provider_url_unavailable_and_unverified(rounds):
     round_ = rounds("r1")
     run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
@@ -609,11 +651,20 @@ def test_a_run_without_the_qwen_engine_renders_not_applicable_and_no_qualificati
                    for line in report_md.splitlines())
 
 
+_NO_BUILD_INFO = {k: v for k, v in server_sample_record().items() if k != "build_info"}
+
+
 @pytest.mark.parametrize("samples_text", [
     "{not json",
     json.dumps({"before": server_sample_record()}),
     json.dumps({"before": None, "after": server_sample_record()}),
-], ids=["not-json", "missing-after-key", "null-before"])
+    # Shapes only the server_samples record contract rejects:
+    json.dumps({"before": _NO_BUILD_INFO, "after": server_sample_record()}),
+    json.dumps({"before": 5, "after": server_sample_record()}),
+    json.dumps(dict(server_samples_record(), note="extra")),
+    json.dumps(_changed(before={"n_ctx": "131072"})),
+], ids=["not-json", "missing-after-key", "null-before", "before-missing-a-sample-key",
+        "before-is-a-number", "extra-top-level-key", "n-ctx-is-a-string"])
 def test_an_invalid_samples_file_renders_unverified_unavailable_samples_and_still_the_scores(
     rounds, samples_text,
 ):
