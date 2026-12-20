@@ -30,6 +30,11 @@
       "issue": "A .git gitlink file passes every trash veto in any spelling (pre-existing, not from this diff).",
       "file": "skills/brush/scripts/trash_untracked.py",
       "prd": "00223-brush-trash-path-case-differs-v1.md"
+    },
+    {
+      "type": "review-residual",
+      "detail": "5 LOW delta-review items for trash_untracked.py: parent/leaf .dup collision (use while), trash_dest ValueError on rel=., unpinned not-is_dir parent branch test, CHANGELOG omits .git/docs exact-name refusal and nested-trash fix, stale trash_dest docstring. Also: purge_devtmp._dedup_dest uses .exists() (same defect, own PRD); codex lane failed twice (sandbox).",
+      "prd": "00224-brush-trash-symlink-trashes-target-v1.md"
     }
   ]
 }
