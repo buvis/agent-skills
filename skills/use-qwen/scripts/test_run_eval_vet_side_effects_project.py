@@ -248,6 +248,9 @@ def test_candidate_refusal_accepts_a_project_aware_uv_run(candidate):
     pytest.param(("UV_PROJECT=/elsewhere uvx pytest",), BYPASS % "UV_PROJECT",
                  id="variable-before-tool"),
     pytest.param(("uvx --no-project pytest",), BYPASS % "--no-project", id="flag-before-tool"),
+    pytest.param(("uvx pytest", "uv run pytest"), ISOLATED_TOOL, id="uvx-then-clean-segment"),
+    pytest.param(("uv tool run pytest", "uv run pytest"), ISOLATED_TOOL,
+                 id="uv-tool-run-then-clean-segment"),
 ])
 def test_candidate_refusal_names_why_a_candidate_cannot_stand_for_the_project(candidate, refusal):
     assert vetting.candidate_refusal(candidate) == refusal
@@ -257,11 +260,16 @@ def test_candidate_refusal_names_why_a_candidate_cannot_stand_for_the_project(ca
 def test_candidate_refusal_names_each_bypass_flag_bare_or_with_a_value(flag):
     assert vetting.candidate_refusal((f"uv run {flag} pytest",)) == BYPASS % flag
     assert vetting.candidate_refusal(("echo ok", f"uv run {flag}=x pytest")) == BYPASS % flag
+    # the offending segment comes first and a clean one follows: every segment is checked
+    assert vetting.candidate_refusal((f"uv run {flag} pytest", "uv run pytest")) == BYPASS % flag
+    assert vetting.candidate_refusal((f"uv run {flag}=x pytest", "uv run pytest")) == BYPASS % flag
 
 
 @pytest.mark.parametrize("name", BYPASS_ENV)
 def test_candidate_refusal_names_each_bypass_variable(name):
     assert vetting.candidate_refusal((f"{name}=1 uv run pytest",)) == BYPASS % name
+    # the offending segment comes first and a clean one follows: every segment is checked
+    assert vetting.candidate_refusal((f"{name}=1 uv run pytest", "uv run pytest")) == BYPASS % name
 
 
 # -- vet: the side_effects check in a uv project ------------------------------
@@ -390,6 +398,56 @@ def test_vet_refuses_a_candidate_that_exits_nonzero_in_a_uv_project(
     assert _verbs(uv) == ["sync", "run"]
 
 
+def test_vet_fails_when_the_candidate_rewrites_a_tracked_file_in_a_uv_project(
+    scratch, monkeypatch, capsys
+):
+    uv = _fake_uv(scratch / "uvp-candidate-writes-uv")
+
+    rc, task, record, repo = _vet_uv(
+        scratch, monkeypatch, "uvp-candidate-writes", uv,
+        candidate_cmd=[f"{uv} run sh -c 'echo x >> README.md'"],
+    )
+
+    # stray is measured after the candidate, not only after `uv sync`
+    _assert_refused(rc, task, record, capsys.readouterr().err, None)
+    side_effects = record["side_effects"]
+    assert side_effects["stray"] == ["README.md"]
+    assert side_effects["setup"]["rc"] == 0 and side_effects["setup"]["timed_out"] is False
+    assert side_effects["result"]["rc"] == 0 and side_effects["result"]["timed_out"] is False
+    assert _verbs(uv) == ["sync", "run"]
+    assert (repo / "README.md").read_text(encoding="utf-8") == "docs\n"
+
+
+@pytest.mark.parametrize("sync_sleep, candidate_sleep, bound", [
+    # the candidate alone overruns the bound
+    pytest.param(0, 60, 3.0, id="candidate-overruns-the-bound"),
+    # the candidate fits the full bound but not what `uv sync` left of it
+    pytest.param(3, 4.5, 6.0, id="candidate-gets-only-what-setup-left"),
+])
+def test_vet_fails_a_uv_project_candidate_that_times_out(
+    scratch, monkeypatch, capsys, request, sync_sleep, candidate_sleep, bound
+):
+    name = "uvp-candidate-timeout-" + request.node.callspec.id
+    uv = _fake_uv(scratch / f"{name}-uv", sleep=sync_sleep)
+
+    rc, task, record, _repo = _vet_uv(
+        scratch, monkeypatch, name, uv, bound=bound,
+        candidate_cmd=[f"{uv} run sleep {candidate_sleep}"],
+    )
+
+    err = capsys.readouterr().err
+    assert rc == 1, err
+    assert STRAY_LINE in err
+    assert not (task / "ready").exists()
+    assert record["ready"] is False
+    side_effects = record["side_effects"]
+    assert set(side_effects) == SIDE_EFFECTS_KEYS
+    assert side_effects["setup"]["rc"] == 0 and side_effects["setup"]["timed_out"] is False
+    assert side_effects["result"]["timed_out"] is True
+    assert side_effects["stray"] == []
+    assert _verbs(uv) == ["sync", "run"]
+
+
 def test_vet_marks_a_clean_uv_project_ready_and_records_the_setup(scratch, monkeypatch, capsys):
     uv = _fake_uv(scratch / "uvp-clean-uv")
 
@@ -411,16 +469,25 @@ def test_vet_marks_a_clean_uv_project_ready_and_records_the_setup(scratch, monke
     assert records.validate_record("vetting", record) is None
 
 
+@pytest.mark.parametrize("value", [
+    pytest.param("1", id="one"),
+    pytest.param("/elsewhere", id="path"),
+    pytest.param("true", id="true"),
+    pytest.param("0", id="zero"),
+    pytest.param("", id="empty"),
+])
 def test_vet_keeps_inherited_uv_bypass_variables_out_of_the_project_segments(
-    scratch, monkeypatch, capsys
+    scratch, monkeypatch, capsys, request, value
 ):
+    # every value is removed, not only "1": uv reads some of these as paths or other truths
     for name in BYPASS_ENV:
-        monkeypatch.setenv(name, "1")
+        monkeypatch.setenv(name, value)
     monkeypatch.setenv(PROBE_ENV, "kept")
-    uv = _fake_uv(scratch / "uvp-env-uv")
+    name = "uvp-env-" + request.node.callspec.id
+    uv = _fake_uv(scratch / f"{name}-uv")
 
     rc, task, _record, _repo = _vet_uv(
-        scratch, monkeypatch, "uvp-env", uv, candidate_cmd=[PASSING_RUN.format(uv=uv)]
+        scratch, monkeypatch, name, uv, candidate_cmd=[PASSING_RUN.format(uv=uv)]
     )
 
     assert rc == 0, capsys.readouterr().err
