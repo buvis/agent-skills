@@ -244,7 +244,12 @@ def fetch_server_props(provider_url: str, declared_effort: str | None,
     The declared effort is the operator's label and travels as given; what the
     server says about supporting one is reported beside it, never in its place.
     """
-    body, error = _get_json(server_root(provider_url) + "/props", timeout_s)
+    try:
+        root = server_root(public_url(provider_url))
+    except ValueError:
+        body, error = {}, "invalid provider URL"
+    else:
+        body, error = _get_json(root + "/props", timeout_s)
     generation = _object(body.get("default_generation_settings"))
     params = generation.get("params")
     return {"n_ctx": generation.get("n_ctx"),
@@ -267,7 +272,8 @@ def public_url(url: str) -> str:
 
 def probe_server(provider_url: str, timeout_s: float = 10.0) -> dict:
     """GET <root>/props and <root>/v1/models; every SERVER_SAMPLE_KEYS field except `taken`."""
-    root = server_root(public_url(provider_url))
+    url = public_url(provider_url)
+    root = server_root(url)
     props, props_error = _get_json(root + "/props", timeout_s)
     models, models_error = _get_json(root + "/v1/models", timeout_s, "/v1/models")
     data = models.get("data")
@@ -281,7 +287,7 @@ def probe_server(provider_url: str, timeout_s: float = 10.0) -> dict:
             models_error = "GET /v1/models answered no data[].id list"
     alias, build = props.get("model_alias"), props.get("build_info")
     n_ctx = _object(props.get("default_generation_settings")).get("n_ctx")
-    return {"provider_url": public_url(provider_url),
+    return {"provider_url": url,
             "props_error": props_error,
             "models_error": models_error,
             "model_ids": model_ids,
@@ -297,7 +303,7 @@ def _object(value: object) -> dict:
 def _get_json(url: str, timeout_s: float, label: str = "/props") -> tuple[dict, str | None]:
     """The JSON object at `url`, or an empty one and a credential-free diagnostic."""
     try:
-        with urllib.request.urlopen(_without_credential(url), timeout=timeout_s) as response:
+        with urllib.request.urlopen(url, timeout=timeout_s) as response:
             body = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         return {}, f"GET {label} answered HTTP {error.code}"
@@ -306,11 +312,3 @@ def _get_json(url: str, timeout_s: float, label: str = "/props") -> tuple[dict, 
     if not isinstance(body, dict):
         return {}, f"GET {label} answered a JSON {type(body).__name__}, not an object"
     return body, None
-
-
-def _without_credential(url: str) -> str:
-    """`url` with any userinfo dropped: it belongs in no request line and no diagnostic."""
-    parts = urlsplit(url)
-    if "@" not in parts.netloc:
-        return url
-    return urlunsplit(parts._replace(netloc=parts.netloc.rpartition("@")[2]))

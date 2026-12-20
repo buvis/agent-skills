@@ -21,7 +21,7 @@ import math
 import shlex
 from pathlib import Path
 
-from eval_harness import admission, records, spec
+from eval_harness import admission, records, records_domains, spec
 
 _AUDIT_ROW_KEYS = frozenset({"attempt_dir", "verdict", "claim", "evidence", "review_verdict",
                              "review_findings", "review_effort_s"})
@@ -580,11 +580,13 @@ def _check_schema(run: dict, fail) -> None:
         fail("schema_version is not an integer")
     if version not in (1, 2):
         fail("unknown schema_version %r" % version)
+    if version == 1 and "provider_url" in run:
+        fail("unexpected provider_url")
     if version == 2:
         if "provider_url" not in run:
             fail("missing provider_url")
-        if run["provider_url"] is not None and not isinstance(run["provider_url"], str):
-            fail("provider_url is neither null nor a string")
+        if run["provider_url"] is not None and not records_domains._is_public_url(run["provider_url"]):
+            fail("provider_url is neither null nor a public URL")
 
 
 def _load_samples(run_dir: Path) -> tuple:

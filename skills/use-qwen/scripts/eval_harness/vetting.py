@@ -25,7 +25,7 @@ UV_BYPASS_FLAGS = ("--no-project", "--isolated", "--no-sync", "--no-install-proj
                    "--directory", "--only-dev", "--only-group", "--no-workspace")
 UV_BYPASS_ENV = ("UV_NO_PROJECT", "UV_ISOLATED", "UV_NO_SYNC", "UV_NO_CONFIG", "UV_PROJECT",
                  "UV_WORKING_DIR")
-_PROJECT_TABLE = re.compile(r"\s*\[project\]\s*(#.*)?")
+_PROJECT_TABLE = re.compile(r"\s*\[\s*project\s*\]\s*(#.*)?")
 
 
 def is_uv_project(clone: Path) -> bool:
@@ -45,9 +45,36 @@ def _basename(token: str) -> str:
     return re.split(r"[/\\]", token)[-1]
 
 
-def _uv_verb(tokens: list[str], index: int) -> str | None:
-    """The first token after the `uv` at `index` that is not an option, or None."""
-    return next((token for token in tokens[index + 1:] if not token.startswith("-")), None)
+def _uv_verb(tokens: list[str]) -> str | None:
+    """Recognize a direct project command, skipping assignments and known uv options."""
+    index = 1 if tokens and _basename(tokens[0]) == "env" else 0
+    while index < len(tokens) and re.match(r"[A-Za-z_][A-Za-z_0-9]*=", tokens[index]):
+        index += 1
+    if index == len(tokens) or _basename(tokens[index]) not in ("uv", "uv.exe"):
+        return None
+    index += 1
+    verb = None
+    while index < len(tokens):
+        token = tokens[index]
+        index += 1
+        if token == "-s":
+            return token
+        if token == "--" and verb == "run":
+            return verb if index < len(tokens) and tokens[index] else None
+        if token in ("--no-dev", "--offline", "--frozen", "--locked", "--quiet", "-q", "--verbose", "-v"):
+            continue
+        if token.partition("=")[0] in ("--with", "--group", "--extra", "--python"):
+            if "=" not in token:
+                index += 1
+            continue
+        if not token or token.startswith("-"):
+            return None
+        if verb == "run":
+            return verb
+        if token != "run":
+            return token
+        verb = token
+    return None
 
 
 def candidate_refusal(candidate_cmd: tuple[str, ...]) -> str | None:
@@ -66,8 +93,9 @@ def candidate_refusal(candidate_cmd: tuple[str, ...]) -> str | None:
     for name in UV_BYPASS_ENV:
         if any(token.startswith(name + "=") for token in tokens):
             return bypass % name
-    verbs = [_uv_verb(segment, i) for segment in segments
-             for i, token in enumerate(segment) if _basename(token) in ("uv", "uv.exe")]
+    verbs = [_uv_verb(segment) for segment in segments]
+    if "-s" in verbs:
+        return bypass % "-s"
     if "tool" in verbs or any(_basename(token) == "uvx" for token in tokens):
         return "candidate_cmd runs an isolated uv tool environment"
     if "run" not in verbs:

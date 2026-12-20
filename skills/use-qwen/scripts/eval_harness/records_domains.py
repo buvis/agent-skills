@@ -80,7 +80,7 @@ def _check_server_sample(sample: object, where: str) -> None:
     _check_keys(sample, SERVER_SAMPLE_KEYS, where)
     _require(_is_stamp(sample["taken"]), where + ".taken", sample["taken"])
     url = sample["provider_url"]
-    _require(url is None or _is_public_url(url), where + ".provider_url", url)
+    _require(url is None or _is_public_url(url), where + ".provider_url", "<redacted>")
     for name in ("props_error", "models_error"):
         _require(sample[name] is None or _is_nonempty_str(sample[name]), where + "." + name,
                  sample[name])
@@ -118,7 +118,7 @@ def _check_run(record: dict) -> None:
     _require(_is_int(version) and version == (1 if legacy else 2), "run.schema_version", version)
     if not legacy:
         url = record["provider_url"]
-        _require(url is None or _is_public_url(url), "run.provider_url", url)
+        _require(url is None or _is_public_url(url), "run.provider_url", "<redacted>")
     _require(_is_nonempty_str(record["run_id"]), "run.run_id", record["run_id"])
     _require(_is_stamp(record["started"]), "run.started", record["started"])
     _require(isinstance(record["config"], dict), "run.config", record["config"])

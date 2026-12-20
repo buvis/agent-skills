@@ -9,6 +9,7 @@ the clone. No network and no real uv are needed.
 import json
 import os
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -215,6 +216,8 @@ def test_is_uv_project_counts_an_unreadable_pyproject_as_a_project(tmp_path):
 
 @pytest.mark.parametrize("candidate", [
     pytest.param(("uv run pytest",), id="plain"),
+    pytest.param(("uv run -- pytest",), id="end-options"),
+    pytest.param(("uv run --no-dev pytest",), id="no-dev"),
     pytest.param(("/opt/tools/uv run --offline pytest -q",), id="absolute-uv-with-an-option"),
     pytest.param(("uv.exe run pytest",), id="uv-exe"),
     pytest.param(("uv --offline run pytest",), id="option-before-run"),
@@ -233,6 +236,8 @@ def test_candidate_refusal_accepts_a_project_aware_uv_run(candidate):
                  BYPASS % "--no-project", id="00183-shape"),
     pytest.param(("env UV_WORKING_DIR=/elsewhere uv run pytest",), BYPASS % "UV_WORKING_DIR",
                  id="variable-after-env"),
+    pytest.param(("uv run pytest", "env uv tool run pytest"), ISOLATED_TOOL, id="env-tool"),
+    pytest.param(("uv run pytest", "uv run -s foo.py"), BYPASS % "-s", id="short-script"),
     pytest.param(("uv tool run pytest",), ISOLATED_TOOL, id="uv-tool-run"),
     pytest.param(("uv --offline tool run pytest",), ISOLATED_TOOL, id="uv-option-tool-run"),
     pytest.param(("uvx pytest",), ISOLATED_TOOL, id="uvx"),
@@ -357,6 +362,16 @@ def test_vet_refuses_a_failed_project_setup_without_running_the_candidate(
     assert side_effects["setup"]["rc"] == setup_rc
     assert side_effects["result"] is None
     assert side_effects["stray"] == []
+    assert _verbs(uv) == ["sync"]
+
+
+def test_successful_setup_with_no_time_left_never_starts_the_candidate(scratch, monkeypatch):
+    uv = _fake_uv(scratch / "uvp-no-time")
+    ticks = iter([0.0, 10.0])
+    monkeypatch.setattr(vetting, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    monkeypatch.setattr(vetting, "PROJECT_SETUP", f"{uv} sync")
+    report = vetting._project_run([PASSING_RUN.format(uv=uv)], scratch, 10.0)
+    assert report["refusal"] == "project setup used the whole gate bound"
     assert _verbs(uv) == ["sync"]
 
 
@@ -556,3 +571,14 @@ def test_run_admits_a_freshly_vetted_five_key_side_effects_block(
     assert record["side_effects"]["refusal"] is None
     assert rc == 0, capsys.readouterr().err
     assert (root / "runs" / "fresh-project").is_dir()
+
+
+@pytest.mark.parametrize("command", ["echo uv run pytest", "uv run", "uv run --help",
+                                     "uv run -h pytest", "uv run -s foo.py", "uv run --with pytest"])
+def test_candidate_requires_a_project_executable(command):
+    assert vetting.candidate_refusal((command,))
+
+
+def test_project_table_with_inner_spaces_requires_project_vetting(tmp_path):
+    (tmp_path / "pyproject.toml").write_text("[ project ]\n", encoding="utf-8")
+    assert vetting.is_uv_project(tmp_path)

@@ -691,3 +691,10 @@ def test_a_qwen_run_reads_props_from_the_url_its_provider_name_resolves_to(
                              "supports_reasoning_effort": True, "declared_effort": None,
                              "metadata_error": None}
     assert run["config"]["qwen_provider"] == "qwen-eval-provider"
+
+
+def test_legacy_props_uses_only_the_public_root(owned_props_server):
+    url = owned_props_server["url"] + "/v1?key=" + MUST_NOT_LEAK
+    record = engines.fetch_server_props(url, "high")
+    assert owned_props_server["paths"] == ["/props"]
+    assert record["metadata_error"] is None

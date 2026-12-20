@@ -78,7 +78,8 @@ def _require(ok: bool, field: str, value: object) -> None:
 
 
 def _check_keys(record: object, keys: tuple, where: str) -> None:
-    _require(isinstance(record, dict) and set(record) == set(keys), where + " keys", record)
+    if not isinstance(record, dict) or set(record) != set(keys):
+        raise RecordError("%s keys: expected %s" % (where, keys))
 
 
 def _is_int(value: object) -> bool:

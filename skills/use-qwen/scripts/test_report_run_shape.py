@@ -74,6 +74,8 @@ RUN_JSON_UNRENDERABLE = [
                  id="provider-url-is-a-list"),
     pytest.param(_schema_2_with(provider_url={}), "provider_url", id="provider-url-is-a-dict"),
     pytest.param(_schema_2_with(provider_url=True), "provider_url", id="provider-url-is-a-bool"),
+    pytest.param(_schema_2_with(provider_url="https://localhost/v1?key=private"), "provider_url",
+                 id="provider-url-with-query"),
 ]
 
 

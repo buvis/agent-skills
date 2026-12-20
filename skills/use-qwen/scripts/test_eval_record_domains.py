@@ -678,3 +678,19 @@ def test_every_problem_is_collected_without_stopping_at_the_first():
 def test_judges_a_minimal_run_without_raising(run, expected):
     status, _problems = continuity(run, server_samples_record())
     assert status == expected
+
+
+@pytest.mark.parametrize("kind", ["run", "server_samples"])
+def test_rejected_provider_url_is_absent_from_validation_errors(kind):
+    url = "https://%s@localhost/v1" % "private-value"
+    record = qwen_run(provider_url=url) if kind == "run" else samples_with(before={"provider_url": url})
+    with pytest.raises(records.RecordError, match="provider_url") as error:
+        records.validate_record(kind, record)
+    assert "private-value" not in str(error.value)
+
+
+def test_unknown_sample_key_does_not_dump_the_record():
+    record = samples_with(before={"provider_url": "https://localhost/v1?key=private-value", "extra": 1})
+    with pytest.raises(records.RecordError, match="keys") as error:
+        records.validate_record("server_samples", record)
+    assert "private-value" not in str(error.value)
