@@ -3497,3 +3497,5 @@
 {"id":"12c2dd31","ended_at":1797458732,"elapsed_s":76,"outcome":"ok","detail":null}
 {"id":"ab5f16c8","ended_at":1797459132,"elapsed_s":475,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797459926,"phase":"done","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797793294,"phase":"build","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797793299,"phase":"build","prd":"00213-sweep-out-limit-undocumented-v1.md"}
