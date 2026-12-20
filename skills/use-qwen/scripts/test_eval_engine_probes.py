@@ -116,9 +116,10 @@ def _random_props():
 
 
 def _random_models():
-    """A real-shape /v1/models body naming two ids drawn for this test, listed on
-    the wire in the reverse of their sorted order."""
-    ids = ["zz-" + uuid.uuid4().hex[:10], "aa-" + uuid.uuid4().hex[:10]]
+    """A real-shape /v1/models body naming three ids drawn for this test, listed
+    on the wire in an order that is neither sorted nor reverse-sorted."""
+    ids = ["mm-" + uuid.uuid4().hex[:10], "zz-" + uuid.uuid4().hex[:10],
+           "aa-" + uuid.uuid4().hex[:10]]
     return {"object": "list",
             "data": [{"id": model_id, "object": "model", "owned_by": "llamacpp"}
                      for model_id in ids]}
@@ -442,9 +443,12 @@ def _sample(provider_url, payload, models):
     ("http://h/v1?{query}", "http://h/v1"),
     ("http://h/v1#frag", "http://h/v1"),
     ("http://h:8002/v1", "http://h:8002/v1"),
+    ("https://{login}h/v1?{query}#frag", "https://h/v1"),
+    ("https://h:8443/v1/", "https://h:8443/v1/"),
     ("", ""),
 ], ids=["userinfo-query-fragment", "user-only", "at-in-password", "at-in-path",
-        "query-only", "fragment-only", "already-public", "empty"])
+        "query-only", "fragment-only", "already-public", "https-userinfo-query-fragment",
+        "https-already-public", "empty"])
 def test_public_url_drops_userinfo_query_and_fragment_and_is_idempotent(template, expected):
     # Only the part of the netloc after its last `@` survives: a password that
     # holds an `@` goes with it, while an `@` in the path is address, not login.
@@ -458,8 +462,8 @@ def test_public_url_drops_userinfo_query_and_fragment_and_is_idempotent(template
 
 @PROVIDER_SUFFIXES
 def test_probe_samples_props_and_models_from_the_server_root(owned_props_server, suffix):
-    # Both answers carry values drawn for this test, and the ids arrive in
-    # reverse sorted order: the sample can only match by reading both bodies
+    # Both answers carry values drawn for this test, and the ids arrive neither
+    # sorted nor reverse-sorted: the sample can only match by reading both bodies
     # off the wire and sorting the ids. Each path is asked once, at the root.
     url = owned_props_server["url"] + suffix
 
@@ -514,8 +518,12 @@ def test_probe_nulls_a_props_field_of_the_wrong_type(owned_props_server, path, v
     ((200, {"data": [{"name": "m"}]}), NO_ID_LIST),
     ((200, {"data": [{"id": ""}]}), NO_ID_LIST),
     ((200, {"data": [{"id": 7}]}), NO_ID_LIST),
+    ((200, {"data": [{"id": "m"}, {"id": 7}]}), NO_ID_LIST),
+    ((200, {"data": [{"id": "m"}, "x"]}), NO_ID_LIST),
+    ((200, {"data": [{"id": "m"}, {"id": ""}]}), NO_ID_LIST),
 ], ids=["http-404", "http-500", "no-data", "models-not-data", "data-an-object",
-        "entries-not-objects", "entries-without-id", "id-empty", "id-not-a-string"])
+        "entries-not-objects", "entries-without-id", "id-empty", "id-not-a-string",
+        "second-id-not-a-string", "second-entry-not-an-object", "second-id-empty"])
 def test_probe_reports_models_error_without_ids_when_models_is_unusable(
         owned_props_server, route, error):
     # /props still answers, so its fields are read; only the model list is
@@ -528,6 +536,55 @@ def test_probe_reports_models_error_without_ids_when_models_is_unusable(
     assert "/v1/models" in owned_props_server["paths"]
     expected = _sample(url, owned_props_server["payload"], owned_props_server["models"])
     assert sample == dict(expected, models_error=error, model_ids=None)
+
+
+def test_probe_reads_an_empty_model_list_as_no_models_rather_than_an_error(owned_props_server):
+    # Every entry of an empty list is valid, so the list is the answer: [] ids
+    # and no models_error, never None.
+    owned_props_server["routes"]["/v1/models"] = (200, {"object": "list", "data": []})
+    url = owned_props_server["url"] + "/v1"
+
+    sample = engines.probe_server(url)
+
+    assert sample["model_ids"] == []
+    assert sample == _sample(url, owned_props_server["payload"], {"data": []})
+
+
+def test_probe_gives_up_on_a_silent_server_after_the_timeout_it_was_given():
+    # This socket accepts connections and never answers, so only the caller's
+    # timeout can end each request. The probe runs in a thread: one that ignores
+    # timeout_s is still waiting when the join gives up.
+    silent = socket.socket()
+    try:
+        silent.bind(("127.0.0.1", 0))
+        silent.listen(8)
+        url = "http://127.0.0.1:%d/v1" % silent.getsockname()[1]
+        result = {}
+
+        def probe():
+            try:
+                result["sample"] = engines.probe_server(url, timeout_s=0.5)
+            except BaseException as exc:  # re-raised below, on the test's thread
+                result["error"] = exc
+
+        worker = threading.Thread(target=probe, daemon=True)
+        started = time.monotonic()
+        worker.start()
+        worker.join(timeout=10.0)
+        elapsed = time.monotonic() - started
+
+        assert not worker.is_alive(), "probe_server did not honor timeout_s=0.5"
+        if "error" in result:
+            raise result["error"]
+        assert elapsed < 5.0
+        sample = result["sample"]
+        assert list(sample) == SAMPLE_KEYS
+        assert sample["provider_url"] == url
+        assert sample["props_error"].startswith("GET /props failed: ")
+        assert sample["models_error"].startswith("GET /v1/models failed: ")
+        assert [sample[key] for key in SAMPLE_KEYS[3:]] == [None] * 4
+    finally:
+        silent.close()
 
 
 def test_probe_reports_props_error_and_keeps_the_model_list_when_props_is_missing(
