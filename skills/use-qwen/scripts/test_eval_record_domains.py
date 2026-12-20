@@ -646,6 +646,13 @@ def test_sample_order_is_judged_from_the_stamps(before_taken, after_taken, expec
     assert status == ("unverified" if expected else "verified")
 
 
+@pytest.mark.parametrize("started", [5, ["2026-09-13T12:00:00Z"]], ids=["int", "list"])
+def test_a_non_string_started_is_a_problem_not_a_type_error(started):
+    status, problems = continuity(qwen_run(started=started), server_samples_record())
+    assert status == "unverified"
+    assert problems == ["run.json started is not a string"]
+
+
 def test_every_problem_is_collected_without_stopping_at_the_first():
     samples = samples_with(before={"props_error": "connection refused", "build_info": None},
                            after={"n_ctx": 65536, "taken": "2026-09-13T12:00:01Z"})

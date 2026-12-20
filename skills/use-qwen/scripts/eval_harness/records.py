@@ -340,7 +340,9 @@ def server_continuity(run: dict, samples: dict | None) -> tuple[str, list[str]]:
         if before[key] != after[key]:
             problems.append("%s changed: %s -> %s" % (key, before[key], after[key]))
     started = run.get("started")
-    if started is not None and before["taken"] < started:
+    if started is not None and not isinstance(started, str):
+        problems.append("run.json started is not a string")
+    elif started is not None and before["taken"] < started:
         problems.append("before sample taken before run started")
     if after["taken"] < before["taken"]:
         problems.append("after sample taken before before sample")
