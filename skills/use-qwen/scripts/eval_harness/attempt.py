@@ -170,7 +170,11 @@ def run(evidence_dir: Path, run_id: str, engine_cmds: list[str], shape: str, bou
     _write_json(run_dir / "sealed-inputs.json", {task.name: found for task, _, found in admitted})
     _write_json(run_dir / "run.json", _run_record(run_id, config, engine_order, plans, common))
     _log(run_dir, "run %s: %d attempt(s) planned" % (run_id, len(plans)))
-    done = []
+    sampled = "qwen" in ids
+    if sampled:
+        before = admission.sample_server(settings)
+        _write_samples(run_dir, {"before": before, "after": None})
+    done, halted = [], None
     try:
         for plan in plans:
             record = run_attempt(plan)
@@ -183,14 +187,31 @@ def run(evidence_dir: Path, run_id: str, engine_cmds: list[str], shape: str, bou
                 done.append(retry.attempt_dir.name)
                 _log(run_dir, "%s: %s %s" % (done[-1], record["validity"], record["outcome"]))
     except RunHalted as halt:
+        halted = halt
         done.append(halt.plan.attempt_dir.name)
         _log(halt.plan.attempt_dir, str(halt))
         _log(run_dir, str(halt))
-        _write_marker(run_dir, "halted.txt", {"reason": halt.reason, "attempt": done[-1],
-                                              "command": halt.command, "attempts": len(done)}, done)
-        return 2
-    _write_marker(run_dir, "complete.txt", {"attempts": len(done), "finished": _stamp()}, done)
-    return 0
+    try:
+        if sampled:
+            _write_samples(run_dir, {"before": before, "after": admission.sample_server(settings)})
+    finally:
+        if halted is None:
+            _write_marker(run_dir, "complete.txt", {"attempts": len(done), "finished": _stamp()},
+                          done)
+        else:
+            _write_marker(run_dir, "halted.txt", {"reason": halted.reason, "attempt": done[-1],
+                                                  "command": halted.command,
+                                                  "attempts": len(done)}, done)
+    return 0 if halted is None else 2
+
+
+def _write_samples(run_dir: Path, samples: dict) -> None:
+    """server-samples.json, validated; a failed write is logged and never stops the run."""
+    try:
+        records.validate_record("server_samples", samples)
+        _write_json(run_dir / admission.SAMPLES_FILE, samples)
+    except (OSError, records.RecordError) as exc:
+        _log(run_dir, "%s not written: %s" % (admission.SAMPLES_FILE, type(exc).__name__))
 
 
 def _admit(evidence_dir: Path, shape: str, gate_bound_s: float, engine_cmds: list[str],
@@ -248,11 +269,12 @@ def _run_record(run_id: str, config: dict, engine_order: list[tuple[str, str]],
               "kind": spec_mod.derive_kind(list(plan.writable)), "writable": list(plan.writable),
               "oracle": list(plan.oracle), "prompt_sha256": admission.hash_file(plan.prompt_path)}
              for plan in {plan.task_id: plan for plan in plans}.values()]
-    record = {"schema_version": 1, "run_id": run_id, "started": _stamp(), "config": config,
+    record = {"schema_version": 2, "run_id": run_id, "started": _stamp(), "config": config,
               "engines": [{"id": i, "command": c} for i, c in engine_order], "tasks": tasks,
               "versions": admission.merge_versions(ids, common["settings"], common["shape"],
                                                    common["evidence_dir"]),
-              "server": admission.build_server_block(ids, common["settings"])}
+              "server": admission.build_server_block(ids, common["settings"]),
+              "provider_url": admission.resolved_provider_url(ids, common["settings"])}
     records.validate_record("run", record)
     return record
 
