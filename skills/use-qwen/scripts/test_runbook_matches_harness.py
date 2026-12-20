@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import run_eval_harness
+from eval_harness import admission
 from eval_harness import records
 
 
@@ -63,4 +64,11 @@ def test_runbook_names_every_run_flag():
 def test_runbook_lists_every_vetting_key():
     section = _section_seven()
     for key in records.VETTING_KEYS:
+        assert f"`{key}`" in section, key
+
+
+def test_runbook_names_server_samples_file_and_every_server_sample_key():
+    section = _section_seven()
+    assert f"`{admission.SAMPLES_FILE}`" in section, admission.SAMPLES_FILE
+    for key in records.SERVER_SAMPLE_KEYS:
         assert f"`{key}`" in section, key
