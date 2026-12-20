@@ -59,6 +59,7 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 20. Add the rule to skills/brush/SKILL.md that an agent must not set DEVTMP_OUTWARD_STORES: on refused-outward-store it reports the refusal and stops (same sentence as skills/purge-devtmp/SKILL.md). Check: rg -q DEVTMP_OUTWARD_STORES skills/brush/SKILL.md, then validate_skill.py on skills/brush. (waiting for the step 16 done-gate session to finish) DONE 2026-12-13.
 21. Finalize 00226: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00226 from wip/ to done/ and writes the report. Build and review finished 2026-12-14: review file reviews/00226-trash-manifest-mixes-path-bases-v1-review-1.md, head 4b970c3. Do this before step 11 (00200) and step 22. DONE 2026-12-14.
 22a. Handle remaining Brush test work in intake/brush-review-follow-ups.md
+22b. Give Bob the verified brush-637a8e0 packet on the next review's first dispatch
 22. Open a draft pull request to run CI
    Check the Linux and Windows results in steps 24 and 25 before marking it ready.
 23. Finalize 00200: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00200 from wip/ to done/ and writes the report. Build and review finished 2026-12-16: review file reviews/00200-brush-remote-and-integrity-facts-v1-review-1.md, head 307c4de (commits 5c4b44d, 1f8a8fd, 307c4de). Do this before step 22. DONE 2026-12-18.
