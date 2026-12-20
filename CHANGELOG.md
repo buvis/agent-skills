@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **convert-to-icon**: a first run on a machine no longer fails with `module 'vtracer' has no attribute 'convert_image_to_svg_py'`. The script now requires vtracer below 1.0, because vtracer 1.0.0 replaced that function.
 - **use-qwen**: a failed template build now removes empty directories it created, even when an intermediate directory is already gone.
 - **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.
+- **use-qwen**: the eval harness now records the qwen provider URL in `run.json` and samples the server before and after dispatch in `server-samples.json`; the report marks server continuity `unverified` when the samples are missing, fail, or differ. `vet` now refuses a uv-project candidate that hides setup writes: it must run the tests through `uv run` with no bypass flag or variable, after a `uv sync` on the same clone.
 - **use-qwen**: a template build refuses an executable file that needs an index mode change and has no matching tracked path.
 - **use-qwen**: hashing or overlaying a list of files walks the tree once, and empty lists skip the walk.
 - **use-qwen**: when the tar reader detects a truncated template archive, the build reports an unreadable archive and cleans up staging.
