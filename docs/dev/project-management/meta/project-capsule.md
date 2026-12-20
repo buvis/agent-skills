@@ -60,7 +60,7 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 - [x] 00200-brush-remote-and-integrity-facts-v1 (1 cycle, fast-track lane)
 
 The [batch report](../autopilot/reports/202612132010-report.md) lists the
-00200 follow-ups for step 24. Check the branch name and configured remote
+00200 follow-ups for step 17. Check the branch name and configured remote
 before using a manual deletion suggestion.
 
 ### Batch 202612131200 (branch feature/backlog-brush)
