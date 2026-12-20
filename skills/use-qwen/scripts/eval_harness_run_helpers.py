@@ -432,6 +432,52 @@ def _stub_dispatch(patch) -> list:
     return calls
 
 
+SAMPLES = "server-samples.json"
+MARKERS = ("complete.txt", "halted.txt")
+
+
+def _samples(run_dir: Path):
+    path = run_dir / SAMPLES
+    return _read_json(path) if path.exists() else None
+
+
+def _watch(patch, run_dir: Path, on_dispatch=None) -> list:
+    """Every sample probe and dispatch in call order, with what the run dir held then:
+    `("probe", public url, markers present)` or `("dispatch", samples file or None)`.
+    `on_dispatch(n)` runs inside the n-th dispatch; what it returns, if anything, is that
+    dispatch's engine run. Call it after `_spy_engine_probes`.
+    """
+    events = []
+    spy = engines.probe_server
+
+    def probe(*args, **kwargs):
+        url = args[0] if args else kwargs["provider_url"]
+        present = tuple(name for name in MARKERS if (run_dir / name).exists())
+        events.append(("probe", engines.public_url(url), present))
+        return spy(*args, **kwargs)
+
+    def dispatch(*args, **kwargs):
+        events.append(("dispatch", _samples(run_dir)))
+        reply = None
+        if on_dispatch is not None:
+            reply = on_dispatch(sum(event[0] == "dispatch" for event in events))
+        return reply or dict(LAUNCHED_UNEDITED, usage=dict(LAUNCHED_UNEDITED["usage"]))
+
+    patch.setattr(engines, "probe_server", probe)
+    patch.setattr(engines, "dispatch", dispatch)
+    return events
+
+
+def _halt_the_second_attempt(run_dir: Path):
+    """An `on_dispatch` that moves the run-level prompt inside the first dispatch, so the next
+    attempt halts with HALTED:prompt before its own dispatch."""
+    def move_the_prompt(count):
+        if count == 1:
+            prompt = run_dir / "1-calc.prompt.txt"
+            prompt.write_bytes(prompt.read_bytes() + b"\nmoved during dispatch\n")
+    return move_the_prompt
+
+
 def _map_provider(patch, directory: Path, name: str, url: str) -> None:
     """Point `$PI_CODING_AGENT_DIR` at `directory`, whose models.json maps `name` to `url`.
 

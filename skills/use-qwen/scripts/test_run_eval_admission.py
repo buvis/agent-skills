@@ -23,17 +23,22 @@ from eval_harness_evidence_helpers import REFERENCES, _read_json, _write_json
 # namespace, so they have to be imported even though nothing here calls them.
 from eval_harness_run_helpers import (
     LAUNCHED_UNEDITED,
+    MARKERS,
     NOT_LAUNCHED,
+    SAMPLES,
     _copy,
     _engine,
     _epoch,
     _expected_versions,
+    _halt_the_second_attempt,
     _map_provider,
     _marker,
     _run_argv,
     _run_direct,
+    _samples,
     _spy_engine_probes,
     _stub_dispatch,
+    _watch,
     pair,
     scratch,
     shim,
@@ -420,8 +425,6 @@ def test_an_unresolved_provider_name_is_recorded_as_a_diagnostic_and_never_probe
 
 # -- server samples around dispatch -------------------------------------------
 
-SAMPLES = "server-samples.json"
-MARKERS = ("complete.txt", "halted.txt")
 PROVIDER = "qwen-eval-provider"
 URL = "http://127.0.0.1:9/v1"
 MOVED_URL = "http://127.0.0.2:19/v1"
@@ -435,11 +438,15 @@ NO_USABLE = "provider %r has no usable http(s) baseUrl in %s"
 # What a provider no sample may probe leaves in the fields a probe would have filled.
 UNPROBED = dict.fromkeys(("provider_url", "model_ids", "model_alias", "build_info", "n_ctx"))
 # Such providers: the baseUrl models.json maps PROVIDER to, the name the run is given, the
-# diagnostic. `qwen-eval` is a prefix of the mapped name, never a match for it.
+# diagnostic, a part of the URL the samples file must not hold. `qwen-eval` is a prefix of
+# the mapped name, never a match for it; `httpx` only looks like an http(s) scheme.
 UNPROBED_PROVIDERS = {
-    "not-found": (URL, "qwen-eval", NOT_FOUND),
-    "scheme-less": (USERINFO + "127.0.0.1:9/v1", PROVIDER, NO_USABLE),
-    "ftp": ("ftp://" + USERINFO + "127.0.0.1:9/v1", PROVIDER, NO_USABLE),
+    "not-found": (URL, "qwen-eval", NOT_FOUND, "127.0.0.1"),
+    "scheme-less": (USERINFO + "127.0.0.1:9/v1", PROVIDER, NO_USABLE, "127.0.0.1"),
+    "ftp": ("ftp://" + USERINFO + "127.0.0.1:9/v1", PROVIDER, NO_USABLE, "127.0.0.1"),
+    "file": ("file:///tmp/x/v1", PROVIDER, NO_USABLE, "/tmp/x/v1"),
+    "gopher": ("gopher://h:70/v1", PROVIDER, NO_USABLE, "h:70"),
+    "scheme-alike": ("httpx://h:8002/v1", PROVIDER, NO_USABLE, "h:8002"),
 }
 # Sample writes that fail: the first probe call whose answer the record check refuses, whether
 # the run halts, its exit code, its marker, and how many logged lines name RecordError.
@@ -457,49 +464,9 @@ def _qwen_argv(root, run_id, engine_cmds, provider=PROVIDER) -> list:
     )
 
 
-def _samples(run_dir: Path):
-    path = run_dir / SAMPLES
-    return _read_json(path) if path.exists() else None
-
-
 def _probed(sample: dict) -> dict:
     """A sample without its stamp: what the probe, or the diagnostic in its place, supplied."""
     return {key: value for key, value in sample.items() if key != "taken"}
-
-
-def _watch(patch, run_dir: Path, on_dispatch=None) -> list:
-    """Every sample probe and dispatch in call order, with what the run dir held then:
-    `("probe", public url, markers present)` or `("dispatch", samples file or None)`.
-    `on_dispatch(n)` runs inside the n-th dispatch. Call it after `_spy_engine_probes`.
-    """
-    events = []
-    spy = engines.probe_server
-
-    def probe(*args, **kwargs):
-        url = args[0] if args else kwargs["provider_url"]
-        present = tuple(name for name in MARKERS if (run_dir / name).exists())
-        events.append(("probe", engines.public_url(url), present))
-        return spy(*args, **kwargs)
-
-    def dispatch(*args, **kwargs):
-        events.append(("dispatch", _samples(run_dir)))
-        if on_dispatch is not None:
-            on_dispatch(sum(event[0] == "dispatch" for event in events))
-        return dict(LAUNCHED_UNEDITED, usage=dict(LAUNCHED_UNEDITED["usage"]))
-
-    patch.setattr(engines, "probe_server", probe)
-    patch.setattr(engines, "dispatch", dispatch)
-    return events
-
-
-def _halt_the_second_attempt(run_dir: Path):
-    """An `on_dispatch` that moves the run-level prompt inside the first dispatch, so the next
-    attempt halts with HALTED:prompt before its own dispatch."""
-    def move_the_prompt(count):
-        if count == 1:
-            prompt = run_dir / "1-calc.prompt.txt"
-            prompt.write_bytes(prompt.read_bytes() + b"\nmoved during dispatch\n")
-    return move_the_prompt
 
 
 def _assert_stamped_in_order(samples: dict, run: dict, window: tuple) -> None:
@@ -515,7 +482,14 @@ def test_a_qwen_run_samples_the_server_before_the_first_dispatch_and_after_the_l
     run_dir = root / "runs" / "sampled"
     _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
     probes = _spy_engine_probes(monkeypatch, "sampled")
-    events = _watch(monkeypatch, run_dir)
+    inside = []  # whole seconds, read inside the last dispatch once a second boundary passed
+
+    def cross_a_second_in_the_last_dispatch(count):
+        if count == 2:
+            time.sleep(1.1)
+            inside.append(int(time.time()))
+
+    events = _watch(monkeypatch, run_dir, cross_a_second_in_the_last_dispatch)
 
     started = int(time.time())
     rc = run_eval_harness.main(_qwen_argv(root, "sampled", ["qwen", _engine(shim, "pass")]))
@@ -536,6 +510,9 @@ def test_a_qwen_run_samples_the_server_before_the_first_dispatch_and_after_the_l
     assert probes.sample_calls == [URL, URL]
     assert [_probed(samples["before"]), _probed(samples["after"])] == probes.replies
     _assert_stamped_in_order(samples, run, window)
+    # each sample stamps its own moment: time visibly passed, the after one follows the dispatch
+    before, after = (_epoch(samples[when]["taken"]) for when in ("before", "after"))
+    assert before < inside[0] <= after
     assert (run_dir / SAMPLES).stat().st_mtime_ns <= (run_dir / "complete.txt").stat().st_mtime_ns
 
 
@@ -566,6 +543,36 @@ def test_a_halted_qwen_run_samples_the_server_after_the_halt_and_before_halted_t
     assert [_probed(samples["before"]), _probed(samples["after"])] == probes.replies
     _assert_stamped_in_order(samples, run, window)
     assert (run_dir / SAMPLES).stat().st_mtime_ns <= (run_dir / "halted.txt").stat().st_mtime_ns
+
+
+def test_a_harness_only_retry_is_dispatched_before_the_after_sample(tmp_path, vetted, monkeypatch):
+    # The first qwen attempt never launches (DISCARDED:harness), so harness-only retries it as
+    # a2: the after sample follows a2, not the last attempt the roster planned.
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "retried"
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
+    probes = _spy_engine_probes(monkeypatch, "retried")
+    events = _watch(monkeypatch, run_dir, lambda count: dict(
+        NOT_LAUNCHED, usage=dict(NOT_LAUNCHED["usage"])
+    ) if count == 1 else None)
+
+    rc = run_eval_harness.main(
+        _qwen_argv(root, "retried", ["qwen"]) + ["--retry-discarded", "harness-only"]
+    )
+
+    first = _read_json(run_dir / "1-qwen-a1" / "attempt.json")
+    assert (rc, _marker(run_dir / "complete.txt")[1]) == (0, ["1-qwen-a1", "1-qwen-a2"])
+    assert first["validity"] == "DISCARDED:harness"
+    samples = _read_json(run_dir / SAMPLES)
+    records.validate_record("server_samples", samples)
+    written_before = {"before": samples["before"], "after": None}
+    assert events == [
+        ("probe", URL, ()),
+        ("dispatch", written_before),  # a1, never launched
+        ("dispatch", written_before),  # a2, the harness-only retry
+        ("probe", URL, ()),  # after a2; complete.txt did not exist yet
+    ]
+    assert probes.sample_calls == [URL, URL]
 
 
 def test_a_provider_remapped_during_the_run_records_the_url_each_sample_resolved(
@@ -599,7 +606,7 @@ def test_a_provider_remapped_during_the_run_records_the_url_each_sample_resolved
 def test_a_provider_without_a_usable_url_is_sampled_as_a_diagnostic_and_never_probed(
     tmp_path, vetted, monkeypatch, case
 ):
-    base_url, provider, diagnostic = UNPROBED_PROVIDERS[case]
+    base_url, provider, diagnostic, url_part = UNPROBED_PROVIDERS[case]
     root = _copy(vetted.root, tmp_path.resolve() / "bundle")
     run_dir = root / "runs" / case
     _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, base_url)
@@ -619,7 +626,7 @@ def test_a_provider_without_a_usable_url_is_sampled_as_a_diagnostic_and_never_pr
     assert events == [("dispatch", {"before": samples["before"], "after": None})]
     assert [_probed(samples["before"]), _probed(samples["after"])] == [expected, expected]
     text = (run_dir / SAMPLES).read_text(encoding="utf-8")
-    assert SECRETS[1] not in text and "127.0.0.1" not in text  # no part of the URL
+    assert SECRETS[1] not in text and url_part not in text  # no part of the URL
 
 
 def test_a_probe_that_reports_failures_is_recorded_with_its_diagnostics(
@@ -640,21 +647,30 @@ def test_a_probe_that_reports_failures_is_recorded_with_its_diagnostics(
     samples = _read_json(run_dir / SAMPLES)
     assert (rc, _marker(run_dir / "complete.txt")[1]) == (0, ["1-qwen-a1"])
     records.validate_record("server_samples", samples)
-    assert [(sample["props_error"], sample["models_error"]) for sample in samples.values()] == [
+    errors = [(samples[w]["props_error"], samples[w]["models_error"]) for w in ("before", "after")]
+    assert errors == [
         ("props: connection refused 1", "models: 503 1"),
         ("props: connection refused 2", "models: 503 2"),
     ]
     assert [_probed(samples["before"]), _probed(samples["after"])] == probes.replies
 
 
-def test_a_probe_that_raises_is_recorded_by_exception_type_alone(tmp_path, vetted, monkeypatch):
+class ProbeExploded(Exception):
+    """An exception type only this module raises, so its name cannot be a literal elsewhere."""
+
+
+@pytest.mark.parametrize("raised", [RuntimeError, ProbeExploded], ids=lambda kind: kind.__name__)
+def test_a_probe_that_raises_is_recorded_by_exception_type_alone(
+    tmp_path, vetted, monkeypatch, raised
+):
     root = _copy(vetted.root, tmp_path.resolve() / "bundle")
     run_dir = root / "runs" / "raised"
     _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
     probes = _spy_engine_probes(monkeypatch, "raised")
+    diagnostic = "server sample failed: " + raised.__name__
 
     def raise_with_the_url_in_the_message(url, call_no):
-        raise RuntimeError(f"probe of {url} blew up")
+        raise raised(f"probe of {url} blew up")
 
     probes.sample_reply = raise_with_the_url_in_the_message
     _stub_dispatch(monkeypatch)
@@ -667,9 +683,7 @@ def test_a_probe_that_raises_is_recorded_by_exception_type_alone(tmp_path, vette
     records.validate_record("server_samples", samples)
     for key in ("before", "after"):
         sample = samples[key]
-        assert (sample["props_error"], sample["models_error"]) == (
-            "server sample failed: RuntimeError", "server sample failed: RuntimeError",
-        ), key
+        assert (sample["props_error"], sample["models_error"]) == (diagnostic, diagnostic), key
     assert "blew up" not in (run_dir / SAMPLES).read_text(encoding="utf-8")
 
 
