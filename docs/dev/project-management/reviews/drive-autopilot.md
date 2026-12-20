@@ -6,10 +6,11 @@ phase instructions, personas and CLI. It needs no session launcher.
 
 ## Reproduce the checks
 
-1. Set `_AUTOPILOT_SKILL_ROOT` to the absolute directory of the trusted
-   package's `run-autopilot` skill. Keep its sibling skills and agents in place.
+1. Install the autopilot plugin at a 0.10 release for the user, or set
+   `_AUTOPILOT_SKILL_ROOT` to the absolute directory of the trusted package's
+   `run-autopilot` skill. Keep its sibling skills and agents in place.
 2. Run `uv run pytest -q -rs skills/drive-autopilot` from this repository.
-   Expect 28 passes. Without the variable, 11 runtime tests skip.
+   Expect 31 passes. With no tested runtime, 12 runtime tests skip.
 
 The tests use disposable Git repositories and isolated home directories.
 They exercise the installed CLI through selection, task completion, review,
@@ -32,52 +33,49 @@ Claude command in a disposable installation.
 - The repository validator and Agent Skills reference validator accept
   `compatibility`. The Codex quick validator rejects that field. Keep it
   for the shared skill policy and recheck when the validator changes.
-- Gap analysis against the 0.10.0 plugin, 2026-12-20. All items are open.
-  Sources: the plugin's `hooks/hooks.json`, `cli/enter.py`, `use-codex` and
-  `use-sonnet` launchers, `work/references/attempt-logging.md`, and
-  `scripts/prepare.py` here.
-  1. **Model family inversion (high).** The Codex doubt guard counts attempts
-     with `implementor: "codex"`. The work procedure stamps a native subagent
-     as `"claude"`. On an OpenAI host the guard then reads zero, the helper's
-     guard check passes at zero, and OpenAI reviews OpenAI code. The same
-     inversion applies to each "Claude Task subagent" fallback (Bob, Eve,
-     design review): translated to a native subagent, it loses the family it
-     was meant to add. Fix: state the stamp for native dispatch by served
-     family, and bind each Claude fallback to an Anthropic route.
-  2. **Second PRD is refused (high).** An interactive batch end writes
-     `phase: done` with an empty `next_phase` and keeps `state.json`. The
-     helper refuses that state, named PRD or not, so the next PRD in the
-     repository cannot start. `autopilot enter` already handles it with its
-     `batch_init` stop. Fix: let a named PRD enter build from a closed batch.
-  3. **No exit inside a build (medium).** The context cap hook and the
-     review-file Stop hook act only in the loop. One build session holds
-     selection, catchup, design, plan and all tasks. Hosts with smaller
-     windows compact first, and no hook restores the contract card. The
-     helper resumes a build by artifact, but the skill names no trigger for
-     the task-boundary handoff. Fix: add a budget rule that ends the session
-     at a task boundary.
-  4. **Session and writer boundaries are on trust (medium, inherent).** The
-     helper cannot tell a fresh session from the build session, and it sees
-     loops and controllers but not a second interactive session. `--check`
-     is a preview that nothing forces before `phase-done`.
-  5. **Runtime supply and drift (medium).** The runtime comes from the Claude
-     Code plugin cache or a hand-set `_AUTOPILOT_SKILL_ROOT`. No step says how
-     to get it on a machine without Claude Code. The helper uses private
-     symbols of 0.10.0 with no version pin, and 11 of 28 tests skip in the
-     default gate, so a plugin update breaks it unseen until first use. It
-     fails closed.
-  6. **No Anthropic launcher off Claude Code (medium).** `sonnet-run.sh` calls
-     `claude -p` only. The Kiro and Copilot routes for Alice, Blake and Eve
-     have no script, so the driver builds each command by hand.
-  7. **Literal `${CLAUDE_PLUGIN_ROOT}` (low).** Other hosts read it raw, also in
-     the pack banner that says it was substituted. One clause in the skill
-     covers about a hundred sites.
-  8. **Push guard outside build (low).** `enter` stops on pending custody.
-     The review and done gates have no such check, and no host hook blocks
-     `git push`. Custody arises only from Claude loop runs.
-  9. **Enforcement pin (low).** The batch pins aegis and warden versions from
-     the Claude registry. A Claude-side update of either refuses the next
-     gate here, where neither plugin enforces anything.
+- Gap analysis against the 0.10.0 plugin, 2026-12-20, with the result of
+  each item. "Prose" means a rule in the skill that no code checks.
+  1. **Model family inversion (high). Fixed in prose.** The Codex doubt guard
+     counts attempts with `implementor: "codex"`, and the work procedure
+     stamps a native subagent as `"claude"`. On an OpenAI host the guard read
+     zero and OpenAI reviewed OpenAI code. `dispatch.md` now stamps by the
+     provider that served the attempt, binds each Claude fallback to an
+     Anthropic-served reviewer, and skips the rework micro lane off Anthropic.
+     Code cannot see the served model. With correct stamps, the helper's
+     guard check refuses convergence when no Anthropic voice was found.
+  2. **Second PRD was refused (high). Fixed in code.** The helper refused a
+     closed batch for every target. A named PRD now enters build. The skill
+     gives the exit: mint the batch, apply `phase-done --outcome more_prds`,
+     run `enter` again. The round-trip test runs that sequence on the real CLI.
+  3. **No exit inside a build (medium). Fixed in prose.** The skill ends the
+     session at a task boundary at about half the context window or after a
+     compaction, through the work skill's task-boundary handoff. Half mirrors
+     the loop hook's 500K cap on a 1M window. It is not measured on other hosts.
+  4. **Session and writer boundaries are on trust (medium). Accepted.** No
+     runtime record holds a session identity, and the helper writes nothing.
+     The helper cannot tell a fresh session from the build session or see a
+     second interactive writer. A host adapter in the port closes this.
+  5. **Runtime supply and drift (medium). Fixed in code.** The helper accepts
+     a 0.10 release only and names the version it refuses. The tests find a
+     tested user installation, so the default gate runs all 31. The skill says
+     how to supply the runtime without Claude Code.
+  6. **No Anthropic launcher off Claude Code (medium). Accepted.**
+     `dispatch.md` states what a hand-built Kiro or Copilot command must do.
+     A launcher belongs to the Agent Plugins port, not to this adapter.
+  7. **Literal plugin-root placeholder (low). Fixed in prose.** The skill
+     says the installed files show it raw and tells the driver to replace it.
+  8. **Push guard outside build (low). Fixed in code and prose.** Every gate
+     result carries `custody_pending`. Unreadable custody stops the helper.
+     The skill forbids a push while the count is nonzero.
+  9. **Enforcement pin (low). Fixed in code.** The helper no longer checks
+     the aegis and warden pin. That pin guards a loop, and interactive Claude
+     Code does not check it either. The skill omits the pin for a plugin the
+     registry does not list.
+- Runtime defect found on the way (autopilot 0.10.0, not fixed here): with a
+  kept `state.json`, `autopilot enter` reports `batch_init` for a closed batch
+  again after the batch is minted, because the phase stays `done`. Its build
+  gate text names no exit. The `more_prds` transition in item 2 is the exit
+  this adapter uses. Carry the defect into the port inventory.
 - The Windows-only process containment test in `use-qwen` needs a Windows
   runner. The optional Confluence test suite emits PyMuPDF and SWIG warnings.
   Check its legacy `fitz` import when updating those test dependencies.

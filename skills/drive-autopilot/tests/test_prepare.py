@@ -18,7 +18,21 @@ PROJECT = Path("docs/dev/project-management")
 STATE = PROJECT / "autopilot/state.json"
 NAME = "00042-export.md"
 BUILD = {"phase": "build", "next_phase": "build", "prd": NAME}
-RUNTIME = os.getenv("_AUTOPILOT_SKILL_ROOT")
+
+
+def find_installed_runtime() -> str | None:
+    """Let the default gate exercise a tested user installation, when one exists."""
+    helper = runpy.run_path(str(SCRIPT))
+    try:
+        root = helper["registered_root"]().resolve()
+        helper["require_tested"](root)
+    except (OSError, ValueError, KeyError):
+        return None
+    return str(root)
+
+
+RUNTIME = os.getenv("_AUTOPILOT_SKILL_ROOT") or find_installed_runtime()
+SPEC = "---\nlane: full\ncatchup: skip\ndesign: skip\n---\n# RAW_SPEC"
 
 
 def write_file(path, contents):
@@ -116,14 +130,14 @@ def test_completed_name_survives_more_prds_but_cannot_be_resumed(routes):
 
 @pytest.mark.parametrize("legacy", ["blind", "doubt"])
 def test_legacy_lenses_resume_in_review(routes, legacy):
-    assert routes["resolve_phase"]({"phase": legacy}) == "review"
+    assert routes["resolve_phase"]({"phase": legacy}, "resume") == "review"
 
 
 @pytest.mark.parametrize("marker", ["pause-requested", "state-write-failed", "park-requested"])
 def test_never_consumes_operator_or_recovery_markers(routes, marker):
     write_file(STATE.parent / marker, "stop")
     with pytest.raises(ValueError, match=marker):
-        routes["resolve_phase"](BUILD)
+        routes["resolve_phase"](BUILD, "resume")
     assert (STATE.parent / marker).read_text() == "stop"
 
 
@@ -138,16 +152,30 @@ def test_never_consumes_operator_or_recovery_markers(routes, marker):
 )
 def test_unfinished_recovery_or_drained_state_cannot_enter_build(routes, fields):
     with pytest.raises(ValueError):
-        routes["resolve_phase"]({**BUILD, **fields})
+        routes["resolve_phase"]({**BUILD, **fields}, "resume")
+
+
+def test_closed_batch_admits_only_a_named_next_prd(routes):
+    closed = {**BUILD, "phase": "done", "next_phase": ""}
+    assert routes["resolve_phase"](closed, "00043-import.md") == "build"
+    with pytest.raises(ValueError, match="name the next PRD"):
+        routes["resolve_phase"](closed, "resume")
+
+
+def test_untested_runtime_release_is_refused_by_version(project, monkeypatch):
+    root = Path.cwd() / "pack/skills/run-autopilot"
+    root.mkdir(parents=True)
+    write_file(Path("pack/.claude-plugin/plugin.json"), '{"version": "0.11.0"}')
+    monkeypatch.setenv("_AUTOPILOT_SKILL_ROOT", str(root))
+    assert "untested Autopilot runtime 0.11.0" in prepare(NAME, ok=False)
 
 
 @pytest.fixture
 def runtime(project, monkeypatch):
     if not RUNTIME:
-        pytest.skip("set _AUTOPILOT_SKILL_ROOT to exercise the installed Autopilot CLI")
+        pytest.skip("no tested Autopilot runtime installed, set _AUTOPILOT_SKILL_ROOT")
     monkeypatch.setenv("_AUTOPILOT_SKILL_ROOT", RUNTIME)
-    spec = "---\nlane: full\ncatchup: skip\ndesign: skip\n---\n# RAW_SPEC"
-    write_file(PROJECT / "prds/wip" / NAME, spec)
+    write_file(PROJECT / "prds/wip" / NAME, SPEC)
     return json.loads(prepare(NAME))
 
 
@@ -214,7 +242,30 @@ def test_real_cli_round_trip_and_blind_input_isolation(runtime):
     run(*ctl, "tasks-clear")
     assert json.loads(prepare("resume"))["resume_target"] == "defer and report"
     run(*cli, "phase-done", "--outcome", "drained")
-    assert "batch drained" in prepare("resume", ok=False)
+    assert "name the next PRD" in prepare("resume", ok=False)
+    upcoming = "00043-import.md"
+    write_file(PROJECT / "prds/backlog" / upcoming, SPEC)
+    entry = json.loads(prepare(upcoming))
+    assert entry["phase"] == "build" and "resume_target" not in entry
+    enter = shlex.split(entry["enter"])
+    stopped = json.loads(run(*enter))
+    assert (stopped["stop"], stopped["batch"]) == ("batch_init", "closed")
+    run(*ctl, "set", "batch", '{"id":"202601020000","completed_prds":[]}')
+    # 0.10 reads the minted batch as closed until the phase leaves done.
+    assert json.loads(run(*enter))["stop"] == "batch_init"
+    run(*cli, "phase-done", "--outcome", "more_prds")
+    assert json.loads(run(*enter))["stop"] is None
+    resumed = json.loads(prepare("resume"))
+    assert resumed["phase"] == "build" and resumed["prd"].endswith(upcoming)
+
+
+def test_real_pending_custody_is_reported_and_unreadable_custody_stops(runtime):
+    assert runtime["custody_pending"] == 0
+    marker = STATE.parent / "critical-on-master"
+    write_file(marker, '{"entries": [{"op_id": "x"}]}')
+    assert json.loads(prepare(NAME))["custody_pending"] == 1
+    write_file(marker, "{")
+    assert "custody marker unreadable" in prepare(NAME, ok=False)
 
 
 REVIEW = """---

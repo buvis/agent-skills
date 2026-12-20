@@ -16,6 +16,7 @@ STATE = PROJECT / "autopilot/state.json"
 REGISTRY = Path(
     os.getenv("_AUTOPILOT_PLUGINS_JSON") or Path.home() / ".claude/plugins/installed_plugins.json"
 )
+TESTED = "0.10."
 STATUS_KEYS = [
     "prd",
     "phase",
@@ -44,27 +45,37 @@ def require_project() -> None:
         raise ValueError("use the controller that owns .autopilot/controller")
 
 
+def registered_root() -> Path:
+    if not REGISTRY.is_file():
+        raise ValueError(f"missing {REGISTRY}, set _AUTOPILOT_SKILL_ROOT")
+    entries = json.loads(REGISTRY.read_text(encoding="utf-8"))["plugins"]
+    roots = {
+        Path(item["installPath"]) / "skills/run-autopilot"
+        for name, installs in entries.items()
+        if name.split("@")[0] == "autopilot"
+        for item in installs
+        if item.get("scope") == "user"
+    }
+    if len(roots) != 1:
+        raise ValueError("set _AUTOPILOT_SKILL_ROOT to one trusted Autopilot runtime")
+    return roots.pop()
+
+
+def require_tested(root: Path) -> None:
+    """This helper reads private runtime symbols, so an unknown release stops here."""
+    manifest = root.parents[1] / ".claude-plugin/plugin.json"
+    version = str(json.loads(manifest.read_text(encoding="utf-8"))["version"])
+    if not version.startswith(TESTED):
+        raise ValueError(f"untested Autopilot runtime {version}, this skill supports {TESTED}x")
+
+
 def locate_runtime() -> Path:
     override = os.getenv("_AUTOPILOT_SKILL_ROOT")
-    if override:
-        root = Path(override).expanduser()
-    else:
-        if not REGISTRY.is_file():
-            raise ValueError(f"missing {REGISTRY}, set _AUTOPILOT_SKILL_ROOT")
-        entries = json.loads(REGISTRY.read_text(encoding="utf-8"))["plugins"]
-        roots = {
-            Path(item["installPath"]) / "skills/run-autopilot"
-            for name, installs in entries.items()
-            if name.split("@")[0] == "autopilot"
-            for item in installs
-            if item.get("scope") == "user"
-        }
-        if len(roots) != 1:
-            raise ValueError("set _AUTOPILOT_SKILL_ROOT to one trusted Autopilot runtime")
-        root = roots.pop()
+    root = Path(override).expanduser() if override else registered_root()
     if not root.is_absolute():
         raise ValueError("Autopilot runtime path must be absolute")
     root = root.resolve()
+    require_tested(root)
     for file in (
         root / "SKILL.md",
         root / "cli/__init__.py",
@@ -107,7 +118,7 @@ def read_state() -> dict:
 
 
 def check_state(data: dict) -> None:
-    from cli import loop_decision, loop_gates, schema, transitions
+    from cli import loop_gates, schema, transitions
 
     try:
         schema.validate(data)
@@ -131,10 +142,7 @@ def check_state(data: dict) -> None:
     owner = os.getenv("_AUTOPILOT_LOOP") or loop_gates.live_wrapper_pid(Path.cwd(), registry)
     if owner:
         raise ValueError(f"active Autopilot loop {owner}")
-    if data.get("batch", {}).get("plugin_versions"):
-        drift = loop_decision.plugin_drift(data, json.loads(REGISTRY.read_text(encoding="utf-8")))
-        if drift:
-            raise ValueError(f"plugin drift: {drift}")
+    # The aegis and warden pin guards a loop; those hooks do not run on this host.
     tasks = data.get("tasks", [])
     completed = sum(task["status"] == "completed" for task in tasks)
     if data.get("tasks_total", len(tasks)) != len(tasks) or (
@@ -287,7 +295,7 @@ def check_handoff(data: dict, prd: Path, outcome: str) -> dict:
     return {"checked": outcome, "next_phase": candidate["next_phase"]}
 
 
-def resolve_phase(data: dict) -> str:
+def resolve_phase(data: dict, target: str) -> str:
     from cli import loop_decision, resume
 
     for marker in ("state-write-failed", "pause-requested", "park-requested"):
@@ -298,7 +306,11 @@ def resolve_phase(data: dict) -> str:
         raise ValueError(f"interactive recovery required: {pause or resume.resume_target(data)}")
     phase = data.get("phase", "build")
     if phase == "done" and data.get("next_phase") == "":
-        raise ValueError("batch drained, use the installed batch rollover procedure")
+        # An interactive batch end keeps this state. The driver rolls the batch
+        # over after `enter` stops with batch_init.
+        if target == "resume":
+            raise ValueError("batch drained, name the next PRD")
+        return "build"
     if phase in ("blind", "doubt"):
         phase = "review"
     if data.get("next_phase", phase) != phase:
@@ -315,9 +327,9 @@ def prepare(target: str, outcome: str | None, blind: bool) -> dict | str:
         return {k: data[k] for k in STATUS_KEYS if k in data} or {"status": "no state"}
     root = locate_runtime()
     check_state(data)
-    from cli import resume
+    from cli import custody, resume
 
-    phase = resolve_phase(data)
+    phase = resolve_phase(data, target)
     prd = resolve_prd(data, target, phase)
     if blind:
         if phase != "review":
@@ -329,9 +341,15 @@ def prepare(target: str, outcome: str | None, blind: bool) -> dict | str:
         if "review" not in data.get("phases_completed", []):
             raise ValueError("missing review convergence marker")
         check_review(data, prd)
+    try:
+        pending = len(custody.pending(STATE.parent))
+    except custody.CustodyError as error:
+        raise ValueError(str(error)) from error
     cli = [sys.executable, "-IB", str(root / "cli/__main__.py")]
     result = {
         "phase": phase,
+        # No host hook stops a push of a range that holds an open CRITICAL.
+        "custody_pending": pending,
         "prd": str(prd),
         "state": str(STATE),
         "core": str(root / "SKILL.md"),
@@ -344,7 +362,7 @@ def prepare(target: str, outcome: str | None, blind: bool) -> dict | str:
     }
     if phase == "done":
         result["resume_target"] = finalize_target(data, prd)
-    elif data:
+    elif data and data["phase"] != "done":
         result["resume_target"] = resume.resume_target(data)
     if phase == "build":
         result["enter"] = shlex.join([*cli, "enter", "--state", str(STATE), "--prd", prd.name])
