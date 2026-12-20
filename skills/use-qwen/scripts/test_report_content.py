@@ -10,6 +10,7 @@ PASS and one FAIL:test-mutation engine), "stray" (single engine).
 """
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -632,8 +633,14 @@ def _near_miss_qwen_id(round_) -> tuple:
     return run, json.dumps(server_samples_record(after=None))
 
 
-@pytest.mark.parametrize("build", [_as_is, _schema_2_no_url, _near_miss_qwen_id],
-                         ids=["round-as-is", "schema-2-null-url", "near-miss-qwen-id"])
+def _invalid_samples_file(round_) -> tuple:
+    return _run_json(round_), "{not json"
+
+
+@pytest.mark.parametrize("build", [_as_is, _schema_2_no_url, _near_miss_qwen_id,
+                                   _invalid_samples_file],
+                         ids=["round-as-is", "schema-2-null-url", "near-miss-qwen-id",
+                              "invalid-samples-file"])
 def test_a_run_without_the_qwen_engine_renders_not_applicable_and_no_qualification(
     rounds, build,
 ):
@@ -681,3 +688,23 @@ def test_an_invalid_samples_file_renders_unverified_unavailable_samples_and_stil
     assert block[2:] == ["before: unavailable", "after: unavailable", _QUALIFICATION]
     assert _scores(report_md) == _scores(valid_md)
     assert "  cmd1: " in _scores(report_md)
+
+
+def test_an_unreadable_samples_file_renders_unverified_instead_of_a_traceback(
+    rounds, monkeypatch,
+):
+    round_ = rounds("r1")
+    run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
+    real_read_text = Path.read_text
+
+    def read_text(self, *args, **kwargs):
+        if self.name == _SAMPLES:
+            raise PermissionError(13, "Permission denied", str(self))
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    report_md = _render_with(round_, run, json.dumps(server_samples_record()))
+
+    block = _continuity_block(report_md)
+    assert block[0] == "status: unverified"
+    assert block[1].startswith("problem: server-samples.json invalid: "), block

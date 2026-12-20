@@ -595,7 +595,7 @@ def _load_samples(run_dir: Path) -> tuple:
     try:
         samples = json.loads(path.read_text(encoding="utf-8"))
         records.validate_record("server_samples", samples)
-    except ValueError as exc:
+    except (OSError, ValueError) as exc:
         return None, str(exc)
     return samples, None
 
@@ -625,8 +625,9 @@ def render(root: Path, run_id: str) -> None:
     vetting_by_task = {task["id"]: _load_vetting(root, task) for task in run["tasks"]}
     groups = _group_by_task_engine(entries)
     samples, invalid = _load_samples(run_dir)
-    continuity = (records.server_continuity(run, samples) if invalid is None else
-                  ("unverified", ["%s invalid: %s" % (admission.SAMPLES_FILE, invalid)]))
+    continuity = records.server_continuity(run, samples)
+    if invalid is not None and continuity[0] != "not-applicable":
+        continuity = ("unverified", ["%s invalid: %s" % (admission.SAMPLES_FILE, invalid)])
 
     evidence_content = _evidence_md(run, entries, run_dir, vetting_by_task)
     report_content = _report_md(run, engine_order, entries, groups, valid_ids, audit_rows,
