@@ -71,11 +71,15 @@ mkdir -p <original path's parent>
 mv docs/dev/tmp/<trash path> <original path>
 ```
 
-Rows written before this format change can hold the old base. A
-`stale-temp` row whose original path does not start with `docs/dev/tmp/` is
-relative to `docs/dev/tmp`: put `docs/dev/tmp/` in front of it before you use
-the commands above. Every other row's original path is already relative to
-the repo root.
+For an old Brush row, the third field is repo-relative and the fourth can
+also be repo-relative. If the fourth starts with `docs/dev/tmp/.trash/`,
+use it directly from the repo root.
+
+For an old purge-devtmp row, the third field can be store-relative. A
+`stale-temp` row whose third field lacks the `docs/dev/tmp/` prefix usually
+needs that prefix added before restoring. Old purge rows can also contain
+store-relative paths that already start with `docs/dev/tmp/`. If the source
+tool or original location is unclear, check the intended path before moving.
 
 A candidate path containing a tab or any line-break character (newline,
 carriage return, and the other `str.splitlines` separators) is refused and left in place,

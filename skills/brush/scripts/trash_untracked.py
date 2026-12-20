@@ -11,7 +11,8 @@ Stdout is JSON: "applied" is false for a preview (nothing moved; "moved" then
 lists what would move) and true for an --apply run; "moved" and "refused" list
 the per-path results.
 Restore, from the repo root: mv docs/dev/tmp/<fourth field> <third field>.
-The third field is repo-relative in rows from both brush and purge-devtmp.
+New rows use a repo-relative third field. See the purge-devtmp skill for
+legacy restore paths and for restoring when the original parent is missing.
 """
 
 from __future__ import annotations
@@ -92,34 +93,47 @@ def normalise_rel(rel: str) -> str:
     return posixpath.normpath(text)
 
 
-def _static_veto(rel: str, tracked: set[str]) -> str | None:
-    folded = rel.lower()
-    if any(t.lower() == folded or t.lower().startswith(folded + "/")
-           for t in tracked):
+def tracked_veto_paths(tracked: set[str]) -> set[str]:
+    """Index tracked paths and the directories that contain them."""
+    paths = set()
+    for entry in tracked:
+        path = PurePosixPath(entry.casefold())
+        paths.add(path.as_posix())
+        paths.update(parent.as_posix() for parent in path.parents)
+    return paths
+
+
+def _static_veto(rel: str, tracked_paths: set[str]) -> str | None:
+    folded = rel.casefold()
+    if folded in tracked_paths:
         return "tracked (use git rm via a reviewed commit instead)"
     if (folded + "/").startswith(PROTECT_PREFIXES):
         return "protected path (docs/dev/project-management, docs, .git)"
     if PurePosixPath(folded).suffix in PROTECT_SUFFIXES:
         return "documentation suffix - never auto-trashed"
-    if any(fnmatch.fnmatch(PurePosixPath(rel).name.lower(), g)
+    if any(fnmatch.fnmatchcase(PurePosixPath(folded).name, g)
            for g in PROTECT_GLOBS):
         return "protected name"
     return None
 
 
-def veto_reason(rel: str, p: Path, tracked: set[str],
+def veto_reason(rel: str, p: Path, tracked_paths: set[str],
                 min_age_days: int) -> str | None:
     rel = normalise_rel(rel)
+    if rel == ".":
+        return "repository root"
+    if "\t" in rel or rel.splitlines() != [rel]:
+        return "refused-unsafe-path (tab or line break in manifest path)"
     if not os.path.lexists(p):
         return "missing"
-    reason = _static_veto(rel, tracked)
+    reason = _static_veto(rel, tracked_paths)
     if reason:
         return reason
     if p.is_dir() and not p.is_symlink():
         for f in p.rglob("*"):
             if f.is_file():
                 child_rel = f"{rel}/{f.relative_to(p).as_posix()}"
-                reason = _static_veto(child_rel, tracked)
+                reason = _static_veto(child_rel, tracked_paths)
                 if reason:
                     return reason
     age = (datetime.datetime.now().timestamp() - newest_mtime(p)) / 86400
@@ -131,19 +145,25 @@ def veto_reason(rel: str, p: Path, tracked: set[str],
 def trash_dest(root: Path, rel: str, date: str) -> Path:
     """Where `rel` would land under root/docs/dev/tmp/.trash/<date>/.
 
-    Reads only `os.path.lexists` for the `.dup<ts>` suffix. A file created at
-    the destination between a preview and the apply run changes the answer.
+    Reuse ordinary parent directories, skip links and occupied leaf names.
+    Preview and apply each check the trash names that exist at the time.
     """
+    parts = Path(rel).parts
+    if not parts:
+        raise ValueError("the repository root has no trash destination")
     ts = int(datetime.datetime.now().timestamp())
     dest = root / "docs/dev/tmp/.trash" / date
-    *parents, leaf = Path(rel).parts
-    for part in parents:
-        dest = dest / part
-        if os.path.lexists(dest) and (dest.is_symlink() or not dest.is_dir()):
-            dest = dest.with_name(f"{dest.name}.dup{ts}")
-    dest = dest / leaf
-    if os.path.lexists(dest):
-        dest = dest.with_name(f"{dest.name}.dup{ts}")
+    for depth, part in enumerate(parts):
+        base = candidate = dest / part
+        leaf = depth == len(parts) - 1
+        attempt = 1
+        while os.path.lexists(candidate) and (
+            leaf or candidate.is_symlink() or not candidate.is_dir()
+        ):
+            suffix = f".dup{ts}" if attempt == 1 else f".dup{ts}-{attempt}"
+            candidate = base.with_name(f"{part}{suffix}")
+            attempt += 1
+        dest = candidate
     return dest
 
 
@@ -159,7 +179,7 @@ def note_manifest(root: Path, date: str, rule: str, rel: str,
     manifest = root / "docs/dev/tmp/.trash/manifest.tsv"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     store_rel = trash_rel.removeprefix("docs/dev/tmp/")
-    with manifest.open("a", encoding="utf-8") as fh:
+    with manifest.open("a", encoding="utf-8", newline="") as fh:
         fh.write(f"{date}\t{rule}\t{rel}\t{store_rel}\n")
 
 
@@ -176,7 +196,7 @@ def main() -> int:
 
     # Untested: root's .resolve() matches p's, for Windows 8.3 short names.
     root = repo_root(Path(args.repo).resolve()).resolve()
-    tracked = load_tracked(root)
+    tracked_paths = tracked_veto_paths(load_tracked(root))
     date = datetime.date.today().isoformat()
     moved, refused = [], []
     outward = is_refused_outward_store(root / "docs/dev/tmp", root)
@@ -194,7 +214,7 @@ def main() -> int:
             refused.append({"path": raw, "reason": "outside repo"})
             continue
         rel = as_git_rel(root, p)
-        reason = veto_reason(rel, p, tracked, args.min_age_days)
+        reason = veto_reason(rel, p, tracked_paths, args.min_age_days)
         if reason:
             refused.append({"path": rel, "reason": reason})
             continue

@@ -182,10 +182,8 @@ def _dedup_dest(batch_root: Path, rel: Path) -> Path:
         number = 1
         while True:
             candidate = batch_root.joinpath(*parts[: depth + 1])
-            collision = (
-                candidate.exists()
-                if leaf
-                else candidate.exists() and not candidate.is_dir()
+            collision = os.path.lexists(candidate) and (
+                leaf or candidate.is_symlink() or not candidate.is_dir()
             )
             if not collision:
                 break

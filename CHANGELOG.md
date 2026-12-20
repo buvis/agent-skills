@@ -28,8 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **brush**: protects the repo root and full Unicode case-folded names, rejects paths that would break the restore record, and preserves existing trash entries when a suffix is occupied.
+- **brush**: keeps the default branch out of remote-delete suggestions when a tag shadows its name, ignores stale tracking refs without a configured `origin`, and reads branch and tag names containing pipes.
+- **brush**: checks local branch and worktree ancestry against exact Git refs, even when tags share branch names or branch names contain slashes.
+- **purge-devtmp**: preserves dangling links at trash destinations and avoids moving files through trashed links.
 - **purge-devtmp**: `--all` now always reports a refused outward store link, whichever order its label and its owner's store sort in.
-- **brush**: `trash_untracked.py` trashes a symlink itself, judged by its own age, instead of the file or directory it points to; a dangling link can now be trashed, and a link already in the trash is no longer replaced.
+- **brush**: `trash_untracked.py` trashes a symlink itself, judged by its own age, instead of the file or directory it points to; a dangling link can now be trashed, and a link already in the trash is no longer replaced. Exact `.git`, `docs`, and `doc` paths are refused, and nested moves avoid trashed symlink parents.
 - **brush**: `trash_untracked.py` folds case before its vetoes, so `DOCS/...`, `.GIT/...`, `SRC/keep.py` or `notes.MD` typed on a case-insensitive disk is refused instead of moving a project record, `.git` internals or a tracked file.
 - **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same.
 - **watch-ci**: the notify step runs `~/.claude/hooks/notify.py --send` when that hook exists, so the notification is signed and goes to the desktop or the phone by presence. The `NTFY_URL` and `NTFY_TOPIC` curl stays as the fallback.

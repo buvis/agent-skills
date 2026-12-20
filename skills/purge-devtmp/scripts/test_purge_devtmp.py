@@ -777,3 +777,32 @@ def test_store_linked_inside_the_repo_needs_no_allowlist(tmp_path, monkeypatch, 
     assert not stale.exists()
     batch = time.strftime("%Y-%m-%d", time.localtime())
     assert (scratch / gc.TRASH_DIR / batch / "unrelated-old.txt").read_text() == "stale"
+
+
+@pytest.mark.parametrize("parent_link", [False, True])
+def test_trash_collision_keeps_existing_link_and_records_the_move(tmp_path, parent_link):
+    _repo, store = repo_store(tmp_path)
+    batch = "2026-07-13"
+    dest = store / ".trash" / batch
+    dest.mkdir(parents=True)
+    target = tmp_path / "outside"
+    rel = Path("nested/junk.log") if parent_link else Path("junk.log")
+    if parent_link:
+        target.mkdir()
+    link = dest / rel.parts[0]
+    link.symlink_to(target, target_is_directory=parent_link)
+    source = store / rel
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text("junk")
+
+    gc.trash_file(store, rel, batch)
+
+    fields = (store / ".trash/manifest.tsv").read_text().strip().split("\t")
+    assert fields[2] == f"docs/dev/tmp/{rel.as_posix()}"
+    assert (store / fields[3]).read_text() == "junk"
+    assert link.is_symlink()
+    assert link.readlink() == target
+    if parent_link:
+        assert list(target.iterdir()) == []
+    else:
+        assert not target.exists()

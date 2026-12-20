@@ -55,16 +55,18 @@ notifier is installed, it pings you when decisions are pending.
 
 Untracked never means disposable: default is KEEP. File removals are
 trash-first moves into `docs/dev/tmp/.trash/<date>/` with a manifest line
-(purge-devtmp's columns, batch dir and 30-day cleanup window). Restore is
-`mv` back. Tracked `docs/dev/project-management/` records are never
+(purge-devtmp's columns, batch dir and 30-day cleanup window). Tracked `docs/dev/project-management/` records are never
 cleanup targets. If `docs/dev/tmp` is a symlink that leads out of the repo,
 every trash move is refused with `refused-outward-store` unless
 `DEVTMP_OUTWARD_STORES` names its target (see purge-devtmp).
 
 ## Recovery
 
-- Trashed file: see `docs/dev/tmp/.trash/manifest.tsv`; `mv` it back from
-  the path recorded in the manifest.
+- Trashed file: read its row in `docs/dev/tmp/.trash/manifest.tsv`. The third
+  field is the original path relative to the repo root. The fourth is the
+  trash path relative to `docs/dev/tmp`. From the repo root, create the
+  original parent directory if needed, then move the file back. Check the
+  legacy-row instructions in purge-devtmp for older records.
 - Deleted branch: report row has the SHA - `git branch <name> <sha>`.
 - Hygiene commit: `git revert <sha>` (sha in the report).
 
@@ -80,6 +82,6 @@ every trash move is refused with `refused-outward-store` unless
 ## Depends on
 
 Skills: git-ferry:catchup, purge-devtmp, assess-evolution,
-review-prd-backlog, manage-agents-md. Optional: gh, notify.py,
+review-prd-backlog, manage-agents-md. Optional: gh, gitleaks 8.19 or later (full-mode history scan), notify.py,
 git-ferry:resolve-git-conflicts, git-ferry:review-deps-prs. A missing
 dependency skips its phase and lands in the report's Failures section.

@@ -104,7 +104,7 @@ def test_branch_drift_counts(repo: Path) -> None:
 
 
 def _veto(repo: Path, rel: str) -> str | None:
-    return tu.veto_reason(rel, repo / rel, tu.load_tracked(repo), 3)
+    return tu.veto_reason(rel, repo / rel, tu.tracked_veto_paths(tu.load_tracked(repo)), 3)
 
 
 def test_veto_tracked_file(repo: Path) -> None:
@@ -1476,12 +1476,20 @@ def test_restore_recipe_puts_rows_from_both_tools_back_in_place(
     ("Docs/keep.bin", set(), "protected path"),
     ("SRC/keep.py", {"src/keep.py"}, "tracked"),
     ("SRC", {"src/keep.py"}, "tracked"),
+    ("src/keep.py", {"Src/Keep.py"}, "tracked"),
+    ("src/sub", {"sRC/sUB/keep.py"}, "tracked"),
+    ("src", {"Src/Sub/Keep.py"}, "tracked"),
+    ("ﬁle.bin", {"File.bin"}, "tracked"),
+    ("archive.ﬆ", {"archive.st"}, "tracked"),
+    ("docſ/report.bin", set(), "protected path"),
+    ("report.rﬆ", set(), "documentation suffix"),
+    ("licenſe.bin", set(), "protected name"),
     ("notes.MD", set(), "documentation suffix"),
     ("guide.Rst", set(), "documentation suffix"),
 ])
 def test_static_veto_folds_case_before_every_check(
         rel: str, tracked: set[str], prefix: str) -> None:
-    reason = tu._static_veto(rel, tracked)
+    reason = tu._static_veto(rel, tu.tracked_veto_paths(tracked))
 
     assert reason is not None and reason.startswith(prefix)
 
@@ -1493,24 +1501,17 @@ def test_main_refuses_protected_and_tracked_paths_typed_in_another_case(
     keep = _old_file(repo, "src/keep.py")
     _git(repo, "add", "src/keep.py")
     _git(repo, "commit", "-qm", "keep")
-    os.utime(keep, (OLD, OLD))
     record = _old_file(repo, "docs/dev/project-management/record.json")
     notes = _old_file(repo, "notes.MD")
     desc = repo / ".git/description"
     os.utime(desc, (OLD, OLD))
-    pairs = [
-        ("docs/dev/project-management/record.json",
-         "DOCS/dev/project-management/record.json"),
-        (".git/description", ".GIT/description"),
-        ("src/keep.py", "SRC/keep.py"),
-        ("notes.MD", "notes.MD"),
-    ]
-    for _, typed in pairs:
+    spellings = ["DOCS/dev/project-management/record.json", ".GIT/description",
+                 "SRC/keep.py", "notes.MD"]
+    for typed in spellings:
         if not (repo / typed).exists():
             _old_file(repo, typed)
 
-    out, _ = _run_main(repo, monkeypatch, capsys, "--apply",
-                       *[typed for _, typed in pairs])
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", *spellings)
 
     protected = "protected path (docs/dev/project-management, docs, .git)"
     assert out["moved"] == []
@@ -1837,6 +1838,8 @@ def test_history_secrets_maps_findings_and_drops_secret_values(
     argv = json.loads(argv_log.read_text())
     assert argv[0] == "git"
     assert "--redact" in argv
+    assert argv[argv.index("--exit-code") + 1] == "0"
+    assert not Path(argv[argv.index("--report-path") + 1]).exists()
     assert str(repo) in argv
 
 
@@ -1912,6 +1915,7 @@ def test_remote_branches_ignores_a_tag_shadowing_the_default_branch(
 
     got = _remote_by_name(origin_repo)
 
+    assert set(got) == {"origin/work"}
     assert got["origin/work"]["merged"] is False
 
 
@@ -1926,3 +1930,184 @@ def test_fast_mode_skips_integrity_and_history_secrets(
     assert "history_secrets" not in facts
     assert facts["remote_branches"] == []
     assert facts["tags"] == {"remote": None, "local_only": [], "differs": []}
+
+
+def test_apply_preserves_a_linked_worktree_git_file(
+        repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    linked = tmp_path / "linked"
+    _git(repo, "worktree", "add", "--detach", str(linked))
+    git_file = linked / ".git"
+    before = git_file.read_bytes()
+    os.utime(git_file, (OLD, OLD))
+
+    out, _ = _run_main(linked, monkeypatch, capsys, "--apply", ".git")
+
+    assert out["moved"] == []
+    assert out["refused"][0]["reason"].startswith("protected path")
+    assert git_file.read_bytes() == before
+
+
+@pytest.mark.parametrize("opts", [(), ("--apply",)])
+def test_repo_root_is_refused(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], opts: tuple[str, ...]) -> None:
+    out, _ = _run_main(repo, monkeypatch, capsys, "--min-age-days", "0", *opts, ".")
+
+    assert out["moved"] == []
+    assert out["refused"] == [{"path": ".", "reason": "repository root"}]
+
+
+@pytest.mark.parametrize("parent_blocked", [False, True])
+def test_apply_collision_records_the_path_that_actually_moved(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], parent_blocked: bool) -> None:
+    timestamp = 1234567890
+
+    class FrozenTime(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls.fromtimestamp(timestamp, tz)
+
+    monkeypatch.setattr(tu.datetime, "datetime", FrozenTime)
+    batch = f"docs/dev/tmp/.trash/{FROZEN_DATE}"
+    rel = "nested/junk.bin" if parent_blocked else "junk.bin"
+    leaf = f"{batch}/{rel}"
+    if parent_blocked:
+        leaf = f"{batch}/nested"
+    blocker = _old_file(repo, leaf, "existing file")
+    first_suffix = blocker.with_name(f"{blocker.name}.dup{timestamp}")
+    if parent_blocked:
+        first_suffix.write_text("second existing file")
+    else:
+        first_suffix.mkdir()
+    new = _old_file(repo, rel, "move me")
+    os.utime(new, (timestamp - 7 * 86400, timestamp - 7 * 86400))
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", rel)
+
+    store = repo / "docs/dev/tmp"
+    row = (store / ".trash/manifest.tsv").read_text().strip().split("\t")
+    assert row[2] == rel
+    assert (store / row[3]).read_text() == "move me"
+    assert out["moved"] == [{"path": rel, "trash": f"docs/dev/tmp/{row[3]}"}]
+    assert blocker.read_text() == "existing file"
+    if parent_blocked:
+        assert first_suffix.read_text() == "second existing file"
+    else:
+        assert list(first_suffix.iterdir()) == []
+    assert not new.exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows disallows control characters in names")
+@pytest.mark.parametrize("rel", ["build\tjob.log", "build\njob.log", "build\rjob.log"])
+def test_apply_refuses_paths_that_cannot_round_trip_in_manifest(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], rel: str) -> None:
+    junk = _old_file(repo, rel)
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", rel)
+
+    assert out["moved"] == []
+    assert out["refused"][0]["reason"].startswith("refused-unsafe-path")
+    assert junk.is_file()
+
+
+def test_remote_branches_ignores_tracking_refs_without_configured_origin(repo: Path) -> None:
+    _git(repo, "update-ref", "refs/remotes/origin/stale", "HEAD")
+
+    assert cf.gather_remote_branches(repo, "master") == []
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows disallows pipes in loose ref paths")
+def test_remote_and_tag_names_can_contain_pipes(origin_repo: Path) -> None:
+    _git(origin_repo, "update-ref", "refs/remotes/origin/team/a|b", "HEAD")
+    _git(origin_repo, "tag", "v|1")
+
+    assert _remote_by_name(origin_repo)["origin/team/a|b"]["branch"] == "team/a|b"
+    assert cf.gather_tags(origin_repo)["local_only"] == ["v|1"]
+
+
+def test_remote_branch_limit_bounds_ancestry_checks(origin_repo: Path, monkeypatch) -> None:
+    real_rc = cf.git_rc
+    sha = _git_out(origin_repo, "rev-parse", "HEAD")
+    updates = "".join(f"create refs/remotes/origin/branch-{i:03d} {sha}\n"
+                      for i in range(201))
+    subprocess.run(["git", "-C", str(origin_repo), "update-ref", "--stdin"],
+                   input=updates, text=True, capture_output=True, check=True)
+    probes = []
+
+    def git_rc(root, *args):
+        if args[0] == "merge-base":
+            probes.append(args)
+            return 0
+        return real_rc(root, *args)
+
+    monkeypatch.setattr(cf, "git_rc", git_rc)
+
+    assert len(cf.gather_remote_branches(origin_repo, "master")) == 200
+    assert probes == [("merge-base", "--is-ancestor", sha, "refs/remotes/origin/master")] * 200
+
+
+def test_full_mode_warns_and_nulls_integrity_when_fsck_times_out(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _fake_gh_run(monkeypatch, rc=0, stdout="[]")
+    run = subprocess.run
+
+    def time_out_fsck(cmd, **kwargs):
+        if cmd[:4] == ["git", "-C", str(repo), "fsck"]:
+            raise subprocess.TimeoutExpired(cmd, kwargs["timeout"])
+        return run(cmd, **kwargs)
+
+    monkeypatch.setattr(cf.subprocess, "run", time_out_fsck)
+
+    facts = _collect_full(repo, monkeypatch, capsys)
+
+    assert facts["integrity"] is None
+    assert any(w.startswith("integrity:") for w in facts["warnings"])
+
+
+def test_remote_branches_never_suggests_the_origin_head_target(origin_repo: Path) -> None:
+    _git(origin_repo, "checkout", "-qb", "release/stable")
+    _commit(origin_repo, "stable.txt")
+    _git(origin_repo, "push", "-q", "origin", "release/stable")
+    _git(origin_repo, "remote", "set-head", "origin", "release/stable")
+    _git(origin_repo, "checkout", "-q", "master")
+    _commit(origin_repo, "master.txt")
+    _git(origin_repo, "push", "-q", "origin", "master")
+    _push_branch(origin_repo, "old-work", commit=False)
+
+    got = _remote_by_name(origin_repo)
+
+    assert set(got) == {"origin/old-work"}
+    assert got["origin/old-work"]["merged"] is False
+    _git(origin_repo, "branch", "-m", "retired-master")
+    assert cf.detect_default_branch(origin_repo) == "release/stable"
+
+
+def test_local_branch_facts_resolve_heads_even_when_tags_share_the_names(repo: Path) -> None:
+    _git(repo, "checkout", "-qb", "topic")
+    _commit(repo, "topic.log")
+    _git(repo, "tag", "master")
+    _git(repo, "checkout", "-q", "master")
+    _git(repo, "tag", "topic")
+
+    branches = cf.gather_branches(repo, "master", fast=True)
+
+    assert [b["name"] for b in branches] == ["topic"]
+    assert branches[0]["merged"] is False
+    assert branches[0]["ahead"] == 1
+
+
+def test_worktree_merge_facts_use_the_full_nested_branch_ref(
+        repo: Path, tmp_path: Path) -> None:
+    linked = tmp_path / "linked"
+    _git(repo, "worktree", "add", "-b", "team/topic", str(linked))
+    _commit(linked, "topic.log")
+    _git(linked, "tag", "master")
+
+    (worktree,) = cf.gather_worktrees(repo.resolve(), "master", fast=False)
+
+    assert worktree["branch"] == "team/topic"
+    assert worktree["merged"] is False

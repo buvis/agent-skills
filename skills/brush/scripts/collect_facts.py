@@ -88,8 +88,8 @@ def detect_default_branch(root: Path) -> str:
         return "master"
     head = git_out(root, "symbolic-ref", "refs/remotes/origin/HEAD",
                    ok_rc=(0, 1, 128)).strip()
-    if head:
-        return head.rsplit("/", 1)[-1]
+    if head.startswith("refs/remotes/origin/"):
+        return head.removeprefix("refs/remotes/origin/")
     if git_rc(root, "show-ref", "--verify", "-q", "refs/heads/main") == 0:
         return "main"
     return git_out(root, "branch", "--show-current").strip()
@@ -182,30 +182,32 @@ def probe_squash(root: Path, default: str, branch: str) -> bool | None:
 
 
 def gather_branches(root: Path, default: str, fast: bool) -> list[dict]:
-    fmt = ("%(refname:short)|%(objectname:short)|%(upstream:track)|"
+    fmt = ("%(refname:lstrip=2)%00%(objectname:short)%00%(upstream:track)%00"
            "%(committerdate:unix)")
     current = git_out(root, "branch", "--show-current").strip()
+    base = f"refs/heads/{default}"
     out: list[dict] = []
     probes = 0
-    for line in git_out(root, "for-each-ref", "refs/heads",
-                        f"--format={fmt}").splitlines():
-        name, sha, track, cdate = line.split("|")
+    refs = git_out(root, "for-each-ref", "refs/heads", f"--format={fmt}")
+    for line in filter(None, refs.split("\n")):
+        name, sha, track, cdate = line.split("\0")
         if name in (current, default):
             continue
+        branch_ref = f"refs/heads/{name}"
         b = {"name": name, "sha": sha, "gone": track == "[gone]",
              "no_upstream": track == "",
              "age_days": int((time.time() - int(cdate)) // 86400),
              "merged": git_rc(root, "merge-base", "--is-ancestor",
-                              sha, default) == 0}
+                              branch_ref, base) == 0}
         try:
             lr = git_out(root, "rev-list", "--left-right", "--count",
-                         f"{default}...{name}").split()
+                         f"{base}...{branch_ref}").split()
             b["behind"], b["ahead"] = int(lr[0]), int(lr[1])
         except (RuntimeError, subprocess.SubprocessError, ValueError):
             b["behind"] = b["ahead"] = None
         if not fast and not b["merged"] and b["gone"] and probes < SQUASH_CAP:
             probes += 1
-            b["squash_merged"] = probe_squash(root, default, name)
+            b["squash_merged"] = probe_squash(root, base, branch_ref)
         out.append(b)
     return out
 
@@ -241,34 +243,43 @@ def gather_integrity(root: Path) -> dict:
 
 
 def gather_remote_branches(root: Path, default: str) -> list[dict]:
-    remote_ref = f"refs/remotes/origin/{default}"
+    if "origin" not in git_out(root, "remote").splitlines():
+        return []
+    prefix = "refs/remotes/origin/"
+    head = git_out(root, "symbolic-ref", "-q", f"{prefix}HEAD",
+                   ok_rc=(0, 1, 128)).strip()
+    remote_default = head.removeprefix(prefix) if head.startswith(prefix) else default
+    remote_ref = f"{prefix}{remote_default}"
     base = (remote_ref if git_rc(root, "show-ref", "--verify", "-q",
                                  remote_ref) == 0
             else f"refs/heads/{default}")
     out: list[dict] = []
-    for line in git_out(
-            root, "for-each-ref", "refs/remotes/origin",
-            "--format=%(refname:short)|%(objectname:short)|"
-            "%(committerdate:unix)|%(objectname)").splitlines():
-        name, sha, cdate, full = line.split("|")
-        if name in ("origin", "origin/HEAD", f"origin/{default}"):
+    refs = git_out(
+        root, "for-each-ref", "refs/remotes/origin",
+        "--format=%(refname:lstrip=3)%00%(objectname:short)%00"
+        "%(committerdate:unix)%00%(objectname)")
+    for line in filter(None, refs.split("\n")):
+        branch, sha, cdate, full = line.split("\0")
+        if branch in ("", "HEAD", default, remote_default):
             continue
-        out.append({"name": name, "branch": name.removeprefix("origin/"),
+        out.append({"name": f"origin/{branch}", "branch": branch,
                     "sha": sha,
                     "age_days": int((time.time() - int(cdate)) // 86400),
                     "merged": git_rc(root, "merge-base", "--is-ancestor",
                                      full, base) == 0})
-    return out[:200]
+        if len(out) == 200:
+            break
+    return out
 
 
 def gather_tags(root: Path) -> dict:
     if "origin" not in git_out(root, "remote").split():
         return {"remote": None, "local_only": [], "differs": []}
-    local = dict(l.split("|") for l in git_out(
-        root, "for-each-ref", "refs/tags",
-        "--format=%(refname:strip=2)|%(objectname)").splitlines())
+    refs = git_out(root, "for-each-ref", "refs/tags",
+                   "--format=%(refname:lstrip=2)%00%(objectname)")
+    local = dict(line.split("\0") for line in refs.split("\n") if line)
     remote: dict = {}
-    for line in git_out(root, "ls-remote", "--tags", "origin").splitlines():
+    for line in filter(None, git_out(root, "ls-remote", "--tags", "origin").split("\n")):
         sha, _, ref = line.partition("\t")
         if not ref.endswith("^{}"):
             remote[ref.removeprefix("refs/tags/")] = sha
@@ -315,7 +326,7 @@ def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:
             if key == "worktree":
                 wt["path"] = val
             elif key == "branch":
-                wt["branch"] = val.rsplit("/", 1)[-1]
+                wt["branch"] = val.removeprefix("refs/heads/")
             elif key == "prunable":
                 wt["prunable"] = True
             elif key == "locked":
@@ -327,7 +338,8 @@ def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:
             wt["dirty"] = bool(git_out(wtp, "status", "--porcelain").strip())
         if "branch" in wt:
             wt["merged"] = git_rc(root, "merge-base", "--is-ancestor",
-                                  wt["branch"], default) == 0
+                                  f"refs/heads/{wt['branch']}",
+                                  f"refs/heads/{default}") == 0
         out.append(wt)
     return out
 

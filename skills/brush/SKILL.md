@@ -33,6 +33,7 @@ cleanup for a missing skill (especially purge-devtmp).
 - Optional: `gh` (PR-merge proof; absent = gone-branch deletes demote to
   ASK unless the squash probe proves the merge), a notifier script at
   `~/.claude/hooks/notify.py` (Claude Code installs only; absent = no ping).
+- Optional: `gitleaks` 8.19 or later for the full-mode history scan.
 
 ## Modes ($ARGUMENTS)
 
