@@ -170,7 +170,7 @@ def run(evidence_dir: Path, run_id: str, engine_cmds: list[str], shape: str, bou
     _write_json(run_dir / "sealed-inputs.json", {task.name: found for task, _, found in admitted})
     _write_json(run_dir / "run.json", _run_record(run_id, config, engine_order, plans, common))
     _log(run_dir, "run %s: %d attempt(s) planned" % (run_id, len(plans)))
-    sampled = "qwen" in ids
+    sampled, before = "qwen" in ids, None
     if sampled:
         before = admission.sample_server(settings)
         _write_samples(run_dir, {"before": before, "after": None})
@@ -191,6 +191,12 @@ def run(evidence_dir: Path, run_id: str, engine_cmds: list[str], shape: str, bou
         done.append(halt.plan.attempt_dir.name)
         _log(halt.plan.attempt_dir, str(halt))
         _log(run_dir, str(halt))
+    return _finish(run_dir, done, halted, sampled, before, settings)
+
+
+def _finish(run_dir: Path, done: list[str], halted: RunHalted | None, sampled: bool,
+            before: dict | None, settings: EngineSettings) -> int:
+    """The after sample, then the marker even when that write fails: 0 complete, 2 halted."""
     try:
         if sampled:
             _write_samples(run_dir, {"before": before, "after": admission.sample_server(settings)})
