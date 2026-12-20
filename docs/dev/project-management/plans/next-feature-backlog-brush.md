@@ -20,12 +20,14 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 4. Run 00225 (outward devtmp link leaves repo) DONE 2026-12-13.
    Command: /autopilot:run-autopilot 00225-outward-devtmp-link-leaves-repo-v1.md
    Step 3 was skipped: no export needed.
-   Status: built and reviewed 2026-12-13 (commits 4db0279, fa3d543, 473bdbc); PRD still in prds/wip/ until step 16 runs. Review: all five lenses reported; Bob (codex) needed an inlined retry. One rework round fixed 1 HIGH and 5 MEDIUM; residuals in step 17.
+   Status: built and reviewed 2026-12-13 (commits 4db0279, fa3d543, 473bdbc); finalized in step 16, PRD in prds/done/. Review: all five lenses reported; Bob (codex) needed an inlined retry. One rework round fixed 1 HIGH and 5 MEDIUM; residuals in step 17.
 5. Run 00226 (trash manifest mixes path bases) DONE 2026-12-14.
    Command: /autopilot:run-autopilot 00226-trash-manifest-mixes-path-bases-v1.md
->>> 6. Open the pull request
-   Not before step 11 (00200) is done.
-7. Triage the three 00223 review follow-ups (new PRD or intake)
+6. Open the pull request
+   After steps 7 and 25, open a draft PR to run CI. Check Linux and Windows results in steps 9 and 18 before marking it ready.
+>>> 7. Triage the three 00223 review follow-ups (new PRD or intake)
+   Include steps 10, 12, 13, 15, 17, 22 and 24. Reconcile the two deferred files in step 15 first.
+   Check for unintended file moves or deletes, incorrect restore paths and incorrect branch deletion suggestions. Fix confirmed risks in this branch and add regression tests. Record separate work in a PRD or intake.
    Source: docs/dev/project-management/autopilot/deferred/202612131200-deferred.json (all MEDIUM).
    Items: mixed-case tracked-name test cases; `.lower()` misses casefold aliases; `.git` gitlink file passes every veto.
    Tool: /autopilot:run-autopilot review-batch, or /create-prd.
@@ -36,14 +38,14 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 10. Add LOW 00223 items to the step 7 triage: dot argument crashes shutil, unused pairs element, redundant os.utime, quadratic tracked-side check
 11. Run 00200 (brush: integrity, remote branch, tag and history-secret facts) after step 5 and before step 6 DONE 2026-12-16.
    Command: /autopilot:run-autopilot 00200-brush-remote-and-integrity-facts-v1.md
-   Added to this lane on 2026-12-13 by the user. The PRD is in prds/backlog/ of this worktree. It was in no lane before.
+   Added to this lane on 2026-12-13 by the user. Finalized in step 23, PRD in prds/done/.
 12. Triage the five 00224 review residuals (new PRD or intake)
    Source: the stray deferred file under docs/dev/project-management/autopilot/deferred/ (all LOW; see step 15) and reviews/00224-brush-trash-symlink-trashes-target-v1-review-1.md.
    Items: parent and leaf .dup<ts> collision gives a wrong manifest row (use while); trash_dest raises ValueError for rel '.'; no test for the not-is_dir parent branch; CHANGELOG omits the .git/docs exact-name refusal and the nested-trash fix; stale trash_dest docstring.
    Fold into the step 7 triage.
 13. Decide where the purge-devtmp dedup fix goes
    purge_devtmp._dedup_dest (skills/purge-devtmp/scripts/purge_devtmp.py) uses .exists(): a dangling link at the trash leaf gets no .dup suffix, and a link parent is accepted. Same defect 00224 fixed in brush.
-   Options: own PRD, or a line in 00225/00226.
+   Assess with step 17. PRDs 00225 and 00226 are closed.
 14. Check the flaky use-qwen warmup test
    test_a_later_warmup_segment_gets_what_the_earlier_ones_left_of_the_bound (skills/use-qwen/scripts/test_run_eval_vet.py) failed once in the full gate under load (5410 passed, 1 failed), then passed alone (17 passed). Related: PRD 00086 (budgets survive load).
 15. Merge the stray deferred file into the real one: autopilot/deferred/"202612131200"-deferred.json (quotes are in the file name) holds the five 00224 LOW items. Move them into 202612131200-deferred.json, then delete the stray file and its .lock.
@@ -57,3 +59,5 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 23. Finalize 00200: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00200 from wip/ to done/ and writes the report. Build and review finished 2026-12-16: review file reviews/00200-brush-remote-and-integrity-facts-v1-review-1.md, head 307c4de (commits 5c4b44d, 1f8a8fd, 307c4de). Do this before step 6. DONE 2026-12-18.
 24. Triage the 00200 review residuals (new PRD or intake). Source: reviews/00200-brush-remote-and-integrity-facts-v1-review-1.md. Items: gather_remote_branches still names refs with refname:short, so a tag origin/<default> shows the default branch as merged (use refname:lstrip=3, skip HEAD and default); guard wording for integrity absent under --fast and null on timeout; no fsck-timeout test; origin/<default> base and --exit-code 0 unpinned; 200 cap applied after merge-base work; pipe in ref names nulls the fact (NUL separator); gitleaks missing from the SKILL.md and README dependency list; check the gitleaks zero-finding report is [] with a real 8.19+ binary; the Windows fixes were never run, so run the windows CI job (step 18). Fold into the step 7 triage.
    Include the stale tracking refs reproduced at closeout. With no origin configured, Brush still lists branches under refs/remotes/origin. See autopilot/deferred/202612132010-deferred.json for all eight follow-ups.
+25. Resolve conflicts with origin/master and rerun checks before step 6
+   On 2026-12-20, a merge preview against origin/master (8a38a19) found conflicts in CHANGELOG.md and both copies of dispatch-metrics.jsonl. Preserve both histories. Check the current target again before merging.
