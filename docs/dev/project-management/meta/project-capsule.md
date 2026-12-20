@@ -55,14 +55,19 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 ## Active Work
 
 ### Batch 202612201200 (worktree `qwen-eval-evidence`)
-- [ ] 00230-harden-eval-evidence-v1 (wip, full lane). Prerequisite for an
-  00183 rerun: record a credential-free resolved provider URL plus `/props`
-  and `/v1/models` samples before dispatch and right after the final attempt
-  (`run.json`); make `side_effects` vetting refuse `--no-project` style
-  candidate commands in uv projects and catch tracked writes from project
-  setup (the R5/R7/R8 findings of 00183 review 1). 00183 stays in `wip/`
-  (batch 202612102227 paused) and must not change; its archived records must
-  keep validating.
+- [x] 00230-harden-eval-evidence-v1 (1 cycle, full lane, done). Prerequisite
+  for an 00183 rerun: run.json schema 2 records a credential-free
+  `provider_url`; `server-samples.json` holds `/props` and `/v1/models`
+  samples before dispatch and after the final attempt; report.md shows
+  server continuity; vet refuses uv-project candidates that bypass the
+  project and catches tracked writes from `uv sync`. 00183 stays in `wip/`
+  (batch 202612102227 paused) and must not change.
+
+Observations: codex and gemini wrappers refused nested dispatch (inherited
+`CODEX_SESSION_ID`), so cycle 1 ran Bob as the Claude fallback and Carl was
+unavailable. A supplemental OpenAI review (`reviews/<prd>-supplement.md`)
+drove the follow-up fixes in `eb6a321`; gate PASS 5842 FAIL 0 SKIP 12. Commits
+are local on `bugfix/qwen-eval-evidence`, not pushed.
 
 ### Batch 202612102227 (paused at cycle 2 cap)
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
