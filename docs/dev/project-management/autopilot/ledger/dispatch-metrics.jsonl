@@ -3475,3 +3475,124 @@
 {"id":"d7c91922","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
 {"id":"0e6f5c7e","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797200644,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797153687,"phase":"build","prd":"00204-mermaid-cli-fix-never-rendered-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797154483,"phase":"review","prd":"00204-mermaid-cli-fix-never-rendered-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797155102,"phase":"review","prd":"00204-mermaid-cli-fix-never-rendered-v1.md"}
+{"id":"f094983a","kind":"bob","task":"review-00204c1-20261213","queued_at":1797155803,"prompt_bytes":13610}
+{"id":"cfab7911","kind":"carl","task":"review-00204c1-20261213","queued_at":1797155803,"prompt_bytes":6660}
+{"id":"f094983a","ended_at":1797156529,"elapsed_s":726,"outcome":"ok","detail":null}
+{"id":"cfab7911","ended_at":1797156530,"elapsed_s":727,"outcome":"ok","detail":null}
+{"id":"f094983a","ended_at":1797156596,"elapsed_s":793,"outcome":"ok","detail":null}
+{"id":"cfab7911","ended_at":1797156596,"elapsed_s":793,"outcome":"ok","detail":null}
+{"id":"baa25e04","kind":"pat","task":"4","queued_at":1797156651,"prompt_bytes":4982}
+{"id":"baa25e04","ended_at":1797156669,"elapsed_s":18,"outcome":"ok","detail":"native autopilot:pat fallback; sonnet-run.sh exit 1 (OAuth refresh in sandbox)"}
+{"kind":"handoff","site":"review","edge":"leave","at":1797157306,"phase":"done","prd":"00204-mermaid-cli-fix-never-rendered-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797187516,"phase":"done","prd":"00204-mermaid-cli-fix-never-rendered-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797187546,"phase":"build","prd":"00204-mermaid-cli-fix-never-rendered-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797190974,"phase":"build","prd":"00205-confluence-token-on-curl-argv-v1.md"}
+{"id":"68235e18","kind":"fast-track:tess","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191038,"prompt_bytes":18776}
+{"id":"68235e18","ended_at":1797191074,"elapsed_s":36,"outcome":"ok","detail":null}
+{"id":"f0432d7b","kind":"fast-track:ivan","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191088,"prompt_bytes":22342}
+{"id":"f0432d7b","ended_at":1797191122,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"a05666f5","kind":"fast-track:alice","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191782,"prompt_bytes":6760}
+{"id":"78933f0b","kind":"fast-track:blake","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191783,"prompt_bytes":10778}
+{"id":"a632b846","kind":"fast-track:eve","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191784,"prompt_bytes":8892}
+{"id":"d8629117","kind":"fast-track:bob","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191785,"prompt_bytes":10027}
+{"id":"74e43178","kind":"fast-track:carl","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191785,"prompt_bytes":7116}
+{"id":"78933f0b","ended_at":1797191817,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"a05666f5","ended_at":1797191823,"elapsed_s":41,"outcome":"ok","detail":null}
+{"id":"d8629117","ended_at":1797191830,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"48f375c1","kind":"fast-track:bob","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797191842,"prompt_bytes":20115}
+{"id":"48f375c1","ended_at":1797191898,"elapsed_s":56,"outcome":"ok","detail":null}
+{"id":"74e43178","ended_at":1797192365,"elapsed_s":580,"outcome":"ok","detail":null}
+{"id":"a632b846","ended_at":1797193760,"elapsed_s":1976,"outcome":"ok","detail":null}
+{"id":"8d8d6ea8","kind":"fast-track:victor","task":"00205-confluence-token-on-curl-argv-v1-c1","queued_at":1797193782,"prompt_bytes":1840}
+{"id":"8d8d6ea8","ended_at":1797193798,"elapsed_s":16,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"done","edge":"leave","at":1797194550,"phase":"done","prd":"00205-confluence-token-on-curl-argv-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797195294,"phase":"done","prd":"00205-confluence-token-on-curl-argv-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797195330,"phase":"build","prd":"00205-confluence-token-on-curl-argv-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797196694,"phase":"build","prd":"00206-attach-crashes-on-non-json-v1.md"}
+{"id":"e633cc03","kind":"fast-track:tess","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797196750,"prompt_bytes":20798}
+{"id":"e633cc03","ended_at":1797196782,"elapsed_s":32,"outcome":"ok","detail":null}
+{"id":"a14943ee","kind":"fast-track:ivan","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797196789,"prompt_bytes":20393}
+{"id":"a14943ee","ended_at":1797196827,"elapsed_s":38,"outcome":"ok","detail":null}
+{"id":"9519b27b","kind":"fast-track:fanout","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197435,"prompt_bytes":6253}
+{"id":"2141457c","kind":"fast-track:blake","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197436,"prompt_bytes":10272}
+{"id":"d2329468","kind":"fast-track:eve","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197437,"prompt_bytes":8902}
+{"id":"1846e190","kind":"fast-track:bob","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197438,"prompt_bytes":8909}
+{"id":"5d46d441","kind":"fast-track:carl","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197439,"prompt_bytes":6609}
+{"id":"9519b27b","ended_at":1797197569,"elapsed_s":134,"outcome":"lost","detail":"never dispatched: build session ended at the fresh-session boundary; consensus re-dispatched as fast-track:alice in the review session"}
+{"id":"2141457c","ended_at":1797197570,"elapsed_s":134,"outcome":"lost","detail":"never dispatched: build session ended at the fresh-session boundary; re-dispatched in the review session"}
+{"id":"d2329468","ended_at":1797197571,"elapsed_s":134,"outcome":"lost","detail":"never dispatched: build session ended at the fresh-session boundary; re-dispatched in the review session"}
+{"id":"1846e190","ended_at":1797197572,"elapsed_s":134,"outcome":"lost","detail":"never dispatched: build session ended at the fresh-session boundary; re-dispatched in the review session"}
+{"id":"5d46d441","ended_at":1797197573,"elapsed_s":134,"outcome":"lost","detail":"never dispatched: build session ended at the fresh-session boundary; re-dispatched in the review session"}
+{"id":"d3b732e5","kind":"fast-track:alice","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197576,"prompt_bytes":6253}
+{"id":"2d6620bc","kind":"fast-track:blake","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197577,"prompt_bytes":10272}
+{"id":"518e0114","kind":"fast-track:eve","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197578,"prompt_bytes":8902}
+{"id":"29934ec1","kind":"fast-track:bob","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197580,"prompt_bytes":8909}
+{"id":"24e8cc40","kind":"fast-track:carl","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197581,"prompt_bytes":6609}
+{"id":"d3b732e5","ended_at":1797197655,"elapsed_s":79,"outcome":"ok","detail":null}
+{"id":"2d6620bc","ended_at":1797197656,"elapsed_s":79,"outcome":"ok","detail":null}
+{"id":"29934ec1","ended_at":1797197739,"elapsed_s":159,"outcome":"error","detail":"codex read-only sandbox failed to initialize; reviewed nothing (an earlier launch exited 3 on the CODEX_SESSION_ID inherited from the Codex launcher, rerun with the runner.HOST_MARKERS scrub)"}
+{"id":"94a07e27","kind":"fast-track:bob","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797197799,"prompt_bytes":22930}
+{"id":"94a07e27","ended_at":1797198388,"elapsed_s":589,"outcome":"ok","detail":null}
+{"id":"24e8cc40","ended_at":1797198389,"elapsed_s":808,"outcome":"ok","detail":null}
+{"id":"518e0114","ended_at":1797198448,"elapsed_s":870,"outcome":"ok","detail":null}
+{"id":"1788130a","kind":"fast-track:victor","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797198509,"prompt_bytes":2666}
+{"id":"1788130a","ended_at":1797198536,"elapsed_s":27,"outcome":"ok","detail":null}
+{"id":"b41b4446","kind":"fast-track:ivan","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797198552,"prompt_bytes":11920}
+{"id":"b41b4446","ended_at":1797198603,"elapsed_s":51,"outcome":"ok","detail":null}
+{"id":"2eaea156","kind":"fast-track:delta","task":"00206-attach-crashes-on-non-json-v1-c1","queued_at":1797199181,"prompt_bytes":9421}
+{"id":"2eaea156","ended_at":1797199940,"elapsed_s":759,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797200108,"phase":"done","prd":"00206-attach-crashes-on-non-json-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797200270,"phase":"build","prd":"00206-attach-crashes-on-non-json-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797457902,"phase":"build","prd":"00207-attach-misreads-semicolon-file-names-v1.md"}
+{"id":"68cdae2a","kind":"ivan","task":"1","queued_at":1797458078,"prompt_bytes":13739}
+{"id":"a4682eb4","kind":"devon","task":"2","queued_at":1797458199,"prompt_bytes":1917}
+{"id":"a4682eb4","ended_at":1797458345,"elapsed_s":146,"outcome":"ok","detail":null}
+{"id":"0b503323","kind":"ivan","task":"2","queued_at":1797458376,"prompt_bytes":27521}
+{"id":"b28e6101","kind":"pat","task":"2","queued_at":1797458448,"prompt_bytes":15213}
+{"id":"b28e6101","ended_at":1797458465,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"0b503323","ended_at":1797458466,"elapsed_s":90,"outcome":"ok","detail":null}
+{"id":"68cdae2a","ended_at":1797458467,"elapsed_s":389,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797459507,"phase":"review","prd":"00207-attach-misreads-semicolon-file-names-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797459573,"phase":"review","prd":"00207-attach-misreads-semicolon-file-names-v1.md"}
+{"id":"feb97b2f","kind":"bob","task":"review-20261216221957-00207","queued_at":1797459631,"prompt_bytes":13647}
+{"id":"13a97422","kind":"carl","task":"review-20261216221957-00207","queued_at":1797459631,"prompt_bytes":6672}
+{"id":"13a97422","ended_at":1797459842,"elapsed_s":211,"outcome":"error","detail":"exit 1: copilot model gemini-3.8-flash not available"}
+{"id":"f88f9ef9","kind":"carl","task":"review-20261216221957-00207","queued_at":1797459843,"detail":"retry of 13a97422"}
+{"id":"f88f9ef9","ended_at":1797459874,"elapsed_s":31,"outcome":"error","detail":"retry: exit 1 (copilot monthly quota exceeded, model gemini-4-neon)"}
+{"id":"feb97b2f","ended_at":1797459875,"elapsed_s":244,"outcome":"ok","detail":null}
+{"id":"feb97b2f","ended_at":1797460063,"elapsed_s":432,"outcome":"ok","detail":null}
+{"id":"f88f9ef9","ended_at":1797460063,"elapsed_s":220,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797460088,"phase":"done","prd":"00207-attach-misreads-semicolon-file-names-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797460134,"phase":"done","prd":"00207-attach-misreads-semicolon-file-names-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797460173,"phase":"build","prd":"00207-attach-misreads-semicolon-file-names-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797579656,"phase":"build","prd":"00208-two-mermaid-diagrams-lose-first-v1.md"}
+{"id":"f78fce95","kind":"fast-track:tess","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797579794,"prompt_bytes":133977}
+{"id":"f78fce95","ended_at":1797579818,"elapsed_s":24,"outcome":"error","detail":"Kiro ignored scratch brief, no edits. Send task in prompt directly from tracked inputs."}
+{"id":"3c166c69","kind":"fast-track:tess","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797579819,"prompt_bytes":133977}
+{"id":"3c166c69","ended_at":1797579892,"elapsed_s":73,"outcome":"ok","detail":"Kiro claude-sonnet-5.5 medium, text draft. Coordinator applied concise subtests and exact source checks."}
+{"id":"8ec0364f","kind":"fast-track:ivan","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797579907,"prompt_bytes":30476}
+{"id":"8ec0364f","ended_at":1797579938,"elapsed_s":31,"outcome":"ok","detail":"Kiro claude-sonnet-5.5 medium, unified diff returned for coordinator to apply."}
+{"kind":"handoff","site":"build","edge":"leave","at":1797580696,"phase":"review","prd":"00208-two-mermaid-diagrams-lose-first-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797616023,"phase":"review","prd":"00208-two-mermaid-diagrams-lose-first-v1.md"}
+{"id":"d03da820","kind":"fast-track:alice","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616023,"prompt_bytes":6353}
+{"id":"ed5780ed","kind":"fast-track:blake","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616023,"prompt_bytes":13450}
+{"id":"55929890","kind":"fast-track:bob","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616023,"prompt_bytes":9508}
+{"id":"2b16fde6","kind":"fast-track:alice","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616023,"prompt_bytes":6353}
+{"id":"75f3faee","kind":"fast-track:blake","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616023,"prompt_bytes":13450}
+{"id":"0933ebe6","kind":"fast-track:bob","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616023,"prompt_bytes":9508}
+{"id":"d1804f0d","kind":"fast-track:carl","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616040,"prompt_bytes":6709}
+{"id":"7cd79ebd","kind":"fast-track:eve","task":"00208-two-mermaid-diagrams-lose-first-v1-c1","queued_at":1797616040,"prompt_bytes":12831}
+{"id":"d1804f0d","ended_at":1797616065,"elapsed_s":25,"outcome":"error","detail":"exit 3: refusing nested dispatch (already inside a CLI agent); guard retained"}
+{"id":"2b16fde6","ended_at":1797616103,"elapsed_s":80,"outcome":"ok","detail":null}
+{"id":"75f3faee","ended_at":1797616103,"elapsed_s":80,"outcome":"ok","detail":null}
+{"id":"0933ebe6","ended_at":1797616103,"elapsed_s":80,"outcome":"ok","detail":null}
+{"id":"7cd79ebd","ended_at":1797616103,"elapsed_s":63,"outcome":"ok","detail":null}
+{"id":"ed5780ed","ended_at":1797616137,"elapsed_s":114,"outcome":"ok","detail":null}
+{"id":"d03da820","ended_at":1797616157,"elapsed_s":134,"outcome":"ok","detail":null}
+{"id":"55929890","ended_at":1797616182,"elapsed_s":159,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797616605,"phase":"paused","prd":"00208-two-mermaid-diagrams-lose-first-v1.md"}
+{"kind":"handoff","site":"review","edge":"leave","at":1797616789,"phase":"done","prd":"00208-two-mermaid-diagrams-lose-first-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797616828,"phase":"done","prd":"00208-two-mermaid-diagrams-lose-first-v1.md"}

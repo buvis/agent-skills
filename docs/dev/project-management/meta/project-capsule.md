@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architecture unchanged)
+Generated: 2026-12-16 (catchup on feature/backlog-confluence for 00207; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -53,6 +53,28 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
   containment risk are no longer in the store; status unverified this pass.
 
 ## Active Work
+
+### Batch 202612131021
+- [x] 00204-mermaid-cli-fix-never-rendered-v1 (1 cycle, full lane). Adds a
+  `mermaid` CI job that renders a fixture at two widths with the pinned
+  mermaid-cli 12, plus a pin test for the exact 12 release. Branch
+  `feature/backlog-confluence`.
+- [x] 00205-confluence-token-on-curl-argv-v1 (1 cycle, fast-track lane).
+  Passes the Confluence token to curl on stdin, off argv.
+- [x] 00206-attach-crashes-on-non-json-v1 (1 cycle, fast-track lane). A
+  non-Confluence attachment listing now exits 1 with a clean error. Local only,
+  not pushed, not merged.
+- [x] 00207-attach-misreads-semicolon-file-names-v1 (1 cycle, full lane).
+  Quotes the curl `-F` path, keeps `..`, validates PAGE_ID as ASCII digits.
+  Local only, not pushed, not merged.
+- [x] 00208-two-mermaid-diagrams-lose-first-v1 (1 cycle, fast-track lane).
+  Keeps every diagram under repeated headings with unique image names.
+  Local only, not pushed, not merged.
+- [ ] 00183 (wip), 00209-00228 (backlog)
+
+Observations: `codex-run.sh` and `gemini-run.sh` refuse to start when the
+session inherits Codex host markers; unset them for that launch. Give Carl
+(Gemini) inline evidence with no tools, or it reads other reviewers' outputs.
 
 ### Batch 202612102227
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
@@ -128,6 +150,12 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-16, topic "backlog confluence attachment paths page ID
+  validation" (repo scope only; portfolio query and index refresh skipped):
+  PRD 00207 itself (0.016); PRD 00228 `:6-9`, `:55-61` (0.016, the same
+  page-id trust gap in `confluence_embed_images`); `confluence_attach.py`
+  `get_existing_attachments` and `upload` (0.016). Staleness not measured.
+
 - 2026-12-10, topic "Qwen in the Ivan Role: Larger Sample, Cross-Family
   Review": repo hits are the 00183 PRD itself (0.033, 0.016), PRD 00050
   `done/00050-qwen-ivan-capability-eval-v1.md:9-17` and `:76-85` (0.016,
@@ -143,6 +171,13 @@ jobs green (Windows included), not yet merged to master.
   in memory (10), transcripts (8), prd (1), code (8).
 
 ## GitHub State
+
+- Measured 2026-12-16: 1 open issue (#54 sweep-fix skips hidden files);
+  4 open Renovate PRs (#55, #57, #58, #59). 654 commits on master since
+  v0.2.0. Master CI red since 2026-12-13: `scripts/test_public_doc_paths.py`
+  flags a home path in a 00183 audit-results oracle file
+  (`.../11-refuse-pre-check-vettings/oracle/.../test_run_eval_vet_side_effects.py:223`).
+  No failures on `feature/backlog-confluence`.
 
 - Measured 2026-12-10: 0 open issues; 1 open Renovate PR (#44
   debrief-meeting svelte/vite, CI failed 2026-12-08, rerun in progress; #53

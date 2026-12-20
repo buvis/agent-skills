@@ -1,13 +1,16 @@
-"""Failure exit codes and attachment pagination. All HTTP and renderer calls are faked."""
+"""Exit codes, attachment pagination, and curl uploads to a local test server."""
 
 import contextlib
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 from unittest.mock import MagicMock, patch
 import urllib.error
@@ -37,6 +40,32 @@ def curl(code):
     return subprocess.CompletedProcess([], 0, stdout=code, stderr="")
 
 
+@contextlib.contextmanager
+def recording_server():
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", 0))
+            seen.append({"headers": dict(self.headers), "body": self.rfile.read(length)})
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *args):
+            return None
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}", seen
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
 class AttachTests(unittest.TestCase):
     def setUp(self):
         self.mod = load("confluence_attach.py")
@@ -57,6 +86,41 @@ class AttachTests(unittest.TestCase):
         with patch("urllib.request.urlopen", side_effect=err):
             self.assertEqual(quiet(self.main, ["1", "a.png", "--token", "t"]), 1)
 
+    def run_listing_body(self, body):
+        resp = MagicMock()
+        resp.__enter__.return_value = io.BytesIO(body)
+        err = io.StringIO()
+        with patch("urllib.request.urlopen", return_value=resp), \
+                patch("subprocess.run", return_value=curl("200")) as invoked, \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = self.main(["1", "a.png", "--token", "t"])
+        self.assertEqual(code, 1)
+        self.assertIn("ERROR: could not list attachments: response is not Confluence JSON "
+                      "(a login or proxy page?): ", err.getvalue())
+        invoked.assert_not_called()
+        return err.getvalue()
+
+    def test_listing_html_page_is_clean_error(self):
+        self.run_listing_body(b"<html><body>Sign in</body></html>")
+
+    def test_listing_wrong_json_shape_is_clean_error(self):
+        for body in (b"[]", b'{"results": "x"}'):
+            with self.subTest(body=body):
+                stderr = self.run_listing_body(body)
+                self.assertIn("expected a JSON object with a results list", stderr)
+
+    def test_listing_without_results_key_means_no_attachments(self):
+        resp = MagicMock()
+        resp.__enter__.return_value = io.BytesIO(b"{}")
+        err = io.StringIO()
+        with patch("urllib.request.urlopen", return_value=resp), \
+                patch("subprocess.run", return_value=curl("200")) as invoked, \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = self.main(["1", "a.png", "--token", "t"])
+        self.assertEqual(code, 0)
+        invoked.assert_called_once()
+        self.assertNotIn("response is not Confluence JSON", err.getvalue())
+
     def test_transfer_failure_with_success_status_is_failure(self):
         result = subprocess.CompletedProcess([], 23, stdout="200", stderr="write failed")
         with patch("subprocess.run", return_value=result) as invoked:
@@ -75,6 +139,149 @@ class AttachTests(unittest.TestCase):
         urls = [c.args[0].full_url for c in opened.call_args_list]
         self.assertIn("start=0", urls[0])
         self.assertIn("start=1", urls[1])
+
+    def test_upload_keeps_token_off_curl_argv(self):
+        with patch("subprocess.run", return_value=curl("200")) as invoked:
+            self.assertTrue(quiet(self.mod["upload"], "1", "a.png", "tok-marker", {}))
+        command = invoked.call_args.args[0]
+        for element in command:
+            self.assertNotIn("tok-marker", element)
+            self.assertNotIn("Authorization", element)
+        self.assertEqual(command.count("-H"), 1)
+        self.assertEqual(command[command.index("-H") + 1], "@-")
+        self.assertEqual(
+            invoked.call_args.kwargs["input"],
+            "Authorization: Bearer tok-marker\nX-Atlassian-Token: nocheck\n",
+        )
+
+    def test_upload_file_named_dash_never_reads_stdin(self):
+        if os.name == "nt":
+            cwd, expected = "C:/work/", 'file=@"C:/work/-"'
+        else:
+            cwd, expected = "/work/", 'file=@"/work/-"'
+        with patch("subprocess.run", return_value=curl("200")) as invoked, \
+                patch("os.getcwd", return_value=cwd):
+            quiet(self.mod["upload"], "1", "-", "t", {})
+        command = invoked.call_args.args[0]
+        value = command[command.index("-F") + 1]
+        self.assertEqual(value, expected)
+        self.assertNotEqual(value, "file=@-")
+
+    @unittest.skipUnless(shutil.which("curl"), "SKIPPED, NOT PASSED: needs curl on PATH")
+    def test_real_curl_reads_authorization_from_stdin(self):
+        env = {"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
+        with recording_server() as (base, seen), tempfile.TemporaryDirectory() as tmp:
+            png = Path(tmp) / "a.png"
+            png.write_bytes(b"PNGDATA")
+            with patch.dict(os.environ, env), \
+                    patch.dict(self.mod["upload"].__globals__, {"BASE_URL": base}):
+                self.assertTrue(quiet(self.mod["upload"], "1", str(png), "tok-marker", {}))
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(seen[0]["headers"]["Authorization"], "Bearer tok-marker")
+        self.assertEqual(seen[0]["headers"]["X-Atlassian-Token"], "nocheck")
+        self.assertIn(b"PNGDATA", seen[0]["body"])
+
+    def test_page_id_must_be_ascii_digits(self):
+        for page_id in ("../../x", "12a", "", " 12", "١٢٣", "12\n"):
+            with self.subTest(page_id=page_id):
+                err = io.StringIO()
+                with patch("urllib.request.urlopen",
+                           return_value=response({"results": []})) as opened, \
+                        patch("subprocess.run", return_value=curl("200")) as invoked, \
+                        contextlib.redirect_stdout(io.StringIO()), \
+                        contextlib.redirect_stderr(err):
+                    with self.assertRaises(SystemExit) as raised:
+                        self.main([page_id, "a.png", "--token", "t"])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("PAGE_ID must be digits only", err.getvalue())
+                self.assertIn(f"got {page_id!r}", err.getvalue())
+                self.assertIn("usage:", err.getvalue())
+                opened.assert_not_called()
+                invoked.assert_not_called()
+        # The check runs before the BASE_URL and token checks.
+        err = io.StringIO()
+        with patch.dict(self.main.__globals__, {"BASE_URL": ""}), \
+                patch.dict(os.environ, {}, clear=True), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as raised:
+                self.main(["12a", "a.png"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("PAGE_ID must be digits only", err.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            self.main(["--help"])
+        self.assertIn("Confluence page ID (digits only)", out.getvalue())
+
+    def test_upload_quotes_form_path(self):
+        prefix = "C:/work/" if os.name == "nt" else "/work/"
+        cases = [
+            (prefix + "d;type=text.png", 'file=@"' + prefix + 'd;type=text.png"'),
+            (prefix + "a,b.png", 'file=@"' + prefix + 'a,b.png"'),
+            (prefix + 'q"b\\s.png', 'file=@"' + prefix + 'q\\"b\\\\s.png"'),
+        ]
+        for filepath, expected in cases:
+            with self.subTest(filepath=filepath):
+                with patch("subprocess.run", return_value=curl("200")) as invoked:
+                    quiet(self.mod["upload"], "1", filepath, "t", {})
+                command = invoked.call_args.args[0]
+                self.assertEqual(command[command.index("-F") + 1], expected)
+
+    def test_upload_preserves_parent_path_component(self):
+        if os.name == "nt":
+            cwd, expected = "C:/work/", 'file=@"C:/work/link/../a.png"'
+        else:
+            cwd, expected = "/work/", 'file=@"/work/link/../a.png"'
+        with patch("subprocess.run", return_value=curl("200")) as invoked, \
+                patch("os.getcwd", return_value=cwd):
+            quiet(self.mod["upload"], "1", "link/../a.png", "t", {})
+        command = invoked.call_args.args[0]
+        self.assertEqual(command[command.index("-F") + 1], expected)
+        # A quote or backslash in the working directory is escaped too.
+        if os.name != "nt":
+            with patch("subprocess.run", return_value=curl("200")) as invoked, \
+                    patch("os.getcwd", return_value='/w"o\\rk/'):
+                quiet(self.mod["upload"], "1", "a.png", "t", {})
+            command = invoked.call_args.args[0]
+            self.assertEqual(command[command.index("-F") + 1], 'file=@"/w\\"o\\\\rk/a.png"')
+
+    def upload_with_real_curl(self, filepath):
+        """Upload one file through real curl; return its Content-Disposition line."""
+        env = {"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
+        with recording_server() as (base, seen), patch.dict(os.environ, env), \
+                patch.dict(self.mod["upload"].__globals__, {"BASE_URL": base}):
+            self.assertTrue(quiet(self.mod["upload"], "1", filepath, "t", {}))
+        self.assertEqual(len(seen), 1)
+        self.assertIn(b"PNGDATA", seen[0]["body"])
+        return next(line.decode(errors="replace") for line in seen[0]["body"].split(b"\r\n")
+                    if line.lower().startswith(b"content-disposition"))
+
+    @unittest.skipUnless(shutil.which("curl"), "SKIPPED, NOT PASSED: needs curl on PATH")
+    def test_real_curl_uploads_special_names_intact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("r;filename=renamed.png", "a,b.png"):
+                with self.subTest(name=name):
+                    path = Path(tmp) / name
+                    path.write_bytes(b"PNGDATA")
+                    self.assertIn(name, self.upload_with_real_curl(str(path)))
+            if os.name != "nt":
+                with self.subTest(name='q"b\\s.png'):
+                    path = Path(tmp) / 'q"b\\s.png'
+                    path.write_bytes(b"PNGDATA")
+                    self.upload_with_real_curl(str(path))
+
+    @unittest.skipUnless(shutil.which("curl"), "SKIPPED, NOT PASSED: needs curl on PATH")
+    def test_real_curl_uploads_from_delimited_working_directory(self):
+        for dirname in ("with,comma", "with;semicolon"):
+            with self.subTest(dirname=dirname), tempfile.TemporaryDirectory() as tmp:
+                workdir = Path(tmp) / dirname
+                workdir.mkdir()
+                (workdir / "a.png").write_bytes(b"PNGDATA")
+                original = os.getcwd()
+                os.chdir(workdir)
+                try:
+                    self.assertIn("a.png", self.upload_with_real_curl("a.png"))
+                finally:
+                    os.chdir(original)
 
 
 class MermaidTests(unittest.TestCase):
@@ -97,6 +304,45 @@ class MermaidTests(unittest.TestCase):
 
     def test_exit_nonzero_when_a_render_fails(self):
         self.assertEqual(self.run_main(1), 1)
+
+    def test_two_blocks_under_one_heading_render_two_files(self) -> None:
+        mod = runpy.run_path(str(SCRIPTS / "mermaid_to_png.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            md = Path(tmp) / "in.md"
+            md.write_text("## Flow\n\n```mermaid\ngraph TD; A-->B\n```\n\n"
+                          "```mermaid\ngraph TD; C-->D\n```\n")
+            out = Path(tmp) / "out"
+
+            def fake(cmd, **kw):
+                Path(cmd[cmd.index("-o") + 1]).write_bytes(b"png")
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+
+            with patch("subprocess.run", side_effect=fake):
+                code = quiet(mod["main"], [str(md), "--output-dir", str(out)])
+            self.assertEqual(code, 0)
+            self.assertTrue((out / "Flow.png").is_file())
+            self.assertTrue((out / "Flow_2.png").is_file())
+            self.assertEqual((out / "Flow.mmd").read_text(), "graph TD; A-->B")
+            self.assertEqual((out / "Flow_2.mmd").read_text(), "graph TD; C-->D")
+
+    def assert_names(self, headings: list[str], expected: list[str]) -> None:
+        mod = runpy.run_path(str(SCRIPTS / "mermaid_to_png.py"))
+        with self.subTest(headings=headings), tempfile.TemporaryDirectory() as tmp:
+            md = Path(tmp) / "in.md"
+            block = "```mermaid\ngraph TD; A-->B\n```\n"
+            md.write_text("".join(heading + block for heading in headings))
+            names = [name for name, _ in mod["extract_mermaid_blocks"](md)]
+            self.assertEqual(names, expected)
+
+    def test_duplicate_names_get_numbered_suffixes(self) -> None:
+        self.assert_names(["## Flow\n", "", ""], ["Flow", "Flow_2", "Flow_3"])
+        self.assert_names(["## Flow\n", "## Flow\n", "## Flow 2\n"], ["Flow", "Flow_2", "Flow_2_2"])
+        self.assert_names(["## One\n", "## Two\n"], ["One", "Two"])
+        self.assert_names(["", ""], ["diagram_1", "diagram_2"])
+
+    def test_case_variant_names_count_as_duplicates(self) -> None:
+        self.assert_names(["## Flow\n", "## flow\n"], ["Flow", "flow_2"])
+        self.assert_names(["## Flow\n", "## Flow 2\n", "## FLOW\n"], ["Flow", "Flow_2", "FLOW_3"])
 
 
 class EmbedTests(unittest.TestCase):

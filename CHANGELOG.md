@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **publish-confluence-docs**: `md_to_confluence.py` and `md_to_docx.py` print usage for `--help` and a one-line error for a missing input file, instead of a traceback.
+- **publish-confluence-docs**: `mermaid_to_png.py` names a second diagram under the same heading `<heading>_2.png` (then `_3`, ...), instead of overwriting the first.
+- **publish-confluence-docs**: `confluence_attach.py` hands the Confluence token to curl on stdin, so it no longer shows in the process list during an upload. Uploads need curl 7.55 or newer.
+- **publish-confluence-docs**: `confluence_attach.py` prints a one-line error and exits 1, not a traceback, when the attachment listing answers 200 with a login or proxy page instead of Confluence JSON.
+- **publish-confluence-docs**: Confluence attachment uploads preserve parent directory components and handle commas and semicolons in file and directory names. The command rejects page IDs that contain anything other than ASCII digits.
 - **follow-up**: when `plan.mjs done N` refuses a duplicate step number, use the intended step's line address, such as `done L52`.
 - **follow-up**: an item that a plan step only notes is sorted and processed, not dropped as a duplicate. An item for a repository that the session cannot write to becomes a waiting step that holds the evidence and the proposed change.
 - **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same. The workflow also tells the user to keep Design Space open until the backup is done, because a close and open can drop the offline copies.
