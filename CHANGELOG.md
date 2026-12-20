@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **publish-confluence-docs**: the Confluence, Word and PDF importers show help with `--help` and report missing input files and invalid arguments without a traceback.
 - **publish-confluence-docs**: `md_to_confluence.py` and `md_to_docx.py` print usage for `--help` and a one-line error for a missing input file, instead of a traceback.
 - **publish-confluence-docs**: `mermaid_to_png.py` names a second diagram under the same heading `<heading>_2.png` (then `_3`, ...), instead of overwriting the first.
 - **publish-confluence-docs**: `confluence_attach.py` hands the Confluence token to curl on stdin, so it no longer shows in the process list during an upload. Uploads need curl 7.55 or newer.

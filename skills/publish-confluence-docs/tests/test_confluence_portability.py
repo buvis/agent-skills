@@ -168,11 +168,11 @@ class PortabilityTests(unittest.TestCase):
 
 
 class ConverterCliTests(unittest.TestCase):
-    def run_converter(self, name, *args):
+    def run_converter(self, name, *args, stdin=None):
         return subprocess.run(
             [sys.executable, "-B", str(SCRIPTS / name), *map(str, args)],
             env={**os.environ, "PYTHON_COLORS": "0"},
-            capture_output=True, text=True, check=False,
+            input=stdin, capture_output=True, text=True, check=False,
         )
 
     def assert_cli_error(self, result, name, source=None):
@@ -187,14 +187,71 @@ class ConverterCliTests(unittest.TestCase):
         self.assertEqual(result.stdout, "")
         self.assertNotIn("Traceback", result.stderr)
 
-    def assert_cli_help(self, name, output_help):
+    def assert_cli_help(self, name, output_help, input_help="Markdown file to convert"):
         result = self.run_converter(name, "--help")
         self.assertEqual(result.returncode, 0, result.stderr)
         help_text = " ".join(result.stdout.split())
         self.assertIn("usage:", help_text)
-        self.assertIn("Markdown file to convert", help_text)
+        self.assertIn(input_help, help_text)
         self.assertIn(output_help, help_text)
         self.assertNotIn("Traceback", result.stderr)
+        return result.stdout
+
+    def check_importer(self, name, input_help):
+        with self.subTest(script=name, option="--help"):
+            help_text = self.assert_cli_help(name, "Markdown file to write", input_help)
+            self.assertIn("\nUsage: python3", help_text)
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "output.md"
+            for source in (Path(directory) / "missing", Path(directory)):
+                with self.subTest(script=name, source=source):
+                    self.assert_cli_error(self.run_converter(name, source, target), name, source)
+                    self.assertFalse(target.exists())
+            with self.subTest(script=name, args=()):
+                self.assert_cli_error(self.run_converter(name), name)
+
+    def test_confluence_importer_help_and_input_errors(self):
+        self.check_importer("confluence_to_md.py", "Confluence HTML file or - for stdin")
+
+    @NEEDS_DEPS
+    def test_word_importer_help_and_input_errors(self):
+        self.check_importer("docx_to_md.py", "Word file to convert")
+
+    @NEEDS_DEPS
+    def test_pdf_importer_help_and_input_errors(self):
+        self.check_importer("pdf_to_md.py", "PDF file to convert")
+
+    def test_confluence_importer_reads_stdin_and_requires_a_value_for_title(self):
+        name = "confluence_to_md.py"
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "page.md"
+            result = self.run_converter(name, "-", target, "--title", stdin="")
+            self.assert_cli_error(result, name)
+            self.assertFalse(target.exists())
+            result = self.run_converter(name, "-", target, "--title", "My page", stdin="<p>Body</p>")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = target.read_text(encoding="utf-8")
+            self.assertIn('title: "My page"', text)
+            self.assertIn("Body", text)
+            result = self.run_converter(name, "-", target, "--title=-x", stdin="<p>Body</p>")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('title: "-x"', target.read_text(encoding="utf-8"))
+
+    @NEEDS_DEPS
+    def test_pdf_importer_uses_parsed_filename_in_metadata(self):
+        import pymupdf
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "report.pdf"
+            target = Path(directory) / "report.md"
+            with pymupdf.open() as document:
+                document.new_page()
+                document.save(source)
+            result = self.run_converter("pdf_to_md.py", "--", source, target)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = target.read_text(encoding="utf-8")
+            self.assertIn('title: "report"', text)
+            self.assertIn('source_file: "report.pdf"', text)
 
     def test_md_to_confluence_help_prints_usage(self):
         self.assert_cli_help(

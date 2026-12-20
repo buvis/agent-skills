@@ -3,6 +3,7 @@
 
 Usage: python3 pdf_to_md.py input.pdf output.md
 """
+import argparse
 import sys
 import re
 from pathlib import Path
@@ -11,16 +12,16 @@ from datetime import date
 import pymupdf  # PyMuPDF
 
 
-def extract_metadata(doc: pymupdf.Document) -> dict:
+def extract_metadata(doc: pymupdf.Document, source: Path) -> dict:
     """Extract PDF metadata into front matter dict."""
     meta = doc.metadata or {}
     return {
-        "title": meta.get("title", "").strip() or Path(sys.argv[1]).stem,
+        "title": meta.get("title", "").strip() or source.stem,
         "author": meta.get("author", "").strip() or "Unknown",
         "date": meta.get("creationDate", "")[:10] or str(date.today()),
         "classification": "Unclassified",
         "source": "pdf",
-        "source_file": Path(sys.argv[1]).name,
+        "source_file": source.name,
     }
 
 
@@ -161,23 +162,26 @@ def clean_markdown(text: str) -> str:
     return text.strip() + "\n"
 
 
-def main():
-    if len(sys.argv) != 3:
-        print("Usage: python3 pdf_to_md.py input.pdf output.md", file=sys.stderr)
-        sys.exit(1)
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("input", help="PDF file to convert")
+    parser.add_argument("output", help="Markdown file to write")
+    args = parser.parse_args(argv)
+    source = Path(args.input)
+    if not source.is_file():
+        parser.error(f"input file not found: {args.input}")
 
-    pdf_path, md_path = sys.argv[1], sys.argv[2]
-    doc = pymupdf.open(pdf_path)
-
-    meta = extract_metadata(doc)
-    pages_md = []
-    for page in doc:
-        pages_md.append(convert_page(page))
+    with pymupdf.open(args.input) as doc:
+        meta = extract_metadata(doc, source)
+        pages_md = [convert_page(page) for page in doc]
 
     content = build_front_matter(meta) + "\n" + clean_markdown("\n\n".join(pages_md))
-    Path(md_path).write_text(content, encoding="utf-8")
-    print(f"Converted {doc.page_count} pages → {md_path}", file=sys.stderr)
+    Path(args.output).write_text(content, encoding="utf-8")
+    print(f"Converted {len(pages_md)} pages → {args.output}", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
