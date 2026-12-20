@@ -29,3 +29,24 @@ inputs in the documented inlined prompt, as in the
 [00200](00200-brush-remote-and-integrity-facts-v1-review-1.md) retries.
 Require substantive findings or a complete verdict and every rubric
 result. Treat a review that reports blocked inputs as a failed lens.
+
+## Inline packet for the next Brush review
+
+Prepared `docs/dev/tmp/bob-prompt-brush-637a8e0.md` for the follow-up
+fixes at `637a8e0` against `ce4167b`. This is the patch awaiting review,
+so the packet uses its current inputs instead of replaying the old 00224
+patch. It includes the full 11-file diff, the final skill files and intake,
+five original PRDs, both deferred-finding batches, the scope, the current
+test evidence, and all 17 rules in the installed review and doubt rubrics.
+The 275 focused tests passed again against the same code.
+
+The diff, source sections, PRDs and finding batches match the pinned Git
+objects byte for byte. The 297,330-byte prompt fits one command argument
+on this host. Its SHA-256 is
+`52438eff0385a61644d9ae79b8b0cdd0ee02ed4f3f5dbe58e9b3a9e38602be2a`.
+
+The installed runner still resolves to 0.10.0. Its preflight returned
+exit 3 because this session is already inside a CLI agent. Use the
+packet for Bob's first dispatch from a fresh review session via the
+documented prompt-file option. Refresh the inlined inputs if the review
+range changes. No Bob result is recorded for this packet yet.
