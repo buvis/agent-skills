@@ -10,7 +10,7 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Command: /autopilot:run-autopilot 00224-brush-trash-symlink-trashes-target-v1.md
    Give the filename. Without it, autopilot picks 00183 from wip/ (an older batch).
    Status: finalized 2026-12-13 (commits 4092750, 407f25b, 79debf6); PRD in prds/done/.
-   Review: Alice, Blake, Eve, Carl reported; Bob (codex) failed twice, sandbox did not start. Five LOW residuals sit in the stray deferred file (see steps 12 and 6).
+   Review: Alice, Blake, Eve, Carl reported; Bob (codex) failed twice, sandbox did not start. Five LOW residuals are in the batch deferred file (see steps 12 and 6).
 3. Export DEVTMP_OUTWARD_STORES before 00225 runs DONE 2026-12-13
    Skipped 2026-12-13: none of the 25 clones under ~/git/src/github.com has a docs/dev/tmp symlink, so no export is needed. Set it only if you link a store outside a repo later.
    Run this in the launching shell, before step 4. Without it, linked stores stop being purged.
@@ -23,12 +23,12 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Status: built and reviewed 2026-12-13 (commits 4db0279, fa3d543, 473bdbc); finalized in step 16, PRD in prds/done/. Review: all five lenses reported; Bob (codex) needed an inlined retry. One rework round fixed 1 HIGH and 5 MEDIUM; residuals in step 15.
 5. Run 00226 (trash manifest mixes path bases) DONE 2026-12-14.
    Command: /autopilot:run-autopilot 00226-trash-manifest-mixes-path-bases-v1.md
->>> 6. Consolidate the 00224 review findings
+6. Consolidate the 00224 review findings DONE 2026-12-20.
    autopilot/deferred/"202612131200"-deferred.json (quotes are in the file name) holds the five 00224 LOW items. Move them into 202612131200-deferred.json, then delete the stray file and its .lock.
-7. Triage the review findings from all five PRDs
+>>> 7. Triage the review findings from all five PRDs
    Start with the 00223 findings below. Include steps 9, 10, 12, 13, 15 and 17.
    Check for unintended file moves or deletes, incorrect restore paths and incorrect branch deletion suggestions. Fix confirmed risks in this branch and add regression tests. Record separate work in a PRD or intake.
-   Source: docs/dev/project-management/autopilot/deferred/202612131200-deferred.json (all MEDIUM).
+   Source for the 00223 MEDIUM findings: docs/dev/project-management/autopilot/deferred/202612131200-deferred.json.
    Items: mixed-case tracked-name test cases; `.lower()` misses casefold aliases; `.git` gitlink file passes every veto.
    Tool: /autopilot:run-autopilot review-batch, or /create-prd.
 8. Find why codex (Bob) sandbox fails to start
@@ -40,7 +40,7 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Command: /autopilot:run-autopilot 00200-brush-remote-and-integrity-facts-v1.md
    Added to this lane on 2026-12-13 by the user. Finalized in step 23, PRD in prds/done/.
 12. Triage the five 00224 review residuals (new PRD or intake)
-   Source: the stray deferred file under docs/dev/project-management/autopilot/deferred/ (all LOW; see step 6) and reviews/00224-brush-trash-symlink-trashes-target-v1-review-1.md.
+   Source: autopilot/deferred/202612131200-deferred.json and reviews/00224-brush-trash-symlink-trashes-target-v1-review-1.md (all LOW).
    Items: parent and leaf .dup<ts> collision gives a wrong manifest row (use while); trash_dest raises ValueError for rel '.'; no test for the not-is_dir parent branch; CHANGELOG omits the .git/docs exact-name refusal and the nested-trash fix; stale trash_dest docstring.
    Fold into the step 7 triage.
 13. Decide where the purge-devtmp dedup fix goes
