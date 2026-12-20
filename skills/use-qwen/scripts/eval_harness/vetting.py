@@ -152,6 +152,12 @@ def _coverage(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal, bound_s
     return report
 
 
+def _side_effects_failed(effects: dict) -> bool:
+    """True when the side_effects check refused, timed out, or wrote outside the seal."""
+    timed_out = effects["result"] is not None and effects["result"]["timed_out"]
+    return bool(effects["refusal"] or timed_out or effects["stray"])
+
+
 def run_checks(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal,
                bound_s: float) -> tuple[dict, str | None]:
     """Warmup, baseline, canonical, side_effects, coverage, then necessity per path; the
@@ -190,9 +196,7 @@ def run_checks(evidence_dir: Path, task_dir: Path, task_spec: Spec, seal,
             return checks, "canonical"
         checks["side_effects"] = _side_effects(evidence_dir, task_dir, task_spec, seal, bound_s,
                                                Path(scratch) / str(next(clones)))
-        effects = checks["side_effects"]
-        timed_out = effects["result"] is not None and effects["result"]["timed_out"]
-        if effects["refusal"] or timed_out or effects["stray"]:
+        if _side_effects_failed(checks["side_effects"]):
             return checks, "side_effects"
         checks["coverage"] = _coverage(evidence_dir, task_dir, task_spec, seal, bound_s,
                                        scratch, clones)
