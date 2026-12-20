@@ -24,5 +24,13 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
 17. Save PRD draft ~/.claude/docs/dev/tmp/autocodex-relative-metrics-prd.md (waiting for the user to approve the home repo fetch through warrant).
    Resume from ~/.claude/docs/dev/tmp/autocodex-relative-metrics-discovery.md. Use the home repo's legacy discovery directory. Refresh master before numbering the discovery and PRD. Update the source link to the saved discovery. File the PRD with repo scope.
    The 00208 review found an absolute home path in autocodex-metrics.jsonl. Change CodexLoop._append_metrics in ~/.config/autocodex/adapter.py and verify that the raw path resolves from the project root in test_adapter.py.
-18. Before any push, prepare a clean integration on current master. Keep the 00208 commits with personal home paths private. See the 00209 review. Resolve the changelog and dispatch log conflicts, then check every outgoing commit.
-19. Track help and missing-input errors in confluence_to_md.py, docx_to_md.py and pdf_to_md.py. Preserve stdin support. Assess unreadable input and output write errors separately. See the 00209 review.
+18. Prepare clean Confluence history before publishing. DONE 2026-12-20.
+   Commit `348fd75` combines the branch changes on `133ca99`. It preserves both dispatch logs and the changelog.
+   The earlier commits in steps 1 to 8 remain under `refs/private/backlog-confluence/02e2099`. Keep that ref private.
+19. Fix help and missing inputs in the three Markdown importers. DONE 2026-12-20.
+   Commit `159194d` covers Confluence, Word and PDF. It preserves stdin and title handling. Use `--title=-x` for a leading dash.
+   Claude Code reviewed the patch with `claude-sonnet-5-5` at high effort. The help examples now keep line breaks.
+   The Python 3.12 and 3.13 skill runs each passed 51 tests with no skips. Step 16 tracks the six warnings.
+   Separate assessment for the 00209 review found that unreadable input and missing output directories still cause tracebacks.
+   Input failed with PermissionError, PackageNotFoundError and FileDataError respectively. Output failed with FileNotFoundError.
+   Handle conversion errors separately from argument errors. Preserve exit 1 for failed conversions.
