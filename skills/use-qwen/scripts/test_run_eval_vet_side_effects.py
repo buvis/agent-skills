@@ -669,7 +669,9 @@ def test_vet_runs_raw_test_cmd_and_records_a_full_row_when_no_candidate_cmd_is_s
     assert rc == 0, capsys.readouterr().err
     assert (task / "ready").exists()
     side_effects = record["side_effects"]
-    assert set(side_effects) == {"command", "result", "stray"}
+    # Contract change (PRD 00230 task 5): side_effects grew `setup` and `refusal`.
+    assert set(side_effects) == {"command", "result", "stray", "setup", "refusal"}
+    assert side_effects["setup"] is None and side_effects["refusal"] is None
     assert side_effects["command"] == "raw"
     assert side_effects["stray"] == []
     assert side_effects["result"]["rc"] == 0
