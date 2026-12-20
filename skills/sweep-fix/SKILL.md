@@ -42,6 +42,8 @@ python3 ~/.agents/skills/sweep-fix/scripts/sweep.py \
   [--registry PATH] [--cwd PATH] [--cap N] [--deadline N] [--out PATH]
 ```
 
+`--out PATH` must resolve inside the `--cwd` directory (a relative path is read from `--cwd`); any other path makes `sweep.py` exit 1 with an `outside the --cwd repo` line on stderr before it scans anything, and no report is written.
+
 `--deadline N` is a wall-clock budget in seconds for the whole sweep (default
 300), not per repo. A repo whose search has not finished when the budget runs
 out is reported, not waited for: it lands in the report's `Failed:` block and
