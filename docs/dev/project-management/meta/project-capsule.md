@@ -66,6 +66,8 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 - [x] 00212-rerun-sweep-scans-own-report-v1 (1 cycle, fast-track lane).
   `sweep-fix` excludes its own report file from the sweep so a rerun does not
   scan its own prior output.
+- [x] 00214-rich-copy-unescaped-html-files-v1 (1 cycle, fast-track lane).
+  `copy-rich-text` escapes markdown output and contains embedded images.
 
 Observations: 00183-qwen-ivan-capability-eval-v2 is parked in `prds/hold/`
 (operator rerun, harness PRD 00230 pending) - not an active batch item.

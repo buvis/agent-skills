@@ -3533,3 +3533,5 @@
 {"id":"83484e8c","ended_at":1797975918,"elapsed_s":1670,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797976753,"phase":"done","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797976761,"phase":"done","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797976837,"phase":"done","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797976895,"phase":"build","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
