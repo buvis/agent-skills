@@ -23,7 +23,7 @@ Run this read-only check. Substitute a basename for a named request or `status` 
 python3 -IB ~/.agents/skills/drive-autopilot/scripts/prepare.py resume
 ```
 
-For status, report the result and stop. On refusal, report the blocker. Preserve paused, stalled, corrupt and foreign state. Never start a second writer. Legacy `blind` and `doubt` states require a runtime that supports both review exits.
+For status, report the result and stop. On refusal, report the blocker. Preserve stalled, corrupt, foreign and other refused state. Never start a second writer. Legacy `blind` and `doubt` states require a runtime that supports both review exits.
 
 Read `core` and `gate` from the result. Follow their interactive procedures and load each referenced phase in this session. The installed files show the `CLAUDE_PLUGIN_ROOT` placeholder unsubstituted, also where their banner says otherwise. Replace it with `plugin_root` in every path and command. Never pass it to a shell. Use the printed `autopilot` and `statectl` command prefixes. The latter already includes the state path. Only their documented verbs may mutate state. Never edit JSON, copy state or substitute a new task store.
 
@@ -31,6 +31,7 @@ Read [dispatch.md](references/dispatch.md) before dispatch. Enforce the plugin's
 
 - In **build**, run the exact `enter` command. Handle its JSON `stop` even on exit zero. After `batch_init`, mint the batch as the build gate directs. Omit `plugin_versions` for a plugin the registry does not list. If the stop reports a closed batch, then apply `phase-done --outcome more_prds`. Repeat `enter` with the same basename. Check the returned PRD matches. Review it before work. Follow `lane_effective`, the resume target and artifact checks. Preserve catchup, design, plan, work and verification gates.
 - In **review**, require a new session without work history. Run one review cycle, including decisions and prescribed rework. Respect the cap and recovery rules.
+- In **paused**, the review cap stopped the PRD. Follow only the Cap-Pause Resume Handler in `gate`. Show the findings and let the user choose to resume, with or without a higher cap, or to abandon. End the turn after either choice.
 - In **done**, finalize only the selected PRD. Resume at `resume_target`. Verify existing moves, ledger entries, deferrals and reports before continuing. Never repeat `complete-prd` for a recorded PRD. Follow the continuation procedure and stop even if more PRDs remain.
 
 No hook watches context on this host. After each completed task, if about half the context window is used or the host has compacted, stop at that task boundary. Follow the work skill's `references/task-boundary-handoff.md` from its clean-tree check, as if its marker named the current phase. After any compaction, reread this skill and the contract card before the next step.

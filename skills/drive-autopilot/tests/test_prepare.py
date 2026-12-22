@@ -128,6 +128,20 @@ def test_completed_name_survives_more_prds_but_cannot_be_resumed(routes):
         resolve(data, "resume", "build")
 
 
+@pytest.mark.parametrize("folder", ["done", "hold"])
+def test_finished_or_stalled_prd_never_blocks_the_next_one(routes, folder):
+    previous = "00041-preview.md"
+    write_file(PROJECT / "prds" / folder / previous, "left the build")
+    data = {**BUILD, "prd": previous, "batch": {"completed_prds": []}}
+    resolve = routes["resolve_prd"]
+    assert resolve(data, NAME, "build").name == NAME
+    with pytest.raises(ValueError, match="refusing to switch"):
+        resolve({**data, "tasks": [{"id": "1", "status": "pending"}]}, NAME, "build")
+    write_file(PROJECT / "prds/wip" / previous, "still active")
+    with pytest.raises(ValueError, match="refusing to switch"):
+        resolve(data, NAME, "build")
+
+
 @pytest.mark.parametrize("legacy", ["blind", "doubt"])
 def test_legacy_lenses_resume_in_review(routes, legacy):
     assert routes["resolve_phase"]({"phase": legacy}, "resume") == "review"
@@ -197,7 +211,8 @@ def start_build(runtime):
     run(*shlex.split(runtime["autopilot"]), "phase-done", "--outcome", "tasks_done")
 
 
-def test_real_cli_round_trip_and_blind_input_isolation(runtime):
+@pytest.mark.parametrize("cycle", ["1", "01"])
+def test_real_cli_round_trip_and_blind_input_isolation(runtime, cycle):
     assert not (Path.home() / ".config").exists()
     assert "outside review" in prepare(NAME, "--blind", ok=False)
     start_build(runtime)
@@ -210,7 +225,7 @@ def test_real_cli_round_trip_and_blind_input_isolation(runtime):
     assert "RAW_SPEC" in blind and "B1:" in blind and "Blake" in blind
     assert "PRIVATE_" not in blind and str(Path.cwd()) not in blind
     assert "review-1.md" in prepare(NAME, "--check", "converged", ok=False)
-    path = PROJECT / "reviews" / "00042-export-review-1.md"
+    path = PROJECT / "reviews" / f"00042-export-review-{cycle}.md"
     write_file(path, "reviewers: alice,bob\n")
     assert "blind" in prepare(NAME, "--check", "converged", ok=False)
     write_file(path, REVIEW)
@@ -251,12 +266,47 @@ def test_real_cli_round_trip_and_blind_input_isolation(runtime):
     stopped = json.loads(run(*enter))
     assert (stopped["stop"], stopped["batch"]) == ("batch_init", "closed")
     run(*ctl, "set", "batch", '{"id":"202601020000","completed_prds":[]}')
+    # A session may end at any point of the rollover.
+    assert "enter" in json.loads(prepare(upcoming))
     # 0.10 reads the minted batch as closed until the phase leaves done.
     assert json.loads(run(*enter))["stop"] == "batch_init"
     run(*cli, "phase-done", "--outcome", "more_prds")
+    assert "enter" in json.loads(prepare(upcoming))
     assert json.loads(run(*enter))["stop"] is None
     resumed = json.loads(prepare("resume"))
     assert resumed["phase"] == "build" and resumed["prd"].endswith(upcoming)
+
+
+def test_real_stall_to_hold_admits_the_next_prd(runtime):
+    start_build(runtime)
+    cli = shlex.split(runtime["autopilot"])
+    run(*cli, "stall", "--prd", NAME, "--site", "escalation_exhausted", "--detail", "stuck")
+    assert (PROJECT / "prds/hold" / NAME).is_file()
+    upcoming = "00043-import.md"
+    write_file(PROJECT / "prds/backlog" / upcoming, SPEC)
+    entry = json.loads(prepare(upcoming))
+    assert json.loads(run(*shlex.split(entry["enter"])))["stop"] is None
+
+
+def test_real_cap_pause_leads_to_the_recovery_handler(runtime):
+    start_build(runtime)
+    ctl = shlex.split(runtime["statectl"])
+    run(*ctl, "set", "cap_pause_reason", '{"cycle":2,"cap":2,"unresolved_findings":[]}')
+    run(*ctl, "set", "phase", '"paused"')
+    run(*ctl, "set", "next_phase", '"paused"')
+    paused = json.loads(prepare("resume"))
+    assert paused["phase"] == "paused" and "enter" not in paused
+    assert "## Cap-Pause Resume Handler" in Path(paused["gate"]).read_text(encoding="utf-8")
+    assert "cap-pause" in paused["resume_target"]
+    assert "refusing to switch" in prepare("00043-import.md", ok=False)
+    assert prepare(NAME, "--check", "converged", ok=False)
+    run(*ctl, "set", "pause_reason", '{"site":"reviewer_fail","detail":"no reviewer"}')
+    assert "no reviewer" in prepare("resume", ok=False)
+    run(*ctl, "del", "pause_reason")
+    run(*ctl, "del", "cap_pause_reason")
+    run(*ctl, "set", "phase", '"review"')
+    run(*ctl, "set", "next_phase", '"review"')
+    assert json.loads(prepare("resume"))["phase"] == "review"
 
 
 def test_real_pending_custody_is_reported_and_unreadable_custody_stops(runtime):

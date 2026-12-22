@@ -84,6 +84,7 @@ def locate_runtime() -> Path:
         root.parent / "work/scripts/render_prompt.py",
         root.parent / "review-blindly/references/rubric.md",
         *(root / f"references/phase-{gate}.md" for gate in ("build", "review", "done")),
+        root / "references/recovery.md",
         *(
             root.parent / skill / "SKILL.md"
             for skill in (
@@ -165,13 +166,14 @@ def resolve_prd(data: dict, target: str, phase: str) -> Path:
     active = data.get("prd")
     if active and (Path(active).name != active or not selection.selectable([active])):
         raise ValueError("invalid active PRD basename")
-    # more_prds resets the tasks but deliberately retains the last filename.
+    # more_prds and stall reset the tasks but deliberately retain the last filename.
+    # A new batch has no completed_prds yet, so the PRD's folder decides.
     if (
         phase == "build"
         and active
         and not data.get("tasks")
-        and active in completed_prds(data)
-        and (prds / "done" / active).is_file()
+        and any((prds / folder / active).is_file() for folder in ("done", "hold"))
+        and not any((prds / folder / active).is_file() for folder in ("wip", "backlog"))
     ):
         active = None
     if not active and (phase != "build" or data.get("tasks")):
@@ -181,7 +183,12 @@ def resolve_prd(data: dict, target: str, phase: str) -> Path:
         raise ValueError("specify one numbered PRD basename, e.g. 00042-export.md")
     if active and active != name:
         raise ValueError(f"active PRD is {active}, refusing to switch to {name}")
-    folders = {"build": ("wip", "backlog"), "review": ("wip",), "done": ("wip", "done")}[phase]
+    folders = {
+        "build": ("wip", "backlog"),
+        "review": ("wip",),
+        "paused": ("wip",),
+        "done": ("wip", "done"),
+    }[phase]
     matches = [prds / folder / name for folder in folders if (prds / folder / name).is_file()]
     if len(matches) != 1 or matches[0].resolve() != Path.cwd() / matches[0]:
         raise ValueError(f"expected exactly one local {name} in {' or '.join(folders)}")
@@ -237,6 +244,9 @@ def check_review(data: dict, prd: Path, *, rework: bool = False) -> None:
 
     cycle = data.get("cycle", 1)
     review = PROJECT / "reviews" / f"{prd.stem}-review-{cycle}.md"
+    padded = review.with_name(f"{prd.stem}-review-{cycle:02d}.md")
+    if not review.exists() and padded.exists():
+        review = padded  # The runtime reads both names, in this order.
     text = review.read_text(encoding="utf-8")
     match = gate.FRONTMATTER_REVIEWERS_RE.search(text)
     roster = {name.strip() for name in match[1].split(",")} if match else set()
@@ -301,6 +311,12 @@ def resolve_phase(data: dict, target: str) -> str:
     for marker in ("state-write-failed", "pause-requested", "park-requested"):
         if (STATE.parent / marker).exists():
             raise ValueError(f"resolve {marker} before taking over")
+    if (
+        data.get("phase") == "paused"
+        and data.get("cap_pause_reason")
+        and not any(data.get(key) for key in ("stall_op", "stall_reason", "pause_reason"))
+    ):
+        return "paused"
     pause = loop_decision.pause_detail(data)
     if data.get("stall_op") or data.get("stall_reason") or data.get("cap_pause_reason") or pause:
         raise ValueError(f"interactive recovery required: {pause or resume.resume_target(data)}")
@@ -346,6 +362,7 @@ def prepare(target: str, outcome: str | None, blind: bool) -> dict | str:
     except custody.CustodyError as error:
         raise ValueError(str(error)) from error
     cli = [sys.executable, "-IB", str(root / "cli/__main__.py")]
+    gate = "recovery.md" if phase == "paused" else f"phase-{phase}.md"
     result = {
         "phase": phase,
         # No host hook stops a push of a range that holds an open CRITICAL.
@@ -353,7 +370,7 @@ def prepare(target: str, outcome: str | None, blind: bool) -> dict | str:
         "prd": str(prd),
         "state": str(STATE),
         "core": str(root / "SKILL.md"),
-        "gate": str(root / f"references/phase-{phase}.md"),
+        "gate": str(root / "references" / gate),
         "autopilot": shlex.join(cli),
         "statectl": shlex.join(
             [sys.executable, "-IB", str(root / "scripts/statectl.py"), str(STATE)]
