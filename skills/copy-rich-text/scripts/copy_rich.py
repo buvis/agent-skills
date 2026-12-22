@@ -11,7 +11,8 @@ Features:
 - Converts Markdown to HTML (basic subset: bold, links, line breaks)
 - Auto-links Jira issue keys (PROJ-123) to $JIRA_BASE_URL/<key> when that
   environment variable is set (e.g. https://jira.example.com/browse)
-- Embeds local images (![alt](path)) as base64 data URIs
+- Embeds local images (![alt](path)) as base64 data URIs, only from the
+  directory of the -f input file or below it
 - Copies both HTML (carries images) and RTF (formatting fallback) to the
   clipboard via PyObjC when available, otherwise falls back to
   textutil + pbcopy (RTF only - no image support on that path).
@@ -30,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from pathlib import Path
 
 try:
     import AppKit
@@ -156,23 +158,23 @@ def _split_table_row(line: str) -> list:
     return [cell.strip() for cell in row.split("|")]
 
 
-def _render_table(rows: list) -> str:
+def _render_table(rows: list, image_root=None) -> str:
     """Render buffered markdown table lines (including the --- separator) as HTML."""
     if len(rows) < 2 or not _is_table_separator(rows[1]):
         # Not actually a table (no header separator) - treat as plain lines.
-        return "".join(_inline_markdown(r) + "<br>" for r in rows)
+        return "".join(_inline_markdown(r, image_root) + "<br>" for r in rows)
 
     header_cells = _split_table_row(rows[0])
     body_rows = [_split_table_row(r) for r in rows[2:]]
 
     out = ['<table border="1" cellpadding="4" cellspacing="0">', "<tr>"]
     for cell in header_cells:
-        out.append(f"<th>{_inline_markdown(cell)}</th>")
+        out.append(f"<th>{_inline_markdown(cell, image_root)}</th>")
     out.append("</tr>")
     for row in body_rows:
         out.append("<tr>")
         for cell in row:
-            out.append(f"<td>{_inline_markdown(cell)}</td>")
+            out.append(f"<td>{_inline_markdown(cell, image_root)}</td>")
         out.append("</tr>")
     out.append("</table>")
     return "".join(out)
@@ -338,7 +340,7 @@ def _extract_fenced_code_blocks(text: str) -> tuple:
     return FENCE_RE.sub(_replace, text), blocks
 
 
-def markdown_to_html(text: str) -> str:
+def markdown_to_html(text: str, image_root=None) -> str:
     """Convert a useful Markdown subset to HTML.
 
     Handles: **bold**, *italic*, ~~strikethrough~~, `code`, fenced ``` code
@@ -354,6 +356,9 @@ def markdown_to_html(text: str) -> str:
     gap themselves (so there's a visible gap below a heading even with no
     blank line in the source) and swallow one following blank line from the
     source (so it never doubles up into two gaps).
+
+    Text is HTML-escaped. Local images are embedded only from image_root or
+    below it; without image_root none are.
     """
     text, fence_blocks = _extract_fenced_code_blocks(text)
     lines = text.split("\n")
@@ -412,7 +417,7 @@ def markdown_to_html(text: str) -> str:
     def flush_table():
         if table_buffer:
             close_all_lists()
-            emit(_render_table(list(table_buffer)))
+            emit(_render_table(list(table_buffer), image_root))
             table_buffer.clear()
 
     for line in lines:
@@ -445,7 +450,9 @@ def markdown_to_html(text: str) -> str:
         # Blockquote
         if _is_blockquote(stripped):
             close_all_lists()
-            content = _inline_markdown(re.sub(r"^>\s?", "", stripped))
+            content = _inline_markdown(
+                re.sub(r"^>\s?", "", stripped), image_root
+            )
             emit(f"<i>{content}</i><br>")
             continue
 
@@ -453,13 +460,13 @@ def markdown_to_html(text: str) -> str:
         # shallower item)
         if _is_ordered_item(stripped):
             item = re.sub(r"^\d+[.)]\s+", "", stripped)
-            handle_list_item(indent, "ol", _inline_markdown(item))
+            handle_list_item(indent, "ol", _inline_markdown(item, image_root))
             continue
 
         # Unordered list items (explicit markdown bullets or Jira key lines)
         if _is_unordered_item(stripped):
             item = re.sub(r"^[-*]\s+", "", stripped)
-            handle_list_item(indent, "ul", _inline_markdown(item))
+            handle_list_item(indent, "ul", _inline_markdown(item, image_root))
             continue
 
         close_all_lists()
@@ -474,7 +481,7 @@ def markdown_to_html(text: str) -> str:
         heading_match = re.match(r"^(#{1,3})\s+(.*)", stripped)
         if heading_match:
             level = len(heading_match.group(1))
-            content = _inline_markdown(heading_match.group(2))
+            content = _inline_markdown(heading_match.group(2), image_root)
             size = HEADING_SIZES[level]
             emit(f'<b><span style="font-size:{size}">{content}</span></b><br>')
             pending_blank = True
@@ -482,7 +489,7 @@ def markdown_to_html(text: str) -> str:
             continue
 
         # Regular line
-        emit(_inline_markdown(stripped) + "<br>")
+        emit(_inline_markdown(stripped, image_root) + "<br>")
 
     flush_table()
     close_all_lists()
@@ -495,28 +502,46 @@ def markdown_to_html(text: str) -> str:
     return result
 
 
-def _render_image(alt: str, src: str) -> str:
+# The only URL schemes a Markdown link may carry into an href.
+ALLOWED_LINK_RE = re.compile(r"(https?|mailto):", re.IGNORECASE)
+
+
+def _render_image(alt: str, src: str, image_root=None) -> str:
     """Render a Markdown image as an <img> tag.
 
-    Remote URLs and data: URIs pass through untouched. A local file path is
-    read and inlined as a base64 data URI, since the image must travel with
-    the clipboard content itself (Teams paste can't fetch a local file:// or
-    relative path - confirmed working for data: URIs, confirmed broken for
-    bare file paths).
+    Remote URLs and data: URIs keep their value. A local image file inside
+    image_root (after resolving symlinks) is read and inlined as a base64
+    data URI, since the image must travel with the clipboard content itself
+    (Teams paste can't fetch a local file:// or relative path - confirmed
+    working for data: URIs, confirmed broken for bare file paths). Any other local path is refused, so pasted Markdown
+    can't pull arbitrary files onto the clipboard.
     """
+    alt = html_module.escape(alt)
+    escaped_src = html_module.escape(src)
     if re.match(r"^(https?:|data:)", src, re.IGNORECASE):
-        return f'<img src="{src}" alt="{alt}">'
+        return f'<img src="{escaped_src}" alt="{alt}">'
 
-    path = os.path.expanduser(src)
-    if not os.path.isfile(path):
-        return f"[image not found: {src}]"
-    mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    path = Path(os.path.expanduser(src)).resolve()
+    mime = mimetypes.guess_type(path.name)[0] or ""
+    if (
+        image_root is None
+        or not path.is_relative_to(Path(image_root).resolve())
+        or not mime.startswith("image/")
+    ):
+        print(
+            f"Warning: image not embedded: {src} (only image files in the "
+            "directory of the -f input file or below it are embedded)",
+            file=sys.stderr,
+        )
+        return f"[image not embedded: {escaped_src}]"
+    if not path.is_file():
+        return f"[image not found: {escaped_src}]"
     with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode("ascii")
     return f'<img src="data:{mime};base64,{b64}" alt="{alt}">'
 
 
-def _inline_markdown(text: str) -> str:
+def _inline_markdown(text: str, image_root=None) -> str:
     """Convert inline Markdown: **bold**, *italic*, ~~strikethrough~~, `code`,
     ![alt](src), [text](url).
 
@@ -526,27 +551,47 @@ def _inline_markdown(text: str) -> str:
     delivers on - the RTF path strips both, which is why these were previously
     faked with Unicode look-alike characters.
     """
-    # Inline code first, pulled out behind placeholders so its contents can't
-    # be re-matched by the bold/italic regexes below (e.g. "copy_rich.py"
-    # getting mangled into "copy<i>rich</i>.py").
-    code_spans = {}
+    # Generated tags are pulled out behind placeholders, so the text around
+    # them can be escaped and their contents can't be re-matched by the
+    # bold/italic regexes below (e.g. "copy_rich.py" getting mangled into
+    # "copy<i>rich</i>.py").
+    stash = {}  # {placeholder: (rendered_html, markdown_source)}
+
+    def _stash(rendered, source=""):
+        placeholder = f"\x00INLINE{len(stash)}\x00"
+        stash[placeholder] = (rendered, source)
+        return placeholder
+
+    def _attribute_source(value):
+        # Rendered HTML must never be restored inside an attribute, so put
+        # the Markdown source back and drop any other placeholder marker.
+        for placeholder, (_, source) in reversed(stash.items()):
+            value = value.replace(placeholder, source)
+        return value.replace("\x00", "")
 
     def _stash_code(m):
-        index = len(code_spans)
-        placeholder = f"\x00ICODE{index}\x00"
-        code_spans[placeholder] = (
-            f"<code>{html_module.escape(m.group(1))}</code>"
+        return _stash(
+            f"<code>{html_module.escape(m.group(1))}</code>", m.group(0)
         )
-        return placeholder
+
+    def _stash_image(m):
+        alt, src = _attribute_source(m.group(1)), _attribute_source(m.group(2))
+        return _stash(_render_image(alt, src, image_root), m.group(0))
+
+    def _stash_link(m):
+        url = _attribute_source(m.group(2))
+        if not ALLOWED_LINK_RE.match(url):
+            return m.group(1)
+        opening = _stash(f'<a href="{html_module.escape(url)}">')
+        return f"{opening}{m.group(1)}{_stash('</a>')}"
 
     text = re.sub(r"`([^`]+)`", _stash_code, text)
     # Images: ![alt](src) - before the link regex, so the leading "!" isn't
     # left stranded in front of an <a> tag.
-    text = re.sub(
-        r"!\[([^\]]*)\]\(([^)]+)\)",
-        lambda m: _render_image(m.group(1), m.group(2)),
-        text,
-    )
+    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _stash_image, text)
+    # Links: [text](url) - before emphasis, so "_" or "*" in a URL is kept.
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _stash_link, text)
+    text = html_module.escape(text, quote=False)
     # Strikethrough: ~~text~~ (before bold/italic - no marker overlap with * or _)
     text = re.sub(r"~~(.+?)~~", r"<s>\1</s>", text)
     # Bold: **text** or __text__
@@ -561,13 +606,7 @@ def _inline_markdown(text: str) -> str:
     text = re.sub(
         r"(?<![\w_])_(?!_)(.+?)(?<!_)_(?![\w_])", r"<i>\1</i>", text
     )
-    # Links: [text](url)
-    text = re.sub(
-        r"\[([^\]]+)\]\(([^)]+)\)",
-        r'<a href="\2">\1</a>',
-        text,
-    )
-    for placeholder, rendered in code_spans.items():
+    for placeholder, (rendered, _) in stash.items():
         text = text.replace(placeholder, rendered)
     return text
 
@@ -667,9 +706,11 @@ def main() -> None:
         print(__doc__)
         sys.exit(0)
 
-    # Read input
+    # Read input. Only a file input has a directory to embed images from.
+    image_root = None
     if sys.argv[1] == "-f" and len(sys.argv) >= 3:
         file_path = sys.argv[2]
+        image_root = Path(file_path).parent
         with open(file_path, encoding="utf-8") as f:
             content = f.read()
     elif sys.argv[1] == "-":
@@ -687,7 +728,7 @@ def main() -> None:
         if is_html(content):
             html = content
         else:
-            html = markdown_to_html(content)
+            html = markdown_to_html(content, image_root)
 
         # Auto-link bare Jira keys without touching links or source code.
         html = auto_link_jira_keys(html)

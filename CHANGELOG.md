@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same.
 - **watch-ci**: the notify step runs `~/.claude/hooks/notify.py --send` when that hook exists, so the notification is signed and goes to the desktop or the phone by presence. The `NTFY_URL` and `NTFY_TOPIC` curl stays as the fallback.
 - **copy-rich-text**: `copy_rich.py -h` and `--help` print the usage and exit, instead of copying the text `--help` to the clipboard.
+- **copy-rich-text**: Markdown text, link URLs and image attributes are HTML-escaped, and a link whose URL is not `http:`, `https:` or `mailto:` is copied as plain text.
+- **copy-rich-text**: a local image is embedded only when it is an image file in the directory of the `-f` input file or below it. Any other local path, and every local path in argument or stdin input, shows `[image not embedded: ...]` and prints a warning.
 - **purge-devtmp**: a file named like `file00123.conf` or `café00123.conf` (with the accent composed or decomposed), or a git object or pack whose hash holds or starts with `00123`, no longer counts as linked to live PRD 00123, so it is trashed when old.
 - **convert-to-icon**: a first run on a machine no longer fails with `module 'vtracer' has no attribute 'convert_image_to_svg_py'`. The script now requires vtracer below 1.0, because vtracer 1.0.0 replaced that function.
 - **use-qwen**: a failed template build now removes empty directories it created, even when an intermediate directory is already gone.
