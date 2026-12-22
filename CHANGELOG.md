@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **review-deps-prs**: when one repo's `gh pr list` fails, `list-dep-prs.sh` prints gh's own error on the line after "gh pr list failed for <repo>", and it reads repo names one per line, so a name is never split on spaces or expanded as a glob.
 - **sweep-fix**: a rerun with `--out` outside `audit-results/` no longer counts its previous report as hits, and no longer aborts as a broken pattern when only that report holds the control term.
 - **sweep-fix**: keep scanning other repositories when a hit path cannot be resolved and report path errors during the control check.
 - **document-abap-solution**, **review-abap-solution-documentation**: check_run.py and check_trust.py answer -h and --help with their usage and exit 0, instead of failing with "not a directory: --help".
