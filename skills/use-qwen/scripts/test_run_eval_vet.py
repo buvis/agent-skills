@@ -47,8 +47,6 @@ SLOW_WARMUP = ["sleep 1.2", "sleep 1.2"]
 # The same two, then a short third: under 2 s the MIDDLE segment is the one that runs out,
 # and the third never runs - a budget that only the last segment inherits would run all three.
 MIDDLE_OVERRUN_WARMUP = [*SLOW_WARMUP, "sleep 0.1"]
-# A short segment then a long one: 1.4 s as a list, which 2 s covers only when the second
-# gets what the first left (about 1.8 s), not a fixed slice of the bound.
 # Three equal segments: 2.1 s as a list, so under 2 s the third is the one that runs out,
 # whether or not the clone before each segment counts against the budget.
 TRIPLE_WARMUP = ["sleep 0.7", "sleep 0.7", "sleep 0.7"]
@@ -313,9 +311,32 @@ def test_the_existing_runs_refusal_comes_first_and_leaves_the_bundle_untouched(
 # -- one deadline over the warmup list ----------------------------------------
 
 
-def test_one_deadline_covers_the_ordered_warmup_list(scratch, capsys):
+def _fake_warmup_clock(monkeypatch):
+    """Each `sleep N` takes N fake seconds; return the deadline each segment was given."""
+    # Budget propagation, independent of shell startup and clone I/O: a loaded box can
+    # eat a real margin. Real process deadlines are the runner tests' job.
+    elapsed = 0.0
+    deadlines = []
+
+    def run_segment(segments, clone, deadline_s):
+        nonlocal elapsed
+        deadlines.append(deadline_s)
+        words = segments[0].split()
+        wanted = float(words[1]) if words[0] == "sleep" else 0.0  # baseline and later: instant
+        timed_out = deadline_s < wanted
+        duration = min(wanted, deadline_s)
+        elapsed += duration
+        return runner.CommandResult(None if timed_out else 0, timed_out, None, None, duration)
+
+    monkeypatch.setattr(vetting, "time", SimpleNamespace(monotonic=lambda: elapsed))
+    monkeypatch.setattr(runner, "run_segments", run_segment)
+    return deadlines
+
+
+def test_one_deadline_covers_the_ordered_warmup_list(scratch, capsys, monkeypatch):
     bundle = _new_bundle(scratch, "warm-budget", {"1-calc": {"warmup": MIDDLE_OVERRUN_WARMUP}})
     task = bundle.root / "tasks" / "1-calc"
+    deadlines = _fake_warmup_clock(monkeypatch)
 
     rc = attempt.vet(bundle.root, 2.0)
 
@@ -332,7 +353,7 @@ def test_one_deadline_covers_the_ordered_warmup_list(scratch, capsys):
     assert (first["rc"], first["timed_out"]) == (0, False)
     # only what was left of the 2 s after the first segment, not a fresh 2 s
     assert (second["rc"], second["timed_out"]) == (None, True)
-    assert second["wall_s"] < 1.5, second
+    assert deadlines == pytest.approx([2.0, 0.8])
     assert (record["baseline"], record["canonical"], record["necessity"]) == (None, None, {})
 
 
@@ -357,22 +378,7 @@ def test_the_same_warmup_list_passes_under_a_bound_that_covers_it(scratch, capsy
 def test_the_warmup_budget_runs_down_across_every_earlier_segment(scratch, capsys, monkeypatch):
     bundle = _new_bundle(scratch, "warm-triple", {"1-calc": {"warmup": TRIPLE_WARMUP}})
     task = bundle.root / "tasks" / "1-calc"
-    # Measure budget propagation independently of shell startup and clone I/O.
-    # Adjacent tests exercise real process deadlines; a busy Windows runner
-    # can otherwise consume this case's 0.6-second margin before segment two.
-    elapsed = 0.0
-    deadlines = []
-
-    def run_segment(segments, clone, deadline_s):
-        nonlocal elapsed
-        deadlines.append(deadline_s)
-        duration = min(0.7, deadline_s)
-        elapsed += duration
-        timed_out = deadline_s < 0.7
-        return runner.CommandResult(None if timed_out else 0, timed_out, None, None, duration)
-
-    monkeypatch.setattr(vetting, "time", SimpleNamespace(monotonic=lambda: elapsed))
-    monkeypatch.setattr(runner, "run_segments", run_segment)
+    deadlines = _fake_warmup_clock(monkeypatch)
 
     rc = attempt.vet(bundle.root, 2.0)
 
