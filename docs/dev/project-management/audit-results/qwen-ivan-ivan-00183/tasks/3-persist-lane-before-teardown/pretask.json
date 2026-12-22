@@ -1,0 +1,11 @@
+{
+  "head_sha": "f12564fb6bb4740d5ba2235a49c0c4e112f0db42",
+  "oracle": {
+    "skills/run-autopilot/cli/test_wave_assemble_migrate.py": "4c7eb8a32465b59eb8f32dad9215fb4207af933953db15dbd2526444cb5e81b8",
+    "skills/run-autopilot/cli/test_wave_cli_refusals.py": "e40246f7a76c416f27d94d441dc8faed9351dee60b9b788997c894715afe65fd"
+  },
+  "writable": {
+    "skills/run-autopilot/cli/wave_assemble.py": "bf4ee148f053cc66886b15e0afbb96a53dbeb93d14a05dc92717cb7d675d9095",
+    "skills/run-autopilot/cli/wave_cli.py": "eaab767848b42ec06cc2d69f02cf12995689365fdd33f44d84c31dbd8ffb86ff"
+  }
+}

@@ -1,0 +1,17 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 42 tests pass in `skills/use-codex/scripts/test_codex_run.sh` (was 36 passed, 6 failed).
+
+The 6 failures shared one defect: the prompt was passed as an argv token with the child's stdin set to `/dev/null`. The tests require the prompt on the child's stdin instead. Changes in `codex-run.sh`:
+
+1. Added `feed_prompt`: emits the `-f` file's bytes verbatim (trailing newline included) or the positional prompt.
+2. Plain one-shot path: `feed_prompt | run_cmd codex exec ... -` (argv now ends with `-`, stdin is exactly the prompt).
+3. `run_codex_json_path`: `feed_prompt | codex ... --output-last-message "$OUTPUT_FILE" -`, fixing the fresh, emit, and resume paths at once.
+
+Exit-code propagation, recursion guard, and resume fallback were already correct and untouched.
+
+Call to action:
+- Required: none
+- Follow-up: the copilot fallback path still passes the prompt as a `-p "$PROMPT"` argv token; no test covers it, so it was left alone.
+
+ASSUMPTIONS: The JSON path also takes the `-` positional (tests only assert `--json` and `--output-last-message`, but codex needs a prompt argument).
+FILES_TOUCHED: skills/use-codex/scripts/codex-run.sh

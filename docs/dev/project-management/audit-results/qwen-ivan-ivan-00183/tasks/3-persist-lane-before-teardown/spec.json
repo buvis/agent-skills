@@ -1,0 +1,58 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+  "first": "e90b957b",
+  "last": "1c43cc88",
+  "kind": "multi-file",
+  "writable": [
+    "skills/run-autopilot/cli/wave_assemble.py",
+    "skills/run-autopilot/cli/wave_cli.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-autopilot/cli/test_wave_assemble_migrate.py skills/run-autopilot/cli/test_wave_cli_refusals.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest skills/run-autopilot/cli/test_wave_assemble_migrate.py skills/run-autopilot/cli/test_wave_cli_refusals.py"
+  ],
+  "task_text": "Make wave assembly crash-safe. In skills/run-autopilot/cli/wave_assemble.py, `_drain_lane` changes a lane's held_prds, status, batch id and migration guard in memory only, and wave.json is saved only after `git worktree remove` and `branch -D` have already run, so a crash in that window loses the lane's new state. Save wave.json after the lane is migrated and before any worktree remove or branch delete. A rerun after a crash between that save and the removal must find the lane assembled with its held PRDs and migration guard on disk, finish the teardown (worktree and branch gone) and list the lane's PRDs in the wave report. In skills/run-autopilot/cli/wave_cli.py, `autopilot wave assemble` must catch an OSError raised during assembly (for example a failed wave.json write) and print one `autopilot:` line with exit 1 instead of a traceback.",
+  "architecture": "wave_assemble.py implements `autopilot wave assemble`. `assemble(repo, wave_path, run_git=..., run_checks=...)` holds the wave.json lock, opens the assembly worktree, and for each lane in order calls `_assemble_lane` (rebase and merge, sets lane status) and then `_drain_lane`, which calls `migrate_lane` (appends the lane's jsonl records once, guarded by `lane[\"migrated_at\"]`, copies reports and routes PRDs into the main checkout) and removes a merged lane's worktree and branch through `run_git`. The loop calls `save(wave_path, wave)` (cli/wave.py, read-only: an atomic tmp-file replace) after each lane, and once more after the wave report is written. wave_cli.py dispatches the `autopilot wave` verbs; `_guarded(call, catch)` turns each exception type in `catch` into one `autopilot: <message>` line on stderr and exit 1, and lets every other exception propagate. The implementation edits only wave_assemble.py and wave_cli.py.",
+  "invariants": [
+    "A lane's jsonl records are migrated into the main checkout once: a rerun over a lane whose migration guard is set does not append them again.",
+    "`autopilot wave assemble` still lets an exception that is not an OSError, a CalledProcessError or a WaveCorruptError propagate, so a programming bug is not turned into one quiet line."
+  ],
+  "read_anchors": [
+    {
+      "path": "skills/run-autopilot/cli/wave.py",
+      "symbol": "save",
+      "start_line": 191,
+      "end_line": 199
+    }
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "persist-before-teardown",
+      "text": "wave.json is saved after the lane is migrated (status, held PRDs, migration guard) and before any worktree remove or branch delete.",
+      "mutant": "mutants/persist-before-teardown.patch"
+    },
+    {
+      "id": "rerun-finishes-teardown",
+      "text": "A rerun after a crash between the save and the removal finds the lane assembled, removes its worktree and branch, and lists its PRDs in the wave report.",
+      "mutant": "mutants/rerun-finishes-teardown.patch"
+    },
+    {
+      "id": "assemble-os-error-one-line",
+      "text": "`autopilot wave assemble` catches an OSError and prints one `autopilot:` line with exit 1.",
+      "mutant": "mutants/assemble-os-error-one-line.patch"
+    },
+    {
+      "id": "jsonl-migrated-once",
+      "text": "Invariant: a lane's jsonl records are migrated once; a rerun over a migrated lane does not append them again.",
+      "mutant": "mutants/jsonl-migrated-once.patch"
+    },
+    {
+      "id": "other-errors-propagate",
+      "text": "Invariant: an exception that is not an OSError, CalledProcessError or WaveCorruptError still propagates out of `autopilot wave assemble`.",
+      "mutant": "mutants/other-errors-propagate.patch"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+Done. All 12 target tests now pass. The full `skills/use-qwen/scripts` run gave 3026 passed, 1 skipped and 2 failed.
+
+- **`attempt.py`**: `_admit` now refuses a vetting.json whose `side_effects` or `coverage` is missing or null. The message is `<task>: vetting.json predates the side_effects and coverage checks; re-run vet`. `run` prints it as `run refused: ...` and returns 1 before creating `runs/<run-id>/`. The `ready` marker is untouched. I put the check right after the vetting.json read, so it fires before the gate-bound and shape checks.
+- **`report.py`**: `_vetting_lines` now adds two lines when the keys are set, and none when they are absent or null. They look like `side_effects (raw): stray a, b` and `coverage: 2/3 mutants killed; survived c-rule`. The baseline, canonical and necessity lines are unchanged.
+
+The two failing tests also fail on the stashed tree, so my change did not cause them. Fixing them would mean editing files outside this task's allowlist.
+- `test_run_eval_harness.py::test_cli_vet_readies_the_task_and_records_its_gate_bound_and_shapes` fails with `5 == 3` on a count of `vet_lines`.
+- `test_runbook_matches_harness.py::test_runbook_lists_every_vetting_key` fails because the runbook doc lacks `` `side_effects` ``. Fixing it needs a docs edit.
+
+The Pyright diagnostics on `attempt.py` (lines 227, 246 and 264) are on lines I didn't touch.
+
+ASSUMPTIONS:
+- A null `side_effects` or `coverage` on a ready task is refused the same way as a missing key, since `ready` should not exist after a failed vet.
+
+FILES_TOUCHED:
+skills/use-qwen/scripts/eval_harness/attempt.py
+skills/use-qwen/scripts/eval_harness/report.py

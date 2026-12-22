@@ -1,0 +1,69 @@
+FFFFFFF.F.F.F                                                            [100%]
+=================================== FAILURES ===================================
+_________________ test_path_has_unsafe_characters_flags_a_tab __________________
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:59: in test_path_has_unsafe_characters_flags_a_tab
+    reason = gc.path_has_unsafe_characters(Path("notes\tbad.txt"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'purge_devtmp' has no attribute 'path_has_unsafe_characters'
+_______________ test_path_has_unsafe_characters_flags_a_newline ________________
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:65: in test_path_has_unsafe_characters_flags_a_newline
+    reason = gc.path_has_unsafe_characters(Path("notes\nbad.txt"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'purge_devtmp' has no attribute 'path_has_unsafe_characters'
+___________ test_path_has_unsafe_characters_flags_a_nested_component ___________
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:71: in test_path_has_unsafe_characters_flags_a_nested_component
+    reason = gc.path_has_unsafe_characters(Path("nested") / "ba\td" / "file.txt")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'purge_devtmp' has no attribute 'path_has_unsafe_characters'
+___________ test_path_has_unsafe_characters_accepts_an_ordinary_name ___________
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:76: in test_path_has_unsafe_characters_accepts_an_ordinary_name
+    assert gc.path_has_unsafe_characters(Path("notes.txt")) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'purge_devtmp' has no attribute 'path_has_unsafe_characters'
+______ test_path_has_unsafe_characters_does_not_flag_literal_backslash_t _______
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:81: in test_path_has_unsafe_characters_does_not_flag_literal_backslash_t
+    assert gc.path_has_unsafe_characters(Path("notes\\tbad.txt")) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'purge_devtmp' has no attribute 'path_has_unsafe_characters'
+_____ test_process_store_refuses_tab_path_and_still_trashes_ordinary_file ______
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:101: in test_process_store_refuses_tab_path_and_still_trashes_ordinary_file
+    assert unsafe.exists()
+E   AssertionError: assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-2182/test_process_store_refuses_tab0/repo/docs/dev/tmp/bad\ttab.txt').exists
+----------------------------- Captured stdout call -----------------------------
+repo: trash=2 live-linked=0 fresh=0 trash-batches-emptied=0
+____________ test_process_store_verbose_reports_the_refusal_reason _____________
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:120: in test_process_store_verbose_reports_the_refusal_reason
+    assert "refused-unsafe-path:" in out
+E   AssertionError: assert 'refused-unsafe-path:' in 'repo: trash=1 live-linked=0 fresh=0 trash-batches-emptied=0\n  stale-temp: bad\ttab.txt\n'
+__________ test_empty_old_trash_drops_only_rows_for_the_emptied_batch __________
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:156: in test_empty_old_trash_drops_only_rows_for_the_emptied_batch
+    assert not any(line.startswith(old_batch) for line in manifest_lines)
+E   assert not True
+E    +  where True = any(<generator object test_empty_old_trash_drops_only_rows_for_the_emptied_batch.<locals>.<genexpr> at 0x109803a60>)
+_______ test_failed_batch_deletion_keeps_its_directory_and_manifest_rows _______
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:199: in test_failed_batch_deletion_keeps_its_directory_and_manifest_rows
+    removed = gc.empty_old_trash(store, now, 30, keep=None)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+skills/purge-devtmp/scripts/purge_devtmp.py:189: in empty_old_trash
+    shutil.rmtree(batch)
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:195: in flaky_rmtree
+    raise OSError("permission denied")
+E   OSError: permission denied
+___________ test_historical_malformed_row_is_preserved_byte_for_byte ___________
+skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py:238: in test_historical_malformed_row_is_preserved_byte_for_byte
+    assert well_formed_line not in manifest_lines
+E   AssertionError: assert '2026-11-03\tstale-temp\tjunk.txt\t.trash/2026-11-03/junk.txt' not in ['2020-01-01\tsome-rel-path-with-no-tabs', '2026-11-03\tstale-temp\tjunk.txt\t.trash/2026-11-03/junk.txt']
+=========================== short test summary info ============================
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_path_has_unsafe_characters_flags_a_tab
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_path_has_unsafe_characters_flags_a_newline
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_path_has_unsafe_characters_flags_a_nested_component
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_path_has_unsafe_characters_accepts_an_ordinary_name
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_path_has_unsafe_characters_does_not_flag_literal_backslash_t
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_process_store_refuses_tab_path_and_still_trashes_ordinary_file
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_process_store_verbose_reports_the_refusal_reason
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_empty_old_trash_drops_only_rows_for_the_emptied_batch
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_failed_batch_deletion_keeps_its_directory_and_manifest_rows
+FAILED skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py::test_historical_malformed_row_is_preserved_byte_for_byte
+10 failed, 3 passed in 0.06s

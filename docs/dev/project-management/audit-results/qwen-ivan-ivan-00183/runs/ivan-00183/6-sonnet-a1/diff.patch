@@ -1,0 +1,80 @@
+diff --git a/skills/run-agoge/scripts/allocate_prd_number.py b/skills/run-agoge/scripts/allocate_prd_number.py
+index e7c6788..4432ff4 100644
+--- a/skills/run-agoge/scripts/allocate_prd_number.py
++++ b/skills/run-agoge/scripts/allocate_prd_number.py
+@@ -8,9 +8,10 @@ Scans every `docs/dev/project-management/prds/` subdirectory plus `docs/dev/proj
+ its path. The caller writes the body into that file.
+ 
+ The create-prd convention is scan, write, then re-scan and renumber if someone
+-claimed your number in between. This claims with `O_CREAT | O_EXCL` instead, so
+-the file either did not exist and is now yours, or it existed and we move to the
+-next number. There is no window to lose, and no re-scan to forget.
++claimed your number in between. This holds an exclusive `flock` on `backlog/`
++across scan and create, so two claimers cannot read the same maximum, and there
++is no re-scan to forget. The create still uses `O_CREAT | O_EXCL`, so an existing
++file is never overwritten.
+ 
+ Numbers are never reused: a parked or completed PRD keeps its number, which is
+ why the scan covers every lifecycle directory rather than just `backlog/`.
+@@ -19,6 +20,7 @@ why the scan covers every lifecycle directory rather than just `backlog/`.
+ from __future__ import annotations
+ 
+ import errno
++import fcntl
+ import os
+ import re
+ import sys
+@@ -33,7 +35,10 @@ MAX_ATTEMPTS = 200
+ 
+ def claimed_numbers(repo: Path) -> set[int]:
+     """Every sequence number already spoken for anywhere in the repo."""
+-    roots = [repo / "docs" / "dev" / "project-management" / "prds", repo / "docs" / "dev" / "project-management" / "discovery"]
++    roots = [
++        repo / "docs" / "dev" / "project-management" / "prds",
++        repo / "docs" / "dev" / "project-management" / "discovery",
++    ]
+     numbers: set[int] = set()
+     for root in roots:
+         if not root.is_dir():
+@@ -53,20 +58,27 @@ def claim(repo: Path, slug: str) -> Path:
+     backlog = repo / "docs" / "dev" / "project-management" / "prds" / "backlog"
+     backlog.mkdir(parents=True, exist_ok=True)
+ 
+-    number = max(claimed_numbers(repo), default=0) + 1
+-    for _ in range(MAX_ATTEMPTS):
+-        target = backlog / f"{number:05d}-{slug}-v1.md"
+-        try:
+-            # The whole point: exclusive create, so a concurrent writer that
+-            # scanned the same maximum loses the race here instead of silently
+-            # sharing our number.
+-            os.close(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644))
+-            return target
+-        except OSError as exc:
+-            if exc.errno != errno.EEXIST:
+-                raise
+-            number += 1
+-    raise SystemExit(f"no free PRD number after {MAX_ATTEMPTS} attempts from {number}")
++    # Names differ by slug, so O_EXCL alone cannot keep two writers off one
++    # number. Locking the directory itself leaves no lock file behind.
++    lock = os.open(backlog, os.O_RDONLY)
++    try:
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        number = max(claimed_numbers(repo), default=0) + 1
++        for _ in range(MAX_ATTEMPTS):
++            target = backlog / f"{number:05d}-{slug}-v1.md"
++            try:
++                # Never overwrite a file made by a writer that skipped the lock.
++                os.close(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644))
++                return target
++            except OSError as exc:
++                if exc.errno != errno.EEXIST:
++                    raise
++                number += 1
++        raise SystemExit(
++            f"no free PRD number after {MAX_ATTEMPTS} attempts from {number}"
++        )
++    finally:
++        os.close(lock)
+ 
+ 
+ def main(argv: list[str]) -> int:

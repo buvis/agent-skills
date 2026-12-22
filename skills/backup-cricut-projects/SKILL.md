@@ -24,6 +24,7 @@ Use the backup repository path from the request or the conversation. If none is 
 1. Ask the user which projects are new or changed since the last backup. The user sets "Save for Offline" on each one in Design Space:
    - New project: turn it on. A project without it is only in the cloud and is not copied.
    - Changed project: turn it off, then turn it on again. A normal save goes only to the cloud. The offline copy stays as it was at the last turn-on.
+   - Tell the user to keep Design Space open until step 2 is done. After a close and open, Design Space can show all projects as cloud only again. The next offline save then removes the older project folders from the disk. The backup keeps what it copied before.
 2. Copy and list:
 
 ```bash
@@ -56,5 +57,5 @@ python3 ~/.agents/skills/backup-cricut-projects/scripts/cricut_projects.py compa
 ## Limits
 
 - Do not try to decrypt `layerData`. Read `~/.agents/skills/backup-cricut-projects/references/project-format.md` for the readable fields and the restore notes.
-- A restore is not verified. Say so when you report a backup.
+- The backup is a record, not a restore. Design Space deletes a copied-back project that the Cricut cloud does not know (tested, see the reference). Say so when you report a backup. A lost project is made again: from its source file, or from `Preview.png` and `PROJECTS.md`.
 - Cricut does not document the format. When a field is missing, report it and update the reference. Do not guess.

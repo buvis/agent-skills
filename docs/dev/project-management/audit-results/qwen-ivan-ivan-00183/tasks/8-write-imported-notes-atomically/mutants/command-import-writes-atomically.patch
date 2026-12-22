@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/import_note/import_note.py b/src/tools/bim/commands/import_note/import_note.py
+index dc8fd1e..35fbd28 100644
+--- a/src/tools/bim/commands/import_note/import_note.py
++++ b/src/tools/bim/commands/import_note/import_note.py
+@@ -59,7 +59,7 @@ class CommandImportNote:
+                 continue
+ 
+             formatted = PrintZettelUseCase(self.formatter).execute(note.get_data())
+-            atomic_write_text(path_output, formatted)
++            path_output.write_text(formatted, encoding="utf-8")
+             messages.append(f"Imported {path.name} as {path_output.name}")
+             imported_count += 1
+ 

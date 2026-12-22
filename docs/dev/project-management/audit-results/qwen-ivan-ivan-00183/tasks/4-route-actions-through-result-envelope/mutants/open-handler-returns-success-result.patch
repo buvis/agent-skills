@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/serve/_actions.py b/src/tools/bim/commands/serve/_actions.py
+index 5acd0ba..5df2ffd 100644
+--- a/src/tools/bim/commands/serve/_actions.py
++++ b/src/tools/bim/commands/serve/_actions.py
+@@ -99,7 +99,7 @@ async def handle_archive(file_path: str, args: dict[str, Any], app_state: AppSta
+ async def handle_open(file_path: str, args: dict[str, Any], app_state: AppState) -> CommandResult:
+     fp = confine_path(file_path, app_state)
+     open_in_os(fp)
+-    return CommandResult(success=True)
++    return {"status": "ok"}
+ 
+ 
+ async def handle_format(file_path: str, args: dict[str, Any], app_state: AppState) -> CommandResult:

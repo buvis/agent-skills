@@ -1,0 +1,8 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/10-sonnet-a1/gate-clone
+      Built agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/10-sonnet-a1/gate-clone
+Installed 8 packages in 6ms
+........................................................................ [ 67%]
+...................................                                      [100%]
+107 passed in 7.61s

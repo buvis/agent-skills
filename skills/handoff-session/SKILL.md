@@ -39,7 +39,11 @@ git log --oneline -15
 ```
 
 Also list `docs/dev/project-management/prds/wip/` and `docs/dev/project-management/plans/` when they exist, and
-the host's task list when it keeps one. If the project's verify command
+the host's task list when it keeps one. When the worktree plan
+(`plans/next-<branch>.md`) exists, bring it up to date with
+`node ~/.config/herdr-app/bin/plan.mjs` (`done`, `point`, `add`; `check` must
+pass) and put its current step (`plan.mjs show`) in the handoff prompt. Never
+edit its marks by hand. Rules: `~/.config/herdr-app/docs/worktree-plan.md`. If the project's verify command
 (tests, lint, build) runs in under a minute, run it now; otherwise report the
 last run with its time. A result not observed this session is "not run",
 never "passing".

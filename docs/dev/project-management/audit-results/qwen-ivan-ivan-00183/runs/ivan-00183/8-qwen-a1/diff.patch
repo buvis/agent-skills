@@ -1,0 +1,42 @@
+diff --git a/src/tools/bim/commands/import_note/import_note.py b/src/tools/bim/commands/import_note/import_note.py
+index 386b539..e55622d 100644
+--- a/src/tools/bim/commands/import_note/import_note.py
++++ b/src/tools/bim/commands/import_note/import_note.py
+@@ -3,6 +3,7 @@ from __future__ import annotations
+ from pathlib import Path
+ from typing import TYPE_CHECKING
+ 
++from buvis.pybase.filesystem.atomic_write import atomic_write_text
+ from buvis.pybase.result import CommandResult
+ from buvis.pybase.zettel import ReadZettelUseCase
+ from buvis.pybase.zettel.application.use_cases.print_zettel_use_case import PrintZettelUseCase
+@@ -58,7 +59,7 @@ class CommandImportNote:
+                 continue
+ 
+             formatted = PrintZettelUseCase(self.formatter).execute(note.get_data())
+-            path_output.write_text(formatted, encoding="utf-8")
++            atomic_write_text(path_output, formatted)
+             messages.append(f"Imported {path.name} as {path_output.name}")
+             imported_count += 1
+ 
+diff --git a/src/tools/bim/shared/import_helpers.py b/src/tools/bim/shared/import_helpers.py
+index fb3c21e..52a875b 100644
+--- a/src/tools/bim/shared/import_helpers.py
++++ b/src/tools/bim/shared/import_helpers.py
+@@ -4,6 +4,7 @@ from pathlib import Path
+ from typing import Any
+ 
+ from buvis.pybase.adapters import console
++from buvis.pybase.filesystem.atomic_write import atomic_write_text
+ from buvis.pybase.configuration import GlobalSettings
+ 
+ 
+@@ -111,7 +112,7 @@ def interactive_import(path_note: Path, path_zettelkasten: Path, global_settings
+         note.tags = new_tags
+         formatted_content = PrintZettelUseCase(get_formatter()).execute(note.get_data())
+ 
+-    path_output.write_text(formatted_content, encoding="utf-8")
++    atomic_write_text(path_output, formatted_content)
+     console.success(f"Note imported as {path_output}")
+     remove_file = console.confirm("Do you want to remove the original?")
+ 

@@ -1,0 +1,13 @@
+diff --git a/skills/use-qwen/scripts/eval_harness/report.py b/skills/use-qwen/scripts/eval_harness/report.py
+index 470d3eb..29ad81e 100644
+--- a/skills/use-qwen/scripts/eval_harness/report.py
++++ b/skills/use-qwen/scripts/eval_harness/report.py
+@@ -207,7 +207,7 @@ def _vetting_lines(vetting: dict, indent: str) -> list:
+                                           else "unavailable"))
+     for path, necessity in sorted(vetting["necessity"].items()):
+         lines.append("%snecessity %s: holds=%s" % (indent, path, necessity["holds"]))
+-    side_effects, coverage = vetting.get("side_effects"), vetting.get("coverage")
++    side_effects, coverage = vetting.get("side_effects"), vetting.get("coverage") or {}
+     if side_effects is not None:
+         lines.append("%sside_effects (%s): stray %s" % (
+             indent, side_effects["command"], ", ".join(side_effects["stray"]) or "none"))

@@ -1,0 +1,13 @@
+diff --git a/skills/run-agoge/scripts/allocate_prd_number.py b/skills/run-agoge/scripts/allocate_prd_number.py
+index f5d1d3b..a37993a 100644
+--- a/skills/run-agoge/scripts/allocate_prd_number.py
++++ b/skills/run-agoge/scripts/allocate_prd_number.py
+@@ -48,8 +48,6 @@ def claimed_numbers(repo: Path) -> set[int]:
+ 
+ def claim(repo: Path, slug: str) -> Path:
+     """Create an empty PRD file at the next free number and return its path."""
+-    if not SLUG_RE.match(slug):
+-        raise SystemExit(f"slug must be kebab-case, got {slug!r}")
+ 
+     backlog = repo / "docs" / "dev" / "project-management" / "prds" / "backlog"
+     backlog.mkdir(parents=True, exist_ok=True)

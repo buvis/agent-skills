@@ -1,0 +1,14 @@
+Done. Both failing tests pass; all 12 tests in the two files are green.
+
+The failure: both failure tests patch `buvis.pybase.filesystem.atomic_write.os.replace` to raise `OSError`, but the implementations wrote with plain `path.write_text`, so the patch never fired and the pre-existing note got clobbered. Fix: both writes now go through `atomic_write_text`, which fails before `os.replace` touches the target, leaving the existing note intact and re-raising out of the import.
+
+- `src/tools/bim/commands/import_note/import_note.py`: import `atomic_write_text`, replace `path_output.write_text(formatted, encoding="utf-8")`.
+- `src/tools/bim/shared/import_helpers.py`: same swap for `formatted_content`.
+
+Verification: `pytest tests/tools/bim/test_import_helpers.py tests/tools/bim/test_import_note.py -q --tb=line` → 12 passed, exit 0. (Note: `uv run pytest` failed in this environment because mise's active python 3.15 has no pytest; I ran via `uv run --no-project` with explicit deps instead.)
+
+ASSUMPTIONS: `atomic_write_text`'s defaults (utf-8) match the previous `write_text` calls, so no explicit encoding arg was needed.
+
+FILES_TOUCHED:
+src/tools/bim/commands/import_note/import_note.py
+src/tools/bim/shared/import_helpers.py

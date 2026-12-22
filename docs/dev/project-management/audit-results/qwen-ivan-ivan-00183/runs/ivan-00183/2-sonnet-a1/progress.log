@@ -1,0 +1,8 @@
+started 2026-12-13T19:47:29Z; prompt.txt copied from /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/2-fail-closed-on-offshape-findings.prompt.txt
+clone proved against pretask.json: ok []
+baseline: running
+clone proved against sealed.json: ok []
+engine: running
+observed 1 changed path(s), stray [], dropped []
+gate: running
+finished 2026-12-13T19:51:40Z: PASS (VALID)

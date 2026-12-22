@@ -1,0 +1,13 @@
+diff --git a/skills/use-codex/scripts/codex-run.sh b/skills/use-codex/scripts/codex-run.sh
+index 06de61c..187e156 100755
+--- a/skills/use-codex/scripts/codex-run.sh
++++ b/skills/use-codex/scripts/codex-run.sh
+@@ -242,7 +242,7 @@ run_codex_json_path() {
+ 
+     local line type tid codex_exit
+     set +e
+-    printf '%s' "$PROMPT" | "$@" --json --output-last-message "$OUTPUT_FILE" - | \
++    "$@" --json --output-last-message "$OUTPUT_FILE" "$PROMPT" < /dev/null | \
+     while IFS= read -r line; do
+         case "$line" in
+             *'"type":"'*)

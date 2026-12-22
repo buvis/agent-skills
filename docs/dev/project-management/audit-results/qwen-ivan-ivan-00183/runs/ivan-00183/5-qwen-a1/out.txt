@@ -1,0 +1,12 @@
+All 13 tests pass.
+
+Done. The failing tests in `skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py` now pass (13 passed, exit 0). Changes in `purge_devtmp.py`:
+
+1. Added `path_has_unsafe_characters(rel)`: returns "tab in path" / "newline in path" for a real tab/newline byte in any component, `None` otherwise (literal `\t` two-char sequence is fine).
+2. `process_store` refuses unsafe paths before classify: counts them under `refused-unsafe-path`, prints a per-file reason line in verbose mode, never moves or manifests them, in both dry-run and apply.
+3. Summary line now also emits `stale-temp=` and `refused-unsafe-path=` tokens; the pre-existing `trash=` and `trash-batches-emptied=` tokens are kept because `test_purge_devtmp.py` pins them (verified by grep, not by running that file per the run-only-named-tests rule).
+4. `empty_old_trash` now: skips a batch whose `rmtree` raises (directory and its manifest rows survive), collects removed batch names, and rewrites `manifest.tsv` dropping only well-formed rows (4+ tab fields) whose first field is a removed batch; malformed rows are preserved byte-for-byte. The rewrite goes through a temp file plus `os.replace`, and an `OSError` there leaves the manifest untouched, cleans up the temp file, and does not raise.
+
+ASSUMPTIONS: The rewritten manifest keeps a trailing newline and LF joins, matching the original `write_manifest` shape in the tests.
+ASSUMPTIONS: A leftover `manifest.tsv.tmp` is unlinked on rewrite failure; tests do not require this but it avoids litter.
+FILES_TOUCHED: skills/purge-devtmp/scripts/purge_devtmp.py

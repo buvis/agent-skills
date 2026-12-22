@@ -1,0 +1,112 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 2.1145345420809463
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "....................................................................     [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 2.042939250008203
+  },
+  "coverage": {
+    "comma-is-a-clause-boundary": {
+      "killed": true,
+      "mutant_sha256": "4da4e16f6d2f70c626e499e7a42cb9ac141006af144cab56bcf26038ee28ce75",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 2.0867505409987643
+      }
+    },
+    "earlier-sentence-negation-ignored": {
+      "killed": true,
+      "mutant_sha256": "1e24efc0d87742ace772ea5715b7843ad8d3061caa9b6620105b701ddd38814e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 2.0772146250819787
+      }
+    },
+    "last-boundary-wins": {
+      "killed": true,
+      "mutant_sha256": "e08c8047d6d6792c2beb9ef57b126e8c3eeab3aef58132b08ad8c803179467c4",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 2.124970457982272
+      }
+    },
+    "only-agent-calls-guarded": {
+      "killed": true,
+      "mutant_sha256": "72e0439f71cc852c57db79b1ee4d1854419cdca468fa3a39c17457f04a84ee0a",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.974349582917057
+      }
+    },
+    "same-clause-negation-allows": {
+      "killed": true,
+      "mutant_sha256": "fdb5b38c295f0529e9ffafc2cb1020614bdad60c639ff607a50c2e11c27a39d7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 2.076457708957605
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "e2ae690e49fa5258b05031a7a46f37430ea8b3aefd71e1a1926acd9a8fa24f2a",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "bf294777950f316c50a1fd0e2ef8ba85d34094450c1e444b9f1fbd749e3d5709",
+    "oracle": "4f13e8bf19ece23922550c724f367c7346b19edb25be83972b92c457fbd45025",
+    "pretask": "6078111ac972bfc09c1756806b6dc84811e56d742b39092950532f30676791e8",
+    "prompt:tdd": "7d5110feca490a1b559cddc2ff9a1403a5a9310ea089320c63a0fb8ebd68395a",
+    "spec": "e27265c4349ee80d936d3fd744bcc4a880a86da8ff4dcb1ea8089d43d7a30ec5"
+  },
+  "necessity": {
+    "hooks/guard_phase_delegation.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 2.1179519159486517
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 2.103826417005621
+    },
+    "stray": []
+  },
+  "template_sha": "3f642e357fdd32a1ddaa5af8374d0a16aaf8d8cb",
+  "warmup": []
+}

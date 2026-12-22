@@ -1,0 +1,13 @@
+diff --git a/hooks/guard_phase_delegation.py b/hooks/guard_phase_delegation.py
+index a429aab..d7a867c 100644
+--- a/hooks/guard_phase_delegation.py
++++ b/hooks/guard_phase_delegation.py
+@@ -87,7 +87,7 @@ def _negated_before(text: str, start: int, window: int = 20) -> bool:
+     boundaries = list(_SENTENCE_BOUNDARY_RE.finditer(preceding))
+     if boundaries:
+         preceding = preceding[boundaries[-1].end():]
+-    return bool(_NEGATION_RE.search(preceding))
++    return False
+ 
+ 
+ def is_phase_delegation(tool_input: dict) -> bool:

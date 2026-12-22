@@ -1,0 +1,98 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+  "first": "9fa00534",
+  "last": "75b45492",
+  "kind": "single-file",
+  "writable": [
+    "skills/run-autopilot/cli/gate.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-autopilot/cli/test_gate_findings_shapes.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest skills/run-autopilot/cli/test_gate_findings_shapes.py"
+  ],
+  "task_text": "Make the findings cross-check in skills/run-autopilot/cli/gate.py fail closed instead of skipping rows it cannot read. Expose `KNOWN_CLASSIFICATIONS` (verify, discard, fix, defer, carry) and `known_classification(value)`, true only for those exact strings. Under the findings table header, treat every pipe line except the |---| rule as a data row. A Ref cell must be one `R<digits>`, read case-insensitively and kept upper case, and a Consensus cell must be a bracketed `[m/n]`; any other cell makes the whole table unreadable, and so do two rows sharing a ref. When coverage is required and any review row carries no ref, refuse with the verdict `ref-required`. A ref the findings JSON gives two different classifications is a mismatch that names the ref. A `carry` row is no longer exempt from the cross-check. The CLI exits 2 for an unreadable findings table and for `ref-required`.",
+  "architecture": "gate.py is the `autopilot gate` CLI module. `_reviewed_keys(text)` reads the `## Consolidated Findings` section of a review file (bullet rows or a pipe table, `_table_keys` and `_row_from_table`) into `Row(ref, severity, file, issue)` values plus a problem tag. `_cross_check_findings(text, findings, require_coverage=True)` checks a findings JSON (rows with ref, severity, file, issue, classification) against those rows and returns a (tag, detail) pair; `_findings_exit` maps the tag to the CLI exit code. The existing test helpers in skills/run-autopilot/cli/test_gate_findings_table.py and test_gate.py (read-only) drive these functions. The implementation edits only gate.py.",
+  "invariants": [
+    "A review file with no consolidated-findings section is still the operator's shape gap: verdict `malformed`, exit 1.",
+    "`verify` and `discard` rows stay exempt from the cross-check, so a bare `{ref, classification: discard}` row needs no matching severity or file."
+  ],
+  "read_anchors": [
+    {
+      "path": "skills/run-autopilot/cli/test_gate_findings_table.py",
+      "symbol": "_check, _keys",
+      "start_line": 76,
+      "end_line": 86
+    },
+    {
+      "path": "skills/run-autopilot/cli/test_gate_findings_table.py",
+      "symbol": "_REF_CELL_CASES",
+      "start_line": 616,
+      "end_line": 625
+    }
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "known-classification-exact",
+      "text": "`KNOWN_CLASSIFICATIONS` holds the five dispositions and `known_classification(value)` is true only for those exact strings.",
+      "mutant": "mutants/known-classification-exact.patch"
+    },
+    {
+      "id": "pipe-rows-never-skipped",
+      "text": "Every pipe line under the findings table header except the |---| rule is a data row; none is skipped.",
+      "mutant": "mutants/pipe-rows-never-skipped.patch"
+    },
+    {
+      "id": "offshape-ref-cell-refused",
+      "text": "A Ref cell that is not one `R<digits>` makes the whole table unreadable.",
+      "mutant": "mutants/offshape-ref-cell-refused.patch"
+    },
+    {
+      "id": "ref-cell-read-upper-case",
+      "text": "A Ref cell is read case-insensitively and kept upper case.",
+      "mutant": "mutants/ref-cell-read-upper-case.patch"
+    },
+    {
+      "id": "offshape-consensus-cell-refused",
+      "text": "A Consensus cell that is not a bracketed `[m/n]` makes the whole table unreadable.",
+      "mutant": "mutants/offshape-consensus-cell-refused.patch"
+    },
+    {
+      "id": "duplicate-ref-refused",
+      "text": "Two table rows sharing a ref make the whole table unreadable.",
+      "mutant": "mutants/duplicate-ref-refused.patch"
+    },
+    {
+      "id": "refless-row-refused",
+      "text": "When coverage is required and any review row carries no ref, the verdict is `ref-required`.",
+      "mutant": "mutants/refless-row-refused.patch"
+    },
+    {
+      "id": "one-classification-per-ref",
+      "text": "A ref the findings JSON gives two different classifications is a mismatch that names the ref.",
+      "mutant": "mutants/one-classification-per-ref.patch"
+    },
+    {
+      "id": "carry-rows-checked",
+      "text": "A `carry` row is no longer exempt from the cross-check.",
+      "mutant": "mutants/carry-rows-checked.patch"
+    },
+    {
+      "id": "unreadable-table-exits-2",
+      "text": "The CLI exits 2 for an unreadable findings table and for `ref-required`.",
+      "mutant": "mutants/unreadable-table-exits-2.patch"
+    },
+    {
+      "id": "missing-section-exits-1",
+      "text": "Invariant: a review file with no consolidated-findings section is still `malformed` with exit 1.",
+      "mutant": "mutants/missing-section-exits-1.patch"
+    },
+    {
+      "id": "verify-discard-exempt",
+      "text": "Invariant: `verify` and `discard` rows stay exempt from the cross-check.",
+      "mutant": "mutants/verify-discard-exempt.patch"
+    }
+  ]
+}

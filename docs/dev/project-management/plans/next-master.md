@@ -10,15 +10,19 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 - [x] **00183 design and planning are in place.** Batch `202612102227` is in build. Work item 1 of 5 is done.
 - [x] **Twelve tasks sealed and vetted** (4 repos, Python and Bash, kind order single, single, multi, multi, three times). Evidence is in `~/.local/state/agent-evidence/00183/ivan-run/`.
 - [x] **Qwen4-35B approved** in `approved-models.txt` (`367d33f`, user decision 2026-12-13). The PRD and design use `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`.
+- [x] **Effort decided 2026-12-13: `high`, not `medium`.** Qwen4's template accepts only xhigh, high, low and off (`a3a2bc2`).
+- [x] **00183 build finished.** The run, blind reviews, `comparison.md`, private archive and public bundle are done. Result: inconclusive (Qwen4 4 accepted, Sonnet 2). Bundle: `audit-results/qwen-ivan-ivan-00183/`.
 
 ## Resume 00183
 
 1. [x] Continue batch `202612102227` from its saved build state.
 2. [x] Seal and vet 12 fresh tasks.
->>> 3. Verify the server on port 8002 before dispatch. It now serves Qwen4-35B (PID 57349, 2026-12-13). Warrant request `4a4f2c595e15d91fa5c0b55daf90c841` for `ps` is waiting for the user. Check `--reasoning-effort medium`, then record the listener PID, start time, and launch flags in `protocol.md` and `server-continuity.txt`. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout.
-4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails.
-5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies.
-6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. Hand off to a fresh session for the full Autopilot completion review.
+3. Verify the server on port 8002 before dispatch. Verified Qwen4-35B with high effort and an HTTP 200 chat probe. The private protocol and continuity record contain the warrant-backed process check. Keep `docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh` through 00183 closeout. DONE 2026-12-13.
+4. Run the planned Qwen and Sonnet comparison. Record the server identity again after the run. Stop if continuity fails. DONE 2026-12-13 (24 of 24 terminal; PID 90494 unchanged).
+5. Review the diffs blind with `codex-run.sh`. Record the backend and model per review. Use the approved OpenAI-family fallback route if needed. Record a shortfall if neither route qualifies. DONE 2026-12-13 (22 reviews by `gpt-6.2-sol`; task 12 has no call).
+6. Render the report, verify the private archive and restored copy, and commit the sanitized evidence bundle. DONE 2026-12-13 (`52b342a`; gate `PASS 5392 FAIL 0 SKIP 12`).
+>>> 7. Run `/autopilot:review-work-completion` for 00183 in a fresh session (state `phase: review`). Never run it in the work session.
+8. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
 
 ## Agoge walk (done 2026-12-13)
 
@@ -30,9 +34,13 @@ Status checked 2026-12-13 on `agent-skills` `master`.
 
 Each lane is one worktree and one fresh session. Run its PRDs in order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. Do not batch use-qwen PRDs (00221, 00222, 00227) or debrief-meeting PRDs (00218, 00219, 00220) while 00183 and the `bugfix/debrief-dependency-audit` worktree are open.
 
-- [ ] **Lane A, `feature/backlog-small`:** 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
-- [ ] **Lane B, `feature/backlog-confluence`:** 00204, 00205, 00206, 00207, 00208, 00209, 00228. 00207 needs 00205 and 00206 done first.
-- [ ] **Lane C, `feature/backlog-brush`:** 00223, 00224, 00225, 00226. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
+- [ ] **Lane A, `feature/backlog-small` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-small`):** 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
+- [ ] **Lane B, `feature/backlog-confluence` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-confluence`):** 00204, 00205, 00206, 00207, 00208, 00209, 00228. 00207 needs 00205 and 00206 done first.
+- [ ] **Lane C, `feature/backlog-brush` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-brush`):** 00223, 00224, 00225, 00226, then 00200. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
+
+- [ ] **Merge the lanes one at a time: A, then B, then C.** Rebase each on `master` first. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines. Also expect the `feature/follow-up-skill` worktree to touch `CHANGELOG.md`.
+
+- [ ] **Check while lane B runs 00204:** its AppArmor step was written without a test on a real AppArmor host. Confirm the step in the review. The same applies to the new env var names in 00201 (release group): check them when 00201 runs.
 
 ## HOLD: release group (do not start)
 
@@ -44,3 +52,13 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] debrief-meeting PRDs 00218, 00219, 00220 after the debrief audit worktree merges.
 - [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
+- [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
+- [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
+- [x] herdr-app: make `plan.mjs done N` and `point N` name one step without doubt (waiting for a session in `~/.config/herdr-app`: the sandbox of an agent-skills session cannot write there).
+  Defect: `find(n)` in `bin/plan.mjs` takes the first step whose label is N. `parse` in `mods/tab-notes/plan.js` labels a bullet by its place below its heading, so a label repeats in a plan with more than one list.
+  Evidence: in this plan, labels 5 and 6 each name a ticked bullet below "Done" and a bullet below "Later". `done 6` toggles the one below "Done".
+  Proposed change: when N names more than one step, exit 1 and list each candidate with its line number. Accept a line number as the address, for example `done L52`.
+  Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
+  Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
+- [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
+- [ ] Check the first `/follow-up` run that writes a PRD or asks a decision: those two paths of the skill have not run yet (waiting for a report with such an item).

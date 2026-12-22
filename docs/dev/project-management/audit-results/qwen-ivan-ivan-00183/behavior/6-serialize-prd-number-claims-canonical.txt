@@ -1,0 +1,21 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-agoge/scripts/test_allocate_prd_number.py -rA
+..............                                                           [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_first_number_in_an_empty_repo_is_one
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_scan_covers_every_lifecycle_directory_and_discovery
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_a_taken_filename_pushes_the_claim_to_the_next_number
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_two_claims_never_share_a_number
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_the_claimed_file_exists_and_is_empty
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_non_prd_filenames_are_ignored
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_a_bad_slug_is_refused_rather_than_normalized[Not Kebab]
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_a_bad_slug_is_refused_rather_than_normalized[trailing-]
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_a_bad_slug_is_refused_rather_than_normalized[UPPER]
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_a_bad_slug_is_refused_rather_than_normalized[under_score]
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_a_bad_slug_is_refused_rather_than_normalized[]
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_parallel_distinct_slugs_get_distinct_numbers
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_cli_prints_the_path_it_claimed
+PASSED skills/run-agoge/scripts/test_allocate_prd_number.py::test_cli_refuses_wrong_argument_counts
+14 passed in 0.10s
+
+exit: 0

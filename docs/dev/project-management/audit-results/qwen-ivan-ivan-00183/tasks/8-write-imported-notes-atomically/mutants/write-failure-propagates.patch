@@ -1,0 +1,17 @@
+diff --git a/src/tools/bim/commands/import_note/import_note.py b/src/tools/bim/commands/import_note/import_note.py
+index dc8fd1e..6163581 100644
+--- a/src/tools/bim/commands/import_note/import_note.py
++++ b/src/tools/bim/commands/import_note/import_note.py
+@@ -59,7 +59,11 @@ class CommandImportNote:
+                 continue
+ 
+             formatted = PrintZettelUseCase(self.formatter).execute(note.get_data())
+-            atomic_write_text(path_output, formatted)
++            try:
++                atomic_write_text(path_output, formatted)
++            except OSError as exc:
++                warnings.append(f"{path_output} could not be written: {exc}")
++                continue
+             messages.append(f"Imported {path.name} as {path_output.name}")
+             imported_count += 1
+ 

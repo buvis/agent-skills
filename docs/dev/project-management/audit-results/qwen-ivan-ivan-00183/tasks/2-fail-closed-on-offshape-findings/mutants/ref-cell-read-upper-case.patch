@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..157f80e 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -317,7 +317,7 @@ def _row_from_table(header: list[str], cells: list[str]) -> Row | None:
+         matched = _REF_CELL_RE.match(cells[ref_i].strip())
+         if matched is None:
+             return None
+-        ref = matched.group(0).upper()
++        ref = matched.group(0)
+     if "consensus" in header and not _CONSENSUS_CELL_RE.match(
+         cells[consensus_i].strip(),
+     ):

@@ -1,0 +1,15 @@
+Done. `gather_prs` in `skills/brush/scripts/collect_facts.py` now raises when the PR state is unknown, so `main` records `open_prs: null` with a warning. A confirmed empty result stays `[]`.
+
+It raises when `gh` is missing, exits nonzero, times out, returns bad JSON or returns something other than a list.
+
+`uv run pytest skills/brush/scripts/test_brush_scripts.py -q --tb=line`: 107 passed, exit 0. I did not run the full suite, the skill validator or `braid --check`. Nothing is committed.
+
+Notes for the orchestrator:
+- A `fix:` commit needs a `CHANGELOG.md` entry if this repo keeps one. It was outside my file list.
+- An `OSError` while launching `gh` would still stop `main`, as it did before this change. No test covers it.
+
+ASSUMPTIONS:
+- A missing `gh` raises `RuntimeError`, and a non-list response raises `ValueError`, both of which `main` already catches.
+
+FILES_TOUCHED:
+- skills/brush/scripts/collect_facts.py

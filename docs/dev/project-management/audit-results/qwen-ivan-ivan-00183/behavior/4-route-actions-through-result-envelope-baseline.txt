@@ -1,0 +1,206 @@
+$ uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal --with fastapi --with httpx --with uvicorn --with jira python -m pytest -q --tb=short -p no:cacheprovider tests/tools/bim/test_serve.py -rA
+...............................FFFFFFFFFFFFF....F..................      [100%]
+=================================== FAILURES ===================================
+_______ TestServeActions.test_open_action_success_returns_full_envelope ________
+tests/tools/bim/test_serve.py:590: in test_open_action_success_returns_full_envelope
+    assert response.json() == {
+E   AssertionError: assert {'status': 'ok'} == {'success': T...nfo': [], ...}
+E     
+E     Left contains 1 more item:
+E     {'status': 'ok'}
+E     Right contains 6 more items:
+E     {'error': None,
+E      'info': [],
+E      'metadata': {},...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ TestServeActions.test_sync_note_action_success_returns_200 __________
+tests/tools/bim/test_serve.py:614: in test_sync_note_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+__________ TestServeActions.test_sync_note_action_failure_returns_422 __________
+tests/tools/bim/test_serve.py:630: in test_sync_note_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+_________ TestServeActions.test_create_note_action_success_returns_200 _________
+tests/tools/bim/test_serve.py:650: in test_create_note_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+_________ TestServeActions.test_create_note_action_failure_returns_422 _________
+tests/tools/bim/test_serve.py:666: in test_create_note_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_archive_action_success_returns_200 ___________
+tests/tools/bim/test_serve.py:686: in test_archive_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_archive_action_failure_returns_422 ___________
+tests/tools/bim/test_serve.py:702: in test_archive_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_delete_action_success_returns_200 ____________
+tests/tools/bim/test_serve.py:722: in test_delete_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_delete_action_failure_returns_422 ____________
+tests/tools/bim/test_serve.py:738: in test_delete_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_format_action_success_returns_200 ____________
+tests/tools/bim/test_serve.py:758: in test_format_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_format_action_failure_returns_422 ____________
+tests/tools/bim/test_serve.py:774: in test_format_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_import_action_success_returns_200 ____________
+tests/tools/bim/test_serve.py:794: in test_import_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_import_action_failure_returns_422 ____________
+tests/tools/bim/test_serve.py:810: in test_import_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+__________ TestServeOpen.test_open_file_success_returns_full_envelope __________
+tests/tools/bim/test_serve.py:885: in test_open_file_success_returns_full_envelope
+    assert response.json() == {
+E   AssertionError: assert {'status': 'ok'} == {'success': T...nfo': [], ...}
+E     
+E     Left contains 1 more item:
+E     {'status': 'ok'}
+E     Right contains 6 more items:
+E     {'error': None,
+E      'info': [],
+E      'metadata': {},...
+E     
+E     ...Full output truncated, use '-vv' to show
+=============================== warnings summary ===============================
+tests/tools/bim/test_serve.py:19
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/work-1c/4-route-actions-through-result-envelope/run-baseline/tests/tools/bim/test_serve.py:19: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tools/bim/test_serve.py: 65 warnings
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/work-1c/4-route-actions-through-result-envelope/run-baseline/src/tools/bim/commands/serve/_app.py:31: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/tools/bim/test_serve.py: 130 warnings
+  /Users/you/.cache/uv/archive-v0/O2dQm2Yg6GCOxhiV/lib/python3.15/site-packages/fastapi/applications.py:5039: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+tests/tools/bim/test_serve.py: 65 warnings
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/work-1c/4-route-actions-through-result-envelope/run-baseline/src/tools/bim/commands/serve/_app.py:35: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_ TestServeTrustedHost.test_non_loopback_host_still_rejects_mutating_request_without_token _
+----------------------------- Captured stdout call -----------------------------
+ ⚠ bim serve is bound to non-loopback host '0.0.0.0': any host that can reach 
+this port can read notes without the auth token. The token is not embedded in 
+the page; use it for authenticated requests: 
+VwhJrnP7l8B3WywjTHrdiv7MMQrkZpfWFzo8PTMyHss
+_ TestServeIndexTokenInjection.test_get_root_omits_token_on_non_loopback_host __
+----------------------------- Captured stdout call -----------------------------
+ ⚠ bim serve is bound to non-loopback host '0.0.0.0': any host that can reach 
+this port can read notes without the auth token. The token is not embedded in 
+the page; use it for authenticated requests: 
+y_V20R43DVby4584U2d8EUmJK0rzwnDO1JDv8ddTC8w
+=========================== short test summary info ============================
+PASSED tests/tools/bim/test_serve.py::TestCommandServe::test_init_sets_attributes
+PASSED tests/tools/bim/test_serve.py::TestServeHealth::test_health_ok
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_list_queries
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_get_query_spec
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_exec_query
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_exec_adhoc
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_get_query_missing_returns_404
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_get_query_yaml_suffix_returns_404[report.yaml]
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_get_query_yaml_suffix_returns_404[report.yml]
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_exec_query_yaml_suffix_returns_404[report.yaml]
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_exec_query_yaml_suffix_returns_404[report.yml]
+PASSED tests/tools/bim/test_serve.py::TestServeQueries::test_exec_query_missing_returns_404
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_get_zettel
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_get_zettel_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_patch_zettel_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_patch_zettel_without_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_patch_zettel_with_wrong_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_patch_zettel_metadata
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_patch_zettel_write_failure_leaves_original_untouched
+PASSED tests/tools/bim/test_serve.py::TestServeZettels::test_get_zettel_missing_returns_404
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_exec_action_without_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_exec_action_with_non_ascii_token_header_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_patch_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_sync_note_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_create_note_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_archive_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_open_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_format_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_delete_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_import_action_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeActions::test_open_action_in_vault_with_valid_token_returns_200_and_opens_resolved_path
+PASSED tests/tools/bim/test_serve.py::TestServeErrors::test_unknown_action_returns_404
+PASSED tests/tools/bim/test_serve.py::TestServeOpen::test_open_file_without_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeOpen::test_open_file_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeOpen::test_open_file_in_vault_with_valid_token_returns_200_and_opens_resolved_path
+PASSED tests/tools/bim/test_serve.py::TestServeTrustedHost::test_foreign_host_header_rejected
+PASSED tests/tools/bim/test_serve.py::TestServeTrustedHost::test_matching_loopback_host_passes_through
+PASSED tests/tools/bim/test_serve.py::TestServeTrustedHost::test_non_loopback_host_installs_wildcard_allowed_hosts_and_warns
+PASSED tests/tools/bim/test_serve.py::TestServeTrustedHost::test_non_loopback_host_still_rejects_mutating_request_without_token
+PASSED tests/tools/bim/test_serve.py::TestServeIndexTokenInjection::test_get_root_injects_token_before_head_close
+PASSED tests/tools/bim/test_serve.py::TestServeIndexTokenInjection::test_get_root_omits_token_on_non_loopback_host
+PASSED tests/tools/bim/test_serve.py::TestServeIndexTokenInjection::test_get_root_not_in_openapi_schema
+PASSED tests/tools/bim/test_serve.py::TestServeIndexTokenInjection::test_get_root_missing_head_close_still_returns_200_and_warns
+PASSED tests/tools/bim/test_serve.py::TestServeIndexMissing::test_index_missing_returns_404
+PASSED tests/tools/bim/test_serve.py::TestCommandServeExecute::test_execute_passes_host_to_create_app
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_adhoc_without_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_adhoc_with_wrong_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_query_without_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_query_with_wrong_token_returns_401
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_adhoc_source_directory_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_adhoc_lookup_directory_outside_vault_returns_403
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_adhoc_with_in_vault_source_directory_returns_200
+PASSED tests/tools/bim/test_serve.py::TestServeQueriesSecurity::test_exec_adhoc_without_source_directory_returns_200_and_uses_default_directory
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_open_action_success_returns_full_envelope
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_sync_note_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_sync_note_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_create_note_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_create_note_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_archive_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_archive_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_delete_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_delete_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_format_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_format_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_import_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_import_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeOpen::test_open_file_success_returns_full_envelope
+14 failed, 53 passed, 261 warnings in 0.72s
+
+exit: 1

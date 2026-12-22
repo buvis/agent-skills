@@ -1,0 +1,13 @@
+diff --git a/skills/use-codex/scripts/codex-run.sh b/skills/use-codex/scripts/codex-run.sh
+index 06de61c..cf63753 100755
+--- a/skills/use-codex/scripts/codex-run.sh
++++ b/skills/use-codex/scripts/codex-run.sh
+@@ -302,7 +302,7 @@ run_codex() {
+     fi
+ 
+     if [ -z "${EMIT_THREAD_FILE:-}" ] && [ -z "${RESUME_SET:-}" ]; then
+-        printf '%s' "$PROMPT" | run_cmd codex exec --skip-git-repo-check "${model[@]}" "${sandbox[@]}" "${ADD_DIRS[@]}" -
++        run_cmd codex exec --skip-git-repo-check "${model[@]}" "${sandbox[@]}" "${ADD_DIRS[@]}" "$PROMPT" < /dev/null
+         return
+     fi
+ 

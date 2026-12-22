@@ -1,0 +1,13 @@
+diff --git a/skills/use-qwen/scripts/eval_harness/report.py b/skills/use-qwen/scripts/eval_harness/report.py
+index 470d3eb..8164147 100644
+--- a/skills/use-qwen/scripts/eval_harness/report.py
++++ b/skills/use-qwen/scripts/eval_harness/report.py
+@@ -210,7 +210,7 @@ def _vetting_lines(vetting: dict, indent: str) -> list:
+     side_effects, coverage = vetting.get("side_effects"), vetting.get("coverage")
+     if side_effects is not None:
+         lines.append("%sside_effects (%s): stray %s" % (
+-            indent, side_effects["command"], ", ".join(side_effects["stray"]) or "none"))
++            indent, side_effects["command"], "none"))
+     if coverage is not None:
+         survived = [name for name, mutant in sorted(coverage.items()) if not mutant["killed"]]
+         lines.append("%scoverage: %d/%d mutants killed; survived %s" % (

@@ -1,0 +1,13 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..c9f1d0f 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -248,7 +248,7 @@ def process_store(label: str, store: Path, args, now: float) -> Counter:
+                 trash_file(store, rel, batch)
+ 
+     emptied = 0
+-    if args.apply:
++    if True:
+         prune_empty_dirs(store)
+         emptied = empty_old_trash(store, now, args.empty_trash_days, keep=batch)
+         (store / TRASH_DIR / batch).mkdir(parents=True, exist_ok=True)

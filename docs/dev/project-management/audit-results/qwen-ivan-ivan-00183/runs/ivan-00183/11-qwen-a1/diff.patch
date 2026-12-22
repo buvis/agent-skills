@@ -1,0 +1,35 @@
+diff --git a/skills/use-qwen/scripts/eval_harness/attempt.py b/skills/use-qwen/scripts/eval_harness/attempt.py
+index d9bbdaa..0d89b00 100644
+--- a/skills/use-qwen/scripts/eval_harness/attempt.py
++++ b/skills/use-qwen/scripts/eval_harness/attempt.py
+@@ -205,6 +205,9 @@ def _admit(evidence_dir: Path, shape: str, gate_bound_s: float, engine_cmds: lis
+         if not (task_dir / "ready").exists():
+             raise RefusalError("%s: no ready marker; run vet first" % task_dir.name)
+         vetting = _read_json(task_dir / "vetting.json")
++        if "side_effects" not in vetting or "coverage" not in vetting:
++            raise RefusalError("%s: vetting.json predates the side_effects and coverage checks; "
++                               "re-run vet" % task_dir.name)
+         if vetting["gate_bound_s"] != gate_bound_s:
+             raise RefusalError("%s: --gate-bound %s differs from the vetted %s; re-run vet with "
+                                "the new bound" % (task_dir.name, gate_bound_s,
+diff --git a/skills/use-qwen/scripts/eval_harness/report.py b/skills/use-qwen/scripts/eval_harness/report.py
+index 4510e6f..0abc17c 100644
+--- a/skills/use-qwen/scripts/eval_harness/report.py
++++ b/skills/use-qwen/scripts/eval_harness/report.py
+@@ -207,6 +207,16 @@ def _vetting_lines(vetting: dict, indent: str) -> list:
+                                           else "unavailable"))
+     for path, necessity in sorted(vetting["necessity"].items()):
+         lines.append("%snecessity %s: holds=%s" % (indent, path, necessity["holds"]))
++    side_effects = vetting.get("side_effects")
++    if side_effects is not None:
++        lines.append("%sside_effects (%s): stray %s" % (
++            indent, side_effects["command"], _path_list(side_effects["stray"])))
++    coverage = vetting.get("coverage")
++    if coverage is not None:
++        killed = sum(1 for entry in coverage.values() if entry["killed"])
++        survivors = sorted(bid for bid, entry in coverage.items() if not entry["killed"])
++        lines.append("%scoverage: %d/%d mutants killed; survived %s" % (
++            indent, killed, len(coverage), _path_list(survivors)))
+     return lines
+ 
+ 

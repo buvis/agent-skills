@@ -1,0 +1,44 @@
+not ok - codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the sentinel case' with no trace of SENTINEL_STDIN_DATA
+not ok - no-flag argv is exactly: codex exec --skip-git-repo-check --sandbox read-only - -- got: exec --skip-git-repo-check --sandbox read-only analyze the sentinel case 
+not ok - -f PROMPTFILE with a leading-dash first line: codex child stdin is the file's bytes verbatim -- stub captured stdin: ; expected file contents: - [ ] item|
+ok - --emit-thread-id: codex argv contains --json
+ok - --emit-thread-id: codex argv --output-last-message value is the -o target
+ok - --emit-thread-id: THREADFILE contains exactly the thread.started uuid
+ok - --emit-thread-id: OUTFILE contains the review text
+ok - --emit-thread-id: codex-run.sh stdout contains the review text
+ok - --emit-thread-id: raw JSONL does not leak onto stdout
+ok - --emit-thread-id: stderr carries a codex-event marker per JSONL event
+not ok - --emit-thread-id: codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the thread case' with no trace of SENTINEL_STDIN_DATA
+ok - --emit-thread-id without -o exits 1
+ok - --emit-thread-id without -o: error message names the -o requirement
+ok - --emit-thread-id without -o: codex is never invoked
+not ok - --resume-thread: argv starts with 'exec resume <uuid>' and ends with '-' -- argv: exec resume aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee --skip-git-repo-check -c sandbox_mode=read-only --json --output-last-message /var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/tmp.trR7eOUqaP/resume.out analyze the resume case 
+ok - --resume-thread: argv contains --json
+ok - --resume-thread: argv contains --output-last-message <-o target>
+ok - --resume-thread: argv contains '-c sandbox_mode=read-only'
+ok - --resume-thread: argv has neither -s, --sandbox, nor --add-dir
+ok - --resume-thread <FILE>: resumes with the uuid read from the file's first line
+ok - --resume-thread '': falls back to the fresh JSON path
+ok - --resume-thread '': stderr warns about the empty/unreadable id
+ok - --resume-thread <empty file>: falls back to the fresh JSON path
+ok - --resume-thread <empty file>: stderr warns about the empty/unreadable id
+ok - -d DIR + --resume-thread: runs fresh with --add-dir, not resume
+ok - -d DIR + --resume-thread: stderr warns --add-dir is unsupported on resume
+ok - resume failure: exactly one resume call and one fresh call happened
+ok - resume failure: overall exit code is the fresh run's (0)
+ok - resume failure: stderr names the real resume exit code
+ok - fresh JSON path: codex-run.sh exit code equals codex's non-zero exit code
+ok - --resume-thread without -o exits 1
+ok - --resume-thread without -o: error message names the -o requirement
+ok - --resume-thread without -o: codex is never invoked
+ok - resume with no thread.started: THREADFILE holds the resume uuid
+ok - failed resume + emit: no spurious 'thread id not captured' warning
+ok - failed resume + emit: the single resume-failed fallback warning is present
+ok - failed resume + emit: fresh fallback captured the thread id into THREADFILE
+not ok - --resume-thread: codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the resume stdin case' with no trace of SENTINEL_STDIN_DATA
+ok - missing prompt file: non-zero exit with the error on stderr, not stdout
+ok - AUTOPILOT_DISPATCH_DEPTH=1: refuses with exit 3, no codex call
+ok - CODEX_SESSION_ID set: refuses with exit 3, no codex call
+ok - COPILOT_CLI set: refuses with exit 3, no codex call
+
+SUMMARY: 36 passed, 6 failed

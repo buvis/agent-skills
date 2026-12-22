@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..ba91db9 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -527,7 +527,7 @@ def _findings_exit(text: str, findings_file: Path) -> int:
+     # never on words sniffed out of it: a table the gate could not read is a
+     # refusal (it may hold the finding nobody covered), while a review file
+     # carrying no findings section at all is the operator's own shape gap.
+-    return 2 if detail == _FINDINGS_PROBLEMS["unreadable-table"] else 1
++    return 2
+ 
+ 
+ def run_gate(

@@ -1,0 +1,56 @@
+..............F....FF........                                            [100%]
+=================================== FAILURES ===================================
+_______________ test_crash_after_save_before_remove_reruns_clean _______________
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/test_wave_assemble_migrate.py:647: in test_crash_after_save_before_remove_reruns_clean
+    assert not lanes["l2"].get("worktree_removed"), lanes["l2"]
+E   AssertionError: {'name': 'l2', 'order': 2, 'branch': 'wave/202612132000/l2', 'worktree': '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-2163/test_crash_after_save_before_r0/proj-l2', ...}
+E   assert not True
+E    +  where True = <built-in method get of dict object at 0x107fcba40>('worktree_removed')
+E    +    where <built-in method get of dict object at 0x107fcba40> = {'name': 'l2', 'order': 2, 'branch': 'wave/202612132000/l2', 'worktree': '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-2163/test_crash_after_save_before_r0/proj-l2', ...}.get
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612132000/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612132000/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+___________ test_assemble_os_error_is_one_line_exit_one[every_save] ____________
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/test_wave_cli_refusals.py:162: in test_assemble_os_error_is_one_line_exit_one
+    exit_code = wave_cli.run(_parse(["wave", "assemble"]), repo, wave_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_cli.py:72: in run
+    return _guarded(
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_cli.py:51: in _guarded
+    return call()
+           ^^^^^^
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_cli.py:73: in <lambda>
+    lambda: wave_assemble.assemble(repo, wave_path),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_assemble.py:591: in assemble
+    save(wave_path, wave)
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/test_wave_cli_refusals.py:141: in save
+    raise error
+E   OSError: simulated disk error
+_________ test_assemble_os_error_is_one_line_exit_one[post_loop_save] __________
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/test_wave_cli_refusals.py:162: in test_assemble_os_error_is_one_line_exit_one
+    exit_code = wave_cli.run(_parse(["wave", "assemble"]), repo, wave_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_cli.py:72: in run
+    return _guarded(
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_cli.py:51: in _guarded
+    return call()
+           ^^^^^^
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_cli.py:73: in <lambda>
+    lambda: wave_assemble.assemble(repo, wave_path),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/wave_assemble.py:604: in assemble
+    save(wave_path, wave)
+/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/3-sonnet-a1/baseline-clone/skills/run-autopilot/cli/test_wave_cli_refusals.py:141: in save
+    raise error
+E   OSError: simulated disk error
+=========================== short test summary info ============================
+FAILED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_crash_after_save_before_remove_reruns_clean
+FAILED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_assemble_os_error_is_one_line_exit_one[every_save]
+FAILED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_assemble_os_error_is_one_line_exit_one[post_loop_save]
+3 failed, 26 passed in 23.09s

@@ -1,0 +1,25 @@
+run ivan-00183: 24 attempt(s) planned
+1-qwen-a1: VALID PASS
+1-sonnet-a1: VALID PASS
+2-sonnet-a1: VALID PASS
+2-qwen-a1: VALID PASS
+3-qwen-a1: VALID PASS
+3-sonnet-a1: VALID PASS
+4-sonnet-a1: VALID PASS
+4-qwen-a1: VALID PASS
+5-qwen-a1: VALID PASS
+5-sonnet-a1: VALID PASS
+6-sonnet-a1: VALID PASS
+6-qwen-a1: VALID PASS
+7-qwen-a1: VALID PASS
+7-sonnet-a1: VALID PASS
+8-sonnet-a1: VALID PASS
+8-qwen-a1: VALID PASS
+9-qwen-a1: VALID PASS
+9-sonnet-a1: VALID PASS
+10-sonnet-a1: VALID PASS
+10-qwen-a1: VALID PASS
+11-qwen-a1: VALID PASS
+11-sonnet-a1: VALID PASS
+12-sonnet-a1: VALID FAIL
+12-qwen-a1: VALID FAIL

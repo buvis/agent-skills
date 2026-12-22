@@ -1,0 +1,14 @@
+diff --git a/src/tools/bim/commands/serve/_actions.py b/src/tools/bim/commands/serve/_actions.py
+index 5acd0ba..3baa290 100644
+--- a/src/tools/bim/commands/serve/_actions.py
++++ b/src/tools/bim/commands/serve/_actions.py
+@@ -93,7 +93,8 @@ async def handle_archive(file_path: str, args: dict[str, Any], app_state: AppSta
+         path_zettelkasten=zettelkasten_dir,
+         repo=get_repo(),
+     )
+-    return cmd.execute()
++    cmd.execute()
++    return CommandResult(success=True)
+ 
+ 
+ async def handle_open(file_path: str, args: dict[str, Any], app_state: AppState) -> CommandResult:

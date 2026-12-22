@@ -1,0 +1,14 @@
+diff --git a/skills/use-codex/scripts/codex-run.sh b/skills/use-codex/scripts/codex-run.sh
+index 06de61c..1d636b5 100755
+--- a/skills/use-codex/scripts/codex-run.sh
++++ b/skills/use-codex/scripts/codex-run.sh
+@@ -139,8 +139,7 @@ if [ -n "$PROMPT_FILE" ]; then
+         echo "ERROR: Prompt file not found: $PROMPT_FILE" >&2
+         exit 1
+     fi
+-    PROMPT=$(cat "$PROMPT_FILE"; printf 'x')
+-    PROMPT="${PROMPT%x}"
++    PROMPT=$(cat "$PROMPT_FILE")
+ fi
+ 
+ if [ -z "$PROMPT" ]; then

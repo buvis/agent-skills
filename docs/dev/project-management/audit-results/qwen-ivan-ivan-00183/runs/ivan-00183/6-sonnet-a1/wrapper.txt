@@ -1,0 +1,10 @@
+All 14 tests in `test_allocate_prd_number.py` pass. I changed only `allocate_prd_number.py` and did not commit.
+
+The bug: two writers with different slugs create different filenames, so `O_EXCL` never collided and both could take the same number. `claim()` now holds an exclusive `flock` on `prds/backlog/` while it scans and creates, which leaves no lock file behind. I also updated the module docstring to match. The kebab-case refusal and the set of scanned directories are unchanged.
+
+ASSUMPTIONS:
+- POSIX only: `fcntl` does not exist on Windows. I assumed this script runs on macOS or Linux.
+- The lock covers only writers that use this script, on the same checkout. It does not stop a hand-made file or another worktree from taking the same number.
+
+FILES_TOUCHED:
+- skills/run-agoge/scripts/allocate_prd_number.py

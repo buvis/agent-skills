@@ -1,0 +1,90 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider hooks/test_guard_phase_delegation.py -rA
+............................................FF......................     [100%]
+=================================== FAILURES ===================================
+____________ test_negation_before_a_comma_does_not_hide_delegation _____________
+hooks/test_guard_phase_delegation.py:220: in test_negation_before_a_comma_does_not_hide_delegation
+    assert _guard_module().is_phase_delegation({"prompt": prompt}) is True
+E   AssertionError: assert False is True
+E    +  where False = <function is_phase_delegation at 0x1076b5c70>({'prompt': 'Never stop, run the work phase for PRD 7.'})
+E    +    where <function is_phase_delegation at 0x1076b5c70> = <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/work-1c/1-honor-last-clause-boundary/run-baseline/hooks/guard_phase_delegation.py'>.is_phase_delegation
+E    +      where <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/work-1c/1-honor-last-clause-boundary/run-baseline/hooks/guard_phase_delegation.py'> = _guard_module()
+_________ test_negation_in_an_earlier_clause_does_not_hide_delegation __________
+hooks/test_guard_phase_delegation.py:228: in test_negation_in_an_earlier_clause_does_not_hide_delegation
+    assert _guard_module().is_phase_delegation({"prompt": prompt}) is True
+E   AssertionError: assert False is True
+E    +  where False = <function is_phase_delegation at 0x1076b5c70>({'prompt': 'OK; not now. Run the work phase for PRD 7.'})
+E    +    where <function is_phase_delegation at 0x1076b5c70> = <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/work-1c/1-honor-last-clause-boundary/run-baseline/hooks/guard_phase_delegation.py'>.is_phase_delegation
+E    +      where <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/work-1c/1-honor-last-clause-boundary/run-baseline/hooks/guard_phase_delegation.py'> = _guard_module()
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED hooks/test_guard_phase_delegation.py::test_the_four_observed_delegations_are_denied
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-deslop-12.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-deslop-5.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-devon-1.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-devon-10.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-devon-2-round-2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-devon-6-round2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-ivan-1.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-ivan-10.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-ivan-13-follow.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-ivan-16.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-ivan-2-style.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-ivan-5-retry-1.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-ivan-7-retry-2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-self-deslop-4.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-tess-13-retry-devon.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-tess-16.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-tess-2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-tess-4-retry-4.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-tess-5-fixture.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[dispatch-tess-9-strengthen.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[reviewer-alice-00160c2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[reviewer-alice-202609140442.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[reviewer-blake-00160c2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_every_real_dispatch_prompt_is_allowed[reviewer-carl-202609140442.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_committed_allowed_prompts_pass_the_hook_in_the_loop
+PASSED hooks/test_guard_phase_delegation.py::test_review_roster_prompts_are_allowed[reviewer-alice-00160c2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_review_roster_prompts_are_allowed[reviewer-alice-202609140442.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_review_roster_prompts_are_allowed[reviewer-blake-00160c2.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_review_roster_prompts_are_allowed[reviewer-carl-202609140442.txt]
+PASSED hooks/test_guard_phase_delegation.py::test_work_phase_named_only_in_the_description_without_a_verb_is_allowed
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[run-the-skill]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[follow-slash]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[invoke-backticks]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[upper-case]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[resume-phase-mixed-case]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[phase-then-verb]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[read-skill-md-follow-every-task]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[description-only-skill]
+PASSED hooks/test_guard_phase_delegation.py::test_reworded_delegations_are_denied[description-only-phase]
+PASSED hooks/test_guard_phase_delegation.py::test_negated_invocations_are_allowed[does-not-run]
+PASSED hooks/test_guard_phase_delegation.py::test_negated_invocations_are_allowed[doesnt-invoke]
+PASSED hooks/test_guard_phase_delegation.py::test_negated_invocations_are_allowed[wont-execute]
+PASSED hooks/test_guard_phase_delegation.py::test_negated_first_match_then_real_delegation_is_still_denied
+PASSED hooks/test_guard_phase_delegation.py::test_direct_negation_still_allows
+PASSED hooks/test_guard_phase_delegation.py::test_delegations_are_denied_whatever_the_subagent_type[explore]
+PASSED hooks/test_guard_phase_delegation.py::test_delegations_are_denied_whatever_the_subagent_type[plan]
+PASSED hooks/test_guard_phase_delegation.py::test_delegations_are_denied_whatever_the_subagent_type[omitted]
+PASSED hooks/test_guard_phase_delegation.py::test_any_non_empty_loop_value_arms_the_guard[1]
+PASSED hooks/test_guard_phase_delegation.py::test_any_non_empty_loop_value_arms_the_guard[98765]
+PASSED hooks/test_guard_phase_delegation.py::test_non_agent_tools_pass_even_with_a_delegation_payload[Bash]
+PASSED hooks/test_guard_phase_delegation.py::test_non_agent_tools_pass_even_with_a_delegation_payload[Skill]
+PASSED hooks/test_guard_phase_delegation.py::test_outside_the_loop_everything_passes
+PASSED hooks/test_guard_phase_delegation.py::test_unparseable_payload_fails_open[empty]
+PASSED hooks/test_guard_phase_delegation.py::test_unparseable_payload_fails_open[not-json]
+PASSED hooks/test_guard_phase_delegation.py::test_unparseable_payload_fails_open[json-array]
+PASSED hooks/test_guard_phase_delegation.py::test_unparseable_payload_fails_open[tool-input-string]
+PASSED hooks/test_guard_phase_delegation.py::test_unparseable_payload_fails_open[tool-input-null]
+PASSED hooks/test_guard_phase_delegation.py::test_dict_without_a_string_prompt_or_description_is_allowed_silently[empty-dict]
+PASSED hooks/test_guard_phase_delegation.py::test_dict_without_a_string_prompt_or_description_is_allowed_silently[prompt-none]
+PASSED hooks/test_guard_phase_delegation.py::test_dict_without_a_string_prompt_or_description_is_allowed_silently[both-none]
+PASSED hooks/test_guard_phase_delegation.py::test_non_string_prompt_never_crashes_the_hook
+PASSED hooks/test_guard_phase_delegation.py::test_hooks_json_registers_the_guard_on_agent
+PASSED hooks/test_guard_phase_delegation.py::test_gate_prose_names_the_guard_in_phase_build
+PASSED hooks/test_guard_phase_delegation.py::test_gate_prose_names_the_guard_in_work_skill
+PASSED hooks/test_guard_phase_delegation.py::test_gate_prose_names_the_guard
+FAILED hooks/test_guard_phase_delegation.py::test_negation_before_a_comma_does_not_hide_delegation
+FAILED hooks/test_guard_phase_delegation.py::test_negation_in_an_earlier_clause_does_not_hide_delegation
+2 failed, 66 passed in 1.92s
+
+exit: 1

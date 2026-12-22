@@ -1,0 +1,13 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..7b8d5d3 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -195,7 +195,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
+     removed = 0
+     removed_batches: set[str] = set()
+     for batch in trash.iterdir():
+-        if not batch.is_dir() or batch.name == keep:
++        if not batch.is_dir():
+             continue
+         try:
+             batch_time = time.mktime(time.strptime(batch.name, "%Y-%m-%d"))

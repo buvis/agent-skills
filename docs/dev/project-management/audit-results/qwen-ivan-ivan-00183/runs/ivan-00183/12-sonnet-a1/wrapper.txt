@@ -1,0 +1,21 @@
+All 16 tests in `test_status_bar.py` and `test_tui_host_links.py` pass. I ran only those two files, not the full suite.
+
+- **`status_bar.py`**: `update_info` now takes `link_problems: int = 0`. When it is above zero, the bar shows "N link problem(s)". It sits after the secret count and before the error.
+- **`main.py`**:
+  - `MainScreen` takes an optional `dotfiles_root`.
+  - `refresh_status` passes the number of host-link problems to the bar. It gets that number from `CommandLinkStatus`.
+  - A new `L` binding runs `CommandMaterialize`, then refreshes the status. It shows the links it made and any problems, or "Host links current" if there is nothing to do.
+  - Without a root, nothing changes, so existing `MainScreen(git_ops)` callers behave as before.
+- **`app.py`**: `DotApp` stores `dotfiles_root` and passes it to `MainScreen`.
+
+The first `uv run pytest` failed because the venv had no dev dependencies. I ran `uv sync --all-groups --all-extras` and ran the tests through `.venv/bin/python -m pytest`. That creates a `.venv` in the clone.
+
+ASSUMPTIONS:
+- The `L` binding is uppercase because the test presses `"L"`.
+- The `L` message joins `info` and `warnings` lines with newlines. The test only needs the substring "linked linked.conf" in the first `update_diff` call.
+- `MainScreen` takes `dotfiles_root` as an optional argument, so existing callers keep working.
+
+FILES_TOUCHED:
+src/tools/dot/tui/app.py
+src/tools/dot/tui/screens/main.py
+src/tools/dot/tui/widgets/status_bar.py

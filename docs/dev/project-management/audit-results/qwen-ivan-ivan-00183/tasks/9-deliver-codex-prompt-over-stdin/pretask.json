@@ -1,0 +1,9 @@
+{
+  "head_sha": "6b8a4044d8ae61fc3b67194fa93648344fe37f68",
+  "oracle": {
+    "skills/use-codex/scripts/test_codex_run.sh": "e7312ce61c02e2d2b547b75c90caca3da1fe9bfb25e8283d9f55e3a75d74df73"
+  },
+  "writable": {
+    "skills/use-codex/scripts/codex-run.sh": "559029951db7ccced93bb51b1fc2a388f9579d44ab6e1f472ac97f58851ecb1a"
+  }
+}

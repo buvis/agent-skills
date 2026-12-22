@@ -1,0 +1,75 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/10-qwen-a1/baseline-clone
+      Built agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/10-qwen-a1/baseline-clone
+Installed 8 packages in 9ms
+........................................................................ [ 67%]
+.....................FFFFF..FFFFFF.                                      [100%]
+=================================== FAILURES ===================================
+________ test_gather_prs_raises_on_a_nonzero_exit_instead_of_hiding_it _________
+skills/brush/scripts/test_brush_scripts.py:871: in test_gather_prs_raises_on_a_nonzero_exit_instead_of_hiding_it
+    with pytest.raises(Exception):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE Exception
+____ test_gather_prs_raises_on_an_error_object_never_treating_it_as_a_list _____
+skills/brush/scripts/test_brush_scripts.py:882: in test_gather_prs_raises_on_an_error_object_never_treating_it_as_a_list
+    with pytest.raises(Exception):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE Exception
+___________________ test_gather_prs_raises_on_malformed_json ___________________
+skills/brush/scripts/test_brush_scripts.py:890: in test_gather_prs_raises_on_malformed_json
+    with pytest.raises(Exception):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE Exception
+_____________________ test_gather_prs_raises_on_a_timeout ______________________
+skills/brush/scripts/test_brush_scripts.py:899: in test_gather_prs_raises_on_a_timeout
+    with pytest.raises(Exception):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE Exception
+_______________ test_gather_prs_raises_when_gh_is_not_installed ________________
+skills/brush/scripts/test_brush_scripts.py:908: in test_gather_prs_raises_when_gh_is_not_installed
+    with pytest.raises(Exception):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE Exception
+______ test_collector_surfaces_a_warning_and_null_prs_on_a_failed_gh_call ______
+skills/brush/scripts/test_brush_scripts.py:952: in test_collector_surfaces_a_warning_and_null_prs_on_a_failed_gh_call
+    assert any(w.startswith("open_prs") for w in facts["warnings"])
+E   assert False
+E    +  where False = any(<generator object test_collector_surfaces_a_warning_and_null_prs_on_a_failed_gh_call.<locals>.<genexpr> at 0x10c45a5e0>)
+_________ test_collector_never_reports_an_error_object_as_the_pr_list __________
+skills/brush/scripts/test_brush_scripts.py:966: in test_collector_never_reports_an_error_object_as_the_pr_list
+    assert facts["open_prs"] is None
+E   AssertionError: assert {'message': 'rate limited'} is None
+_____________ test_collector_surfaces_a_warning_on_malformed_json ______________
+skills/brush/scripts/test_brush_scripts.py:979: in test_collector_surfaces_a_warning_on_malformed_json
+    assert any(w.startswith("open_prs") for w in facts["warnings"])
+E   assert False
+E    +  where False = any(<generator object test_collector_surfaces_a_warning_on_malformed_json.<locals>.<genexpr> at 0x10c45bbc0>)
+___________ test_collector_surfaces_a_warning_on_a_timed_out_gh_call ___________
+skills/brush/scripts/test_brush_scripts.py:991: in test_collector_surfaces_a_warning_on_a_timed_out_gh_call
+    assert any(w.startswith("open_prs") for w in facts["warnings"])
+E   assert False
+E    +  where False = any(<generator object test_collector_surfaces_a_warning_on_a_timed_out_gh_call.<locals>.<genexpr> at 0x10c45a0a0>)
+_ test_collector_surfaces_a_warning_when_gh_is_missing_distinct_from_zero_prs __
+skills/brush/scripts/test_brush_scripts.py:1003: in test_collector_surfaces_a_warning_when_gh_is_missing_distinct_from_zero_prs
+    assert any(w.startswith("open_prs") for w in facts["warnings"])
+E   assert False
+E    +  where False = any(<generator object test_collector_surfaces_a_warning_when_gh_is_missing_distinct_from_zero_prs.<locals>.<genexpr> at 0x10c459e00>)
+____ test_open_prs_unknown_state_is_distinguishable_from_a_known_empty_list ____
+skills/brush/scripts/test_brush_scripts.py:1021: in test_open_prs_unknown_state_is_distinguishable_from_a_known_empty_list
+    assert any(w.startswith("open_prs") for w in unknown["warnings"])
+E   assert False
+E    +  where False = any(<generator object test_open_prs_unknown_state_is_distinguishable_from_a_known_empty_list.<locals>.<genexpr> at 0x10c458200>)
+=========================== short test summary info ============================
+FAILED skills/brush/scripts/test_brush_scripts.py::test_gather_prs_raises_on_a_nonzero_exit_instead_of_hiding_it
+FAILED skills/brush/scripts/test_brush_scripts.py::test_gather_prs_raises_on_an_error_object_never_treating_it_as_a_list
+FAILED skills/brush/scripts/test_brush_scripts.py::test_gather_prs_raises_on_malformed_json
+FAILED skills/brush/scripts/test_brush_scripts.py::test_gather_prs_raises_on_a_timeout
+FAILED skills/brush/scripts/test_brush_scripts.py::test_gather_prs_raises_when_gh_is_not_installed
+FAILED skills/brush/scripts/test_brush_scripts.py::test_collector_surfaces_a_warning_and_null_prs_on_a_failed_gh_call
+FAILED skills/brush/scripts/test_brush_scripts.py::test_collector_never_reports_an_error_object_as_the_pr_list
+FAILED skills/brush/scripts/test_brush_scripts.py::test_collector_surfaces_a_warning_on_malformed_json
+FAILED skills/brush/scripts/test_brush_scripts.py::test_collector_surfaces_a_warning_on_a_timed_out_gh_call
+FAILED skills/brush/scripts/test_brush_scripts.py::test_collector_surfaces_a_warning_when_gh_is_missing_distinct_from_zero_prs
+FAILED skills/brush/scripts/test_brush_scripts.py::test_open_prs_unknown_state_is_distinguishable_from_a_known_empty_list
+11 failed, 96 passed in 7.59s

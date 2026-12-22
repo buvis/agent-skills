@@ -1,0 +1,178 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.3551455830456689
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": ".............                                                            [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.3152504169847816
+  },
+  "coverage": {
+    "dry-run-touches-nothing": {
+      "killed": true,
+      "mutant_sha256": "9c6f04358365562b2488cb22cd9d9ba6a1e88771483c7ec618ab1cc52ba0ab10",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.34229020797647536
+      }
+    },
+    "emptied-batch-rows-pruned": {
+      "killed": true,
+      "mutant_sha256": "d1eb281d35d330d6a6dc82521b6e733cddd9d54563dd82f962cfeb6cce8c3f8b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.32569441699888557
+      }
+    },
+    "failed-batch-delete-kept": {
+      "killed": true,
+      "mutant_sha256": "f899a286c7d2eb3ae19f61ced42ccdbe603f5ae8a8215bb2daf9bca1dc3df244",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.34609133400954306
+      }
+    },
+    "keep-batch-spared": {
+      "killed": true,
+      "mutant_sha256": "178c9f151de3dfa6925c5e0f8ee34e5412d274fd5b09d4cbf2ebe50b5ccb869d",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.3247047079494223
+      }
+    },
+    "malformed-rows-preserved": {
+      "killed": true,
+      "mutant_sha256": "7d5fcf9fb410d0e2575c9a8ffeec4032814129fb4843ca763b354ef143e31f16",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.3509795410791412
+      }
+    },
+    "manifest-rewrite-failure-tolerated": {
+      "killed": true,
+      "mutant_sha256": "277c970a5c9e3d1cd553b0c302fe49f84d6e055ef6c056abddbdff773ec8874b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.3316682499134913
+      }
+    },
+    "summary-reports-refusals": {
+      "killed": true,
+      "mutant_sha256": "b0f86ca8fbc12ecdb3e435353dc8f607666609d60703e86ef4569d6682c516dd",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.3789489580085501
+      }
+    },
+    "unsafe-any-component": {
+      "killed": true,
+      "mutant_sha256": "d36dda9bb0f15305b0c3b45b6fc1ae3bebe8f35c4447add50bbfc00324379ff7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.3540173330111429
+      }
+    },
+    "unsafe-stale-temp-refused": {
+      "killed": true,
+      "mutant_sha256": "bd7ff1da1a4c8a4f38062ddd2ed9cb36c2f57ed38edacad0eb6dfc6100e2868e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.39494149992242455
+      }
+    },
+    "unsafe-tab-or-newline-flagged": {
+      "killed": true,
+      "mutant_sha256": "3ce43c168adba13b7ff8d04d59fb14bfdd308005cf3cb4719588b378018ddeee",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.32434820907656103
+      }
+    },
+    "verbose-lists-refusals": {
+      "killed": true,
+      "mutant_sha256": "f31e15333e453f94923653709a73894a79733a2bcfd33f0755223647c5c2c6b9",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.33369258395396173
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "905b5b71fdd1ade0bc1f1e13d55f6e1320fb3aa927c4e9c84e113ff2921b5bad",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "8eb911712ad4dcb09d37812c435e866ad2d7e73cff84f3ded2d146135fa398f6",
+    "oracle": "a866bfc988ebf72a05ad11260644dae9db082c7a8f448a15a47ae08497ded3a3",
+    "pretask": "cc1ad561bfac56b4775cc18e479ef056bf92bd2f9336fea49cf3f499decf5b11",
+    "prompt:tdd": "dd9c771de4c99271ee7c9e6f23df8e688d7eb41ecea756315b4ce32af05e9c5b",
+    "spec": "8bbb55d0afa41c694bfa3ea5bcd2cf04fdc5284d50cc4f50f71cb3cf12f2e4d9"
+  },
+  "necessity": {
+    "skills/purge-devtmp/scripts/purge_devtmp.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.33720595797058195
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "Using CPython 3.15.2",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.9502654579700902
+    },
+    "stray": []
+  },
+  "template_sha": "338fe89296fab1afbd81cb0dd4a81faa3e653fc6",
+  "warmup": []
+}

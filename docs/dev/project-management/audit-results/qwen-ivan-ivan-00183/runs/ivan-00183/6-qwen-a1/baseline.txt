@@ -1,0 +1,12 @@
+...........F..                                                           [100%]
+=================================== FAILURES ===================================
+______________ test_parallel_distinct_slugs_get_distinct_numbers _______________
+skills/run-agoge/scripts/test_allocate_prd_number.py:124: in test_parallel_distinct_slugs_get_distinct_numbers
+    assert sorted(numbers) == list(range(1, PARALLEL_WRITERS + 1))
+E   assert [1, 1, 1, 1, 1, 1, ...] == [1, 2, 3, 4, 5, 6, ...]
+E     
+E     At index 1 diff: 1 != 2
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED skills/run-agoge/scripts/test_allocate_prd_number.py::test_parallel_distinct_slugs_get_distinct_numbers
+1 failed, 13 passed in 0.13s

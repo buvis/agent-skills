@@ -1,0 +1,14 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..6092aa2 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -255,8 +255,7 @@ def process_store(label: str, store: Path, args, now: float) -> Counter:
+ 
+     print(
+         f"{label}: trash={len(candidates)} live-linked={counts['live-linked']} "
+-        f"fresh={counts['fresh']} trash-batches-emptied={emptied} "
+-        f"stale-temp={counts['stale-temp']} refused-unsafe-path={counts['refused-unsafe-path']}"
++        f"fresh={counts['fresh']} trash-batches-emptied={emptied}"
+     )
+     if args.verbose:
+         for rel in candidates:

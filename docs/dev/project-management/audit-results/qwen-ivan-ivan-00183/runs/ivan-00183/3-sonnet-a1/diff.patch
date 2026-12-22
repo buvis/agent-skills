@@ -1,0 +1,106 @@
+diff --git a/skills/run-autopilot/cli/wave_assemble.py b/skills/run-autopilot/cli/wave_assemble.py
+index 8c6f638..167ec8f 100644
+--- a/skills/run-autopilot/cli/wave_assemble.py
++++ b/skills/run-autopilot/cli/wave_assemble.py
+@@ -16,7 +16,7 @@ import shutil
+ import subprocess
+ import sys
+ from collections.abc import Callable
+-from datetime import datetime, timezone
++from datetime import UTC, datetime
+ from pathlib import Path
+ 
+ from cli import records, store_tree
+@@ -103,13 +103,13 @@ def summary(wave: dict, rows: list[dict], records: list[dict]) -> str:
+     for entry in wave.get("prds") or []:
+         lines.append(
+             f"- {entry['prd']}: Wave {wave['id']}, lane {entry['lane']}, "
+-            f"{entry['label']}"
++            f"{entry['label']}",
+         )
+     lines += ["", "## Assembly conflicts"]
+     if records:
+         for record in records:
+             lines.append(
+-                f"- {record['prd']} (lane {record['lane']}): {record['reason']}"
++                f"- {record['prd']} (lane {record['lane']}): {record['reason']}",
+             )
+     else:
+         lines.append("(none)")
+@@ -272,7 +272,12 @@ def _refusals(
+         return live
+     if store_tree.foreign_dirty(repo, run_git=run_git):
+         return [f"{repo} has uncommitted changes - commit or stash them first"]
+-    if wave["status"] not in ("running", "interrupted", "assembled", "assembled_partial"):
++    if wave["status"] not in (
++        "running",
++        "interrupted",
++        "assembled",
++        "assembled_partial",
++    ):
+         return [f"wave is not in running state (it is {wave['status']})"]
+     return []
+ 
+@@ -413,7 +418,7 @@ def migrate_lane(main: Path, wave_id: str, lane: dict) -> None:
+         if batch_id is not None:
+             tags["batch"] = batch_id
+         _migrate_jsonl(lane_ap, main_ap, tags)
+-        lane["migrated_at"] = datetime.now(timezone.utc).isoformat()
++        lane["migrated_at"] = datetime.now(UTC).isoformat()
+     if batch_id is not None:
+         _migrate_deferred(lane_ap, main_ap, batch_id)
+     _copy_new(lane_ap / "reports", main_ap / "reports")
+@@ -500,6 +505,7 @@ def _write_report(
+ 
+ def _drain_lane(
+     repo: Path,
++    wave_path: Path,
+     wave: dict,
+     lane: dict,
+     *,
+@@ -509,7 +515,9 @@ def _drain_lane(
+     it held when the migration started. A lane whose worktree a previous call
+     already removed has nothing left to scan, so it is skipped - what it held is
+     read back from `lane["held_prds"]`, the only record left of PRDs no lane
+-    listed in its own `prds`. The removal flag is set WITH the removal: a crash
++    listed in its own `prds`. wave.json is saved after the migration, even a
++    failed one, so the migration guard and the held PRDs are on disk before
++    anything is removed. The removal flag is set WITH the removal: a crash
+     between the two still reads as not removed, so the git calls that follow
+     check what is actually still there rather than assume the flag's absence
+     means their target still exists."""
+@@ -518,7 +526,11 @@ def _drain_lane(
+         return names
+     names |= _lane_prd_names(Path(lane["worktree"]))
+     lane["held_prds"] = sorted(names)
+-    migrate_lane(repo, wave["id"], lane)
++    try:
++        migrate_lane(repo, wave["id"], lane)
++    finally:
++        # A step after the jsonl append may fail: a rerun must still see the guard.
++        save(wave_path, wave)
+     if lane["status"] == "assembled":
+         if Path(lane["worktree"]).exists():
+             run_git(["worktree", "remove", "--force", lane["worktree"]], cwd=repo)
+@@ -586,7 +598,7 @@ def assemble(
+                 run_git=run_git,
+                 run_checks=run_checks,
+             )
+-            held = _drain_lane(repo, wave, lane, run_git=run_git)
++            held = _drain_lane(repo, wave_path, wave, lane, run_git=run_git)
+             prd_names[lane["name"]] = set(lane["prds"]) | held
+             save(wave_path, wave)
+         kept = [each["name"] for each in ordered if each["status"] != "assembled"]
+diff --git a/skills/run-autopilot/cli/wave_cli.py b/skills/run-autopilot/cli/wave_cli.py
+index c47adb6..c7f6a23 100644
+--- a/skills/run-autopilot/cli/wave_cli.py
++++ b/skills/run-autopilot/cli/wave_cli.py
+@@ -71,7 +71,7 @@ def run(args: argparse.Namespace, repo: Path, wave_path: Path) -> int:
+     if args.verb == "assemble":
+         return _guarded(
+             lambda: wave_assemble.assemble(repo, wave_path),
+-            (subprocess.CalledProcessError, wave.WaveCorruptError),
++            (OSError, subprocess.CalledProcessError, wave.WaveCorruptError),
+         )
+     if args.verb == "run":
+         return _guarded(

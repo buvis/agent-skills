@@ -1,0 +1,13 @@
+diff --git a/src/tools/dot/tui/screens/main.py b/src/tools/dot/tui/screens/main.py
+index 2be6e2f..9fb36ce 100644
+--- a/src/tools/dot/tui/screens/main.py
++++ b/src/tools/dot/tui/screens/main.py
+@@ -167,7 +167,7 @@ class MainScreen(Screen[None]):
+ 
+         self.query_one("#unstaged", FileListWidget).update_files(unstaged)
+         self.query_one("#staged", FileListWidget).update_files(staged)
+-        link_problems = len(CommandLinkStatus(self._dotfiles_root).execute().warnings) if self._dotfiles_root else 0
++        link_problems = len(CommandLinkStatus(self._dotfiles_root).execute().info) if self._dotfiles_root else 0
+         self.query_one("#status-bar", StatusBar).update_info(
+             self._git_ops.branch_info(),
+             error=hide_error,

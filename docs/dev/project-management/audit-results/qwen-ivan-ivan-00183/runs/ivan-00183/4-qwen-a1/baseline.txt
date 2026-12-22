@@ -1,0 +1,137 @@
+...............................FFFFFFFFFFFFF....F..................      [100%]
+=================================== FAILURES ===================================
+_______ TestServeActions.test_open_action_success_returns_full_envelope ________
+tests/tools/bim/test_serve.py:590: in test_open_action_success_returns_full_envelope
+    assert response.json() == {
+E   AssertionError: assert {'status': 'ok'} == {'success': T...nfo': [], ...}
+E     
+E     Left contains 1 more item:
+E     {'status': 'ok'}
+E     Right contains 6 more items:
+E     {'error': None,
+E      'info': [],
+E      'metadata': {},...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ TestServeActions.test_sync_note_action_success_returns_200 __________
+tests/tools/bim/test_serve.py:614: in test_sync_note_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+__________ TestServeActions.test_sync_note_action_failure_returns_422 __________
+tests/tools/bim/test_serve.py:630: in test_sync_note_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+_________ TestServeActions.test_create_note_action_success_returns_200 _________
+tests/tools/bim/test_serve.py:650: in test_create_note_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+_________ TestServeActions.test_create_note_action_failure_returns_422 _________
+tests/tools/bim/test_serve.py:666: in test_create_note_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_archive_action_success_returns_200 ___________
+tests/tools/bim/test_serve.py:686: in test_archive_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_archive_action_failure_returns_422 ___________
+tests/tools/bim/test_serve.py:702: in test_archive_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_delete_action_success_returns_200 ____________
+tests/tools/bim/test_serve.py:722: in test_delete_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_delete_action_failure_returns_422 ____________
+tests/tools/bim/test_serve.py:738: in test_delete_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_format_action_success_returns_200 ____________
+tests/tools/bim/test_serve.py:758: in test_format_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_format_action_failure_returns_422 ____________
+tests/tools/bim/test_serve.py:774: in test_format_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ TestServeActions.test_import_action_success_returns_200 ____________
+tests/tools/bim/test_serve.py:794: in test_import_action_success_returns_200
+    assert response.json()["success"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'success'
+___________ TestServeActions.test_import_action_failure_returns_422 ____________
+tests/tools/bim/test_serve.py:810: in test_import_action_failure_returns_422
+    assert response.status_code == 422
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+__________ TestServeOpen.test_open_file_success_returns_full_envelope __________
+tests/tools/bim/test_serve.py:885: in test_open_file_success_returns_full_envelope
+    assert response.json() == {
+E   AssertionError: assert {'status': 'ok'} == {'success': T...nfo': [], ...}
+E     
+E     Left contains 1 more item:
+E     {'status': 'ok'}
+E     Right contains 6 more items:
+E     {'error': None,
+E      'info': [],
+E      'metadata': {},...
+E     
+E     ...Full output truncated, use '-vv' to show
+=============================== warnings summary ===============================
+tests/tools/bim/test_serve.py:19
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/4-qwen-a1/baseline-clone/tests/tools/bim/test_serve.py:19: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tools/bim/test_serve.py: 65 warnings
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/4-qwen-a1/baseline-clone/src/tools/bim/commands/serve/_app.py:31: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/tools/bim/test_serve.py: 130 warnings
+  /Users/you/.cache/uv/archive-v0/Azx4ePGTkF9MP7RF/lib/python3.15/site-packages/fastapi/applications.py:5039: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+tests/tools/bim/test_serve.py: 65 warnings
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/4-qwen-a1/baseline-clone/src/tools/bim/commands/serve/_app.py:35: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_open_action_success_returns_full_envelope
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_sync_note_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_sync_note_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_create_note_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_create_note_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_archive_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_archive_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_delete_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_delete_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_format_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_format_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_import_action_success_returns_200
+FAILED tests/tools/bim/test_serve.py::TestServeActions::test_import_action_failure_returns_422
+FAILED tests/tools/bim/test_serve.py::TestServeOpen::test_open_file_success_returns_full_envelope
+14 failed, 53 passed, 261 warnings in 1.23s

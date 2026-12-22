@@ -1,0 +1,23 @@
+$ uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal --with textual --with anyio python -m pytest -q --tb=short -p no:cacheprovider tests/tools/dot/test_status_bar.py tests/tools/dot/test_tui_host_links.py -rA
+................                                                         [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBar::test_renders_branch_name[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBar::test_renders_ahead_when_nonzero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBar::test_renders_behind_when_nonzero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBar::test_hides_ahead_when_zero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBar::test_hides_behind_when_zero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBar::test_renders_secret_count_when_nonzero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBar::test_hides_secrets_when_zero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_renders_link_problem_count_when_nonzero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_renders_exact_link_problem_count[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_hides_link_problems_when_zero[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_hides_link_problems_by_default[asyncio]
+PASSED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_orders_secrets_then_link_problems_then_error[asyncio]
+PASSED tests/tools/dot/test_tui_host_links.py::TestTuiHostLinks::test_status_bar_shows_link_problem_for_missing_host_file[asyncio]
+PASSED tests/tools/dot/test_tui_host_links.py::TestTuiHostLinks::test_status_bar_hides_link_problems_without_manifest[asyncio]
+PASSED tests/tools/dot/test_tui_host_links.py::TestTuiHostLinks::test_l_key_links_host_file_and_reports_it[asyncio]
+PASSED tests/tools/dot/test_tui_host_links.py::TestTuiHostLinks::test_l_key_reports_current_when_nothing_to_link[asyncio]
+16 passed in 1.02s
+
+exit: 0

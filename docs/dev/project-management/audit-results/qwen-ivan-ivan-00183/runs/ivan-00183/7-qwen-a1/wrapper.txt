@@ -1,0 +1,18 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 41 tests in `skills/run-autopilot/cli/test_store_tree.py` pass (4 subtests too, 0 failures).
+
+Changes:
+
+- `skills/run-autopilot/cli/custody.py`: added `repo_and_git_dir(autopilot_dir)`. It reads `repo_root`/`git_dir` from `state.json`; any unusable state (missing, unreadable, invalid JSON, non-object body, missing/empty/non-string `repo_root`) falls back to `(project_root(autopilot_dir), None)`.
+- `skills/run-autopilot/cli/__main__.py`: added two subcommands to the `_SUBCOMMANDS` registry:
+  - `dirty --state`: calls `store_tree.foreign_dirty(repo)` (repo via `custody.repo_and_git_dir`), prints one path per line, exits 1 when any foreign path exists, 0 and silent on a clean tree.
+  - `record-store --state --site --prd`: `--site` required (argparse exits 1 without it, before any call), `--prd` defaults to `""`; calls `store_tree.record_store`, prints the sha when a commit happened, silent otherwise, exit 0.
+  - Module docstring updated with the two verbs.
+
+`store_tree.py` needed no changes; its tests already passed.
+
+ASSUMPTIONS: `record-store` exits 0 even when `record_store` fails internally (the test only covers the None-return path; record_store reports git failures on stderr itself). `repo_and_git_dir` treats a non-string `git_dir` as None (untested edge).
+
+FILES_TOUCHED:
+skills/run-autopilot/cli/custody.py
+skills/run-autopilot/cli/__main__.py

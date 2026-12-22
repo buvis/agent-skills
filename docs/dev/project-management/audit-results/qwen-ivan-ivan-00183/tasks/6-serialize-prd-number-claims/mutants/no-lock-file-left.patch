@@ -1,0 +1,13 @@
+diff --git a/skills/run-agoge/scripts/allocate_prd_number.py b/skills/run-agoge/scripts/allocate_prd_number.py
+index f5d1d3b..524156d 100644
+--- a/skills/run-agoge/scripts/allocate_prd_number.py
++++ b/skills/run-agoge/scripts/allocate_prd_number.py
+@@ -58,7 +58,7 @@ def claim(repo: Path, slug: str) -> Path:
+     # exclusive create alone cannot keep them off one number. Serialize the
+     # scan-and-create on a lock held on the prds/ directory itself, which
+     # leaves no lock file behind.
+-    lock_fd = os.open(backlog.parent, os.O_RDONLY)
++    lock_fd = os.open(backlog.parent / ".claim.lock", os.O_RDONLY | os.O_CREAT, 0o644)
+     try:
+         fcntl.flock(lock_fd, fcntl.LOCK_EX)
+         number = max(claimed_numbers(repo), default=0) + 1

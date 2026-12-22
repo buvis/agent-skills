@@ -89,7 +89,7 @@ a defect.
 
 ```
 python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py vet ~/.local/state/agent-evidence/00183/ivan-run --gate-bound 1800 --shapes tdd
-python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py run ~/.local/state/agent-evidence/00183/ivan-run --run-id ivan-00183 --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate --retry-discarded harness-only --server-reasoning-effort medium --qwen-provider llamacpp8002 --qwen-model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --sonnet-model claude-sonnet-5-5
+python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py run ~/.local/state/agent-evidence/00183/ivan-run --run-id ivan-00183 --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate --retry-discarded harness-only --server-reasoning-effort high --qwen-provider llamacpp8002 --qwen-model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --sonnet-model claude-sonnet-5-5
 python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py render ~/.local/state/agent-evidence/00183/ivan-run --run-id ivan-00183
 python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py verify ~/.local/state/agent-evidence/00183/ivan-run
 ```
@@ -98,7 +98,7 @@ Exit codes: `vet` 0 = all twelve `ready`; 1 = a task failed a check
 (`vetting.json` names it). `run` 0 = every attempt completed; 1 = refused
 before any write; 2 = halted (`runs/ivan-00183/halted.txt`). `render`,
 `verify` 0 = clean. Post-run: `jq -r .server.declared_effort
-runs/ivan-00183/run.json` prints `medium`.
+runs/ivan-00183/run.json` prints `high`.
 
 ### `spec.json` (per task)
 
@@ -211,14 +211,15 @@ script from the installed autopilot plugin; version read from
 
 Sections, in order:
 
-1. `effort: medium` (first line).
+1. `effort: high` (first line).
 2. `## Calibration`: pointer to
    `docs/dev/project-management/audit-results/qwen-ivan-calibration/protocol.md`
-   and the level it chose (`medium`).
+   and the level it chose for Qwen3.8 (`medium`), with a note that Qwen4's
+   template rejects `medium` (HTTP 500) so this run uses `high` (deviation D5).
 3. `## Server check`: pre-run record taken immediately before `run`: PID,
    `lstart` and full command line from `ps -o pid=,lstart=,command= -p <pid>`
    (run through warrant when the sandbox denies `ps`), and the `/v1/models`
-   model id. The command line must contain `--reasoning-effort medium`,
+   model id. The command line must contain `--reasoning-effort high`,
    `--port 8002` and `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`; otherwise stop
    before `run` (server restart is an operator action). The PID is tied to
    the endpoint Qwen uses: the PID comes from
@@ -462,7 +463,7 @@ script before commit.
    replace failures -> twelve `ready` -> `protocol.md`.
 2. T2: server pre-check repeated -> `run` in the background with a watcher
    -> attempt dirs -> post-run server record -> `run.json`
-   `declared_effort == medium`.
+   `declared_effort == high`.
 3. T3: `render` (VALID list) -> packets -> screen -> `codex-run.sh` per
    packet -> verdicts -> `blind-map.json`; claim-truth and answer-access
    audit from transcripts -> `audit.jsonl` -> `render` accepts it.
@@ -562,7 +563,7 @@ No code ships. Verification is the harness's checks and explicit commands:
 - Kind order and repo/language counts checked by `jq` over the specs.
 - `run` exit 0 or `halted.txt`, and in both cases a terminal attempt record
   for all 24 task-engine pairs (else unfinished, see Scoring rules);
-  `run.json` `server.declared_effort == "medium"`; pre/post server records
+  `run.json` `server.declared_effort == "high"`; pre/post server records
   equal and tied to the port-8002 listener.
 - A review (in `audit.jsonl` or `review-extra.jsonl`) for every attempt
   with a non-empty `diff.patch`.
@@ -593,7 +594,7 @@ that never ran.
 Dispatch 1 non-blockers (recorded, not fixed):
 - N1 `jq -r .kind tasks/*/spec.json` sorts lexically (1, 10, 11, 12, 2, ...); iterate `seq 1 12` over `tasks/$n-*/spec.json` instead.
 - N2 packet screen words (`qwen`, `claude`, ...) occur in legitimate code of this portfolio; pre-scan each candidate's canonical diff and oracle at selection so the screen does not shrink the reviewed sample.
-- N3 `run.json` `server.declared_effort` echoes the CLI flag only; the real effort evidence is `--reasoning-effort medium` in the `ps` command line.
+- N3 `run.json` `server.declared_effort` echoes the CLI flag only; the real effort evidence is `--reasoning-effort high` in the `ps` command line.
 - N4 `vet` exits 1 on a seal `EvidenceError` without writing `vetting.json` and skips later tasks; rerun `vet` after each replacement.
 - N5 run-length bound ignores `--retry-discarded` a2 attempts (up to 48); `ps` via warrant can take hours, so probe `ps` early, gate `run` on the warrant, and recheck `/v1/models` right before launch.
 

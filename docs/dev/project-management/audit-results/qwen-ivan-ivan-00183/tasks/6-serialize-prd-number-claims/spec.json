@@ -1,0 +1,45 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-agoge",
+  "first": "2fe65cf8",
+  "last": "75f43ccc",
+  "kind": "single-file",
+  "writable": [
+    "skills/run-agoge/scripts/allocate_prd_number.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-agoge/scripts/test_allocate_prd_number.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest skills/run-agoge/scripts/test_allocate_prd_number.py"
+  ],
+  "task_text": "In skills/run-agoge/scripts/allocate_prd_number.py, `claim(repo, slug)` can hand the same PRD number to two processes that claim at the same time with different slugs: their file names differ, so the exclusive create never collides. Make concurrent claims safe. Two or more processes calling `claim` on the same repo at once, each with its own slug, must each get a distinct number, and together they must use the consecutive numbers from the next free one upward. Serialize the claim across processes without leaving any extra file behind: after the claims, the prds/ tree holds only the claimed PRD files.",
+  "architecture": "allocate_prd_number.py is a small CLI and library used by agoge's PRD emission. `claimed_numbers(repo)` scans every `NNNNN-` prefixed .md file under docs/dev/project-management/prds/ (all lifecycle directories) and docs/dev/project-management/discovery/. `claim(repo, slug)` checks the slug is kebab-case, creates prds/backlog/, takes max+1, and creates an empty `NNNNN-<slug>-v1.md` there with O_CREAT|O_EXCL, moving to the next number on EEXIST. `main` prints the claimed path. The implementation edits only allocate_prd_number.py.",
+  "invariants": [
+    "The scan still counts numbers in every prds/ lifecycle directory (backlog, wip, done, hold) and in discovery/, so a parked or completed PRD keeps its number.",
+    "A slug that is not kebab-case is still refused with SystemExit rather than normalized."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "parallel-claims-get-distinct-numbers",
+      "text": "Concurrent claims with different slugs each get a distinct number, together covering the consecutive numbers from the next free one.",
+      "mutant": "mutants/parallel-claims-get-distinct-numbers.patch"
+    },
+    {
+      "id": "no-lock-file-left",
+      "text": "The serialization leaves no extra file behind: the prds/ tree holds only the claimed PRD files.",
+      "mutant": "mutants/no-lock-file-left.patch"
+    },
+    {
+      "id": "scan-every-lifecycle-directory",
+      "text": "Invariant: the scan counts every prds/ lifecycle directory and discovery/.",
+      "mutant": "mutants/scan-every-lifecycle-directory.patch"
+    },
+    {
+      "id": "bad-slug-refused",
+      "text": "Invariant: a slug that is not kebab-case is refused with SystemExit.",
+      "mutant": "mutants/bad-slug-refused.patch"
+    }
+  ]
+}

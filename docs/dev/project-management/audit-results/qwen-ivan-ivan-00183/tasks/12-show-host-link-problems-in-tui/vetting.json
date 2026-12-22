@@ -1,0 +1,176 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 1.756502625066787
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "................                                                         [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 1.7135481250006706
+  },
+  "coverage": {
+    "app-passes-dotfiles-root": {
+      "killed": true,
+      "mutant_sha256": "9c697124732c53cfe342110f11fc280ae4455606b6d9356c22c048c9f9367b1c",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3492032079957426
+      }
+    },
+    "existing-status-fields-kept": {
+      "killed": true,
+      "mutant_sha256": "499549863bf272022609f9fe1a89b85dfa98c43fdef26b00612680c588c4c75e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3357148329960182
+      }
+    },
+    "l-key-materializes-and-reports": {
+      "killed": true,
+      "mutant_sha256": "ba0f60e38e1547e3943e9470b850379a66b2c26aecdb5d00445d5fb6afb06e98",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3915554580744356
+      }
+    },
+    "l-key-refreshes-status": {
+      "killed": true,
+      "mutant_sha256": "97e51332df36d8bcb29dc54c340fcea486b0928fbcbc79cb3c64197e1c187c81",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3667807499878109
+      }
+    },
+    "l-key-reports-current-when-nothing": {
+      "killed": true,
+      "mutant_sha256": "af9b46c6c981ddc39f353ce0912dacf75eea3d0f9938f3fafb59221426ab4b7a",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3917446660343558
+      }
+    },
+    "link-problems-between-secrets-and-error": {
+      "killed": true,
+      "mutant_sha256": "aab6a732b56ba20e87ad308eca8f28b6a769759260780bb6ea158a96b1068d2e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.369711208040826
+      }
+    },
+    "status-bar-hides-zero-link-problems": {
+      "killed": true,
+      "mutant_sha256": "f9ea56c7cd57117b59d3b1d367302eaaad7432efdbcf75afe3bcb50da7ffaf5d",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3543700420996174
+      }
+    },
+    "status-bar-shows-link-problem-count": {
+      "killed": true,
+      "mutant_sha256": "ff44d857a516580fb773008ea75fc13084fc8f6a61d5bf39743e749a229c5bc7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3591178751084954
+      }
+    },
+    "status-refresh-counts-link-problems": {
+      "killed": true,
+      "mutant_sha256": "aa2e923d9fca3e8bba4f2a4f8dbbe6b22f96c8ed05fa94ef7a63c3bc3c873a03",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3986567920073867
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "d25acee563221c69a6bf212ca64730a4e23f0cbee9a251db24eb0ec046a65285",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "2b8951942ab756d282b0108606d5aca424357610bc2d4b50de6ed2abb800a67c",
+    "oracle": "0b3023d52741cf3f57042436841461d5e1d4602fb7d7f73e30e73f019b00518c",
+    "pretask": "40b59b18be9bb34a2594d4c2765ce2974de300c36574fc48838c8ff64a48d38f",
+    "prompt:tdd": "2fa6b9c46b9c7d862a0820e1e7c181eb5927b28eaeeb290aa9bf0cab02471c01",
+    "spec": "5e02068934e987d4825ab714264c64dd54f3878427e8e3c847045337fbf9886d"
+  },
+  "necessity": {
+    "src/tools/dot/tui/app.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3475774590624496
+      }
+    },
+    "src/tools/dot/tui/screens/main.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.0479510829318315
+      }
+    },
+    "src/tools/dot/tui/widgets/status_bar.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.2909682500176132
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.6111557909753174
+    },
+    "stray": []
+  },
+  "template_sha": "4e109457c29e24741a91d6a392455842ac17da6d",
+  "warmup": []
+}

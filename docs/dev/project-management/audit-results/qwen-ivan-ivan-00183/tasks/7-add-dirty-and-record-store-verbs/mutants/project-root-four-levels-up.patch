@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/custody.py b/skills/run-autopilot/cli/custody.py
+index e1acb16..cdbf05a 100644
+--- a/skills/run-autopilot/cli/custody.py
++++ b/skills/run-autopilot/cli/custody.py
+@@ -175,7 +175,7 @@ def capture_range(
+ 
+ def project_root(autopilot_dir: Path) -> Path:
+     if autopilot_dir.parts[-4:] == ("docs", "dev", "project-management", "autopilot"):
+-        return autopilot_dir.parents[3]
++        return autopilot_dir.parents[2]
+     return autopilot_dir.parent
+ 
+ 

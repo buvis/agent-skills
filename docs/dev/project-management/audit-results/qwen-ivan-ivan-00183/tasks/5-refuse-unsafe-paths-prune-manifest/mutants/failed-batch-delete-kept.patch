@@ -1,0 +1,16 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..7236fa7 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -202,10 +202,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
+         except ValueError:
+             continue
+         if (now - batch_time) / DAY > days:
+-            try:
+-                shutil.rmtree(batch)
+-            except OSError:
+-                continue
++            shutil.rmtree(batch)
+             removed += 1
+             removed_batches.add(batch.name)
+ 

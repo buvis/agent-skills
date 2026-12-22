@@ -1,0 +1,9 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 107 tests in `skills/brush/scripts/test_brush_scripts.py` pass.
+
+Change: `gather_prs` in `skills/brush/scripts/collect_facts.py` now raises instead of returning `None` on failure. Missing `gh` raises `RuntimeError`, nonzero `gh` exit raises `RuntimeError`, malformed JSON propagates as `JSONDecodeError` (a `ValueError`), and a timeout propagates as `TimeoutExpired` (a `SubprocessError`). A parsed non-list result (e.g. `{"message": ...}`) raises `RuntimeError`. Success returns the parsed list, with `[]` for known-empty. `main`'s existing section handler already catches all three exception families, records `open_prs: None` plus a `open_prs: <error>` warning, and continues with later sections.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+skills/brush/scripts/collect_facts.py

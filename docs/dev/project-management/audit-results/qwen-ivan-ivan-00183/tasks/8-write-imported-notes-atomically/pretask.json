@@ -1,0 +1,11 @@
+{
+  "head_sha": "270bfe41ddbf4d11a94331346fb688b66a15974c",
+  "oracle": {
+    "tests/tools/bim/test_import_helpers.py": "absent",
+    "tests/tools/bim/test_import_note.py": "d4c436c4517538591082e84f7173d275979fa9b94d7e0312933805dcc134988c"
+  },
+  "writable": {
+    "src/tools/bim/commands/import_note/import_note.py": "b92b683861392db9bd38ab7eb540b5532abcc3efe52e0602771f7c5d05121e6a",
+    "src/tools/bim/shared/import_helpers.py": "7f45fa8cd54a25fc737e09f9ebc6ca8140c7b5f9e828e80a1b61adfe382735ff"
+  }
+}
