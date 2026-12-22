@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
 - **brush**: protects the repo root and full Unicode case-folded names, rejects paths that would break the restore record, and preserves existing trash entries when a suffix is occupied.
 - **brush**: keeps the default branch out of remote-delete suggestions when a tag shadows its name, ignores stale tracking refs without a configured `origin`, and reads branch and tag names containing pipes.
 - **brush**: checks local branch and worktree ancestry against exact Git refs, even when tags share branch names or branch names contain slashes.
@@ -120,7 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **debrief-meeting**: `assets/template.html` is rebuilt with svelte 5.57.3, vite 8.3.5, @sveltejs/vite-plugin-svelte 7.3.1, vite-plugin-singlefile 2.3.4 and jsdom 30.1.3; CI moves to actions/setup-node v7 and astral-sh/setup-uv v10.3.2.
 - **debrief-meeting**: speaker matching in `parse.py` compares a new label only with groups that share its initials, so transcripts with thousands of distinct speaker labels no longer take quadratic time; the resulting speaker names and merges are unchanged.
 - **debrief-meeting**: CI now fails when `assets/template.html` differs from a fresh `npm run build`, and Renovate groups the app's dependency bumps into one PR.
-- **purge-devtmp**: a `docs/dev/tmp` symlink that leads out of its repo is skipped and reported as `refused-outward-store`, in `--all` and `--repo` runs alike, unless `DEVTMP_OUTWARD_STORES` names its target; before, a cloned repo could aim the 30-day trash delete at any directory you own.
+- **purge-devtmp**: a `docs/dev/tmp` symlink that leads out of its repo is skipped and reported as `refused-outward-store`, in `--all` and `--repo` runs alike, unless `DEVTMP_OUTWARD_STORES` names its target; before, a cloned repo could use that link to aim the 30-day trash delete at any directory you own.
 - **brush**: `trash_untracked.py` refuses every path with `refused-outward-store` when `docs/dev/tmp` leads out of the repo, unless `DEVTMP_OUTWARD_STORES` names its target.
 
 ### Removed

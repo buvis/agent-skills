@@ -58,7 +58,9 @@ trash-first moves into `docs/dev/tmp/.trash/<date>/` with a manifest line
 (purge-devtmp's columns, batch dir and 30-day cleanup window). Tracked `docs/dev/project-management/` records are never
 cleanup targets. If `docs/dev/tmp` is a symlink that leads out of the repo,
 every trash move is refused with `refused-outward-store` unless
-`DEVTMP_OUTWARD_STORES` names its target (see purge-devtmp).
+`DEVTMP_OUTWARD_STORES` names its target (see purge-devtmp). A store that
+holds the repo or sits in its `.git` (`refused-repo-root-store`), and a trash
+path that leads out of the store (`refused-outward-trash`), are always refused.
 
 ## Recovery
 

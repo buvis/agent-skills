@@ -33,6 +33,8 @@ def repo(tmp_path: Path) -> Path:
     _git(r, "init", "-q", "-b", "master")
     _git(r, "config", "user.email", "t@t")
     _git(r, "config", "user.name", "t")
+    # Background maintenance drops lock files under .git while a test snapshots the tree.
+    _git(r, "config", "maintenance.auto", "false")
     (r / "tracked.log").write_text("x")
     _git(r, "add", "tracked.log")
     _git(r, "commit", "-qm", "init")

@@ -27,9 +27,9 @@ A `docs/dev/tmp` that is a symlink leading out of its repo is an outward
 store. This skill and brush skip an outward store and report
 `refused-outward-store`, in `--all` and `--repo` runs alike, because a cloned
 repo could otherwise aim the trash moves and the 30-day trash delete at any
-directory you own. To use your own linked stores, list their real target
-directories, or a parent of them, in `DEVTMP_OUTWARD_STORES`, separated by
-`:` (`;` on Windows):
+directory you own. To use your own linked stores, list their exact real store
+directories in `DEVTMP_OUTWARD_STORES`, separated by `:` (`;` on Windows). A
+parent directory widens what any clone may link into:
 
 ```bash
 export DEVTMP_OUTWARD_STORES="$HOME/scratch-stores"
@@ -37,6 +37,15 @@ export DEVTMP_OUTWARD_STORES="$HOME/scratch-stores"
 
 Only the user sets this variable. An agent that gets `refused-outward-store`
 reports it and does not set the variable.
+
+The store, its trash directories and its manifest must stay inside the store.
+Two more refusals skip the whole store. `DEVTMP_OUTWARD_STORES` does not lift
+them, and brush applies them too:
+
+- `refused-repo-root-store`: `docs/dev/tmp` resolves to the repo root, to a
+  directory that holds the repo, or into the repo's `.git`.
+- `refused-outward-trash`: `.trash`, today's batch directory, `manifest.tsv`,
+  or `manifest.tsv.tmp` resolves outside the store.
 
 Review the candidates, then apply:
 

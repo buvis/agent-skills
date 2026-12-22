@@ -35,6 +35,10 @@ PROTECT_GLOBS = (".env*", "*.pem", "*.key", "id_rsa*", "id_ed25519*",
 OUTWARD_STORES_ENV = "DEVTMP_OUTWARD_STORES"
 OUTWARD_REASON = ("refused-outward-store (docs/dev/tmp resolves outside the "
                   "repo; allow it in DEVTMP_OUTWARD_STORES)")
+REPO_ROOT_REASON = ("refused-repo-root-store (docs/dev/tmp resolves to a "
+                    "directory that holds the repo, or into its .git)")
+OUTWARD_TRASH_REASON = ("refused-outward-trash (a docs/dev/tmp/.trash path "
+                        "resolves outside docs/dev/tmp)")
 
 
 def allowed_outward_roots() -> list[Path]:
@@ -44,12 +48,28 @@ def allowed_outward_roots() -> list[Path]:
     return [Path(os.path.realpath(e)) for e in entries if os.path.isabs(e)]
 
 
-def is_refused_outward_store(store: Path, repo_root: Path) -> bool:
-    """True when the store resolves outside the repo and no allowed root holds it."""
-    real = Path(os.path.realpath(store))
-    if real.is_relative_to(os.path.realpath(repo_root)):
-        return False
-    return not any(real.is_relative_to(r) for r in allowed_outward_roots())
+def store_refusal(root: Path, date: str) -> str | None:
+    """Why no path may be trashed into root/docs/dev/tmp, else None."""
+    store = Path(os.path.realpath(root / "docs/dev/tmp"))
+    root = Path(os.path.realpath(root))
+    git = root / ".git"
+    # samefile, not path text: a link can spell .git as .GIT on a
+    # case-insensitive disk.
+    holds_repo = store.exists() and any(
+        p.samefile(store) for p in (root, *root.parents))
+    in_git = git.exists() and any(
+        p.exists() and p.samefile(git) for p in (store, *store.parents))
+    if holds_repo or in_git:
+        return REPO_ROOT_REASON
+    if not any(store.is_relative_to(r)
+               for r in (root, *allowed_outward_roots())):
+        return OUTWARD_REASON
+    trash = store / ".trash"
+    for entry in (trash, trash / date, trash / "manifest.tsv",
+                  trash / "manifest.tsv.tmp"):
+        if not Path(os.path.realpath(entry)).is_relative_to(store):
+            return OUTWARD_TRASH_REASON
+    return None
 
 
 def repo_root(start: Path) -> Path:
@@ -199,10 +219,10 @@ def main() -> int:
     tracked_paths = tracked_veto_paths(load_tracked(root))
     date = datetime.date.today().isoformat()
     moved, refused = [], []
-    outward = is_refused_outward_store(root / "docs/dev/tmp", root)
+    refusal = store_refusal(root, date)
     for raw in args.paths:
-        if outward:
-            refused.append({"path": raw, "reason": OUTWARD_REASON})
+        if refusal:
+            refused.append({"path": raw, "reason": refusal})
             continue
         cand = Path(raw)
         joined = cand if cand.is_absolute() else root / cand

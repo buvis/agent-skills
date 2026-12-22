@@ -27,12 +27,29 @@ def allowed_outward_roots() -> list[Path]:
     return [Path(os.path.realpath(e)) for e in entries if os.path.isabs(e)]
 
 
-def is_refused_outward_store(store: Path, repo_root: Path) -> bool:
-    """True when the store resolves outside the repo and no allowed root holds it."""
+def store_refusal(store: Path, repo_root: Path) -> str | None:
+    """Refusal token for a store that is not safe to purge, else None."""
     real = Path(os.path.realpath(store))
-    if real.is_relative_to(os.path.realpath(repo_root)):
-        return False
-    return not any(real.is_relative_to(root) for root in allowed_outward_roots())
+    root = Path(os.path.realpath(repo_root))
+    git = root / ".git"
+    # samefile, not path text: a link can spell .git as .GIT on a case-insensitive disk.
+    holds_repo = real.exists() and any(p.samefile(real) for p in (root, *root.parents))
+    in_git = git.exists() and any(p.exists() and p.samefile(git) for p in (real, *real.parents))
+    if holds_repo or in_git:
+        return "refused-repo-root-store"
+    if real.is_relative_to(root) or any(real.is_relative_to(r) for r in allowed_outward_roots()):
+        return None
+    return "refused-outward-store"
+
+
+def outward_trash_path(store: Path, batch: str) -> str | None:
+    """Real path of the first trash entry that resolves outside the store, else None."""
+    trash = store / TRASH_DIR
+    for entry in (trash, trash / batch, trash / "manifest.tsv", trash / "manifest.tsv.tmp"):
+        real = os.path.realpath(entry)
+        if not Path(real).is_relative_to(os.path.realpath(store)):
+            return real
+    return None
 
 
 def find_stores(home: Path) -> dict[str, tuple[Path, Path]]:
@@ -45,7 +62,7 @@ def find_stores(home: Path) -> dict[str, tuple[Path, Path]]:
         if not real.is_dir():
             return
         # A refused link is always reported and never claims its owner's real path.
-        if is_refused_outward_store(real, repo_root):
+        if store_refusal(real, repo_root):
             stores[label] = (real, repo_root)
         elif str(real) not in seen:
             seen.add(str(real))
@@ -340,10 +357,16 @@ def main(argv=None) -> int:
                 print(f"error: {error}", file=sys.stderr)
                 return 2
 
+    batch = time.strftime("%Y-%m-%d", time.localtime(now))
     total = Counter()
     for label, (store, repo_root) in stores.items():
-        if is_refused_outward_store(store, repo_root):
-            print(f"{label}: refused-outward-store {os.path.realpath(store)}")
+        refusal = store_refusal(store, repo_root)
+        if refusal:
+            print(f"{label}: {refusal} {os.path.realpath(store)}")
+            continue
+        outward_trash = outward_trash_path(store, batch)
+        if outward_trash:
+            print(f"{label}: refused-outward-trash {outward_trash}")
             continue
         total.update(process_store(label, store, args, now, repo_root=repo_root))
     mode = "APPLIED" if args.apply else "DRY-RUN (use --apply)"
