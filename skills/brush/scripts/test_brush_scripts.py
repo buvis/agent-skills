@@ -611,7 +611,7 @@ def _run_main(repo: Path, monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setattr(
         "sys.argv", ["trash_untracked.py", "--repo", str(repo), *argv])
     monkeypatch.setattr(tu.datetime, "date", _FrozenDate)
-    tu.main()
+    assert tu.main() == 0
     cap = capsys.readouterr()
     return json.loads(cap.out), cap.err
 
@@ -1653,6 +1653,155 @@ def test_main_trashes_through_a_store_linked_inside_the_repo(
     assert [e["path"] for e in out["moved"]] == ["junk.bin"]
     assert not os.path.lexists(junk)
     assert (scratch / ".trash" / FROZEN_DATE / "junk.bin").read_text() == "j"
+
+
+TRASH_ENTRIES = [".trash", f".trash/{FROZEN_DATE}", ".trash/manifest.tsv",
+                 ".trash/manifest.tsv.tmp"]
+
+
+def _snapshot(root: Path) -> dict[str, object]:
+    """Every entry below root: link target, file bytes, or None for a dir."""
+    entries: dict[str, object] = {}
+    for base, dirs, files in os.walk(root, followlinks=False):
+        for name in dirs + files:
+            path = Path(base) / name
+            if path.is_symlink():
+                content: object = os.readlink(path)
+            else:
+                content = path.read_bytes() if path.is_file() else None
+            entries[path.relative_to(root).as_posix()] = content
+    return entries
+
+
+def _assert_all_refused(repo: Path, monkeypatch: pytest.MonkeyPatch,
+                        capsys: pytest.CaptureFixture[str], apply: bool,
+                        token: str) -> None:
+    """Two old junk files are both refused with token and nothing changes."""
+    names = ["junk.bin", "old logs/other.bin"]
+    for name in names:
+        _old_file(repo, name, name)
+    before = _snapshot(repo.parent)
+    argv = ["--apply"] if apply else []
+
+    out, _ = _run_main(repo, monkeypatch, capsys, *argv, *names)
+
+    assert out["applied"] is apply
+    assert out["moved"] == []
+    assert [e["path"] for e in out["refused"]] == names
+    assert [e["reason"].startswith(token) for e in out["refused"]] == [
+        True, True], out["refused"]
+    assert _snapshot(repo.parent) == before
+
+
+@pytest.mark.parametrize("apply", [False, True])
+@pytest.mark.parametrize("place", ["outside", "r/docs/dev/tmp-evil"])
+@pytest.mark.parametrize("entry", TRASH_ENTRIES)
+def test_main_refuses_a_trash_path_linked_out_of_the_store(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], entry: str, place: str,
+        apply: bool) -> None:
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    link = repo / "docs/dev/tmp" / entry
+    link.parent.mkdir(parents=True)
+    target = repo.parent / place
+    if "manifest" in entry:
+        target.write_text("precious\n")
+    else:
+        target.mkdir()
+        (target / "manifest.tsv").write_text("precious\n")
+    link.symlink_to(target, target_is_directory=target.is_dir())
+
+    _assert_all_refused(repo, monkeypatch, capsys, apply,
+                        "refused-outward-trash")
+
+
+@pytest.mark.parametrize("apply", [False, True])
+@pytest.mark.parametrize("entry", TRASH_ENTRIES)
+def test_main_refuses_a_dangling_trash_link_without_creating_its_target(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], entry: str, apply: bool) -> None:
+    link = repo / "docs/dev/tmp" / entry
+    link.parent.mkdir(parents=True)
+    link.symlink_to(repo.parent / "missing")
+
+    _assert_all_refused(repo, monkeypatch, capsys, apply,
+                        "refused-outward-trash")
+
+
+def test_main_allowlist_does_not_lift_the_outward_trash_refusal(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", str(repo.parent))
+    store = repo.parent / "outside-store"
+    _link_store(repo, store)
+    (repo.parent / "outside").mkdir()
+    (store / ".trash").symlink_to(repo.parent / "outside",
+                                  target_is_directory=True)
+
+    _assert_all_refused(repo, monkeypatch, capsys, True,
+                        "refused-outward-trash")
+
+
+@pytest.mark.parametrize("apply", [False, True])
+@pytest.mark.parametrize("allowlisted", [True, False])
+@pytest.mark.parametrize("target", ["r", ".", "r/.git", "r/.git/hooks"])
+def test_main_refuses_a_store_that_holds_the_repo_or_sits_in_git(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], target: str, allowlisted: bool,
+        apply: bool) -> None:
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES",
+                       str(repo.parent) if allowlisted else "")
+    _link_store(repo, repo.parent / target)
+
+    _assert_all_refused(repo, monkeypatch, capsys, apply,
+                        "refused-repo-root-store")
+
+
+@pytest.mark.parametrize("apply", [False, True])
+def test_main_refuses_a_store_in_the_real_directory_behind_a_linked_git(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], apply: bool) -> None:
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", str(repo.parent))
+    gitdir = repo.parent / "gitdir"
+    (repo / ".git").rename(gitdir)
+    (repo / ".git").symlink_to(gitdir, target_is_directory=True)
+    _link_store(repo, gitdir / "objects")
+
+    _assert_all_refused(repo, monkeypatch, capsys, apply,
+                        "refused-repo-root-store")
+
+
+@pytest.mark.parametrize("target", [None, "scratch", ".git-scratch"])
+def test_main_trashes_into_a_contained_store_on_first_and_later_runs(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], target: str | None) -> None:
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    store = repo / (target or "docs/dev/tmp")
+    if target:
+        _link_store(repo, store)
+    for name in ("first.bin", "second.bin"):
+        junk = _old_file(repo, name, name)
+        for argv in ([], ["--apply"]):
+            assert junk.read_text() == name
+            out, _ = _run_main(repo, monkeypatch, capsys, *argv, name)
+            assert out["refused"] == []
+            assert [e["path"] for e in out["moved"]] == [name]
+        assert not junk.exists()
+        assert (store / ".trash" / FROZEN_DATE / name).read_text() == name
+
+
+def test_main_trashes_into_a_batch_linked_inside_the_store(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    shared = repo / "docs/dev/tmp/.trash/shared"
+    shared.mkdir(parents=True)
+    (shared.parent / FROZEN_DATE).symlink_to(shared, target_is_directory=True)
+    _old_file(repo, "junk.bin")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+
+    assert out["refused"] == []
+    assert (shared / "junk.bin").read_text() == "j"
 
 
 # -- remote and integrity facts (00200)
