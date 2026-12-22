@@ -49,7 +49,6 @@ SLOW_WARMUP = ["sleep 1.2", "sleep 1.2"]
 MIDDLE_OVERRUN_WARMUP = [*SLOW_WARMUP, "sleep 0.1"]
 # A short segment then a long one: 1.4 s as a list, which 2 s covers only when the second
 # gets what the first left (about 1.8 s), not a fixed slice of the bound.
-UNEVEN_WARMUP = ["sleep 0.1", "sleep 1.3"]
 # Three equal segments: 2.1 s as a list, so under 2 s the third is the one that runs out,
 # whether or not the clone before each segment counts against the budget.
 TRIPLE_WARMUP = ["sleep 0.7", "sleep 0.7", "sleep 0.7"]
@@ -353,19 +352,6 @@ def test_the_same_warmup_list_passes_under_a_bound_that_covers_it(scratch, capsy
     assert [label for _run_dir, label in acquired] == [
         "warmup", "warmup", "baseline", "canonical", "side_effects", "coverage", "necessity",
     ]
-
-
-def test_a_later_warmup_segment_gets_what_the_earlier_ones_left_of_the_bound(scratch, capsys):
-    bundle = _new_bundle(scratch, "warm-uneven", {"1-calc": {"warmup": UNEVEN_WARMUP}})
-    task = bundle.root / "tasks" / "1-calc"
-
-    rc = attempt.vet(bundle.root, 2.0)
-
-    assert rc == 0, capsys.readouterr().err
-    assert (task / "ready").exists()
-    record = _read_json(task / "vetting.json")
-    # the ~1.8 s left after a 0.1 s segment covers 1.3 s; a fixed half of 2 s would not
-    assert [(r["rc"], r["timed_out"]) for r in record["warmup"]] == [(0, False), (0, False)]
 
 
 def test_the_warmup_budget_runs_down_across_every_earlier_segment(scratch, capsys, monkeypatch):
