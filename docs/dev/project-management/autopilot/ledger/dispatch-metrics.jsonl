@@ -3552,3 +3552,4 @@
 {"id":"1e4fa905","ended_at":1797979103,"elapsed_s":626,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797979202,"phase":"done","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797979229,"phase":"done","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797979431,"phase":"build","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
