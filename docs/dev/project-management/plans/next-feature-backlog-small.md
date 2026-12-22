@@ -35,6 +35,11 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
    Fixes `check_review.py --help`: it still prints `not a directory: --help` and exits 2. Same cause as 00211.
    The PRD is saved on `master` (commit 8a38a19, 2026-12-14) but not yet in this branch.
    Before this step, once the loop in this worktree has ended: `git merge --no-edit origin/master` into this branch. Never merge while a loop runs.
+11a. Return held PRDs: drop the hold-move commit
+   Commit `chore(prds): hold out-of-lane PRDs` moved 00183 and 00200-00209, 00218-00228 to `prds/hold/`, so `autoclaude` sees only this lane.
+   Start only after the loop here has ended and the tree is clean.
+   Run `git rebase --onto <that commit>^ <that commit>`. It drops the commit and puts them back.
+   Do this before step 11, so the rebase never replays the moves. 00183 stays in `wip/` by the operator protocol.
 11. Rebase on master, merge and push
    Start only after 00217 and step 10 are done.
    Rebase `feature/backlog-small` on `master`.
