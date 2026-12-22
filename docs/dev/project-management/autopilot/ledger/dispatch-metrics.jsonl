@@ -3580,3 +3580,19 @@
 {"id":"30bf8318","kind":"ivan","task":"1","queued_at":1796973445,"prompt_bytes":4970}
 {"id":"30bf8318","ended_at":1797116803,"elapsed_s":143358,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797197534,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797975610,"phase":"build","prd":"00231-devtmp-store-containment-v1.md"}
+{"id":"20c17daa","kind":"fast-track:tess","task":"00231-devtmp-store-containment-v1-c1","queued_at":1797975675,"prompt_bytes":71919}
+{"id":"20c17daa","ended_at":1797975865,"elapsed_s":190,"outcome":"ok","detail":null}
+{"id":"7c0e7acf","kind":"fast-track:ivan","task":"00231-devtmp-store-containment-v1-c1","queued_at":1797975875,"prompt_bytes":135411}
+{"id":"7c0e7acf","ended_at":1797975988,"elapsed_s":113,"outcome":"ok","detail":null}
+{"id":"017efa2e","kind":"fast-track:fanout","task":"00231-devtmp-store-containment-v1-c1","queued_at":1797977420,"prompt_bytes":3689}
+{"id":"7be1464a","kind":"fast-track:blake","task":"00231-devtmp-store-containment-v1-c1","queued_at":1797977421,"prompt_bytes":10635}
+{"id":"5fb8d510","kind":"fast-track:eve","task":"00231-devtmp-store-containment-v1-c1","queued_at":1797977422,"prompt_bytes":9731}
+{"id":"384f77be","kind":"fast-track:bob","task":"00231-devtmp-store-containment-v1-c1","queued_at":1797977423,"prompt_bytes":40234}
+{"id":"8519e59d","kind":"fast-track:carl","task":"00231-devtmp-store-containment-v1-c1","queued_at":1797977423,"prompt_bytes":6595}
+{"id":"8519e59d","ended_at":1797977480,"elapsed_s":57,"outcome":"error","detail":"exit 1"}
+{"id":"384f77be","ended_at":1797977519,"elapsed_s":96,"outcome":"ok","detail":null}
+{"id":"017efa2e","ended_at":1797977608,"elapsed_s":188,"outcome":"ok","detail":null}
+{"id":"7be1464a","ended_at":1797977795,"elapsed_s":374,"outcome":"ok","detail":null}
+{"id":"5fb8d510","ended_at":1797978296,"elapsed_s":874,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797978387,"phase":"done","prd":"00231-devtmp-store-containment-v1.md"}
