@@ -3535,3 +3535,19 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1797976761,"phase":"done","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797976837,"phase":"done","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797976895,"phase":"build","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797976904,"phase":"build","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
+{"id":"10e825e9","kind":"fast-track:tess","task":"00215-list-dep-prs-errors-splitting-v1-c1","queued_at":1797977001,"prompt_bytes":110448}
+{"id":"10e825e9","ended_at":1797977132,"elapsed_s":131,"outcome":"ok","detail":null}
+{"id":"ff874d43","kind":"fast-track:ivan","task":"00215-list-dep-prs-errors-splitting-v1-c1","queued_at":1797977151,"prompt_bytes":22463}
+{"id":"ff874d43","ended_at":1797977227,"elapsed_s":76,"outcome":"ok","detail":null}
+{"id":"5e710aff","kind":"fast-track:fanout","task":"00215-list-dep-prs-errors-splitting-v1-c1","queued_at":1797978477,"prompt_bytes":6249}
+{"id":"1e4fa905","kind":"fast-track:blake","task":"00215-list-dep-prs-errors-splitting-v1-c1","queued_at":1797978477,"prompt_bytes":7938}
+{"id":"ea0c7383","kind":"fast-track:eve","task":"00215-list-dep-prs-errors-splitting-v1-c1","queued_at":1797978477,"prompt_bytes":5407}
+{"id":"e65e82c4","kind":"fast-track:bob","task":"00215-list-dep-prs-errors-splitting-v1-c1","queued_at":1797978477,"prompt_bytes":9428}
+{"id":"e32f1a45","kind":"fast-track:carl","task":"00215-list-dep-prs-errors-splitting-v1-c1","queued_at":1797978477,"prompt_bytes":6605}
+{"id":"e65e82c4","ended_at":1797978733,"elapsed_s":256,"outcome":"error","detail":"codex sandbox denied every cat read; substituted general-purpose subagent, no retry spent"}
+{"id":"e32f1a45","ended_at":1797978766,"elapsed_s":289,"outcome":"error","detail":"gemini-3.8-flash unavailable via copilot backend; retried once, same error"}
+{"id":"ea0c7383","ended_at":1797979099,"elapsed_s":622,"outcome":"ok","detail":null}
+{"id":"5e710aff","ended_at":1797979103,"elapsed_s":626,"outcome":"ok","detail":null}
+{"id":"1e4fa905","ended_at":1797979103,"elapsed_s":626,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797979202,"phase":"done","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
