@@ -403,6 +403,114 @@ class EmbedTests(unittest.TestCase):
         )
         self.assertEqual(root.find('.//{urn:ri}attachment').attrib['{urn:ri}filename'], filename)
 
+    def run_with_answers(self, *answers, page_id="1"):
+        """Run main against raw HTTP bodies (or errors); return (code, stdout, stderr, mock)."""
+        effects = []
+        for answer in answers:
+            if isinstance(answer, bytes):
+                resp = MagicMock()
+                resp.__enter__.return_value = io.BytesIO(answer)
+                effects.append(resp)
+            else:
+                effects.append(answer)
+        out, err = io.StringIO(), io.StringIO()
+        with patch("urllib.request.urlopen", side_effect=effects) as opened, \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = self.mod["main"]([page_id, "d.png", "--token", "t"])
+        return code, out.getvalue(), err.getvalue(), opened
+
+    def test_embed_page_id_must_be_ascii_digits(self):
+        for page_id in ("../../x", "12a", "", " 12", "١٢٣", "12\n", "²"):
+            with self.subTest(page_id=page_id):
+                err = io.StringIO()
+                with patch("urllib.request.urlopen") as opened, \
+                        contextlib.redirect_stdout(io.StringIO()), \
+                        contextlib.redirect_stderr(err):
+                    with self.assertRaises(SystemExit) as raised:
+                        self.mod["main"]([page_id, "d.png", "--token", "t"])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn(f"PAGE_ID must be digits only (0-9), got {page_id!r}",
+                              err.getvalue())
+                self.assertIn("usage:", err.getvalue())
+                opened.assert_not_called()
+        # The check runs before the BASE_URL, SPACE_KEY and token checks.
+        err = io.StringIO()
+        with patch.dict(self.mod["main"].__globals__, {"BASE_URL": "", "SPACE_KEY": ""}), \
+                patch.dict(os.environ, {}, clear=True), \
+                contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            self.mod["main"](["12a", "d.png"])
+        self.assertIn("PAGE_ID must be digits only", err.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            self.mod["main"](["--help"])
+        self.assertIn("Confluence page ID (digits only)", out.getvalue())
+
+    def test_embed_digit_page_id_reaches_read_and_update(self):
+        for page_id, version in (("1234567890", 1), ("007", 41)):
+            with self.subTest(page_id=page_id):
+                self.page["version"]["number"] = version
+                code, out, _, opened = self.run_with_answers(
+                    json.dumps(self.page).encode(),
+                    json.dumps({"version": {"number": version + 1}}).encode(),
+                    page_id=page_id)
+                self.assertEqual(code, 0)
+                self.assertIn(f"Updated to version {version + 1}", out)
+                read, update = [c.args[0] for c in opened.call_args_list]
+                base = f"https://example.invalid/rest/api/content/{page_id}"
+                self.assertEqual(read.full_url, base + "?expand=body.storage,version")
+                self.assertEqual(update.full_url, base)
+                self.assertEqual(json.loads(update.data)["version"], {"number": version + 1})
+
+    def assert_clean_failure(self, answers, prefix, detail):
+        code, out, err, opened = self.run_with_answers(*answers)
+        self.assertEqual(code, 1)
+        self.assertIn(prefix, err)
+        self.assertIn(detail, err)
+        self.assertEqual(len(err.strip().splitlines()), 1)
+        self.assertNotIn("Updated to version", out)
+        self.assertEqual(opened.call_count, len(answers))
+
+    def test_embed_read_html_page_is_clean_error(self):
+        prefix = "ERROR: could not read page: "
+        for body in (b"<html>Sign in</html>", b""):
+            with self.subTest(body=body):
+                self.assert_clean_failure([body], prefix, "Expecting value")
+        shape = "expected a page object with body.storage.value and version.number"
+        body_ok = {"storage": {"value": "<p>x</p>"}}
+        version_ok = {"number": 1}
+        for payload in (
+            [], [self.page], None, "page", {},
+            {"version": version_ok},
+            {"body": "x", "version": version_ok},
+            {"body": {"storage": []}, "version": version_ok},
+            {"body": {"storage": {"value": 5}}, "version": version_ok},
+            {"body": {"view": {"value": "x"}}, "version": version_ok},
+            {"body": body_ok},
+            {"body": body_ok, "version": 1},
+            {"body": body_ok, "version": {"number": "1"}},
+            {"body": body_ok, "version": {"number": 1.5}},
+        ):
+            with self.subTest(payload=payload):
+                self.assert_clean_failure([json.dumps(payload).encode()], prefix, shape)
+        with self.subTest("network error"):
+            self.assert_clean_failure([urllib.error.URLError("read-down")], prefix, "read-down")
+
+    def test_embed_update_wrong_shape_is_clean_error(self):
+        read = json.dumps(self.page).encode()
+        prefix = "ERROR: page update failed: "
+        shape = "expected a page object with version.number"
+        for body in (b"{}", b"[]", b"null", b'"ok"', b'{"version": 2}',
+                     b'{"version": {}}', b'{"version": {"number": "2"}}',
+                     b'{"versions": {"number": 2}}'):
+            with self.subTest(body=body):
+                self.assert_clean_failure([read, body], prefix, shape)
+        for body in (b"<html>Sign in</html>", b""):
+            with self.subTest(body=body):
+                self.assert_clean_failure([read, body], prefix, "Expecting value")
+        with self.subTest("network error"):
+            self.assert_clean_failure([read, urllib.error.URLError("put-down")], prefix,
+                                      "put-down")
+
 
 if __name__ == "__main__":
     unittest.main()
