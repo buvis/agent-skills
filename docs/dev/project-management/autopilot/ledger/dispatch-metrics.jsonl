@@ -3553,3 +3553,22 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1797979202,"phase":"done","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797979229,"phase":"done","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797979431,"phase":"build","prd":"00215-list-dep-prs-errors-splitting-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797979446,"phase":"build","prd":"00216-failed-triage-report-looks-successful-v1.md"}
+{"id":"48d8e983","kind":"fast-track:tess","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797979541,"prompt_bytes":184820}
+{"id":"48d8e983","ended_at":1797979721,"elapsed_s":180,"outcome":"ok","detail":null}
+{"id":"b89e80d2","kind":"fast-track:ivan","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797979748,"prompt_bytes":53218}
+{"id":"b89e80d2","ended_at":1797979838,"elapsed_s":90,"outcome":"ok","detail":null}
+{"id":"ed7e2c0a","kind":"fast-track:fanout","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797980044,"prompt_bytes":6183}
+{"id":"b44f2399","kind":"fast-track:blake","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797980048,"prompt_bytes":9189}
+{"id":"f96ea92f","kind":"fast-track:eve","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797980052,"prompt_bytes":6379}
+{"id":"b3d018fa","kind":"fast-track:bob","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797980055,"prompt_bytes":9295}
+{"id":"04f72882","kind":"fast-track:carl","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797980059,"prompt_bytes":6539}
+{"id":"ed7e2c0a","ended_at":1797980145,"elapsed_s":101,"outcome":"error","detail":"Workflow tool refused scriptPath"}
+{"id":"15ffeae9","kind":"fast-track:alice","task":"00216-failed-triage-report-looks-successful-v1-c1","queued_at":1797980150,"prompt_bytes":6183}
+{"id":"04f72882","ended_at":1797980171,"elapsed_s":112,"outcome":"error","detail":"copilot gemini-3.8-flash and gemini-3.1-pro-preview both unavailable"}
+{"id":"b44f2399","ended_at":1797980372,"elapsed_s":324,"outcome":"ok","detail":null}
+{"id":"b3d018fa","ended_at":1797980515,"elapsed_s":460,"outcome":"ok","detail":null}
+{"id":"f96ea92f","ended_at":1797981127,"elapsed_s":1075,"outcome":"ok","detail":null}
+{"id":"15ffeae9","ended_at":1797981312,"elapsed_s":1162,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797982064,"phase":"done","prd":"00216-failed-triage-report-looks-successful-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797982070,"phase":"done","prd":"00216-failed-triage-report-looks-successful-v1.md"}
