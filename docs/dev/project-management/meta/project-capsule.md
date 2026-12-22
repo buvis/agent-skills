@@ -63,8 +63,12 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
   directory.
 - [x] 00213-sweep-out-limit-undocumented-v1 (1 cycle, solo lane). `sweep-fix`
   now documents that `--out` must stay inside `--cwd`.
-- [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane; Qwen server healthy
-  on 8002 at 2026-12-20 catchup; 00212 also in wip)
+- [x] 00212-rerun-sweep-scans-own-report-v1 (1 cycle, fast-track lane).
+  `sweep-fix` excludes its own report file from the sweep so a rerun does not
+  scan its own prior output.
+
+Observations: 00183-qwen-ivan-capability-eval-v2 is parked in `prds/hold/`
+(operator rerun, harness PRD 00230 pending) - not an active batch item.
 
 ### Batch 202612102227
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An

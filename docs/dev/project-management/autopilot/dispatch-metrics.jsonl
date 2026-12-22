@@ -3509,3 +3509,6 @@
 {"id":"171444a8","ended_at":1797800906,"elapsed_s":12,"outcome":"error","detail":"oversize prompt 69508, re-rendered"}
 {"id":"3a7963a6","ended_at":1797801074,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797801074,"phase":"done","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797973550,"phase":"build","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797973563,"phase":"done","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797973615,"phase":"build","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
