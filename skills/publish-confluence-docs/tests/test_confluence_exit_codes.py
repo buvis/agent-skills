@@ -489,6 +489,8 @@ class EmbedTests(unittest.TestCase):
             {"body": body_ok, "version": 1},
             {"body": body_ok, "version": {"number": "1"}},
             {"body": body_ok, "version": {"number": 1.5}},
+            {"body": body_ok, "version": version_ok},
+            {"title": 5, "body": body_ok, "version": version_ok},
         ):
             with self.subTest(payload=payload):
                 self.assert_clean_failure([json.dumps(payload).encode()], prefix, shape)

@@ -31,7 +31,8 @@ def get_page(page_id, token):
         page = json.load(resp)
     try:
         valid = (isinstance(page["body"]["storage"]["value"], str)
-                 and isinstance(page["version"]["number"], int))
+                 and isinstance(page["version"]["number"], int)
+                 and isinstance(page["title"], str))
     except (KeyError, TypeError):
         valid = False
     if not valid:
