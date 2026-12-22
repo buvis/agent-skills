@@ -3512,3 +3512,24 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1797973550,"phase":"build","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797973563,"phase":"done","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797973615,"phase":"build","prd":"00212-rerun-sweep-scans-own-report-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797973622,"phase":"build","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
+{"id":"d914b754","kind":"fast-track:tess","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797973735,"prompt_bytes":134376}
+{"id":"d914b754","ended_at":1797973867,"elapsed_s":132,"outcome":"ok","detail":null}
+{"id":"20fb5cba","kind":"fast-track:ivan","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797973885,"prompt_bytes":26213}
+{"id":"20fb5cba","ended_at":1797973984,"elapsed_s":99,"outcome":"ok","detail":null}
+{"id":"8011a3be","kind":"fast-track:fanout","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797974248,"prompt_bytes":6251}
+{"id":"1d695df8","kind":"fast-track:blake","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797974248,"prompt_bytes":10041}
+{"id":"83484e8c","kind":"fast-track:eve","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797974248,"prompt_bytes":4278}
+{"id":"b730800a","kind":"fast-track:bob","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797974248,"prompt_bytes":9432}
+{"id":"56b571a7","kind":"fast-track:carl","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797974248,"prompt_bytes":6607}
+{"id":"8011a3be","ended_at":1797974270,"elapsed_s":22,"outcome":"error","detail":"Workflow tool call skipped: no user opt-in for multi-agent orchestration this session"}
+{"id":"f3ea2302","kind":"fast-track:alice","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797974270,"prompt_bytes":6251}
+{"id":"56b571a7","ended_at":1797974325,"elapsed_s":77,"outcome":"error","detail":"gemini unavailable: copilot model gemini-3.8-flash not available, native gemini CLI not installed; 1 retry exhausted"}
+{"id":"b730800a","ended_at":1797974358,"elapsed_s":110,"outcome":"error","detail":"sandbox denied cat on context/diff paths; retrying inlined"}
+{"id":"1d695df8","ended_at":1797974436,"elapsed_s":188,"outcome":"ok","detail":null}
+{"id":"3818cde8","kind":"fast-track:bob","task":"00214-rich-copy-unescaped-html-files-v1-c1","queued_at":1797974436,"prompt_bytes":25347}
+{"id":"3818cde8","ended_at":1797974495,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"f3ea2302","ended_at":1797975126,"elapsed_s":856,"outcome":"ok","detail":null}
+{"id":"83484e8c","ended_at":1797975918,"elapsed_s":1670,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797976753,"phase":"done","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797976761,"phase":"done","prd":"00214-rich-copy-unescaped-html-files-v1.md"}
