@@ -14,7 +14,14 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
 8. Run 00209 (converters traceback on help). DONE 2026-12-20.
    Direct implementation and independent reviews without Autopilot. Fix `52ba327`. See `reviews/00209-converters-traceback-on-help-v1-review-1.md`.
 >>> 9. Run 00228 (embed-images crashes and unvalidated page id).
+   Build and review done 2026-12-22: `82396a5` tests, `5c73bc4` fix, `e8373f4` rework.
+   Full gate `PASS 5418 FAIL 0 SKIP 19 EXIT 0`. State is `next_phase: done`.
+   Run `/autopilot:run-autopilot` in a fresh session to finalize.
 10. Create a PRD for `scripts/test_public_doc_paths.py`: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
+11a. Create a PRD for the 00228 review deferrals (redirect sends the Confluence token)
+   Items are in `reviews/00228-embed-images-crashes-and-unvalidated-page-id-v1-review-1.md`.
+   Redirect to another host gets the bearer token (embed and attach). Token with CR/LF is printed.
+   `IncompleteRead` traceback, no timeout, title error message, no binary-body test.
 11. After the next push, confirm the `windows-latest` CI jobs (`skill-integrations` and `windows`) pass and do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
 12. Operator check for 00205 (needs credentials and a test page, so the user runs it): run `confluence_attach.py <test page id> <large file>` with `CONFLUENCE_TOKEN` set, and run `pgrep -fl curl` during the upload. Expect `-H @-` and no token on the line. The agent sandbox denies `ps`.
 13. After the branch reaches master, check that the `mermaid` job of the latest CI run succeeded (`gh run list --repo buvis/agent-skills --workflow ci.yml --branch master --limit 1`). If the render failed because Chromium's sandbox did not start, report it (do not add a no-sandbox flag). If mermaid-cli rejected `--size` or `--width` did not bound the PNG, file the product fix as its own PRD. 00204 names this check in its Success Criteria.
