@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Iterator
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -238,7 +239,27 @@ def triage(
     return survivors, discard_count, unclassified_count
 
 
-def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -> str:
+_TRIAGE_FAILURE_NOTE = (
+    "Triage failed: the judge gave no usable answers, so this report holds no "
+    "judged survivors. Do not promote anything from it. Fix the triage_error "
+    "above and rerun funnel.py."
+)
+
+
+def _format_triage_error(error: str) -> str:
+    """Collapse embedded whitespace to single spaces, redact the operator's
+    home directory, and truncate to 500 characters (497 + "...") so the
+    report's one-line-per-field shape and public-repo safety both hold."""
+    collapsed = re.sub(r"\s+", " ", error).strip()
+    redacted = collapsed.replace(os.path.expanduser("~"), "~")
+    if len(redacted) > 500:
+        return redacted[:497] + "..."
+    return redacted
+
+
+def render_yield(
+    counts: dict[str, object], proposals_dir: Path | None = None, triage_error: str | None = None
+) -> str:
     """Pure string formatting of the pipeline's yield report: no subprocess
     calls, no file I/O, and no mutation of `counts`. `counts` carries
     transcripts_read, slices_matched, slices_kept, survivors (survivors is
@@ -256,6 +277,12 @@ def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -
     hunting it for a name would point the reader at somebody else's. None
     means this run published none, and then the closing paragraph names no
     proposals directory at all.
+
+    `triage_error` is None for every run whose triage answered (or did not
+    run). When given, a `triage_error:` line is added directly after
+    `unclassified` and the closing "How to proceed" paragraph is replaced
+    with a failure note, since a report with no judged survivors has
+    nothing safe to promote.
     """
     def text(key: str) -> str:
         value = counts.get(key)
@@ -268,6 +295,10 @@ def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -
         f"slices_kept: {counts['slices_kept']}",
         f"survivors: {text('survivors')}",
         f"unclassified: {text('unclassified')}",
+    ]
+    if triage_error is not None:
+        lines.append(f"triage_error: {_format_triage_error(triage_error)}")
+    lines += [
         f"proposals: {text('proposals')}",
         f"discards: {text('discards')}",
         f"new_vs_update: {'n/a' if pair is None else f'{pair[0]}/{pair[1]}'}",
@@ -275,11 +306,16 @@ def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -
         f"dedup_errors: {text('dedup_errors')}",
         f"claude_checkup_version: {counts['claude_checkup_version']}",
         "",
-        "How to proceed: this report was also written to "
-        "docs/dev/project-management/audit-results/. Review the survivors and promote "
-        "durable facts into memory."
-        + (f" This run's proposals are in {proposals_dir}." if proposals_dir is not None else ""),
     ]
+    if triage_error is not None:
+        lines.append(_TRIAGE_FAILURE_NOTE)
+    else:
+        lines.append(
+            "How to proceed: this report was also written to "
+            "docs/dev/project-management/audit-results/. Review the survivors and promote "
+            "durable facts into memory."
+            + (f" This run's proposals are in {proposals_dir}." if proposals_dir is not None else "")
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -531,7 +567,7 @@ def _report_outcome(
     triage or distil error is non-zero even though the report was written.
     """
     triage_error, distil_error, publish_error = errors
-    report = render_yield(counts, proposals_dir)
+    report = render_yield(counts, proposals_dir, triage_error)
     print(report, end="")
 
     for message in errors:
