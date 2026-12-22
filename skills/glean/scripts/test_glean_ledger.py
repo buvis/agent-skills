@@ -8,6 +8,8 @@ from there.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -211,6 +213,45 @@ def test_load_ledgers_rejects_git_dir_outside_supported_home_layout(home):
     assert r.returncode == 1, r.stdout
     assert "Traceback" not in r.stderr
     assert str(outside) in r.stderr
+
+
+def test_load_ledgers_rejects_git_dir_climbing_out_of_home_with_dotdot(home):
+    outside = home.parent / f"{home.name}-outside.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(outside)], check=True)
+    rel = os.path.relpath(outside, home)
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": rel},
+        "entries": [],
+    })
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "outside the supported home layout" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_load_ledgers_rejects_git_dir_symlink_resolving_outside_home(home):
+    outside = home.parent / f"{home.name}-outside.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(outside)], check=True)
+    link = home / "linked-outside.git"
+    link.symlink_to(outside)
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": "linked-outside.git"},
+        "entries": [],
+    })
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "outside the supported home layout" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_scan_accepts_git_dir_whose_dotdot_stays_inside_home(home):
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": ".config/../.dots"},
+        "entries": [],
+    })
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 0, r.stderr
+    assert "Traceback" not in r.stderr
 
 
 def test_load_ledgers_rejects_list_root_in_public_ledger(home):
