@@ -71,7 +71,9 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 - [x] 00215-list-dep-prs-errors-splitting-v1 (1 cycle, fast-track lane).
   `list-dep-prs.sh` now surfaces gh's own error on `gh pr list` failure and
   reads repo names one per line, never word-split or glob-expanded.
-- [ ] 00216-failed-triage-report-looks-successful-v1
+- [x] 00216-failed-triage-report-looks-successful-v1 (1 cycle, fast-track
+  lane). `distil-memory`'s funnel report now marks a triage error as failed
+  instead of saving a report that looks successful.
 - [ ] 00217-glean-git-dir-escapes-home-v1
 
 Observations: Carl (gemini via copilot, gemini-3.8-flash) was unavailable
