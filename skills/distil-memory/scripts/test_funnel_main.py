@@ -274,6 +274,25 @@ def test_main_prints_known_counts_and_survivors_n_a_and_writes_stderr_and_return
     assert "How to proceed:" not in captured.out
 
 
+def test_main_saved_report_names_the_triage_error_when_the_judge_call_fails(
+    known_counts_transcript, monkeypatch, tmp_path
+):
+    """Pins the requirement against the file on disk, not just stdout: the
+    saved report is the artifact a later reader keeps, and must carry the
+    same `triage_error:` line and failure note as the printed one."""
+    monkeypatch.setattr(funnel.subprocess, "run", _fail_with_runtime_error)
+
+    exit_code = funnel.main([])
+
+    assert exit_code == 1
+    report_files = sorted((tmp_path / "docs" / "dev" / "project-management" / "audit-results").glob("distil-memory-*.md"))
+    assert len(report_files) == 1
+    report_text = report_files[0].read_text()
+    assert "triage_error: claude cli exploded" in report_text
+    assert report_text.rstrip("\n").splitlines()[-1] == funnel._TRIAGE_FAILURE_NOTE
+    assert "How to proceed:" not in report_text
+
+
 def test_run_triage_returns_the_surviving_slices_with_a_matching_count_and_no_error(monkeypatch):
     """Two of three slices survive, so the reported count can only be right
     by counting them: a capped `min(len(survivors), 1)` or a hardcoded 1 both
@@ -631,7 +650,7 @@ def _triage_replies(replies: dict[str, str]):
 
 
 @pytest.mark.parametrize("reply", ["", "Invalid API key"], ids=["empty", "auth_error"])
-def test_main_fails_with_a_written_report_and_no_distil_when_every_judge_reply_is_unclassified(
+def test_main_saved_report_names_the_triage_error_when_every_reply_is_unclassified(
     make_corpus, monkeypatch, capsys, reply
 ):
     """The observed failure: a judge printing nothing, or an auth error, with

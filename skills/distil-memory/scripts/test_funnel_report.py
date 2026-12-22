@@ -317,7 +317,7 @@ def test_render_yield_adds_a_triage_error_line_directly_after_unclassified_when_
 def test_render_yield_replaces_how_to_proceed_with_the_failure_note_when_triage_error_is_given():
     result = funnel.render_yield(_five_key_counts(), triage_error="boom")
 
-    assert _TRIAGE_FAILURE_NOTE in result
+    assert result.rstrip("\n").splitlines()[-1] == _TRIAGE_FAILURE_NOTE
     assert "How to proceed:" not in result
 
 
@@ -341,8 +341,7 @@ def test_render_yield_collapses_every_run_of_whitespace_in_triage_error_to_one_s
         _five_key_counts(), triage_error="  line one\n\n\tline two  \r\n  line three\t\t"
     )
 
-    assert "triage_error: line one line two line three" in result
-    assert "\n" not in result.split("triage_error: ", 1)[1].split("\n", 1)[0]
+    assert "triage_error: line one line two line three" in result.splitlines()
 
 
 def test_render_yield_replaces_every_occurrence_of_the_operators_home_directory_with_a_tilde():
