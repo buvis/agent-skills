@@ -1,6 +1,6 @@
 # devtmp store containment beyond the top link
 
-Status: intake, not yet specced. Recorded 2026-12-22.
+Status: processed, specced as PRD 00231. Recorded 2026-12-22.
 
 ## Idea (from the user)
 
