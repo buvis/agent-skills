@@ -28,7 +28,15 @@ def get_page(page_id, token):
         headers={"Authorization": f"Bearer {token}"}
     )
     with urllib.request.urlopen(req) as resp:
-        return json.load(resp)
+        page = json.load(resp)
+    try:
+        valid = (isinstance(page["body"]["storage"]["value"], str)
+                 and isinstance(page["version"]["number"], int))
+    except (KeyError, TypeError):
+        valid = False
+    if not valid:
+        raise ValueError("expected a page object with body.storage.value and version.number")
+    return page
 
 def update_page(page_id, title, content, version, token):
     payload = json.dumps({
@@ -43,7 +51,14 @@ def update_page(page_id, title, content, version, token):
         method="PUT"
     )
     with urllib.request.urlopen(req) as resp:
-        return json.load(resp)
+        result = json.load(resp)
+    try:
+        valid = isinstance(result["version"]["number"], int)
+    except (KeyError, TypeError):
+        valid = False
+    if not valid:
+        raise ValueError("expected a page object with version.number")
+    return result
 
 def image_tag(filename, width):
     return f'<p><ac:image ac:width="{width}"><ri:attachment ri:filename="{html.escape(filename, quote=True)}" /></ac:image></p>'
@@ -51,12 +66,14 @@ def image_tag(filename, width):
 def main(argv=None):
     """Return 0 only when the page was read and updated."""
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("page_id", help="Confluence page ID")
+    p.add_argument("page_id", help="Confluence page ID (digits only)")
     p.add_argument("images", nargs="+", help="Image filenames (must be already attached)")
     p.add_argument("--token", default=None)
     p.add_argument("--width", type=int, default=900, help="Display width (default: 900)")
     args = p.parse_args(argv)
 
+    if not (args.page_id.isascii() and args.page_id.isdigit()):
+        p.error(f"PAGE_ID must be digits only (0-9), got {args.page_id!r}")
     if not BASE_URL:
         p.error("Set CONFLUENCE_BASE_URL to the selected Confluence instance.")
     if not SPACE_KEY:
@@ -69,7 +86,7 @@ def main(argv=None):
 
     try:
         page = get_page(args.page_id, token)
-    except OSError as exc:  # URLError and HTTPError are OSError subclasses
+    except (OSError, ValueError) as exc:  # URLError and HTTPError are OSError subclasses
         print(f"ERROR: could not read page: {exc}", file=sys.stderr)
         return 1
     content = page["body"]["storage"]["value"]
@@ -93,7 +110,7 @@ def main(argv=None):
 
     try:
         result = update_page(args.page_id, page["title"], content, ver + 1, token)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         print(f"ERROR: page update failed: {exc}", file=sys.stderr)
         return 1
     print(f"Updated to version {result['version']['number']}")

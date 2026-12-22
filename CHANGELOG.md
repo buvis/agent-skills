@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **publish-confluence-docs**: `confluence_embed_images.py` prints a one-line error and exits 1, not a traceback, when Confluence answers with a login or proxy page, and refuses a page id that is not all ASCII digits before it sends any request.
 - **publish-confluence-docs**: the Confluence, Word and PDF importers show help with `--help` and report missing input files and invalid arguments without a traceback.
 - **publish-confluence-docs**: `md_to_confluence.py` and `md_to_docx.py` print usage for `--help` and a one-line error for a missing input file, instead of a traceback.
 - **publish-confluence-docs**: `mermaid_to_png.py` names a second diagram under the same heading `<heading>_2.png` (then `_3`, ...), instead of overwriting the first.
