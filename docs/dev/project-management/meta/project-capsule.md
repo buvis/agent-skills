@@ -68,6 +68,18 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
   scan its own prior output.
 - [x] 00214-rich-copy-unescaped-html-files-v1 (1 cycle, fast-track lane).
   `copy-rich-text` escapes markdown output and contains embedded images.
+- [x] 00215-list-dep-prs-errors-splitting-v1 (1 cycle, fast-track lane).
+  `list-dep-prs.sh` now surfaces gh's own error on `gh pr list` failure and
+  reads repo names one per line, never word-split or glob-expanded.
+- [ ] 00216-failed-triage-report-looks-successful-v1
+- [ ] 00217-glean-git-dir-escapes-home-v1
+
+Observations: Carl (gemini via copilot, gemini-3.8-flash) was unavailable
+this cycle after one retry. codex-run.sh is still sandbox-denied on every
+`cat` read in this environment; the general-purpose/Read-tool substitute
+keeps working. PRD 00215's backlog→wip move had been left uncommitted by a
+prior session; committing it before `scripts/gate.py` was required to clear
+a stale tracked-path test failure unrelated to this PRD's own diff.
 
 Observations: 00183-qwen-ivan-capability-eval-v2 is parked in `prds/hold/`
 (operator rerun, harness PRD 00230 pending) - not an active batch item.
