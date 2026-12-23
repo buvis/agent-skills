@@ -27,9 +27,12 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
 8. Resolve the three cycle 2 cap-pause findings for PRD 00183 by hand and rerun `uv run python scripts/gate.py`. DONE 2026-12-17.
    R1: remove the two rejected home path literals from review 1. R2: distinguish the task 3 pre-vet omission from the task 4 coverage gap. R3: apply the design's unverified continuity rule without a waiver.
    Gate: `PASS 5392 FAIL 0 SKIP 12 EXIT 0`. No new review cycle ran, and batch `202612102227` stays paused.
->>> 9a. Get 00183 evidence: rerun the Qwen attempts with the 00230 harness, or record a disposition
-   The user decides which. Keep the old run intact. The rerun procedure is in `skills/use-qwen/references/eval-runbook.md`.
-   A rerun needs the Qwen server (step 3). Then run the fresh review of step 9 in a new session.
+>>> 9a. Rerun 00183 in full with the 00230 harness (waiting for the user to start the Qwen server)
+   Decided by the user 2026-12-23: full rerun, 24 attempts (Qwen and Sonnet), as a new run. Keep the old run intact.
+   The server on port 8002 was down on 2026-12-23. Start it as in step 3 (`docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh`), then start a fresh session for the rerun.
+   Order: vet the 12 tasks again (`run` refuses a vetting that predates the project check), run both engines, review all 24 attempts blind with `codex-run.sh`, render, verify.
+   The Copilot monthly quota is used up (2026-12-23), so `codex-run.sh` has no Copilot fallback before the reset. Check the native Codex route first.
+   The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Then run the fresh review of step 9 in a new session.
 9. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
    PRD 00183 remains in `wip`. The design invalidates the 12 Qwen attempts because continuity is unverified. Blind review covered 22 of 24 attempts. Before closeout, obtain qualifying evidence or an explicit operator disposition for the unmet criteria, then complete a fresh review.
    State 2026-12-23: batch `202612102227` is still `phase: paused`, cycle 2. No review ran after 2026-12-16.
@@ -74,14 +77,17 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 ## Later
 
 1b. [ ] Run braid to lay the two missing drive-autopilot links (the user runs it)
-1a. [ ] Remove the merged worktree qwen-eval-evidence and its branch
+1a. [x] Remove the merged worktree qwen-eval-evidence and its branch
   Check `docs/dev/tmp/` in the worktree first: the removal deletes it. Make sure that no session uses the worktree.
   Then run `git worktree remove` and `git branch -d bugfix/qwen-eval-evidence`.
+  Done 2026-12-23: worktree and branch removed. Its temporary files are in `docs/dev/tmp/worktree-qwen-eval-evidence/` of the main checkout.
 - [ ] use-qwen PRDs 00221, 00222, 00227 after 00183 closes.
-2a. [ ] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
+2a. [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
+  Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.
+  Its temporary files, with the review prompt and output that the audit document names, are in `docs/dev/tmp/worktree-debrief-dependency-audit/` of the main checkout.
 - [ ] debrief-meeting PRDs 00218, 00219, 00220 after the debrief audit worktree merges.
-  State 2026-12-23: the worktree `debrief-dependency-audit` holds one docs commit (`7773758`, 2026-11-23) that is not on `master`. It is 246 commits behind. Step 2a decides it.
+  State 2026-12-23: the debrief audit worktree merged (step 2a). These PRDs can run now. No lane holds them.
 - [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
 - [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
@@ -94,8 +100,11 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
 - [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
 - [ ] Check the first `/follow-up` run that writes a PRD or asks a decision: those two paths of the skill have not run yet (waiting for a report with such an item).
+  2026-12-23: the decision path ran once (00183, answer written to step 9a before the next item). The PRD path has not run yet.
 - [ ] At 00183 finalize, fix the stale 'qualified Q6 model' wording at PRD line 30 (Qwen4 Q4 at high was run). The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and 22 of 24 blind reviews.
 - [x] After 00183 closes, open a PRD for the use-qwen vet gap on task 12: a vet with --no-project missed the stray-edit that engines hit with uv run pytest and uv sync (deferred R5/R8 in the 00183 review ledger).
   Done by PRD 00230 (2026-12-20): `vet` refuses a uv-project candidate that hides setup writes, for example with `--no-project`.
 - [ ] Carl: copilot reports model gemini-3.8-flash not available (cycle 2 review, 2026-12-16); check the use-gemini model pin before the next review.
   State 2026-12-23: Carl failed again in the 00228 review (2026-12-22): Copilot refused `gemini-3.8-flash` and the native CLI exited 1.
+  Waiting for the Copilot monthly quota reset. Probe 2026-12-23: Copilot answers "not available" to an unknown model, but "You have exceeded your monthly quota" to `gemini-4-neon`, so that id is in its catalog.
+  After the reset: run `copilot --model gemini-4-neon -s -p "Reply with OK"`. If it answers, set `DEFAULT_COPILOT_MODEL` in `skills/use-gemini/scripts/gemini-run.sh` to it, update the comments and `test_gemini_run.sh`, and add a CHANGELOG line.
