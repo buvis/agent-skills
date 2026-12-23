@@ -20,26 +20,27 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
    /autopilot:run-autopilot 00212-rerun-sweep-scans-own-report-v1.md
    Built and reviewed on 2026-12-16 (fast-track lane; commits 0b2a3c1, 7cfc8a8). Gate: PASS 5414 FAIL 0. State is `phase: done`.
    Only the done session is left: it finalizes the PRD into `prds/done/`.
->>> 5. Run 00213
+5. Run 00213 DONE 2026-12-23.
    /autopilot:run-autopilot 00213-sweep-out-limit-undocumented-v1.md
-6. Run 00214
+6. Run 00214 DONE 2026-12-23.
    /autopilot:run-autopilot 00214-rich-copy-unescaped-html-files-v1.md
-7. Run 00215
+7. Run 00215 DONE 2026-12-23.
    /autopilot:run-autopilot 00215-list-dep-prs-errors-splitting-v1.md
-8. Run 00216
+8. Run 00216 DONE 2026-12-23.
    /autopilot:run-autopilot 00216-failed-triage-report-looks-successful-v1.md
-9. Run 00217
+>>> 9. Run 00217
    /autopilot:run-autopilot 00217-glean-git-dir-escapes-home-v1.md
+   STALLED 2026-12-23: the PRD is in `prds/hold/`. A HIGH finding parked the work on branch `fast-track/00217-glean-git-dir-escapes-home-v1-c1`.
+   `test_load_ledgers_rejects_git_dir_symlink_loop` fails on Python 3.13: `Path.resolve()` no longer raises `RuntimeError` there.
+   Fix the test, then move the PRD back to `prds/backlog/` and run the command above.
 10. Run PRD 00229 check-review-treats-help-directory
    /autopilot:run-autopilot 00229-check-review-treats-help-directory-v1.md
    Fixes `check_review.py --help`: it still prints `not a directory: --help` and exits 2. Same cause as 00211.
    The PRD is saved on `master` (commit 8a38a19, 2026-12-14) but not yet in this branch.
    Before this step, once the loop in this worktree has ended: `git merge --no-edit origin/master` into this branch. Never merge while a loop runs.
-11a. Return held PRDs: drop the hold-move commit
-   Commit `chore(prds): hold out-of-lane PRDs` moved 00183 and 00200-00209, 00218-00228 to `prds/hold/`, so `autoclaude` sees only this lane.
-   Start only after the loop here has ended and the tree is clean.
-   Run `git rebase --onto <that commit>^ <that commit>`. It drops the commit and puts them back.
-   Do this before step 11, so the rebase never replays the moves. 00183 stays in `wip/` by the operator protocol.
+11a. Return held PRDs: drop the hold-move commit DONE 2026-12-23.
+   Dropped with `git rebase --onto <commit>^ <commit>`. 00183 is back in `wip/`, 00200-00209 and 00218-00228 in `backlog/`.
+   The rebase stopped four times on a directory-rename conflict whenever a PRD left `wip/`. Each time the fix was to keep 00183 in `wip/` and delete the copy git placed in `done/`.
 11. Rebase on master, merge and push
    Start only after 00217 and step 10 are done.
    Rebase `feature/backlog-small` on `master`.
