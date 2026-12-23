@@ -1,175 +1,109 @@
-# agoge strategy profile: agent-skills (master)
+# agoge strategy profile: agent-skills (feature/backlog-small)
 
-Target `~/git/src/github.com/buvis/agent-skills` (`<repo>`), branch `master`, HEAD
-`122bcf490189dadfeef6c846f504f7db886585d6` (2026-12-06; latest tag still `v0.2.0` at `f2b82d8`,
-same on `origin`). Recon 2026-12-06. Shorthand: `UV` = `uv run --directory <repo>`; `<S>` = a lane
-scratch dir made with `mktemp -d "${TMPDIR:-/tmp}/agoge-<lane>.XXXXXX"`. Facts marked
-**[2026-10-25]** or **[2026-10-18]** come from earlier profiles and were not re-run today.
+Target `<repo>` = the git worktree on branch `feature/backlog-small`, HEAD
+`a3d87d10058d144785b6e1e370e0a0dc97ea6868`. Recon 2026-12-23. Shorthand: `UV` =
+`uv run --directory <repo>`; `<S>` = a lane scratch dir made with
+`mktemp -d "${TMPDIR:-/tmp}/agoge-<lane>.XXXXXX"`. Facts marked **[2026-12-06]**, **[2026-10-25]** or
+**[2026-10-18]** come from earlier profiles and were not re-run today.
 
-Changes since the previous recon (`f2b82d8`, 565 commits, most `chore(autopilot)`/`docs`; 215
-files outside `docs/dev` changed, +26370/-3636):
+Previous agoge run: `docs/dev/project-management/audit-results/agoge-2026-12-06.md` (34 findings).
+**Lanes do not re-report it.**
 
-- **braid left the repo** (`2e2fe36 feat(braid)!`): `src/agent_skills_braid/`, `bin/braid*`,
-  `tests/test_braid*.py` are deleted; `pyproject.toml` is now `package = false`, no console script.
-  braid is the external buvis-gems tool; `tests/test_retire_bundled_braid.py` pins the removal.
-- **New skills (12)**: catchup-herdr-gallery, use-herdr, design-cricut, copy-rich-text, manage-bim,
-  create-adr, build-mcp-server, explore-abap-solution, document-abap-solution,
-  review-abap-solution-documentation, write-abap-specs, publish-confluence-docs. explain-bim-system
-  and create-note were retired. 62 skills with `SKILL.md` now (was 50).
-- **Large hardening**: use-qwen archive extraction rewritten fail-closed (`trees.py`,
-  `trees_names.py`, ~3000 lines of new tests; the bare `extractall` flagged last time is gone,
-  `trees.py:414` now uses `filter="data"`); sweep-fix deadline/kill-tree/`--control-rev`
-  (`sweep_preimage.py`, `sweep_report.py`, `sweep_rule_pack.py`); glean ledger validation;
-  distil-memory untrusted-JSON prompts, docket exit codes, `portable.py`; purge-devtmp manifest
-  safety and PRD-number boundary; brush store-relative manifest and `applied` flag; debrief
-  malformed-input handling; review-deps-prs per-repo failure exit 2; check_links scoped to root.
-- **Gate and CI**: new `scripts/gate.py` (prints `PASS n FAIL n SKIP n EXIT n`),
-  `scripts/test_public_doc_paths.py` (fails on personal home prefixes in tracked
-  `docs/dev/project-management` files, this profile included), CI job `skill-integrations`.
-- No release since `v0.2.0`: `[Unreleased]` holds the breaking braid removal plus 135
-  `feat|fix` commits.
+- Fixed since `122bcf4`, with tests: findings 3 (`3ec3d55`), 8 (PRD 00210), 12 (00214), 16 (00216),
+  21 (00211), 23 (00212), 24 (00213), 32 and 33 (00215).
+- Still open, parked as PRDs in `docs/dev/project-management/prds/hold/` (00201-00209, 00217-00228):
+  brush and purge path handling, glean `git_dir`, debrief parse/build, use-qwen template symlinks,
+  Confluence attach/embed/mermaid/converters, braid migration note, changelog backfill, release,
+  slow tests. No code change to brush, glean, debrief scripts, `trees.py` or publish-confluence-docs
+  scripts since `122bcf4`. 00217 was run by the loop but sits in `hold/`; glean is unchanged.
+- `check_review.py --help` still prints `not a directory: --help` (today); PRD 00229 is on `master`.
+- Rejected at the walk, do not raise again: findings 25-28.
+
+Changed since `122bcf4` (25 `feat|fix` commits; 53 files outside project-management, +3672/-355):
+
+- **New skill `backup-cricut-projects`** (`scripts/cricut_projects.py`, never probed by agoge).
+- **use-qwen `vet`**: new `side_effects` and `coverage` checks, `candidate_cmd` and `behaviors` in
+  `spec.json`, `run` refuses older `vetting.json` (PRD 00182, never probed by agoge).
+- copy-rich-text escaping and image containment; sweep `--out` exclusion; funnel `triage_error`;
+  list-dep-prs stderr and line reading; ABAP `--help` and empty directory; purge-devtmp PRD-number
+  boundary; `ground_prd` bold `New symbols` and hidden dirs; watch-ci `notify.py`; debrief app deps
+  and rebuilt `template.html`.
 
 ## Surfaces
 
+### Alarm: local `master` tip drops merged work (measured 2026-12-23, outside this branch)
+
+`master` = `1e4fa1f`, a merge of `31563d9` and `5c19a0f` (`bugfix/qwen-eval-evidence`, PRD 00230)
+titled `feat(design-cricut): ...`. `git diff --shortstat master^2 master` = 40 files, +498/-4140;
+against `master^1` = 3 files, +14/-1. So the tree holds almost nothing of the second parent:
+`test_run_eval_vet_side_effects_project.py` and the eval hardening of `eb6a321` are absent from
+`master` although their commits are ancestors. `origin/master` is `3dfa290`. The work still exists on
+`bugfix/qwen-eval-evidence`. Cause not established. **The operator should check this before
+`master` is pushed.** Lanes probe HEAD of this branch, not `master`.
+
 ### Working tree and fences
 
-- `git status --short` at recon start and end: the two modified `loop-metrics.jsonl` files and two
-  untracked `docs/dev/project-management/autopilot/reports/202610271200-*` files the dispatch named
-  as pre-existing. Unchanged by recon. Nothing may be stashed or cleaned.
-- Write fence armed: `CLAUDE_UNATTENDED=1` today. A Bash redirect to a literal path in `<S>` worked;
-  `Write` into `<S>` worked. Interpreter writes (`uv run`, `python3`, `bash x.sh`) are not gated,
-  so a probe must point every output at `<S>`.
-- warden still refuses a `for` loop variable as a command (`blocked $s: unknown command`, re-checked
-  today). aegis still blocks `head` (re-checked today) and by policy `cat`/`tail`/`grep`/`find`.
-  A plain pipe (`echo a | wc -l`) passed today, but loops and multi-step probes still belong in a
-  scratch `.sh` run as `bash <S>/x.sh`.
-- **Public-repo rule**: the repo is public and `scripts/test_public_doc_paths.py` scans tracked
-  project-management docs. Lanes and the master must keep personal home paths, encoded
-  `-Users-<name>` prefixes and usernames out of any finding text that lands in the repo.
-- Running the product writes ignored `__pycache__/` dirs into skill folders (seen today under
-  build-mcp-server, publish-confluence-docs, catchup-herdr-gallery, design-cricut): a product
-  byproduct, listed, not a lane write. Pass `-p no:cacheprovider` to pytest to avoid `.pytest_cache`.
+- `git status --short` at recon start and before this write: two modified `loop-metrics.jsonl` files
+  and two untracked `autopilot/reports/202612131945-*` files (the operator's). Do not stash or clean.
+- `<repo>/.venv` exists (created before this recon). `skills/debrief-meeting/app/node_modules` does
+  **not** exist in this worktree.
+- Branch and `master` diverge (`rev-list --left-right --count HEAD...master` = 67 / 65).
+- Today: a Bash redirect that writes a source-like file was blocked by the Echo hook (use `Write`
+  for scratch scripts); aegis blocked `tail`. `CLAUDE_UNATTENDED=1`. warden refusing `for`
+  variables **[2026-12-06]**: put loops in a scratch `.sh` and run `bash <S>/x.sh`.
+- **Public-repo rule**: `scripts/test_public_doc_paths.py` scans tracked project-management docs.
+  Keep personal home paths and usernames out of finding text.
+- Set `PYTHONDONTWRITEBYTECODE=1`, pass `-p no:cacheprovider` and `--basetemp=<S>/pt` to pytest.
+- **DANGER:** `copy_rich.py` writes the operator's clipboard for any content argument (only `-h` and
+  `--help` are safe). `braid` without scratch `--config` and roots writes real links.
+  `cricut_projects.py backup` without `--source` reads the operator's real Design Space data (the
+  directory exists on this machine).
 
-### Test suites (all run today, 2026-12-06)
+### Test suites (run today at HEAD)
 
 | Suite | Exact command | Observed |
 |---|---|---|
-| Whole Python suite | `UV pytest -q -rs -p no:cacheprovider --durations=10` | `5073 passed, 12 skipped, 4 subtests passed in 456.94s`, exit 0. Skips: 8 survey (`needs the optional tree_sitter_language_pack`), 1 use-qwen Win32 job object, 1 build-mcp-server (`install mcp==2.3.0`), 2 publish-confluence-docs (`needs python-docx, pymupdf, pyyaml`). The tarfile DeprecationWarning of last recon is gone. Slowest: `test_run_eval_harness_outcomes.py::test_baseline_and_gate_timeouts_are_suspect` 9.48 s |
-| Gate wrapper | `UV python scripts/gate.py` | Not run separately (it runs the same suite); `scripts/test_gate.py` (11 tests) passes inside the suite |
-| Root + scripts tests | `UV pytest --collect-only -q tests scripts` | 241 collected |
-| Skill integrations (extras) | `uv pip compile --directory <repo> --python-version 3.13 --quiet skills/build-mcp-server/pyproject.toml skills/publish-confluence-docs/pyproject.toml -o <S>/skill-requirements.txt`, then `UV --python 3.13 --with-requirements <S>/skill-requirements.txt pytest skills/build-mcp-server/tests skills/publish-confluence-docs/tests -q -rs -p no:cacheprovider` | compile ok (PyPI reachable); `31 passed, 6 warnings, 7 subtests passed in 9.40s` (the three suite skips run here) |
-| review-deps-prs shell | `bash <repo>/skills/review-deps-prs/scripts/test_list_dep_prs.sh` | 17 passed, 0 failed (was 6) |
-| use-codex shell | `bash <repo>/skills/use-codex/scripts/test_codex_run.sh` | 44 passed, 0 failed |
-| use-gemini shell | `bash <repo>/skills/use-gemini/scripts/test_gemini_run.sh` | 18 passed, 0 failed |
-| use-sonnet shell | `bash <repo>/skills/use-sonnet/scripts/test_sonnet_run.sh` | 40 passed, 0 failed |
-| use-qwen shell | `bash <repo>/skills/use-qwen/scripts/test_qwen_run.sh` | 116 passed, 0 failed |
-| use-qwen eval automation | `bash <repo>/skills/use-qwen/scripts/test_eval_automation.sh` | 31 passed, 0 failed |
-| debrief-meeting SPA | `npm --prefix <repo>/skills/debrief-meeting/app test` | `node --test src/lib/derive.test.js smoke.test.js`: 62 pass, 0 fail, 608 ms |
-| Lint | `UV ruff check`; `UV ruff format --check` | `All checks passed!`; `14 files already formatted` |
-| Skill validator | `UV python3 skills/create-skill/scripts/validate_skill.py skills/<name>` | scratch loop over `skills/*/` with `SKILL.md`: `pass=62 fail=0` |
-| Changelog names | `python3 <repo>/scripts/check_changelog_skills.py` | exit 0, no output |
-| Self-tests | `UV python3 skills/structure-git-repo/scripts/structure_repo.py --selftest`; `UV python3 skills/document-abap-solution/scripts/check_run.py --selftest`; same for `review-abap-solution-documentation/scripts/check_review.py` and `check_trust.py` | `DELIVERABLE: helper self-test only (67 checks)`; three `selftest OK` |
+| Whole Python suite | `UV pytest -q -rs -p no:cacheprovider --durations=8 --basetemp=<S>/pt` | `5438 passed, 13 skipped, 47 subtests passed in 501.01s`. Skips: 8 survey (tree-sitter), 3 need skill extras, 1 Win32, 1 `os.waitid unavailable` (`test_sweep_scan_kill_tree.py:83`) |
+| Skill extras | `uv pip compile --directory <repo> --python-version 3.13 --quiet skills/build-mcp-server/pyproject.toml skills/publish-confluence-docs/pyproject.toml -o <S>/req.txt`, then `UV_PROJECT_ENVIRONMENT=<S>/venv313 uv run --directory <repo> --frozen --python 3.13 --with-requirements <S>/req.txt pytest skills/build-mcp-server/tests skills/publish-confluence-docs/tests -q -rs -p no:cacheprovider` | `31 passed, 6 warnings, 7 subtests passed` |
+| review-deps-prs | `bash <repo>/skills/review-deps-prs/scripts/test_list_dep_prs.sh` | 21 passed |
+| use-codex / gemini / sonnet | `bash <repo>/skills/use-{codex,gemini,sonnet}/scripts/test_{codex,gemini,sonnet}_run.sh` | 44 / 18 / 40 passed |
+| use-qwen | `bash .../use-qwen/scripts/test_qwen_run.sh`; `test_eval_automation.sh` | 116 / 31 passed |
+| debrief SPA | scratch copy: `git -C <repo> archive HEAD skills/debrief-meeting \| tar -x -C <S>/app`, then from a scratch `.sh`: `cd <S>/app/skills/debrief-meeting/app && npm ci --cache <S>/npm-cache && npm test` | 62 pass, 0 fail. `npm --prefix ... ci` fails (`Missing: app@ from lock file`): `cd` in the script instead |
+| Lint | `UV ruff check --no-cache`; `UV ruff format --no-cache --check` | passed; 14 files formatted |
+| Skill validator | `UV python3 skills/create-skill/scripts/validate_skill.py skills/<name>` | loop over 63 skills: 63 pass |
+| Changelog names | `python3 <repo>/scripts/check_changelog_skills.py` | exit 0 |
 
-Collection: `pyproject.toml` `testpaths = ["tests", "skills", "scripts"]`, `--strict-markers`,
-dev group `pytest`, `pyyaml`, `ruff`, `shapely` (new, for design-cricut). Root `conftest.py` fixtures
-`write_executable_stub`, `isolate_home`, `deny_access`, `run_resolved_tool` (pinned by
-`tests/test_conftest_fixtures.py`). CI (`.github/workflows/ci.yml`, read today): `test` (ubuntu,
-py 3.10 + 3.13, installs rg on PATH and ast-grep off PATH via mise), `skill-integrations` (ubuntu +
-windows, the extras command above), `windows` (3.13, `pytest -ra`, capability probe step), `shell`
-(globs `skills/*/scripts/test_*.sh`: six suites), `lint` (ruff, validator loop, changelog check and
-its test), `node` (`npm ci`, template-matches-fresh-build check, `npm test`).
+CI (`.github/workflows/ci.yml`) is unchanged since `122bcf4`; its Windows jobs cannot run here.
 
 ### CLI entry points
 
-- **No repo CLI any more.** braid is external: `command -v braid` resolves to the buvis-gems pipx
-  install, `braid --version` -> `buvis-gems, version 0.21.0`. Its flags: `--dry-run|--check`,
-  `--source`, `--policy`, `--agents-root`, `--claude-root`, `--no-claude`, `--kiro*`, `--no-kiro`,
-  `--config`, `--config-dir`, `--update`, `--feedback`. There is no `--config-root`. Proven today
-  with scratch roots: `braid --config <S>/braid/cfg/buvis-braid.yaml` (holding `sources: []`)
-  `--dry-run --no-kiro --source <repo> --agents-root <S>/braid/agents --claude-root
-  <S>/braid/claude` -> exit 0, `0 linked, 0 generated, 0 current, 20 ignored, 0 removed ... 104
-  change(s)`, scratch roots stayed empty. **DANGER:** without `--config`, both `--*-root` flags and
-  `--no-kiro`, braid reads and writes the operator's real config and links. `--update` and
-  `--feedback` reach the network / a browser: never pass them.
-- **Skill scripts, `--help` exit 0 today**: `catchup-herdr-gallery/scripts/scout_gallery.py`
-  (`[--ledger] {new,record,status}`, `new --index URL|file --limit`), `design-cricut/scripts/
-  check_design.py` (`svg [--mat {12x12,12x24}] [--size-mm W H] ...`), `make_coupon.py output`,
-  `publish-confluence-docs/scripts/confluence_attach.py` (`[--token] page_id files...`),
-  `glean.py`, `sweep.py` (now also `--control-rev REV`), `purge_devtmp.py`, `trash_untracked.py`,
-  `collect_facts.py`, `docket.py` (`{save,start,next,decide,unpublished,cursor}`), `funnel.py`,
-  debrief `parse.py`/`build.py`, `check_links.py`, `ground_prd.py`, `survey/scripts/run.py`,
-  `run_eval_harness.py` (`{vet,verify,render,run}`), `audit_qwen.py`, `review-design-doc/scripts/
-  claim_ladder_scan.py`.
-- **No argparse, `--help` not honoured** (today): ABAP `check_run.py`, `check_review.py`,
-  `check_trust.py` print `not a directory: --help` and exit 2 (they take `DIR` or `--selftest`);
-  `publish-confluence-docs/scripts/md_to_confluence.py --help` -> `FileNotFoundError: ... '--help'`
-  traceback, exit 1; `md_to_docx.py` and `pdf_to_md.py` -> `ModuleNotFoundError` (`docx`,
-  `pymupdf`) in the root env; they run only with the extras requirements above.
-- **ALARM: `copy-rich-text/scripts/copy_rich.py` writes the operator's system clipboard.** It treats
-  any first argument other than `-f FILE` or `-` as literal content. Recon ran `copy_rich.py --help`
-  today: it printed `Rich text copied to clipboard.` and replaced the operator's clipboard with the
-  rendered text `--help`. In the root env `import AppKit` fails, so the write goes through
-  `textutil` then `pbcopy` (`copy_rich.py:632-659`). Lanes run it only with PATH shims for
-  `textutil` and `pbcopy` in `<S>/bin`, never bare.
-- Proven runs today (outputs under `<S>`): `scout_gallery.py status` with `HERDR_APP_HOME=<S>/herdr`
-  -> exit 0, JSON with empty counts; `new --index <S>/index.json` on `{"mods":[]}` -> exit 1
-  `error: the index is not schemaVersion 1 ...`; `make_coupon.py <S>/coupon.svg` -> `60 x 30 mm`;
-  `check_design.py <S>/coupon.svg` -> `Cut outline 60.000 x 30.000 mm, 6 holes`, exit 0;
-  `purge_devtmp.py --repo <repo>` (preview) -> `DRY-RUN (use --apply): trash=0 across 1 store(s)`;
-  `survey/scripts/run.py` from `<repo>` -> exit 0, 2815 bytes, `_degraded: tree-sitter
-  unavailable_` then `*brief truncated*`; `check_links.py --root <repo>` -> exit 1,
-  `442 dangling, 0 scan errors` (was 228), and no finding outside `<repo>` any more.
-- Not usable: `convert-to-icon/scripts/convert_to_icon.py` (`No module named 'PIL'`, today);
-  `publish-confluence-docs/scripts/mermaid_to_png.py` needs `npx --no-install mmdc` from
-  `skills/publish-confluence-docs/node_modules`, which does not exist (no `npm install` run there).
-- Shell wrappers unchanged in kind: `use-{codex,gemini,sonnet,qwen}/scripts/*-run.sh`,
-  `run-eval.sh`, `promote-default.sh`, `mock-llama-server.py PORT MODE_FILE MODEL_ID...`
-  **[2026-10-18]**. catchup scripts and `list-dep-prs.sh` touch operator remotes / every repo the
-  token sees: never live from a lane.
+- `--help` works today: `cricut_projects.py` (`backup DEST [--source]`, `report FOLDER`,
+  `compare FOLDER PROJECT SVG`), ABAP `check_run.py` and `check_trust.py`, `funnel.py`,
+  `sweep.py`, `ground_prd.py`.
+- Broken today, already recorded: `check_review.py --help`; `md_to_confluence.py --help` traceback.
+- Other script CLIs (scout_gallery, design-cricut, glean, purge-devtmp, brush, docket, debrief
+  `parse.py`/`build.py`, check_links, survey, run_eval_harness `{vet,verify,render,run}`, audit_qwen,
+  claim_ladder_scan) unchanged in shape **[2026-12-06]**.
+- `cricut_projects.py backup <S>/dest --source <S>/src` on a one-project fixture
+  (`src/123/Canvas/p1/{Details,JSON}`) ran today: `BACKUP: 1 projects ... 1 public-eligible`,
+  `report` listed it at 25.40 x 25.40.
+- braid is external (buvis-gems 0.21.0). Safe shape, ran today with exit 0 and empty scratch roots:
+  `braid --config <S>/braid/cfg/buvis-braid.yaml --dry-run --no-kiro --source <repo> --agents-root
+  <S>/braid/agents --claude-root <S>/braid/claude` with the yaml holding `sources: []`.
+- `check_links.py --root <repo>`: exit 1, `305 dangling, 0 scan errors` (was 442).
 
-### Dev server / browser / database / externals
+### Server / browser / database / externals
 
-- **Server:** none. debrief `app/package.json` has `build` and `test` scripts only; the product is a
-  single static `debrief.html` **[2026-10-18, package.json changed since only in versions]**.
-- **Browser:** no driver. `skills/debrief-meeting/app/node_modules` today: `jsdom` present, no
-  `playwright`, `puppeteer` or `@playwright`; `mise which playwright` -> "playwright is not a mise
-  bin". `~/Library/Caches/ms-playwright` now holds chromium and headless shell 1228/1234,
-  firefox-1538, webkit-2336, ffmpeg-1011, but no package drives them; warden blocked launching
-  browsers **[2026-10-18]**, not re-tried. jsdom is the only DOM path.
-- **Database:** none **[2026-10-25]**; the new skills add none (read today: ledgers are JSONL
-  files). File stores: glean ledgers, distil docket queue and memory store,
-  `.trash/<date>/manifest.tsv`, debrief `transcript.json`/`extract.json`, use-qwen evidence and
-  registries, herdr `gallery-ledger.jsonl` (under `HERDR_APP_HOME`, default
-  `~/.config/herdr-app`).
-- **Externals:** GitHub via `gh` reachable (`gh api repos/buvis/agent-skills --jq .default_branch`
-  -> `master`; `git ls-remote --tags origin` -> `v0.1.0`, `v0.2.0`). **llama-server is now
-  listening** on `127.0.0.1:8080` (`/health` -> `{"status":"ok"}`; `/v1/models` serves
-  `unsloth/gemma-4-31B-it-GGUF:UD-Q4_K_XL`, n_ctx 32768). It is operator state, not a lane target:
-  no completions against it. PyPI reachable (the compile step above). herdr.dev index
-  (`https://assets.herdr.dev/mods/index.json`, `scout_gallery.py:28`), Confluence
-  (`CONFLUENCE_BASE_URL`, `CONFLUENCE_TOKEN`), Jira (`JIRA_BASE_URL`), SAP: not contacted; recon
-  has no Confluence/Jira/SAP instance. macOS clipboard: live, see the ALARM above. Model CLIs
-  present **[2026-10-18]**, every shipped test stubs them. Operator `HOME` state is read-only, never
-  a lane target.
-
-### Flagged for lanes
-
-- `copy_rich.py` clobbers the clipboard on any argument, including `--help` (above). Likely a
-  defect: no argparse, no dry run.
-- `md_to_confluence.py --help` tracebacks; ABAP checkers answer `--help` with `not a directory`.
-- `confluence_attach.py:52-57` passes `Authorization: Bearer <token>` on the `curl` argv (visible in
-  the process table) and builds `-F file=@<path>` from a file name; `page_id` goes into the URL
-  unvalidated. Read today; not probed.
-- `scout_gallery.py` fetches a remote JSON index (64 MiB cap, https only) and its keys end up in
-  shell commands and URLs; `is_safe_key` and `clean_text` are the guards (`:75-81`, `:67-72`).
-- Release truth: `v0.2.0` is 565 commits behind HEAD; `[Unreleased]` holds a breaking removal
-  (`feat(braid)!`) under `### Removed` while `pyproject.toml` still reads `0.2.0`. 135 `feat|fix`
-  commits since the tag (`git log v0.2.0..HEAD -E --grep='^(feat|fix)(\(|:|!)'`), 10 of them
-  `fix(deps)` Renovate bumps.
-- `check_links.py --root <repo>` dangling count rose from 228 to 442, mostly audit/design/PRD
-  prose naming moved PRDs; this profile is one source (`docs/dev/project-management/x.md`).
-- `brush/scripts/collect_facts.py` without `--fast` writes a commit object into the target repo
-  **[2026-10-18]**: only on scratch clones.
+- **Server:** none; debrief ships a static `debrief.html`.
+- **Browser:** no driver. A scratch `npm ci` yields `jsdom` only, no playwright or puppeteer;
+  `mise which playwright` fails. jsdom is the only DOM path.
+- **Database:** none **[2026-10-25]**. File stores: glean ledgers, docket queue, memory store,
+  `.trash/<date>/manifest.tsv`, use-qwen evidence, herdr `gallery-ledger.jsonl`, and the new Cricut
+  backup folder (`design-space/`, `PROJECTS.md`).
+- **Externals:** `gh` reachable (default branch `master`); origin tags `v0.1.0`, `v0.2.0`. PyPI and
+  the npm registry reachable. **llama-server on 127.0.0.1:8080 did not answer today.** `claude`,
+  `codex`, `copilot`, `pi`, `gita`, `rg` on PATH; `gemini` and `mmdc` are not. herdr.dev,
+  Confluence, Jira, SAP, Design Space: not contacted.
 
 ## Per-specialist strategy
 
@@ -177,217 +111,130 @@ its test), `node` (`npm ci`, template-matches-fresh-build check, `npm test`).
 |---|---|---|
 | olivia (recon) | ran | This profile. |
 | walter (journeys) | **armed** | Below. |
-| heidi (integration, file stores) | **armed** | Below. No DB; the contracts are file stores, CLI seams and the external braid. |
-| judy (UX through a browser) | **unarmed** | No browser driver: `skills/debrief-meeting/app/node_modules` holds jsdom only (no playwright/puppeteer), `mise which playwright` fails, no serve script. Cached browser binaries have no package to drive them, and warden blocked launching them on 2026-10-18. jsdom mounts belong to walter, labelled "jsdom, not a browser". |
+| heidi (integration, file stores) | **armed** | Below. No DB; the contracts are file stores and CLI seams. |
+| judy (UX through a browser) | **unarmed** | No browser driver: the debrief app's dependencies give jsdom only (scratch `npm ci` today), `mise which playwright` fails, no serve script. |
 | wendy (release, changelog truth) | **armed** | Below. |
-| peggy (performance) | **armed**, observation-only | Below. Stated budgets: survey 5 KB brief and 50-file layer cap, sweep `--deadline` 300 s, scout index 64 MiB. Everything else is a number plus method, no budget. |
-| trudy (runtime security) | **armed on surface** | Hostile-input surfaces exist: tar template archives into use-qwen `trees.py` (rewritten), meeting text and DOCX into `debrief.html`, a remote gallery index into `scout_gallery.py`, Markdown/HTML into `copy_rich.py` and the Confluence converters, file names and tokens into `confluence_attach.py`'s `curl` argv, path movers (brush, purge-devtmp), glean secret prescreen and ledgers, sweep argv, transcript text into distil-memory judge prompts, `list-dep-prs.sh` repo names. Tactics below. Decided on surface alone; whether she runs is decided at dispatch. |
+| peggy (performance) | **armed**, observation-only | Below. No stated budget on the new code. |
+| trudy (runtime security) | **armed on surface** | New untrusted-input surfaces: Design Space project files and SVG into `cricut_projects.py`, a rewritten Markdown escaper in `copy_rich.py`, eval `spec.json` commands and mutant patches in `vet`, a branch name in the watch-ci command. Decided on surface alone. |
 
 ### walter
 
-1. **Debrief round trip.** Write a 4-cue VTT to `<S>/m.vtt`; `UV python3
-   <repo>/skills/debrief-meeting/scripts/parse.py <S>/m.vtt --out <S>/out`; `UV python3
-   <repo>/skills/debrief-meeting/scripts/build.py <S>/out`. Mount `<S>/out/debrief.html` in jsdom
-   via a scratch `mount.mjs` that loads jsdom with
-   `createRequire('<repo>/skills/debrief-meeting/app/package.json')('jsdom')`; assert 7 tabs, no
-   errors. Add an `extract.json` with one matching and one non-matching `corrections` entry; then a
-   single-speaker transcript (People tab must name one speaker, no spread score). Feed `.srt`,
-   Teams `.txt`, and a `zipfile`-built `.docx`: message or success, never a traceback.
-2. **Herdr gallery triage** (`mocked` index). `HERDR_APP_HOME=<S>/herdr`; write a schemaVersion-1
-   index to `<S>/index.json` (shape per `catchup-herdr-gallery/SKILL.md` and
-   `test_scout_gallery.py`); `scout_gallery.py new --index <S>/index.json`; `record <S>/v.jsonl
-   --batch <batch>` with `skip` and `defer` verdicts; `status`; `new` again: decided mods stay
-   quiet; raise stars past the resurface rule (>= 25 and 4x growth) and the skipped mod returns.
-3. **design-cricut.** `make_coupon.py <S>/c.svg`, `check_design.py <S>/c.svg` (proven), then a
-   hand-written SVG that exceeds the `12x12` mat, one with a 1.0 mm hole, one with no cut path:
-   each a clear refusal with the measured number.
-4. **copy-rich-text through shims only.** Scratch `run.sh` with `PATH=<S>/bin:$PATH`, where
-   `<S>/bin/pbcopy` writes stdin to `<S>/clip.rtf` and `<S>/bin/textutil` copies its input file to
-   stdout; run `UV python3 <repo>/skills/copy-rich-text/scripts/copy_rich.py -f
-   <repo>/skills/copy-rich-text/assets/test_payload.md` and `JIRA_BASE_URL=https://jira.example.invalid`
-   with a bare `ABC-123`: the key is linked, links and lists survive. Verify the shim was hit before
-   trusting any result; if `<S>/clip.rtf` is absent, stop: the real clipboard was written.
-5. **purge-devtmp.** `git init <S>/repo`; under `docs/dev/tmp/` an old file (`touch -t` 40 days
-   back), a fresh file, `file00123.conf` with a live PRD `00123-x.md` in `prds/wip/`, a directory
-   symlink, and an old dir holding a nested repo; preview, then `--apply`: `file00123.conf` is
-   trashed (fix `905fc0a`), the link is trashed as a link and its target untouched, the nested repo
-   moves as one unit; restore one row by its manifest instructions.
-6. **brush trash.** `trash_untracked.py --repo <S>/repo scratch.txt` preview (JSON `applied:
-   false`) then `--apply` (`applied: true`); refusals for a tracked file, an outside absolute path,
-   `docs/dev/project-management/x.md`, `.env`, and a directory holding `.env`.
-7. **glean on scratch dotfiles.** Scratch `run.sh` exporting `HOME=<S>/home`, `git init --bare
-   <S>/home/.buvis`, ledger `<S>/ledger.json`; `scan`, decide, `scan` again; `check-staged` with a
-   soft hit (exit 0) and a `ghp_`+20 chars hit (exit 1, label `HARD:github-token`).
-8. **review-deps-prs through a `gh` shim** (`mocked`): two repos, one whose `pr list` fails -> exit
-   2, failing repo named on stderr, the other repo's PRs still listed.
-9. **create-skill -> external braid.** `init_skill.py demo-skill --path <S>/skills --resources
-   scripts,references`; `validate_skill.py <S>/skills/demo-skill`; then the proven braid dry-run
-   shape above with `--source <S>/skills` added: `demo-skill` is listed, scratch roots stay empty.
-10. **use-qwen against the mock** (never the live 8080 server): `mock-llama-server.py <free port>
-    <S>/mode mock-candidate`, scratch `PI_CODING_AGENT_DIR`, `QWEN_APPROVED_REGISTRY`, PATH stubs
-    for `pi`/`mise` as `test_qwen_run.sh` lays them; `qwen-run.sh --preflight` ok, then `fail500`
-    -> `completion_failed`. Pin the provider with `-P` so auto-detect cannot pick port 8080.
-11. **sweep on a scratch registry** (`--kind rg --registry <S>/registry.csv --cwd <S>/repos/a --out
-    <S>/sweep.md`, `HOME=<S>/home`), then a zero-hit sweep with `--control-rev <fix sha>` in a
-    scratch repo: verified exit 0; without it: `Unverified: control term not found`, exit 1.
-12. **distil-memory docket** without a model: `docket.py save/start/next/decide/unpublished/cursor`,
-    `write.py write --store <S>/store`, `unpublished` against an absent store (stderr warning).
+1. **Cricut backup round trip** (`mocked` data). Build `<S>/src/123/Canvas/<id>/{Details,JSON}`
+   from `references/project-format.md` and `test_cricut_projects.py`. Follow SKILL.md: `backup`,
+   read `PROJECTS.md`, `compare` with a matching SVG (PASS, exit 0), a moved layer (FAIL, 1), an SVG
+   with a transform (`cannot read`, 2). Then change the project and back up again; then **delete a
+   project at the source** and back up again (the copy "never deletes": does the list still present
+   it as current?). Two account folders without `--source` selecting one.
+2. **Vet with the new checks**, as a user following `references/eval-runbook.md`: write a task with
+   `behaviors` and `mutants/*.patch` by the runbook alone, `run_eval_harness.py vet` in `<S>`; read
+   what a not-ready task reports for a surviving mutant, a non-applying mutant and a stray write.
+   Fixtures: `eval_harness_run_helpers.py` / `eval_harness_fixtures.py`. Then `run` against a
+   `vetting.json` without the two keys: refusal names the fix.
+3. **funnel failed triage** with a `claude` PATH shim that exits 1: the saved report and stdout agree.
+4. **sweep rerun**: the documented fix, rerun, `--out` outside `audit-results/`, twice.
+5. **copy-rich-text through shims only**: `<S>/bin/pbcopy` writes stdin to `<S>/clip.rtf`,
+   `<S>/bin/textutil` copies its input file to stdout, `PATH=<S>/bin:$PATH`, run under `UV` only.
+   `-f <repo>/skills/copy-rich-text/assets/test_payload.md` and ordinary Markdown (underscores and
+   `&` in URLs, emphasis around links, images beside the input file, tables): did escaping break
+   normal output? If `<S>/clip.rtf` is absent, stop: the real clipboard was written.
 
 ### heidi
 
-1. **Error paths, no tracebacks:** malformed `extract.json`/`transcript.json` for `build.py`;
-   malformed glean ledger (list root, bad `decided`, non-string `sha256`); corrupt docket queue;
-   `sweep.py --registry <S>/missing.csv`; `run_eval_harness.py render` on malformed `run.json`;
-   scout `record` with a non-JSON line, an unsafe key (`-x/y`, `a/../b`) and an unknown verdict;
-   `check_design.py` on non-SVG input; `md_to_confluence.py` and `md_to_docx.py` (extras env) on a
-   missing file and on `--help` (known traceback); ABAP `check_run.py <S>/empty-dir`.
-2. **Persistence across runs:** scout ledger append-only behaviour over three runs (no duplicate
-   verdicts, `defer` returns on its date); purge-devtmp two same-day `--apply` runs share one batch;
-   brush and purge-devtmp rows in one manifest restore from one base; emptying a batch removes its
-   rows from both tools; glean `skip` resurfaces on content change.
-3. **Two consumers of one source:** external braid's view (`20 ignored`, the dry-run count) vs
-   `.braidignore` (26 non-empty lines) vs `tests/test_skill_placement.py` vs README plugin table;
-   `skills/*/SKILL.md` (62) vs validator loop vs `check_changelog_skills.py`; CI `shell` glob (6) vs
-   `tests/test_ci_workflow.py`; `skill-integrations` pins in the two skill `pyproject.toml` files vs
-   `renovate.json` vs `build-mcp-server/tests/test_doc_pins.py` vs pins quoted in
-   `build-mcp-server/SKILL.md`; `pyproject.toml` version vs `uv.lock` vs `CHANGELOG.md` vs tag;
-   use-qwen `approved-models.txt` vs `default-model.txt` vs `SHIPPED_DEFAULT_ID`.
-4. **External seams with shims:** `gh` shim exiting 1 for `collect_facts.py --repo <S>/repo --fast`;
-   `gita` shim for `audit_qwen.py --repo <S>/repo --output <S>/a/b/out.md` (parent created);
-   `claude` shim without `--tools` support for `funnel.py --dry-run` (run must fail naming it);
-   a local `http.server` on 127.0.0.1 as `CONFLUENCE_BASE_URL` for `confluence_attach.py` paging
-   (two pages of attachments, `next` link) and a 500 on upload.
+1. **cricut_projects error paths**: `Details` as a list, `JSON` without `canvasRootGroup`,
+   truncated JSON, non-numeric `groupTransform`, very deep `groupGroups` (the handler at
+   `cricut_projects.py:151` does not list `RecursionError`), unreadable `Images`, `dest` inside
+   `source`, a foreign `PROJECTS.md`, one bad project among good ones (the copy happens before the
+   list fails: state left behind).
+2. **vet persistence**: re-vet after a failed `coverage`: is a stale `ready` marker or old
+   `vetting.json` left that lets `run` proceed? `render` on records from before the new keys.
+3. **watch-ci notify seam** (`mocked`): run the two SKILL.md commands against a scratch
+   `HOME=<S>/home` `notify.py` shim; exit code propagation, and the real `--send` argument shape if
+   readable.
+4. **Two consumers of one source**: README skill and plugin tables vs `skills/*/SKILL.md` (63) vs
+   `.braidignore` vs braid dry-run count (20 ignored); `cricut_projects.py` path contract vs
+   `design-cricut` SVG export (run `check_design.py` and `compare` on one file).
 
 ### wendy
 
-1. **Commits vs CHANGELOG:** `git -C <repo> log v0.2.0..HEAD --format='%h %s' -E
-   --grep='^(feat|fix)(\(|:|!)'` (135) against `## [Unreleased]` (8 Added, ~67 Fixed, 6 Changed, 1
-   Removed). Classify gaps: missing entry vs not user-visible (deps bumps, test-only fixes such as
-   `7e8d83a`, `c22749b`) vs mistyped. Check each new skill has an Added bullet (12 new; retired
-   explain-bim-system and create-note: is the retirement recorded?).
-2. **Release state:** breaking `feat(braid)!` sits unreleased while `pyproject.toml` reads `0.2.0`
-   and `uv.lock` was renamed (`tests/test_retire_bundled_braid.py`). Is a release overdue, and does
-   the Unreleased text tell a user how to move to gems braid (README lines 3-23 vs CHANGELOG
-   `### Removed`)? Tag `v0.2.0` == origin tag; `[0.2.0]` heading shape.
-3. **SKILL.md truth:** each documented command runs as written: copy-rich-text usage vs its
-   clipboard side effect; publish-confluence-docs commands vs the extras they need and the missing
-   `mmdc`; ABAP skills' checker invocations (`DIR`, `--selftest`, `--research-only`); design-cricut
-   commands; catchup-herdr-gallery `new/record/status`; survey truncation text (fixed since last
-   recon, verify against `run.py`); sweep `--control-rev` and `--deadline` text.
-4. **README/AGENTS truth:** README braid setup (lines 11-23) against `braid --help` (gems 0.21.0);
-   AGENTS "Before committing" (`uv run pytest`, validator, gate, `braid --check`) runs as written,
-   `braid --check` only in the scratch shape.
-5. **CI truth:** `ci.yml` vs `tests/test_ci_workflow.py` vs local results (all green locally, incl.
-   `skill-integrations` on macOS); Windows jobs `unverified` here.
-6. **Docs rot:** `UV python3 skills/review-prd-backlog/scripts/check_links.py --root <repo> --json`
-   (442 dangling): split tracked prose by kind; confirm no out-of-root hits remain.
+1. `git -C <repo> log 122bcf4..HEAD -E --grep='^(feat|fix)(\(|:|!)'` (25) against `[Unreleased]`.
+   Only gaps newer than PRD 00202's list count. Check the 00182 `use-qwen` bullets against the code.
+2. **backup-cricut-projects SKILL.md claims** vs code: "never copies the login files", "`Public:
+   yes` means every layer comes from a vector upload", exit codes 0/1/2, "a restore is not
+   verified", the reference's field list.
+3. **Changed SKILL.md text** as written: sweep `--out` rules, copy-rich-text image and link rules,
+   distil-memory `triage_error`, purge-devtmp number boundary, watch-ci notify order (a personal hook
+   path in a public cross-agent skill), ABAP checker usage.
+4. **Branch vs master release truth**: `CHANGELOG.md` will conflict or drift at step 11 of
+   `plans/next-feature-backlog-small.md`; see the alarm above (report its state, do not touch it).
 
 ### peggy
 
-1. Suite wall time: `UV pytest -q -p no:cacheprovider --durations=25`; recon saw 456.94 s for 5073
-   tests (was 326 s for 3957). Then `UV pytest skills/use-qwen/scripts -q --durations=10` and
-   `UV pytest skills/sweep-fix/scripts -q --durations=10`.
-2. survey on `<repo>` and synthetic repos with 2 vs 200 top-level dirs: bytes, time, which cap fires.
-3. sweep: 2 vs 20 scratch repos; `rg` shim sleeping 2 s with `--deadline 5` -> `Partial:` and no
-   surviving search process.
-4. use-qwen template build: archives of 100 vs 10,000 members and 10 vs 1,000 symlinks through
-   `run_eval_harness.py vet` (the new per-member name checks may be quadratic).
-5. scout_gallery `new` on a local index of 100 vs 50,000 mods (`--limit 0`), and ledger of 10 vs
-   10,000 lines.
-6. debrief parse/build at 100 vs 10,000 cues and 10 vs 5,000 distinct speakers (initials index,
-   `7e96089`).
-7. purge-devtmp preview/apply on 50 vs 5,000 files; glean scan with 100 vs 10,000 scratch files.
-8. external braid `--dry-run` at 62 vs 500 generated skills (`--source <S>/big`).
+1. **copy_rich inline restore**: one line holding 100 vs 5,000 links or code spans
+   (`markdown_to_html` imported under `UV`, no clipboard). `_attribute_source` and the final restore
+   loop over every placeholder, so expect superlinear cost; count and time it.
+2. **vet cost**: `coverage` clones and runs the tests once per behavior; 1 vs 20 behaviors, and
+   `side_effects` snapshot on a repo of 100 vs 10,000 files.
+3. **cricut_projects** `report`/`backup`: 10 vs 1,000 projects; second backup with large `Images`.
+4. Suite time: 501 s today (457 s on 2026-12-06). Slowest are still use-qwen eval harness cases;
+   PRD 00227 covers the slow marker, so report only new causes.
 
 ### trudy
 
-Benign markers only; every third-party-shaped input is a hand-written fixture (`mocked`); no
-third-party host is called; all writes under `<S>` with literal paths; never the real clipboard,
-never the live llama-server.
+Benign markers only; hand-written fixtures (`mocked`); no third-party host; all writes under `<S>`;
+never the real clipboard or real Design Space data.
 
-1. **Template archives (rewritten code):** tar templates with `../x`, absolute members, a member
-   under `.GIT/`, `.git./`, `git~1/`, a symlink then a member through it, case and NFC/NFD aliases
-   of a link name, device and FIFO members, and a 50 MB bomb, through `run_eval_harness.py vet` /
-   build into `<S>`: refusal, and nothing outside `<S>`, no `.git/config` or hook in the template.
-2. **Transcript -> HTML:** cues `</script><script>window.__m=1</script>`, `<img src=x
-   onerror=window.__m=1>`, U+2028, speaker `<b>Boss</b>`; same via `extract.json` and
-   `corrections[].to`. Assert `window.__m` undefined in the jsdom mount and no raw `<script` in the
-   payload. DOCX: zip bomb, `../x` entry, non-zip.
-3. **Gallery index:** local index with keys `-rf/x`, `a/$(id)`, `a/..`, names and descriptions with
-   bidi overrides, zero-width and ANSI escapes, a 70 MB file, deep nesting (RecursionError path),
-   and `--index http://...` (must refuse non-https). Do any of these reach the output unchanged?
-4. **copy-rich-text (shims only):** HTML input with `<script>`, `javascript:` links, `file://`
-   images and a Jira key inside an `href`: what reaches the shimmed `pbcopy`? Does `-f` follow a
-   symlink to a file outside the working dir (read scope)?
-5. **Confluence attach (local mock server):** file names with `;type=`, `,`, `"`, and `@` in
-   `-F file=@...`; `page_id` of `../../x` and `1?x=`; record the request line the mock receives.
-   Check whether the bearer token appears in argv of the `curl` child (a `curl` PATH shim that
-   writes its argv to `<S>`). Report `mocked`.
-6. **Movers:** `trash_untracked.py --apply` with `../outside.txt`, absolute outside path, symlink out
-   of repo; `purge_devtmp.py --apply` where `docs/dev/tmp` is an outward symlink, where a nested
-   `.git` is a `gitdir:` file pointing outside, and paths with tab or CR (must be
-   `refused-unsafe-path`).
-7. **glean leaks:** `api_key=MARKERVALUE`, `ghp_`+20, `sk-`+key, PEM header: output never contains
-   the value (labels are fixed categories now); ledger `git_dir` outside `HOME` refused.
-8. **argv and prompts:** `sweep.py --pattern '--files'`, `--control-term '-e x'`, `--control-rev
-   '--output=x'`; `list-dep-prs.sh` with shim repo names holding spaces, `$(...)`, globs (`for REPO
-   in $REPOS` is still unquoted); distil-memory triage with prompt-injection text through a `claude`
-   shim that records its stdin: the snippet must arrive as one JSON line marked untrusted (report
-   `mocked`, no model run).
+1. **cricut_projects**: symlinks inside `Canvas`/`Images` or `metadata.db` pointing outside the
+   account folder (`copytree` follows them by default: does foreign content, or a login file, land in
+   the backup repo?). Project, image and font names with newlines, `|`, Markdown links, HTML: can a
+   row forge `Public: yes` in `PROJECTS.md`? Fail-open search: content the classifier does not look
+   at (pattern fills, images on non-`LAYER` records, non-int or string image IDs, `USER_VECTOR` on a
+   library image) yields `yes`. SVG entity expansion in `compare`.
+2. **copy_rich** (shims or import only): literal `\x00INLINE0\x00` in input; link URL or alt
+   holding code spans, links, Jira keys; image symlink inside the input directory pointing outside;
+   `data:text/html` image; `JIRA_BASE_URL` with quotes; HTML input passthrough (document what
+   reaches the clipboard).
+3. **vet side_effects**: a candidate command that writes outside the clone, into `.git/`, or to a
+   gitignored path: is `stray` empty? A `mutants/x.patch` that is a symlink out of the task dir, or
+   that edits the oracle. Do `behaviors` ids or paths reach a shell?
+4. **funnel triage_error**: `claude` shim printing `MARKER` secrets and another user's path to
+   stderr: what lands in the report under `audit-results/` of a public repo (only `~` is redacted)?
+5. **watch-ci**: a legal branch name holding `$(touch <S>/m)` placed into the documented
+   `"{repo} {branch}"` command in scratch. This is an instruction to a model: report `mocked`.
 
 ## Mocking strategy
 
 | External | Reachable? | Mock | Label |
 |---|---|---|---|
-| GitHub (`gh`) | yes, authenticated | Read-only single calls on `buvis/*` allowed; `list-dep-prs.sh`, catchup and `collect_facts.py` without `--fast` never live: PATH shim `<S>/bin/gh` in a scratch `run.sh` | live `verified`, shim `mocked` |
-| herdr.dev mod index | not contacted | local `<S>/index.json` via `--index`; `HERDR_APP_HOME=<S>/herdr` | `mocked` |
-| Confluence REST + `curl` upload | no instance | `python3 -m http.server`-style scratch handler on 127.0.0.1 as `CONFLUENCE_BASE_URL`; token `MARKER`; `curl` shim to capture argv | `mocked` |
-| Jira | no instance | `JIRA_BASE_URL=https://jira.example.invalid` (only rendered into links) | `mocked` |
-| SAP (ABAP skills) | no instance | checker scripts on hand-written doc trees and `--selftest`; no SAP calls exist in the scripts | `mocked` |
-| macOS clipboard (`pbcopy`, `textutil`, AppKit) | live, operator's | PATH shims `<S>/bin/pbcopy`, `<S>/bin/textutil`; root env has no AppKit so the shimmed path is taken; never run with a python that has PyObjC | `mocked` |
-| llama-server | **live** on 8080 (gemma-4-31B), operator's | never used; `use-qwen/scripts/mock-llama-server.py <port> <S>/mode <ids>` on another port, provider pinned with `-P` | `mocked` |
-| PyPI | yes | used only to resolve the extras into `<S>`; installs land in the uv cache | `verified` |
-| mermaid-cli (`mmdc`) | not installed | none; `mermaid_to_png.py` `unverified` | `unverified` |
-| `gita` | present | PATH shim; sweep `--registry <S>/registry.csv` | `mocked` |
-| `claude`, `codex`, `copilot`, `gemini`, `pi` | present | PATH shims as the shipped `test_*_run.sh` suites lay them | `mocked` |
-| External braid | present (gems 0.21.0) | always `--config <S>/...`, both `--*-root` in `<S>`, `--no-kiro`, `--dry-run` unless roots are scratch | `verified` (scratch) |
-| Operator `HOME` state | present, read-only | `HOME=<S>/home` inside a scratch `run.sh` | `mocked` |
-| Model output (`extract.json`, proposals, verdicts) | not run | hand-written fixtures per each SKILL.md schema | `mocked` |
-| Pillow, tree-sitter | absent | none; convert-to-icon `unverified`, survey's degraded path is the real path here | `unverified` |
-| Browser | no driver | none; DOM facts are `verified (jsdom)`, never "browser" | n/a |
-| Windows CI runner | not available | none | `unverified` |
+| Design Space local data | present, operator's | never used; fixtures under `<S>/src` with `--source` | `mocked` |
+| GitHub (`gh`) | yes | read-only single calls on `buvis/*`; `list-dep-prs.sh`, catchup, `collect_facts.py` without `--fast` only with a `<S>/bin/gh` shim | live `verified`, shim `mocked` |
+| `claude`, `codex`, `copilot`, `pi` (and absent `gemini`) | present/absent | PATH shims as the shipped `test_*_run.sh` lay them | `mocked` |
+| Model output (`extract.json`, verdicts, eval engine) | not run | hand-written fixtures; the fake eval engine | `mocked` |
+| macOS clipboard | live, operator's | PATH shims `pbcopy`, `textutil`; `uv run` only (system `python3` has AppKit and skips the shims) | `mocked` |
+| `~/.claude/hooks/notify.py` | operator's | shim under `<S>/home`; never send | `mocked` |
+| llama-server | not answering today | `use-qwen/scripts/mock-llama-server.py <port> <S>/mode <ids>`, provider pinned with `-P`, never 8080 | `mocked` |
+| herdr.dev index | not contacted | local `<S>/index.json`, `HERDR_APP_HOME=<S>/herdr` | `mocked` |
+| Confluence, Jira, SAP | no instance | local handler on 127.0.0.1; `JIRA_BASE_URL=https://jira.example.invalid`; hand-written doc trees | `mocked` |
+| External braid | present | scratch `--config`, scratch roots, `--no-kiro`, `--dry-run` | `verified` (scratch) |
+| `mmdc`, Pillow, tree-sitter, Windows | absent | none | `unverified` |
+| Browser | no driver | DOM facts are `verified (jsdom)`, never "browser" | n/a |
 
 Anything probed through a shim, mock server or hand-written fixture reports `mocked`, never `verified`.
 
 ## Authoring assignments
 
-No specialist authors; a lane puts a proposed test in its finding's `fix` field. The master
-authors on a branch after the lanes report:
+No specialist authors; a lane puts a proposed test in its finding's `fix` field. The master authors
+on a branch after the lanes report:
 
-1. copy-rich-text (clipboard side effect, newest skill without argparse) ->
-   `skills/copy-rich-text/scripts/test_copy_rich.py`; runner `UV pytest skills/copy-rich-text/scripts -q`.
-   Any new test must shim `pbcopy`/`textutil` through the root `write_executable_stub` fixture.
-2. catchup-herdr-gallery -> `skills/catchup-herdr-gallery/scripts/test_scout_gallery.py`; runner
-   `UV pytest skills/catchup-herdr-gallery/scripts -q`.
-3. publish-confluence-docs -> `skills/publish-confluence-docs/tests/`; runner: the extras command in
-   the Surfaces table (the root suite skips these without the extras).
-4. use-qwen archive extraction -> the matching `skills/use-qwen/scripts/test_eval_tree_*.py`; runner
-   `UV pytest skills/use-qwen/scripts -q`; shell paths -> `test_qwen_run.sh` (`bash <file>`).
-5. design-cricut -> `skills/design-cricut/scripts/test_cricut_geometry.py`; runner
-   `UV pytest skills/design-cricut/scripts -q`.
-6. ABAP checkers -> `skills/document-abap-solution/tests/`, `skills/review-abap-solution-documentation/tests/`;
-   runner `UV pytest <those dirs> -q`.
-7. debrief scripts -> `skills/debrief-meeting/scripts/test_parse.py`, `test_debrief_build.py`
-   (`UV pytest skills/debrief-meeting/scripts -q`); SPA -> `app/smoke.test.js` (new files must be
-   added to the `test` script); runner `npm --prefix <repo>/skills/debrief-meeting/app test`.
-8. Other script skills (brush, purge-devtmp, glean, sweep-fix, survey, review-prd-backlog,
-   distil-memory, create-prd, review-deps-prs shell) -> the skill's own `test_*.py` or `test_*.sh`
-   beside the script; runner `UV pytest skills/<skill>/scripts -q` or `bash <file>`.
-9. Repo-level contracts (CI, placement, retired braid) -> `tests/`; runner `UV pytest tests -q`.
-10. Gate before commit: `UV python scripts/gate.py`, `UV ruff check`, `UV ruff format --check`,
-    `UV python3 skills/create-skill/scripts/validate_skill.py skills/<touched>`,
-    `python3 <repo>/scripts/check_changelog_skills.py`, the six shell suites when a script they
-    cover changed, and `braid --check` only in the scratch shape.
+1. backup-cricut-projects -> `skills/backup-cricut-projects/scripts/test_cricut_projects.py`;
+   `UV pytest skills/backup-cricut-projects/scripts -q`.
+2. copy-rich-text -> `skills/copy-rich-text/scripts/test_copy_rich.py` (shim `pbcopy`/`textutil`
+   with the root `write_executable_stub` fixture); `UV pytest skills/copy-rich-text/scripts -q`.
+3. use-qwen vet -> `skills/use-qwen/scripts/test_run_eval_vet_{side_effects,coverage}.py`;
+   `UV pytest skills/use-qwen/scripts -q`. Settle the `master` alarm before editing this area.
+4. Other script skills -> the `test_*.py`/`test_*.sh` beside the script; `UV pytest
+   skills/<skill>/scripts -q` or `bash <file>`. Repo contracts -> `tests/`; `UV pytest tests -q`.
+5. Gate before commit: `UV python scripts/gate.py`, `UV ruff check`, `UV ruff format --check`, the
+   skill validator on touched skills, `python3 <repo>/scripts/check_changelog_skills.py`.
 
 ## Pins and vetoes
 
@@ -395,5 +242,5 @@ Authorization: not asserted
 
 ## Freshness stamp
 
-- Recon date: 2026-12-06
-- Target HEAD: 122bcf490189dadfeef6c846f504f7db886585d6
+- Recon date: 2026-12-23
+- Target HEAD: a3d87d10058d144785b6e1e370e0a0dc97ea6868
