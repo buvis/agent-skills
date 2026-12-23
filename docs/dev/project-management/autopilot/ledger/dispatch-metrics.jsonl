@@ -3574,3 +3574,33 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1797982070,"phase":"done","prd":"00216-failed-triage-report-looks-successful-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797982096,"phase":"done","prd":"00216-failed-triage-report-looks-successful-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797982150,"phase":"build","prd":"00216-failed-triage-report-looks-successful-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797982158,"phase":"build","prd":"00217-glean-git-dir-escapes-home-v1.md"}
+{"id":"9906a25c","kind":"fast-track:tess","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797982257,"prompt_bytes":47168}
+{"id":"9906a25c","ended_at":1797982349,"elapsed_s":92,"outcome":"ok","detail":null}
+{"id":"9b0251a0","kind":"fast-track:ivan","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797982363,"prompt_bytes":23839}
+{"id":"9b0251a0","ended_at":1797982427,"elapsed_s":64,"outcome":"ok","detail":null}
+{"id":"366efc24","kind":"fast-track:fanout","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797983573,"prompt_bytes":6243}
+{"id":"2114dc86","kind":"fast-track:blake","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797983576,"prompt_bytes":7808}
+{"id":"6510ad7a","kind":"fast-track:eve","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797983579,"prompt_bytes":6266}
+{"id":"59d9bcd3","kind":"fast-track:bob","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797983582,"prompt_bytes":9416}
+{"id":"1d4b05ec","kind":"fast-track:carl","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797983585,"prompt_bytes":6599}
+{"id":"366efc24","ended_at":1797983600,"elapsed_s":27,"outcome":"error","detail":"skipped workflow fanout, using alice subagent fallback"}
+{"id":"ecec6131","kind":"fast-track:alice","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797983600,"prompt_bytes":6243}
+{"id":"1d4b05ec","ended_at":1797984266,"elapsed_s":681,"outcome":"error","detail":"exit 1, empty output"}
+{"id":"89d3391c","kind":"fast-track:carl","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797984269,"prompt_bytes":6599}
+{"id":"59d9bcd3","ended_at":1797984279,"elapsed_s":697,"outcome":"error","detail":"codex own sandbox denied cat on docs/dev/tmp files; produced no real findings"}
+{"id":"c3054f33","kind":"fast-track:bob","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797984279,"prompt_bytes":9416}
+{"id":"89d3391c","ended_at":1797984281,"elapsed_s":12,"outcome":"error","detail":"retry exit 1, backend unavailable"}
+{"id":"ecec6131","ended_at":1797984370,"elapsed_s":770,"outcome":"ok","detail":null}
+{"id":"2114dc86","ended_at":1797984370,"elapsed_s":794,"outcome":"ok","detail":null}
+{"id":"6510ad7a","ended_at":1797984370,"elapsed_s":791,"outcome":"ok","detail":null}
+{"id":"c3054f33","ended_at":1797984370,"elapsed_s":91,"outcome":"ok","detail":null}
+{"id":"08414a84","kind":"fast-track:victor","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797984452,"prompt_bytes":4023}
+{"id":"195bdbe0","kind":"fast-track:victor","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797984452,"prompt_bytes":3442}
+{"id":"195bdbe0","ended_at":1797984508,"elapsed_s":56,"outcome":"ok","detail":null}
+{"id":"08414a84","ended_at":1797984528,"elapsed_s":76,"outcome":"ok","detail":null}
+{"id":"d46b7f9d","kind":"fast-track:ivan","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797984557,"prompt_bytes":12826}
+{"id":"d46b7f9d","ended_at":1797984767,"elapsed_s":210,"outcome":"ok","detail":null}
+{"id":"82a491cd","kind":"fast-track:delta","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797984794,"prompt_bytes":4925}
+{"id":"82a491cd","ended_at":1797985744,"elapsed_s":950,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797985849,"phase":"build","prd":"00217-glean-git-dir-escapes-home-v1.md"}
