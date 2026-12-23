@@ -2,6 +2,8 @@
 
 Status checked 2026-12-23 09:11 on `agent-skills` `master` (all six worktrees polled; the lines marked "State 2026-12-23" hold the results).
 
+Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C and the 0.3.0 release, and keep `master` and its worktrees in a state that allows this (decided by the user 2026-12-23).
+
 ## Done
 
 - [x] **00050 closed after cycle 5.** The operator waived the unmet Phase 0 criterion in `7bc190a`. The archive records an inconclusive result. The adjudicated headline stays Qwen 4/5, Sonnet 5/5. The stricter scores (3/5 and 4/5) use requirements withheld from the candidates.
@@ -25,14 +27,17 @@ Status checked 2026-12-23 09:11 on `agent-skills` `master` (all six worktrees po
 8. Resolve the three cycle 2 cap-pause findings for PRD 00183 by hand and rerun `uv run python scripts/gate.py`. DONE 2026-12-17.
    R1: remove the two rejected home path literals from review 1. R2: distinguish the task 3 pre-vet omission from the task 4 coverage gap. R3: apply the design's unverified continuity rule without a waiver.
    Gate: `PASS 5392 FAIL 0 SKIP 12 EXIT 0`. No new review cycle ran, and batch `202612102227` stays paused.
->>> 9. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
+>>> 9a. Get 00183 evidence: rerun the Qwen attempts with the 00230 harness, or record a disposition
+   The user decides which. Keep the old run intact. The rerun procedure is in `skills/use-qwen/references/eval-runbook.md`.
+   A rerun needs the Qwen server (step 3). Then run the fresh review of step 9 in a new session.
+9. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
    PRD 00183 remains in `wip`. The design invalidates the 12 Qwen attempts because continuity is unverified. Blind review covered 22 of 24 attempts. Before closeout, obtain qualifying evidence or an explicit operator disposition for the unmet criteria, then complete a fresh review.
    State 2026-12-23: batch `202612102227` is still `phase: paused`, cycle 2. No review ran after 2026-12-16.
    PRD 00230 (harden evaluation evidence before the 00183 rerun) is done and on `master`. It records the provider URL and the server samples, and it vets uv projects. A 00183 rerun with it can give the qualifying evidence.
    Merge `1e4fa1f` named the 00230 branch as a parent but left its changes out of the tree. `e1eecfd` restores them (gate `PASS 5842 FAIL 0 SKIP 12 EXIT 0`).
    `master` is 41 commits ahead of `origin/master` and 3 behind (PR #61 `drive-autopilot` and two 00231 docs commits). Merge `origin/master` before the push. Do not use `pull --rebase`: local `master` holds merge commits.
    The lanes merge into `master` and push (lane A step 11), so the push does not wait for 00183 in practice.
-   The worktree `qwen-eval-evidence` (branch `bugfix/qwen-eval-evidence`) is clean and fully in `master`. No step removes it yet.
+   The worktree `qwen-eval-evidence` (branch `bugfix/qwen-eval-evidence`) is clean and fully in `master`. Step 1a below "Later" removes it.
 
 ## Agoge walk (done 2026-12-13)
 
@@ -68,9 +73,14 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 
 ## Later
 
+1a. [ ] Remove the merged worktree qwen-eval-evidence and its branch
+  Check `docs/dev/tmp/` in the worktree first: the removal deletes it. Make sure that no session uses the worktree.
+  Then run `git worktree remove` and `git branch -d bugfix/qwen-eval-evidence`.
 - [ ] use-qwen PRDs 00221, 00222, 00227 after 00183 closes.
+2a. [ ] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
+  The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
 - [ ] debrief-meeting PRDs 00218, 00219, 00220 after the debrief audit worktree merges.
-  State 2026-12-23: the worktree `debrief-dependency-audit` holds one docs commit (`7773758`, 2026-11-23) that is not on `master`. It is 246 commits behind. No step merges it.
+  State 2026-12-23: the worktree `debrief-dependency-audit` holds one docs commit (`7773758`, 2026-11-23) that is not on `master`. It is 246 commits behind. Step 2a decides it.
 - [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
 - [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
 - [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
