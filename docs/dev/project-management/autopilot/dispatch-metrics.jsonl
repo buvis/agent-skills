@@ -3459,3 +3459,19 @@
 {"id":"30bf8318","kind":"ivan","task":"1","queued_at":1796973445,"prompt_bytes":4970}
 {"id":"30bf8318","ended_at":1797116803,"elapsed_s":143358,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797197534,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797198390,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"id":"04cc9592","kind":"bob","task":"review-c1","queued_at":1797199030,"prompt_bytes":13575}
+{"id":"f60b4f7a","kind":"carl","task":"review-c1","queued_at":1797199030,"prompt_bytes":6582}
+{"id":"04cc9592","ended_at":1797199192,"elapsed_s":162,"outcome":"ok","detail":null}
+{"id":"f60b4f7a","ended_at":1797199507,"elapsed_s":477,"outcome":"ok","detail":null}
+{"id":"04cc9592","ended_at":1797199628,"elapsed_s":598,"outcome":"ok","detail":null}
+{"id":"f60b4f7a","ended_at":1797199629,"elapsed_s":599,"outcome":"ok","detail":null}
+{"id":"86660bed","kind":"ivan","task":"6","queued_at":1797199678,"prompt_bytes":11204}
+{"id":"11fcf79b","kind":"ivan","task":"7","queued_at":1797199735,"prompt_bytes":11789}
+{"id":"d7c91922","kind":"ivan","task":"8","queued_at":1797199788,"prompt_bytes":11195}
+{"id":"0e6f5c7e","kind":"ivan","task":"9","queued_at":1797199838,"prompt_bytes":12654}
+{"id":"86660bed","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"id":"11fcf79b","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"id":"d7c91922","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"id":"0e6f5c7e","ended_at":1797200644,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"kind":"handoff","site":"review","edge":"leave","at":1797200644,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}

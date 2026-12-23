@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **drive-autopilot**: run or resume one PRD from another agent with the installed Autopilot runtime, isolated reviews and shared state.
 - **follow-up**: new skill. Processes the follow-up items of a final report: it does what can be done now, asks each decision one at a time with options and a recommendation, writes a backlog PRD with a `Scope:` line for the rest, and records every open item in the worktree plan, so that no item is lost or duplicated.
 - **backup-cricut-projects**: new skill. Copies the Cricut Design Space projects that are saved for offline use to a private repository and lists them. It marks a project as public-eligible only when every layer comes from the user's own uploads and it has no text. Its `compare` command checks a saved project against its SVG source: layer names, operations, hidden layers, Attach, mirror, the place and size of each layer, and the total size.
 - **design-cricut**: the Design Space handoff points at the `compare` command of `backup-cricut-projects` for the saved-project check.
@@ -28,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
+- **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
+- **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
+- **drive-autopilot**: a finished or stalled PRD no longer blocks the next one, `resume` after a pause at the review cap leads to the resume or abandon choice, and a review file named `-review-01.md` counts.
 - **follow-up**: when `plan.mjs done N` refuses a duplicate step number, use the intended step's line address, such as `done L52`.
 - **follow-up**: an item that a plan step only notes is sorted and processed, not dropped as a duplicate. An item for a repository that the session cannot write to becomes a waiting step that holds the evidence and the proposed change.
 - **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same. The workflow also tells the user to keep Design Space open until the backup is done, because a close and open can drop the offline copies.

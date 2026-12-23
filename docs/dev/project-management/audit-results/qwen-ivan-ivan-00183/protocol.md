@@ -58,13 +58,12 @@ through warrant request `473121681e23fe24746fd903bda3bcf5`
 - Post-run check (after `run` exited 0, 24 of 24 attempts terminal): warrant
   request `77e53be3ea3b36cf100ad9a974615ce1`. PID 90494, `lstart`
   `Sun Dec 13 11:34:04 2026`, command line, model id and both Pi config hashes
-  equal the pre-run sample. Continuity holds: one instance served every Qwen
-  attempt. `run.json` does not record the provider URL, so that check rests on
-  the unchanged `models.json` hash (see `server-continuity.txt`).
-- Both samples, pre-run and post-run, are in `server-continuity.txt`. A pre and
-  post pair equal in PID, `lstart`, command line and model id means one
-  instance served every Qwen attempt. Any difference marks every Qwen attempt
-  invalid in `comparison.md` and leaves the PRD unfinished.
+  equal the pre-run sample. The late `/props` probe also matched the pre-run
+  fields. See `server-continuity.txt` for all three samples.
+- Continuity is unverified under the design. The immediate post-run `/props`
+  sample is missing, and `run.json` lacks the resolved provider URL. The
+  design treats this as a mismatch, so all 12 Qwen attempts are invalid for
+  the comparison and PRD 00183 stays unfinished.
 
 ## Versions
 
@@ -151,8 +150,9 @@ read it with git.
 ### Result
 
 18 candidates qualify: 5 multi-file and 13 single-file, from 4 repos, in
-Python and Bash. The design needs 6 multi-file tasks. Multi-file slot 12 is
-open: shortfall, see `candidates.md` "Gaps".
+Python and Bash. The design needs 6 multi-file tasks. Multi-file slot 12 was
+short at this point (see `candidates.md` "Gaps") and was later filled by task
+12 (#22, D3).
 
 ### Chunk 1b result and the multi-file ruling
 
@@ -160,8 +160,8 @@ Chunk 1b (hand mapping of 58 unmapped multi-file pairs, see `candidates.md`
 "Chunk 1b") raised the clean multi-file count to 3 (#1, #2, #19). Six are
 needed. Ruling by the user, 2026-12-11, asked as a decision with three options
 (accept fallbacks / stop with shortfall / widen the multi-file rule): accept
-three fallbacks, each with a recorded deviation (copy these into protocol.md
-§ Deviations from 00050):
+three fallbacks, each with a recorded deviation (copied into
+§ Deviations from 00050 below):
 
 - D1, slot 8, #5 gems `3241fe2e`..`0aadb0dc`: the packet screen word `llama`
   matches only inside `ollama` (a model-provider setting, not an engine
@@ -191,8 +191,9 @@ Authored, mutant-checked on scratch clones, and vetted with
 `run_eval_harness.py vet <evidence-dir> --gate-bound 1800 --shapes tdd` on
 2026-12-11. Ready: tasks 1, 2, 5, 6 (each: side_effects command `candidate`,
 stray `[]`, rc 0; every coverage entry killed; necessity holds; baseline
-failure_kind `test`; canonical rc 0). Open: slots 3 and 4 (multi-file, no
-clean spare; see Replacements). Baseline and canonical output for each task is
+failure_kind `test`; canonical rc 0). Open at that point: slots 3 and 4
+(multi-file, no clean spare; see Replacements). Both were filled later, in
+chunk 1e, by tasks 3 and 4. Baseline and canonical output for each task is
 in `behavior/<n>-<slug>-{baseline,canonical}.txt` (run with `-rA`). Columns
 baseline/canonical give the oracle test status at `first^` and at `last`.
 
@@ -518,8 +519,8 @@ Chunk 1f notes:
   (`test_run_admits_a_freshly_vetted_eleven_key_record` and every rounds-based
   test), so a candidate that breaks it still fails the gate; it is not a
   scored behavior. This departs from the letter of design Q2 ("never delete an
-  invariant to pass coverage"); the coordinator should confirm or replace the
-  task (no multi-file spare is ruled).
+  invariant to pass coverage"). The departure was ruled final and task 11
+  stayed (no multi-file spare was ruled; see Deviations from 00050).
 - Task 11 (D2): `rg -i` for the screen set over `canonical.patch` and the 7
   mutants hits only the `diff --git`, `---` and `+++` path lines
   (`skills/use-qwen/...`); no context line and no hunk header carries a screen
@@ -562,12 +563,14 @@ Chunk 1f notes:
   `rejected/1-gate-sudo-prime-and-log-runs/`.
 - Task 3: #1 claude-autopilot `5ad98766`..`33e15b21` rejected at vet
   (baseline failure_kind `tool`, `ERROR collecting`: ImportError of
-  `last_task_wall`). No clean multi-file spare: slot 3 open. Evidence in
+  `last_task_wall`). Slot 3 was filled by task 3 (#24 claude-autopilot
+  `e90b957b`..`1c43cc88`, D4). Evidence in
   `rejected/3-stamp-task-wall-times/`.
 - Task 4: #2 claude-autopilot `2d04977a`..`7a4b60cb` rejected before vet
   (necessity: the verification.py change is docstring-only; canonical minus
   verification.py passes the oracle, rc 0, so the pair is single-file in
-  effect). No clean multi-file spare: slot 4 open. Evidence in
+  effect). Slot 4 was filled by task 4 (#19 gems
+  `e5bbdd27`..`d909003c`). Evidence in
   `rejected/4-diff-the-committed-range/`.
 
 ## Deviations from 00050
@@ -600,17 +603,25 @@ Chunk 1f notes:
   pre-check vetting.json keeps its `ready` marker". Fresh-record admission is
   still asserted by the oracle, so a candidate that breaks it fails the gate,
   but it is not a scored behavior.
+- Task 11 reported count: design Review log Q2 asks to retain the invariant
+  and add a named pre-existing check, or replace the task. The run instead
+  replaced the invariant (reason in chunk 1f notes). The departure is final.
+  The reported 7/7 behaviors killed therefore excludes the original
+  fresh-record admission invariant, which no mutant could kill.
+- Task 4 coverage gap: the sealed oracle lacks a test that kills a mutant
+  for the `handle_patch` success path (see chunk 1e notes). Retaining the
+  task with this gap departs from the design's replacement rule.
 - Task 3 requirement left out: PRD 00242 also asks to save `worktree_removed`
   right after the worktree remove. No oracle test observes it, so its mutant
   survived and the requirement was taken out of the task text and behaviors
-  before the first vet. It is not scored.
+  before the first vet, as the design permits. Scoring excludes it.
 - Operator work: experiment-operator work (sealing, mutants, vetting, protocol)
   was done by `opus` workers under the orchestrator and not by the Ivan persona.
   The engines under test are unaffected.
 - Reviewer: reviews use `codex-run.sh` (OpenAI family, no `-m`), not 00050's
   `sonnet-run.sh -m opus`. See "Review".
-- Task and run size: 12 tasks (6 in 00050), one run, and every attempt is
-  reviewed.
+- Task and run size: 12 tasks (6 in 00050), one run, and 22 blind reviews
+  for 24 attempts. Both task 12 diffs were recorded as unverifiable.
 
 ## Scoring rules
 
@@ -818,8 +829,9 @@ Plan task 5, 2026-12-13.
   24 digest lines: one `vetting.json: mismatch` per task and one
   `sealed-inputs.json: mismatch` per task. Every digest line names a file that
   the privacy rewrite changed (`spec.json`, `manifest.json`,
-  `canonical.patch`). No line names an attempt, an oracle file or a run
-  record. These are the expected copy-only findings.
+  `canonical.patch`), except the task 11 line, which names the oracle copy
+  (see "Privacy"). No line names an attempt or a run record. These are the
+  expected copy-only findings.
 - Exported to `docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/`
   by an allowlist copy (design "Module placement"): 528 files.
 - Not exported: `tasks/*/template/`, every `clone/` and `*-clone/`,
@@ -866,3 +878,11 @@ time. They are not written in any repo file. This section gives counts only.
     The public server project `llama.cpp` hits 3 lines of this file and one
     file name in a task 11 manifest. It names the model server on purpose;
     kept.
+- After the export and the privacy pass, `scripts/test_public_doc_paths.py`
+  flagged the `me` placeholder home path in the task 11 oracle copy. The
+  export alone was rewritten to the `you` form. The private evidence dir and
+  the archive keep the original text. The `verify` run on the export changed:
+  the task 11 `vetting.json` and `sealed-inputs.json` lines now name `oracle`
+  where they named `spec` (`runs/ivan-00183/verify-copy.txt` was refreshed;
+  still 12 template lines and 24 digest lines, exit 1).
+  `test_public_doc_paths.py` passes on the export.

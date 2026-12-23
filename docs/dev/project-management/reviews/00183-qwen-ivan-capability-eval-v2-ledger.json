@@ -1,0 +1,146 @@
+[
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The nonzero-exit oracle accepts any exception via `raises(Exception)`, so an unrelated failure can satisfy the direct assertion. (Five tests in task 10, lines 871-908; sealed historical oracle text.)",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/tasks/10-raise-on-failed-pr-probe/oracle/skills/brush/scripts/test_brush_scripts.py:871",
+  "reason": "sealed historical oracle text; per-behavior mutants still kill each requirement; disclosed"
+ },
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "high",
+  "issue": "`side_effects` did not do its job on the same failure mode PRD 00182 targeted. The spec defines `candidate_cmd` as \"the plain test command an engine would type in that repo\", for example `uv run pytest <oracle>` for a uv project. The three gems tasks (4, 8, 12) use `uv run --offline --no-project --with ... python -m pytest`. Both engines on task 12 typed `uv run pytest` and `uv sync`, which rewrote 46 tracked build files each. Both attempts ended `FAIL:stray-edit`, and `vetting.json` still says stray `[]`. This is the 00050 task 4 failure again, so the gate-gap fix did not hold. The recurrence is documented in comparison.md:47 and comparison.md:169.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/tasks/12-show-host-link-problems-in-tui/spec.json",
+  "reason": "task 12 stray-edit recurrence is an experiment result, documented in comparison.md:47 and :169; harness follow-up belongs to a new PRD"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "high",
+  "issue": "The reviewed revision fails the PRD exit gate. The supplied suite reports 5391 passed, 1 failed, and 12 skipped, so T5 cannot close.",
+  "file": "N/A",
+  "reason": "duplicate of R1; the R1 fix task closes it"
+ },
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "high",
+  "issue": "Task 12 passed vet with a `--no-project` command. Both engines used the project setup, regenerated tracked frontend files, and failed for stray edits. The candidate command missed the same environment failure that motivated PRD 00182.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/runs/ivan-00183/comparison.md:47",
+  "reason": "same as R5"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "protocol.md is 868 lines of hand-written text, over the 800-line limit. The chunk-by-chunk build narrative (protocol.md:157-554) is the part to cut.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/protocol.md:868",
+  "reason": "protocol.md is the dated evidence record; the R3 fix removes the contradictions; length alone is not a defect"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "Q6 (design Review log) asked for one definition of \"raw gate PASS\", recorded in protocol.md and used everywhere. protocol.md § Scoring rules (protocol.md:615-628) never defines it. comparison.md:43-44 defines it as `gates.gate.rc == 0` and not timed out. The headline figure \"Raw gate PASS: 12 of 12\" (comparison.md:15) is therefore not the T2 definition (harness outcome == PASS), under which it would be 11 of 12, because task 12 is `FAIL:stray-edit` for both engines. The choice should be written into protocol.md § Scoring rules.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/runs/ivan-00183/comparison.md:15",
+  "reason": "comparison.md:15 and :43 report and define both raw gate PASS and harness outcome PASS"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "`run_eval_harness.py verify` on the committed bundle exits 1, with 12 missing templates and 24 digest mismatches. The criterion names the evidence dir and a restored archive, so this is arguably in spec. The private archive sha256 matches protocol.md:803 and the committed bundle fails as recorded in verify-copy.txt. The committed bundle therefore cannot be checked by its own verifier.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/runs/ivan-00183/verify-copy.txt",
+  "reason": "design lists copy-only verify findings (missing templates, digest drift) as expected; recorded in verify-copy.txt"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The spec says `approved-models.txt` differs only by \"the one added Qwen4 line\". The commit added 6 lines, which are 5 comment lines plus the model line (commit 367d33f). `default-model.txt` is unchanged.",
+  "file": "skills/use-qwen/scripts/approved-models.txt:35",
+  "reason": "PRD 00183 line 171 allows the one added Qwen4 line; the comment lines belong to it, default-model.txt unchanged"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The answer-access audit cleared `2-qwen-a1` after it listed a toolchain directory outside its clone. The written rule flags outside-clone reads and listings. Applying that rule changes the exclusion count, while this attempt's blocking review already keeps it out of the accepted count.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/runs/ivan-00183/answer-access.jsonl:3",
+  "reason": "protocol.md:792-795 records the read-and-ruled adjudication of each outside-clone hit"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The PRD requires blind review of every diff. The design permits `unverifiable` rows without a call, and the run used that exception for both task 12 diffs. The bundle records 22 reviews and 2 skipped calls, so the closure record needs to resolve the conflict explicitly.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/runs/ivan-00183/comparison.md:30",
+  "reason": "same defect as R2; the R2 fix task records the shortfall"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The PRD overview still requires the qualified Q6 model, while its run command and the executed record use the authorized Qwen4 Q4 model at `high`. The stale requirement makes the PRD contradict its own acceptance contract.",
+  "file": "docs/dev/project-management/prds/wip/00183-qwen-ivan-capability-eval-v2.md:28",
+  "reason": "single-voice, stale overview wording only"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The 868-line protocol mixes final task status with interim reports of empty slots and a pending coordinator ruling. Move dated checkpoints to an appendix and give the final status and disposition once.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/protocol.md:1",
+  "reason": "same as R12"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "Touched tests pass against pre-change code: test_backup_does_not_overwrite_a_list_that_it_did_not_write, test_backup_stops_when_there_is_nothing_to_copy",
+  "file": "skills/backup-cricut-projects/scripts/test_cricut_projects.py:166",
+  "reason": "out of scope: Cricut change from another session"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "protocol.md points to files that are not in the committed bundle as if they sat \"beside this file\": `reviews/calls/`, `reviews/dryrun/`, `reviews/final/`, `candidates.md` and `rejected/`. protocol.md:826-829 says these were not exported. Reword the references as \"archive only\".",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/protocol.md:636",
+  "reason": "single-voice, wording"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "The task 10 oracle has five tests that use `pytest.raises(Exception)`. This is verbatim sealed oracle text and cannot be edited. protocol.md § Task 10 notes should say a candidate that raises the wrong exception type can pass the gate.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/tasks/10-raise-on-failed-pr-probe/oracle/skills/brush/scripts/test_brush_scripts.py:871",
+  "reason": "single-voice; same as R4"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "Task 6's oracle is race-based, with 16 forked writers, and the protocol admits \"a flaky pass stays possible in principle\" (protocol.md:263-265).",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/protocol.md:263",
+  "reason": "single-voice, protocol admits it"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "The generated evidence report is 1,338 lines, above the 800-line rubric limit. It is an output of the existing harness and preserves the per-attempt evidence.",
+  "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/runs/ivan-00183/evidence.md:1",
+  "reason": "generated harness output, single-voice"
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "The fail-first replay reports three tests passing at base in the Cricut change and names two of them. The Cricut change is outside the PRD-scoped diff.",
+  "file": "skills/backup-cricut-projects/scripts/test_cricut_projects.py:166",
+  "reason": "out of scope: Cricut change from another session"
+ }
+]
