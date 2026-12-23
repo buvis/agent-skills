@@ -6,7 +6,9 @@ import pytest
 
 from eval_harness import records
 
-from eval_harness_record_helpers import pretask_record, run_record, sealed_record, server_record
+from eval_harness_record_helpers import (pretask_record, run_record, sealed_record,
+                                         server_record, server_sample_record,
+                                         server_samples_record)
 
 CLONE = "/tmp/eval-harness/clone-3"
 REASONS = {"prep", "baseline", "harness", "timeout", "usage-limit", "identity", "incomplete"}
@@ -98,6 +100,8 @@ KEYS = {
     "engine_run": records.ENGINE_RUN_KEYS,
     "usage": records.USAGE_KEYS,
     "server": records.SERVER_KEYS,
+    "server_sample": records.SERVER_SAMPLE_KEYS,
+    "server_samples": records.SERVER_SAMPLES_KEYS,
 }
 
 
@@ -116,8 +120,10 @@ def sample(kind):
         vetting["baseline"] = failing_tests()
         vetting["necessity"] = {"src/a.py": {"result": failing_tests(), "holds": True}}
         return vetting
-    builders = {"run": run_record, "pretask": pretask_record, "sealed": sealed_record,
-                "server": server_record}
+    if kind == "run":  # the current nine-key form; the eight-key schema 1 form is legacy
+        return run_record(schema_version=2, provider_url="http://127.0.0.1:8080/v1")
+    builders = {"pretask": pretask_record, "sealed": sealed_record, "server": server_record,
+                "server_sample": server_sample_record, "server_samples": server_samples_record}
     return builders[kind]()
 
 

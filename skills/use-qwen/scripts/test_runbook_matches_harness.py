@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import run_eval_harness
+from eval_harness import admission
 from eval_harness import records
 
 
@@ -64,3 +65,28 @@ def test_runbook_lists_every_vetting_key():
     section = _section_seven()
     for key in records.VETTING_KEYS:
         assert f"`{key}`" in section, key
+
+
+def _missing_from_paragraph(paragraph: str) -> list:
+    spans = re.findall(r"`([^`\n]+)`", paragraph)
+    names_file = any(
+        span == admission.SAMPLES_FILE or span.endswith(f"/{admission.SAMPLES_FILE}")
+        for span in spans
+    )
+    missing = [] if names_file else [admission.SAMPLES_FILE]
+    if not any(span.startswith("runs/<run-id>/") for span in spans):
+        missing.append("runs/<run-id>/")
+    for key in (*records.SERVER_SAMPLES_KEYS, *records.SERVER_SAMPLE_KEYS):
+        if key not in spans:
+            missing.append(key)
+    return missing
+
+
+def test_runbook_describes_server_samples_file_location_and_keys_in_one_paragraph():
+    visible = re.sub(r"<!--.*?-->", "", _section_seven(), flags=re.DOTALL)
+    paragraphs = re.split(r"\n[ \t]*\n", visible)
+    best = min((_missing_from_paragraph(p) for p in paragraphs), key=len)
+    assert not best, (
+        "no section 7 paragraph describes the server samples file; "
+        f"closest paragraph lacks backticked: {', '.join(best)}"
+    )

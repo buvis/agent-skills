@@ -10,13 +10,18 @@ directory; a stored outcome/class that disagrees with the rederived one; or
 any audit.jsonl row that breaks the row contract (line-numbered). Content
 is built fully in memory first, so a refused render never touches the three
 output files.
+
+One deliberate exception: a missing, malformed or contract-breaking
+server-samples.json never refuses the render. That file judges the server,
+not the attempts, so a bad one renders server continuity `unverified` (both
+samples `unavailable`) and the scores still render.
 """
 import json
 import math
 import shlex
 from pathlib import Path
 
-from eval_harness import admission, records, spec
+from eval_harness import admission, records, records_domains, spec
 
 _AUDIT_ROW_KEYS = frozenset({"attempt_dir", "verdict", "claim", "evidence", "review_verdict",
                              "review_findings", "review_effort_s"})
@@ -209,8 +214,11 @@ def _vetting_lines(vetting: dict, indent: str) -> list:
         lines.append("%snecessity %s: holds=%s" % (indent, path, necessity["holds"]))
     side_effects, coverage = vetting.get("side_effects"), vetting.get("coverage")
     if side_effects is not None:
-        lines.append("%sside_effects (%s): stray %s" % (
-            indent, side_effects["command"], ", ".join(side_effects["stray"]) or "none"))
+        line = "%sside_effects (%s): stray %s" % (
+            indent, side_effects["command"], ", ".join(side_effects["stray"]) or "none")
+        if side_effects.get("refusal"):
+            line += "; refused: %s" % side_effects["refusal"]
+        lines.append(line)
     if coverage is not None:
         survived = [name for name, mutant in sorted(coverage.items()) if not mutant["killed"]]
         lines.append("%scoverage: %d/%d mutants killed; survived %s" % (
@@ -311,7 +319,7 @@ def _evidence_md(run: dict, entries: list, run_dir: Path, vetting_by_task: dict)
     return "\n".join(lines) + "\n"
 
 
-def _run_section(run: dict, engine_order: list) -> list:
+def _run_section(run: dict, engine_order: list, continuity: tuple, samples: dict | None) -> list:
     lines = ["## Run", "", "run_id: %s" % run["run_id"], "started: %s" % run["started"],
              "tasks: %d" % len(run["tasks"]), "engines: %s" % ", ".join(engine_order), ""]
     lines.append("### Flags")
@@ -323,9 +331,20 @@ def _run_section(run: dict, engine_order: list) -> list:
         lines.append("%s: %s" % (key, _or(value, "unavailable")))
     lines.append("")
     lines.append("### Server")
+    lines.append("provider_url: %s" % _or(run.get("provider_url"), "unavailable"))
     server = run["server"]
     for key in records.SERVER_KEYS:
         lines.append("%s: %s" % (key, _or(server[key], "unavailable")))
+    lines.append("")
+    status, problems = continuity
+    lines += ["### Server continuity", "status: %s" % status]
+    lines += ["problem: %s" % problem for problem in problems]
+    for which in ("before", "after"):
+        sample = None if samples is None else samples[which]
+        lines.append("%s: unavailable" % which if sample is None else "%s: %s" % (which, ", ".join(
+            "%s=%s" % (key, sample[key]) for key in records.SERVER_SAMPLE_KEYS)))
+    if status == "unverified":
+        lines.append("qualification: blocked (server continuity unverified)")
     lines.append("")
     return lines
 
@@ -470,8 +489,9 @@ def _measurements_section(entries: list, audit_rows: dict) -> list:
 
 
 def _report_md(run: dict, engine_order: list, entries: list, groups: dict, valid_ids: list,
-               audit_rows: dict, vetting_by_task: dict) -> str:
-    lines = _run_section(run, engine_order)
+               audit_rows: dict, vetting_by_task: dict, continuity: tuple,
+               samples: dict | None) -> str:
+    lines = _run_section(run, engine_order, continuity, samples)
     lines += _scores_section(run, engine_order, groups)
     lines += _counts_section(run, engine_order, entries, groups, valid_ids, audit_rows)
     lines += _classification_section(entries)
@@ -548,6 +568,38 @@ def _check_run_shape(run, run_id: str, run_dir: Path) -> None:
     for key in records.SERVER_KEYS:
         if key not in run["server"]:
             fail("server missing %s" % key)
+    _check_schema(run, fail)
+
+
+def _check_schema(run: dict, fail) -> None:
+    """`schema_version` and, from schema 2, `provider_url`: what server_continuity reads."""
+    if "schema_version" not in run:
+        fail("missing schema_version")
+    version = run["schema_version"]
+    if not isinstance(version, int) or isinstance(version, bool):
+        fail("schema_version is not an integer")
+    if version not in (1, 2):
+        fail("unknown schema_version %r" % version)
+    if version == 1 and "provider_url" in run:
+        fail("unexpected provider_url")
+    if version == 2:
+        if "provider_url" not in run:
+            fail("missing provider_url")
+        if run["provider_url"] is not None and not records_domains._is_public_url(run["provider_url"]):
+            fail("provider_url is neither null nor a public URL")
+
+
+def _load_samples(run_dir: Path) -> tuple:
+    """(samples or None, the reason the file is invalid or None); a missing file is (None, None)."""
+    path = run_dir / admission.SAMPLES_FILE
+    if not path.is_file():
+        return None, None
+    try:
+        samples = json.loads(path.read_text(encoding="utf-8"))
+        records.validate_record("server_samples", samples)
+    except (OSError, ValueError) as exc:
+        return None, str(exc)
+    return samples, None
 
 
 def render(root: Path, run_id: str) -> None:
@@ -574,10 +626,14 @@ def render(root: Path, run_id: str) -> None:
     audit_rows = load_audit(run_dir, valid_ids)
     vetting_by_task = {task["id"]: _load_vetting(root, task) for task in run["tasks"]}
     groups = _group_by_task_engine(entries)
+    samples, invalid = _load_samples(run_dir)
+    continuity = records.server_continuity(run, samples)
+    if invalid is not None and continuity[0] != "not-applicable":
+        continuity = ("unverified", ["%s invalid: %s" % (admission.SAMPLES_FILE, invalid)])
 
     evidence_content = _evidence_md(run, entries, run_dir, vetting_by_task)
     report_content = _report_md(run, engine_order, entries, groups, valid_ids, audit_rows,
-                                vetting_by_task)
+                                vetting_by_task, continuity, samples)
     audit_queue_content = _audit_queue_md(run_dir, entries, valid_ids, audit_rows)
 
     (run_dir / "evidence.md").write_text(evidence_content, encoding="utf-8")

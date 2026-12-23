@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **use-qwen**: keep private provider URLs out of diagnostics and reject project checks that only echo a command or show help.
+
 - **follow-up**: when `plan.mjs done N` refuses a duplicate step number, use the intended step's line address, such as `done L52`.
 - **follow-up**: an item that a plan step only notes is sorted and processed, not dropped as a duplicate. An item for a repository that the session cannot write to becomes a waiting step that holds the evidence and the proposed change.
 - **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same. The workflow also tells the user to keep Design Space open until the backup is done, because a close and open can drop the offline copies.
@@ -39,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **convert-to-icon**: a first run on a machine no longer fails with `module 'vtracer' has no attribute 'convert_image_to_svg_py'`. The script now requires vtracer below 1.0, because vtracer 1.0.0 replaced that function.
 - **use-qwen**: a failed template build now removes empty directories it created, even when an intermediate directory is already gone.
 - **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.
+- **use-qwen**: the eval harness now records the qwen provider URL in `run.json` and samples the server before and after dispatch in `server-samples.json`; the report marks server continuity `unverified` when the samples are missing, fail, or differ. `vet` now refuses a uv-project candidate that hides setup writes: it must run the tests through `uv run` with no bypass flag or variable, after a `uv sync` on the same clone.
 - **use-qwen**: a template build refuses an executable file that needs an index mode change and has no matching tracked path.
 - **use-qwen**: hashing or overlaying a list of files walks the tree once, and empty lists skip the walk.
 - **use-qwen**: when the tar reader detects a truncated template archive, the build reports an unreadable archive and cleans up staging.
