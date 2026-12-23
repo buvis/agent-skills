@@ -12,9 +12,17 @@ Where available, compare the saved source name, layer IDs, operation assignments
 4. Save the named project. For a revision, keep the old version until the replacement checks out.
 5. Hand off the same-stock coupon and the tool list. The operator selects material, loads tools and starts the cut. Maker 5 Load & Go can start cutting on its first button press. [Maker 5 FAQ](https://help.cricut.com/hc/en-us/articles/42954702029207)
 
+## Instructions file
+
+Every design folder has one, also a design with cuts only. It holds:
+
+- the file to upload, its size in Design Space, the material and the pens
+- one table with a row for each layer: layer name, operation, pen or material colour, what it draws or cuts
+- numbered steps from upload to the finished piece
+
 ## Pen or score layers
 
-When the SVG has pen or score layers, always include these steps in the hand-off and in the project's instructions. Upload can show every stroke in black, so the user needs to know what each layer draws. Fill in one line for each layer with its colour and its elements.
+When the SVG has pen or score layers, always include these steps in the reply and in the instructions file. Upload can show every stroke in black, so the user needs to know what each layer draws. Fill in one line for each layer with its colour and its elements. A link to the file does not replace the layer colours in the reply.
 
 1. In the Layers panel, select all the line layers. Hold Shift to add a layer.
 2. Set Operation to **Pen** (or **Score** for a score layer).
