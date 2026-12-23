@@ -35,8 +35,8 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    State 2026-12-23: batch `202612102227` is still `phase: paused`, cycle 2. No review ran after 2026-12-16.
    PRD 00230 (harden evaluation evidence before the 00183 rerun) is done and on `master`. It records the provider URL and the server samples, and it vets uv projects. A 00183 rerun with it can give the qualifying evidence.
    Merge `1e4fa1f` named the 00230 branch as a parent but left its changes out of the tree. `e1eecfd` restores them (gate `PASS 5842 FAIL 0 SKIP 12 EXIT 0`).
-   `master` is 41 commits ahead of `origin/master` and 3 behind (PR #61 `drive-autopilot` and two 00231 docs commits). Merge `origin/master` before the push. Do not use `pull --rebase`: local `master` holds merge commits.
-   The lanes merge into `master` and push (lane A step 11), so the push does not wait for 00183 in practice.
+   `master` was pushed on 2026-12-23 (user decision): merge `c58ae67` brought in `origin/master` (PR #61 `drive-autopilot`), gate `PASS 5879 FAIL 0 SKIP 12 EXIT 0`. The push no longer waits for 00183.
+   For later pushes, do not use `pull --rebase`: local `master` holds merge commits. Each lane must rebase or merge on the new `master`.
    The worktree `qwen-eval-evidence` (branch `bugfix/qwen-eval-evidence`) is clean and fully in `master`. Step 1a below "Later" removes it.
 
 ## Agoge walk (done 2026-12-13)
@@ -73,6 +73,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 
 ## Later
 
+1b. [ ] Run braid to lay the two missing drive-autopilot links (the user runs it)
 1a. [ ] Remove the merged worktree qwen-eval-evidence and its branch
   Check `docs/dev/tmp/` in the worktree first: the removal deletes it. Make sure that no session uses the worktree.
   Then run `git worktree remove` and `git branch -d bugfix/qwen-eval-evidence`.
