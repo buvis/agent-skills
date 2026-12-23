@@ -3604,3 +3604,4 @@
 {"id":"82a491cd","kind":"fast-track:delta","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1797984794,"prompt_bytes":4925}
 {"id":"82a491cd","ended_at":1797985744,"elapsed_s":950,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797985849,"phase":"build","prd":"00217-glean-git-dir-escapes-home-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797987152,"phase":"done","prd":""}
