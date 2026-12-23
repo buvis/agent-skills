@@ -30,4 +30,7 @@ When the SVG has pen or score layers, always include these steps in the reply an
 4. Click the colour square next to Operation. Select the pen for these lines:
    - **<colour>:** <what this layer draws>
 5. Do steps 3 and 4 for each other pen layer.
-6. Select all. Click **Attach**. Expected result: the Layers panel shows one Attach set.
+6. Select all. Click **Attach**. Attach keeps the layers in their places. Expected result: the Layers panel shows one Attach set.
+7. Click **Make**. Expected result: the mat shows all lines on their piece. If the layers are spread over the mat, go back to the Canvas and do step 6 again.
+
+Write for a beginner. Put these steps in the list itself, not only behind a link.
