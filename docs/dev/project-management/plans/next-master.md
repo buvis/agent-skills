@@ -76,7 +76,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 
 ## Later
 
-1b. [ ] Run braid to lay the two missing drive-autopilot links (the user runs it)
+1b. [x] Run braid to lay the two missing drive-autopilot links (the user runs it)
 1a. [x] Remove the merged worktree qwen-eval-evidence and its branch
   Check `docs/dev/tmp/` in the worktree first: the removal deletes it. Make sure that no session uses the worktree.
   Then run `git worktree remove` and `git branch -d bugfix/qwen-eval-evidence`.
@@ -101,6 +101,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
 - [ ] Check the first `/follow-up` run that writes a PRD or asks a decision: those two paths of the skill have not run yet (waiting for a report with such an item).
   2026-12-23: the decision path ran once (00183, answer written to step 9a before the next item). The PRD path has not run yet.
+  2026-12-24: the skill was rewritten. It re-assesses the whole plan, puts each step where it runs and keeps step lines short. Two scratch trials passed. In the same real run, check the order of the steps, the length of the lines and the plan changes that the report lists.
 - [ ] At 00183 finalize, fix the stale 'qualified Q6 model' wording at PRD line 30 (Qwen4 Q4 at high was run). The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and 22 of 24 blind reviews.
 - [x] After 00183 closes, open a PRD for the use-qwen vet gap on task 12: a vet with --no-project missed the stray-edit that engines hit with uv run pytest and uv sync (deferred R5/R8 in the 00183 review ledger).
   Done by PRD 00230 (2026-12-20): `vet` refuses a uv-project candidate that hides setup writes, for example with `--no-project`.
