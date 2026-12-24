@@ -17,8 +17,11 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Build and review done 2026-12-22: `82396a5` tests, `5c73bc4` fix, `e8373f4` rework.
    Full gate `PASS 5418 FAIL 0 SKIP 19 EXIT 0`. State is `next_phase: done`.
    Run `/autopilot:run-autopilot` in a fresh session to finalize.
->>> 10. Create a PRD for `scripts/test_public_doc_paths.py`
+>>> 10. Save PRD draft: home-path test crashes on a missing file (waiting for autopilot state)
    Why: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
+   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-public-doc-paths-missing-file.md`. The PRD has repo scope.
+   The state file is left from batch 202612220001, which has no work in flight. The user says to close it; then move the file to `autopilot/reports/202612220001-state-final.json`. The same applies to 11a and 11b.
+   Check: the PRD is in `prds/backlog/`.
 11a. Save PRD draft: Confluence redirect sends the token (waiting for autopilot state)
    Why: the scripts send the bearer token to another host on a redirect (00228 review).
    Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-redirect-token.md`, then run the PRD.
@@ -75,3 +78,7 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Evidence: autopilot 0.10.0 builds the goal from `plan.goal_lines` (`skills/fast-track/scripts/cards_from_prd.py`); intake 00106 there covers fenced blocks only.
    Do: in `buvis/agent-plugins`, add this case to intake 00106: a card must carry, or point to, the PRD text that its tasks cite.
    Its checkout was on another session's branch, so nothing was written there.
+21. Add the done-gate case to agent-plugins intake 00122 (waiting for an agent-plugins session)
+   Why: on 2026-12-24 a bare `autopilot enter` over state at the done gate of 00228 selected 00183 and reset four fields (autopilot 0.10.0). The fields were restored by hand with `statectl`.
+   Do: in `buvis/agent-plugins`, add to `intake/new/00122-enter-prd-skips-per-prd-reset/idea.md`: while `phase` is `done` and the PRD is still in `wip/`, `enter` must not select or reset anything. The proposed per-PRD reset would drop the pending finalize.
+   Check: the intake names this case.
