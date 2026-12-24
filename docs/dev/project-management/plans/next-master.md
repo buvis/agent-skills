@@ -29,9 +29,15 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Gate: `PASS 5392 FAIL 0 SKIP 12 EXIT 0`. No new review cycle ran, and batch `202612102227` stays paused.
 >>> 9a. Rerun 00183 in full with the 00230 harness (waiting for the user to start the Qwen server)
    Decided by the user 2026-12-23: full rerun, 24 attempts (Qwen and Sonnet), as a new run. Keep the old run intact.
-   The server on port 8002 was down on 2026-12-23. Start it as in step 3 (`docs/dev/tmp/00050-qwen-ivan-calibration/start-qwen.sh`), then start a fresh session for the rerun.
-   Order: vet the 12 tasks again (`run` refuses a vetting that predates the project check), run both engines, review all 24 attempts blind with `codex-run.sh`, render, verify.
-   The Copilot monthly quota is used up (2026-12-23), so `codex-run.sh` has no Copilot fallback before the reset. Check the native Codex route first.
+   State 2026-12-24: a fresh rerun was prepared on 2026-12-20 in `~/.local/state/agent-evidence/00183/ivan-rerun` (12 new tasks, own `protocol.md`). Use it. Do not vet the old `ivan-run` again.
+   Its formal vet died on 2026-12-21 at task 12 and left a stale `.gate-in-flight` marker. The marker is removed and the vet runs again (`rerun-prep/session-2026-12-24/vet.sh`).
+   Server: the user starts it in a terminal outside the sandbox with `bash ~/.local/state/agent-evidence/00183/start-server.sh`, and keeps the terminal open during the run.
+   Reason: a server that the agent started on 2026-12-24 got a stop signal after 80 minutes (cause not found). A server loss in the run spends the 12 tasks, because no pair is replayed.
+   `start-qwen.sh` of step 3 is the wrong script: it serves Qwen3.8. The new script uses the Qwen4 flags of the 2026-12-13 run with `--reasoning-effort high`.
+   Continuity samples before and after `run`: `rerun-prep/session-2026-12-24/sample_server.py` (`lsof` and `psutil` work in the sandbox; `ps` does not, and no warrant is necessary).
+   Order: vet, sample, `run` (command in the design, "Harness commands", with the evidence directory `ivan-rerun`), sample, blind review, render, comparison, archive, public bundle.
+   Review scripts: `docs/dev/tmp/00183-rerun/review/` (`dryrun.py`, `build_packets.py`, `run_reviews.py`, `access_scan.py`, `write_audit.py`). Bundle scripts of the first run: `docs/dev/tmp/00183-bundle/`.
+   The Copilot monthly quota is used up (2026-12-23), so the review has no Copilot fallback before the reset. A packet that fails twice on the Codex route waits for the reset.
    The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Then run the fresh review of step 9 in a new session.
 9. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
    PRD 00183 remains in `wip`. The design invalidates the 12 Qwen attempts because continuity is unverified. Blind review covered 22 of 24 attempts. Before closeout, obtain qualifying evidence or an explicit operator disposition for the unmet criteria, then complete a fresh review.
