@@ -41,9 +41,14 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
 11a. Return held PRDs: drop the hold-move commit DONE 2026-12-23.
    Dropped with `git rebase --onto <commit>^ <commit>`. 00183 is back in `wip/`, 00200-00209 and 00218-00228 in `backlog/`.
    The rebase stopped four times on a directory-rename conflict whenever a PRD left `wip/`. Each time the fix was to keep 00183 in `wip/` and delete the copy git placed in `done/`.
+11b. Walk the agoge QA packets (waiting for the user)
+   Why: the batch-end product-QA pass wrote packets and logged "walkthrough pending" (autopilot/wrapper.log, 2026-12-24).
+   Do: read `docs/dev/project-management/audit-results/agoge-2026-12-23.md` and decide each finding.
+   Order: findings may add work to this branch, so decide them before the rebase and push.
 11. Rebase on master, merge and push
    Start only after 00217 and step 10 are done.
    Rebase `feature/backlog-small` on `master`.
    Resolve a `CHANGELOG.md` conflict by keeping both lines.
    Merge into `master` and push.
+   Check: run `uv run pytest scripts/test_public_doc_paths.py` after the rebase. Master CI has failed this test since 2026-12-14 (run 49331427197): a home-prefix string in a 00183 task-11 oracle file. It passes on this branch now (25 passed, 2026-12-24); the fix on master belongs to the 00183 operator.
 12. Process 00212 review follow-ups: run /follow-up on docs/dev/project-management/reviews/00212-rerun-sweep-scans-own-report-v1-review-1.md (open MEDIUMs: Windows slash in same-named test, weak Unverified assertion, _scan_repo resolve outside error handler, cap/astgrep tests, verify_control 53 lines, SKILL.md wording 'never') DONE 2026-12-18.
