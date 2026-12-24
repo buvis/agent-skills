@@ -62,9 +62,9 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 22b. Give Bob the verified brush-637a8e0 packet on the next review's first dispatch DONE 2026-12-22.
 22c. Run 00231 (devtmp store containment) before the draft PR DONE 2026-12-22.
 23. Finalize 00200: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00200 from wip/ to done/ and writes the report. Build and review finished 2026-12-16: review file reviews/00200-brush-remote-and-integrity-facts-v1-review-1.md, head 307c4de (commits 5c4b44d, 1f8a8fd, 307c4de). Do this before step 22. DONE 2026-12-18.
->>> 22f. Finalize 00231 in this session: /autopilot:run-autopilot
+22f. Finalize 00231 in this session: /autopilot:run-autopilot DONE 2026-12-24.
    State is phase done. It moves 00231 from wip/ to done/ and writes the report.
-22d. Verify and fix the Codex findings in intake/brush-637a8e0-bob-findings.md
+>>> 22d. Verify and fix the Codex findings in intake/brush-637a8e0-bob-findings.md
    4 critical and 4 high from one reviewer. Only the load_tracked item is confirmed.
    Fix confirmed ones with regression tests. Record rejected ones with evidence.
 22e. Fix the 00231 review residuals in intake/devtmp-containment-review-residuals.md

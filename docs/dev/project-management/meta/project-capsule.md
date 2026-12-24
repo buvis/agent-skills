@@ -54,6 +54,12 @@ Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architect
 
 ## Active Work
 
+### Batch 202612222100 (branch feature/backlog-brush)
+- [x] 00231-devtmp-store-containment-v1 (1 cycle, fast-track lane)
+
+Observations: review residuals are in
+`autopilot/intake/devtmp-containment-review-residuals.md` (plan step 22e).
+
 ### Batch 202612132010 (branch feature/backlog-brush)
 - [x] 00225-outward-devtmp-link-leaves-repo-v1 (1 cycle, fast-track lane)
 - [x] 00226-trash-manifest-mixes-path-bases-v1 (1 cycle, fast-track lane)
