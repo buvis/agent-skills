@@ -1,6 +1,6 @@
 # Plan for branch feature/backlog-confluence
 
-Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. 00204 through 00209 are in `prds/done/`. 00183 stays in `prds/wip/` for a different batch. 00228 is in `prds/backlog/`. Complete step 18 before publishing this work.
+Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. 00204 through 00209 and 00228 are in `prds/done/`. 00183 stays in `prds/wip/` for a different batch. Complete step 18 before publishing this work.
 
 1. Finish 00204 (mermaid CLI fix never rendered). Build and review are done: review cycle 1 converged, and tail-sweep task 4 is commit `d815e48`. State is `next_phase: done`. Run `/autopilot:run-autopilot` in a fresh session to finalize. DONE 2026-12-13.
 2. [x] Run the full gate (`uv run python scripts/gate.py`) after the 00204 review. Result: `PASS 5393 FAIL 0 SKIP 12` at `d815e48`. DONE 2026-12-13
@@ -17,18 +17,47 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Build and review done 2026-12-22: `82396a5` tests, `5c73bc4` fix, `e8373f4` rework.
    Full gate `PASS 5418 FAIL 0 SKIP 19 EXIT 0`. State is `next_phase: done`.
    Run `/autopilot:run-autopilot` in a fresh session to finalize.
->>> 10. Create a PRD for `scripts/test_public_doc_paths.py`: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
-11a. Create a PRD for the 00228 review deferrals (redirect sends the Confluence token)
-   Items are in `reviews/00228-embed-images-crashes-and-unvalidated-page-id-v1-review-1.md`.
-   Redirect to another host gets the bearer token (embed and attach). Token with CR/LF is printed.
-   `IncompleteRead` traceback, no timeout, title error message, no binary-body test.
-11. After the next push, confirm the `windows-latest` CI jobs (`skill-integrations` and `windows`) pass and do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
-12. Operator check for 00205 (needs credentials and a test page, so the user runs it): run `confluence_attach.py <test page id> <large file>` with `CONFLUENCE_TOKEN` set, and run `pgrep -fl curl` during the upload. Expect `-H @-` and no token on the line. The agent sandbox denies `ps`.
-13. After the branch reaches master, check that the `mermaid` job of the latest CI run succeeded (`gh run list --repo buvis/agent-skills --workflow ci.yml --branch master --limit 1`). If the render failed because Chromium's sandbox did not start, report it (do not add a no-sandbox flag). If mermaid-cli rejected `--size` or `--width` did not bound the PNG, file the product fix as its own PRD. 00204 names this check in its Success Criteria.
-14. Create a PRD for the 00206 review deferrals in reviews/00206-attach-crashes-on-non-json-v1-review-1.md: test the OSError listing message and a {"results": null} body; stop the listing ValueError clause from calling pre-response errors (schemeless base URL, CR in token, which echoes the token) 'not Confluence JSON'; nested shapes and IncompleteRead still give a traceback. Start after 00207, which edits the same main().
-15. Verify 00208 with Chromium where its sandbox can start. Render two Mermaid blocks under one Flow heading and check Flow.png and Flow_2.png. Locally both .mmd files had the right sources, but the browser closed before creating PNGs.
-16. Update the optional converter tests in skills/publish-confluence-docs/tests/test_confluence_portability.py to use pymupdf, as pdf_to_md.py already does. The Python 3.13 run warned that fitz will be removed. Recheck the upstream SWIG warnings on the next dependency update.
-17. Save PRD draft ~/.claude/docs/dev/tmp/autocodex-relative-metrics-prd.md (waiting for the user to approve the home repo fetch through warrant).
+>>> 10. Create a PRD for `scripts/test_public_doc_paths.py`
+   Why: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
+11a. Save PRD draft: Confluence redirect sends the token (waiting for autopilot state)
+   Why: the scripts send the bearer token to another host on a redirect (00228 review).
+   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-redirect-token.md`, then run the PRD.
+   Check: the PRD is in `prds/backlog/`, then in `prds/done/`.
+   Order: before the next push, so the fix ships with the branch.
+11b. Save PRD draft: Confluence script error paths (waiting for autopilot state)
+   Why: tracebacks, no timeout, a token echoed in an error line, misleading messages (00206 and 00228 reviews).
+   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-error-paths.md`, then run the PRD.
+   Check: the PRD is in `prds/backlog/`, then in `prds/done/`.
+   Order: after 11a, which edits the same request code.
+11. Check the Windows CI jobs after the next push
+   Do: confirm the `windows-latest` jobs (`skill-integrations` and `windows`) pass.
+   Check: they do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
+12. Check that the attach upload hides the token (waiting for the user)
+   Why: operator check for 00205. It needs credentials and a test page. The agent sandbox denies `ps`.
+   Do: run `confluence_attach.py <test page id> <large file>` with `CONFLUENCE_TOKEN` set, and run `pgrep -fl curl` during the upload.
+   Check: the curl line shows `-H @-` and no token.
+13a. Check embed images on an SSO Confluence (waiting for the user)
+   Why: the 00228 fix ran against fakes only (00228 review, Eve).
+   Do: run `confluence_embed_images.py <test page id> <attached image>` once with a valid token, then once with an expired one.
+   Check: the first run updates the page. The second prints one `ERROR:` line and no traceback.
+   Order: after the redirect fix, so the expired-token run cannot send a token to the login host.
+13. Check the `mermaid` CI job after the branch reaches master
+   Do: `gh run list --repo buvis/agent-skills --workflow ci.yml --branch master --limit 1`.
+   If the render failed because Chromium's sandbox did not start, report it (do not add a no-sandbox flag).
+   If mermaid-cli rejected `--size` or `--width` did not bound the PNG, file the product fix as its own PRD. 00204 names this check in its Success Criteria.
+14. PRD for the 00206 review deferrals (obsolete) DONE 2026-12-24.
+   Why: from `reviews/00206-attach-crashes-on-non-json-v1-review-1.md`: test the OSError listing message and a `{"results": null}` body; stop the listing ValueError clause from calling pre-response errors (schemeless base URL, CR in token, which echoes the token) "not Confluence JSON"; nested shapes and `IncompleteRead` still give a traceback.
+   Obsolete 2026-12-24: the 00228 leftovers share these causes; all are in one draft, step 11b.
+15. Verify 00208 with Chromium where its sandbox can start
+   Do: render two Mermaid blocks under one Flow heading and check `Flow.png` and `Flow_2.png`.
+   Locally both `.mmd` files had the right sources, but the browser closed before creating PNGs.
+16. Move the converter tests from `fitz` to `pymupdf`
+   Why: the Python 3.13 run warned that `fitz` will be removed. `pdf_to_md.py` already uses `pymupdf`.
+   Do: update `skills/publish-confluence-docs/tests/test_confluence_portability.py`. One test there uses `pymupdf` already; the `find_spec` list and one test still use `fitz`.
+   Also recheck the upstream SWIG warnings on the next dependency update.
+17. Save PRD draft: autocodex relative metrics path (waiting for the user)
+   Waiting: the user approves the home repo fetch through warrant.
+   Draft: `~/.claude/docs/dev/tmp/autocodex-relative-metrics-prd.md`.
    Resume from ~/.claude/docs/dev/tmp/autocodex-relative-metrics-discovery.md. Use the home repo's legacy discovery directory. Refresh master before numbering the discovery and PRD. Update the source link to the saved discovery. File the PRD with repo scope.
    The 00208 review found an absolute home path in autocodex-metrics.jsonl. Change CodexLoop._append_metrics in ~/.config/autocodex/adapter.py and verify that the raw path resolves from the project root in test_adapter.py.
 18. Prepare clean Confluence history before publishing. DONE 2026-12-20.
@@ -41,3 +70,8 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Separate assessment for the 00209 review found that unreadable input and missing output directories still cause tracebacks.
    Input failed with PermissionError, PackageNotFoundError and FileDataError respectively. Output failed with FileNotFoundError.
    Handle conversion errors separately from argument errors. Preserve exit 1 for failed conversions.
+20. Keep the PRD Solution text in fast-track cards (waiting for an agent-plugins session)
+   Why: on 00228 the card goal held the Problem and the tasks only. The tasks say "exactly as in Solution", so the exact error message was missing until added by hand.
+   Evidence: autopilot 0.10.0 builds the goal from `plan.goal_lines` (`skills/fast-track/scripts/cards_from_prd.py`); intake 00106 there covers fenced blocks only.
+   Do: in `buvis/agent-plugins`, add this case to intake 00106: a card must carry, or point to, the PRD text that its tasks cite.
+   Its checkout was on another session's branch, so nothing was written there.
