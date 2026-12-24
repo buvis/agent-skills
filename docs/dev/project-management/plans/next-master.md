@@ -30,7 +30,8 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
 >>> 9a. Rerun 00183 in full with the 00230 harness (waiting for the user to start the Qwen server)
    Decided by the user 2026-12-23: full rerun, 24 attempts (Qwen and Sonnet), as a new run. Keep the old run intact.
    State 2026-12-24: a fresh rerun was prepared on 2026-12-20 in `~/.local/state/agent-evidence/00183/ivan-rerun` (12 new tasks, own `protocol.md`). Use it. Do not vet the old `ivan-run` again.
-   Its formal vet died on 2026-12-21 at task 12 and left a stale `.gate-in-flight` marker. The marker is removed and the vet runs again (`rerun-prep/session-2026-12-24/vet.sh`).
+   Its formal vet died on 2026-12-21 at task 12 and left a stale `.gate-in-flight` marker. The marker is removed and the vet ran again (`rerun-prep/session-2026-12-24/vet.sh`).
+   Vet result 2026-12-24 15:46: exit 0, 12 of 12 tasks `ready`, harness at `94b752f`. Do not vet again.
    Server: the user starts it in a terminal outside the sandbox with `bash ~/.local/state/agent-evidence/00183/start-server.sh`, and keeps the terminal open during the run.
    Reason: a server that the agent started on 2026-12-24 got a stop signal after 80 minutes (cause not found). A server loss in the run spends the 12 tasks, because no pair is replayed.
    `start-qwen.sh` of step 3 is the wrong script: it serves Qwen3.8. The new script uses the Qwen4 flags of the 2026-12-13 run with `--reasoning-effort high`.
@@ -39,7 +40,12 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Review scripts: `docs/dev/tmp/00183-rerun/review/` (`dryrun.py`, `build_packets.py`, `run_reviews.py`, `access_scan.py`, `write_audit.py`). Bundle scripts of the first run: `docs/dev/tmp/00183-bundle/`.
    The Copilot monthly quota is used up (2026-12-23), so the review has no Copilot fallback before the reset. A packet that fails twice on the Codex route waits for the reset.
    The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Then run the fresh review of step 9 in a new session.
-9. After the review converges, finish the batch (done gate). Then push local master, which is ahead of origin.
+9b. Fix the stale 'qualified Q6 model' wording in PRD 00183
+   Why: the wording is at PRD line 30, and Qwen4 Q4 at high was run.
+   Do: fix it at 00183 finalize. The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and 22 of 24 blind reviews.
+   Order: step 9 finalizes 00183 and writes the final report. Moved here from "Later" on 2026-12-24.
+9. Finish the batch after the review converges (done gate)
+   Then push local `master` if it is ahead of `origin`. State 2026-12-24: `master` is in sync with `origin`.
    PRD 00183 remains in `wip`. The design invalidates the 12 Qwen attempts because continuity is unverified. Blind review covered 22 of 24 attempts. Before closeout, obtain qualifying evidence or an explicit operator disposition for the unmet criteria, then complete a fresh review.
    State 2026-12-23: batch `202612102227` is still `phase: paused`, cycle 2. No review ran after 2026-12-16.
    PRD 00230 (harden evaluation evidence before the 00183 rerun) is done and on `master`. It records the provider URL and the server samples, and it vets uv projects. A 00183 rerun with it can give the qualifying evidence.
@@ -52,33 +58,42 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
 
 - [x] **All 34 findings walked.** 30 accepted, 4 rejected, finding 3 fixed before the walk. PRDs 00201-00228 are in `prds/backlog/` (00228: sibling defects in `confluence_embed_images.py`). The report is tracked: `docs/dev/project-management/audit-results/agoge-2026-12-06.md`.
 - [x] **Finding 7 option C filed** as buvis/agent-plugins#34.
-- [ ] **Unchecked:** the git-ferry copy of `list-dep-prs.sh` may have the loop from finding 33 (agent-plugins repo, no issue).
+- [ ] Check the git-ferry copy of `list-dep-prs.sh` for the loop from finding 33
+  Unchecked in the walk. The copy is in the agent-plugins repo, and no issue exists for it.
 
 ## Backlog lanes (beside 00183)
 
-Each lane is one worktree and one fresh session. Run its PRDs in order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. Do not batch use-qwen PRDs (00221, 00222, 00227) or debrief-meeting PRDs (00218, 00219, 00220) while 00183 and the `bugfix/debrief-dependency-audit` worktree are open.
+Each lane is one worktree and one fresh session. Run its PRDs in order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. Do not batch use-qwen PRDs (00221, 00222, 00227) while 00183 is open. The debrief-meeting PRDs (00218, 00219, 00220) can run: the `bugfix/debrief-dependency-audit` worktree merged on 2026-12-23.
 
-- [ ] **Lane A, `feature/backlog-small` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-small`):** 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
+- [ ] **Lane A, `feature/backlog-small`:** run 00210 to 00217
+  Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-small`. PRDs: 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
   State 2026-12-23 09:11: 00210 to 00216 are in `prds/done/` on the branch. 00217 is in `prds/hold/` (stalled; its work is on branch `fast-track/00217-glean-git-dir-escapes-home-v1-c1`, 3 commits, not in the lane).
   The lane plan adds 00229 (step 10, not run; the PRD is on `master` only). A session rebased the lane at 09:08 to return the held PRDs. The branch is clean, not pushed, 69 ahead of `master` and 66 behind.
-- [ ] **Lane B, `feature/backlog-confluence` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-confluence`):** 00204, 00205, 00206, 00207, 00208, 00209, 00228. 00207 needs 00205 and 00206 done first.
+- [ ] **Lane B, `feature/backlog-confluence`:** run 00204 to 00209, then 00228
+  Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-confluence`. 00207 needs 00205 and 00206 done first.
   State 2026-12-23 09:11: 00204 to 00209 are in `prds/done/` on the branch (one combined commit, `348fd75`). 00228 is built and reviewed; only the finalize session is left (lane step 9).
   Lane steps 10 to 17 are open (follow-up PRDs, CI checks, one operator check). The branch is clean, not pushed, 8 ahead of `master` and 32 behind. Keep `refs/private/backlog-confluence/02e2099` private.
-- [ ] **Lane C, `feature/backlog-brush` (started 2026-12-13, worktree `~/git/src/worktrees/agent-skills/backlog-brush`):** 00223, 00224, 00225, 00226, then 00200. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
+- [ ] **Lane C, `feature/backlog-brush`:** run 00223 to 00226, then 00200
+  Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-brush`. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
   State 2026-12-23 09:11: 00223 to 00226 and 00200 are in `prds/done/` on the branch. The lane added PRD 00231 (devtmp store containment): built and reviewed, finalize session left (lane step 22f).
   Open before the draft pull request (lane step 22): 22a (test follow-ups), 22d (decide on 4 critical Codex findings), 22e (00231 review residuals). Then the Linux and Windows CI checks.
   The branch is clean and on `origin` (3 commits not pushed), 63 ahead of `master` and 41 behind.
 
-- [ ] **Merge the lanes one at a time: A, then B, then C.** Rebase each on `master` first. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines. Also expect the `feature/follow-up-skill` worktree to touch `CHANGELOG.md`.
+- [ ] **Merge the lanes one at a time: A, then B, then C.**
+  Rebase each on `master` first. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines.
   State 2026-12-23: the `feature/follow-up-skill` worktree is gone (merged, see "Later"). Each lane also conflicts in both `dispatch-metrics.jsonl` files: keep the rows of both sides.
   The lane plans disagree on the method: lane A merges into `master` and pushes, lane C opens a draft pull request for CI. Lane A is not ready while 00217 is on hold and 00229 has not run.
 
-- [ ] **Check while lane B runs 00204:** its AppArmor step was written without a test on a real AppArmor host. Confirm the step in the review. The same applies to the new env var names in 00201 (release group): check them when 00201 runs.
+- [ ] **Check the AppArmor step of 00204 and the new env var names of 00201**
+  The AppArmor step of 00204 was written without a test on a real AppArmor host. Confirm the step in the review.
+  The same applies to the new env var names in 00201 (release group): check them when 00201 runs.
   State 2026-12-23: 00204 is done in lane B. Lane B step 13 checks the `mermaid` CI job after the branch reaches `master`. The 00201 part stays open.
 
 ## HOLD: release group (do not start)
 
-- [ ] 00201, 00202, then 00203 (the 0.3.0 release). Hold until lanes A to C have merged, so the changelog backfill (00202) sees every fix. 00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
+- [ ] Run 00201, 00202, then 00203 (the 0.3.0 release)
+  Hold until lanes A to C have merged, so the changelog backfill (00202) sees every fix.
+  00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
 
 ## Later
 
@@ -92,10 +107,11 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.
   Its temporary files, with the review prompt and output that the audit document names, are in `docs/dev/tmp/worktree-debrief-dependency-audit/` of the main checkout.
-- [ ] debrief-meeting PRDs 00218, 00219, 00220 after the debrief audit worktree merges.
+- [ ] Run the debrief-meeting PRDs 00218, 00219, 00220
   State 2026-12-23: the debrief audit worktree merged (step 2a). These PRDs can run now. No lane holds them.
-- [ ] Qualify Qwen4-35B with its own eval, since its registry line has no eval behind it. PRD 00183 is the first evidence.
-- [ ] For a later batch, optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` when launching `autoclaude`.
+- [ ] Qualify Qwen4-35B with its own eval
+  Its registry line has no eval behind it. PRD 00183 is the first evidence.
+- [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch
 - [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
 - [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
 - [x] herdr-app: make `plan.mjs done N` and `point N` name one step without doubt (waiting for a session in `~/.config/herdr-app`: the sandbox of an agent-skills session cannot write there).
@@ -105,13 +121,16 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
   Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
 - [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
-- [ ] Check the first `/follow-up` run that writes a PRD or asks a decision: those two paths of the skill have not run yet (waiting for a report with such an item).
+- [ ] Check the first `/follow-up` run that writes a PRD or asks a decision
+  Those two paths have not run with the skill text of 2026-12-24. The step waits for a report with such an item.
   2026-12-23: the decision path ran once (00183, answer written to step 9a before the next item). The PRD path has not run yet.
   2026-12-24: the skill was rewritten. It re-assesses the whole plan, puts each step where it runs and keeps step lines short. Two scratch trials passed. In the same real run, check the order of the steps, the length of the lines and the plan changes that the report lists.
-- [ ] At 00183 finalize, fix the stale 'qualified Q6 model' wording at PRD line 30 (Qwen4 Q4 at high was run). The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and 22 of 24 blind reviews.
+  2026-12-24: the first real run after the rewrite processed its own report (5 items). It asked no decision and wrote no PRD, so both paths stay open.
+  That run shortened 12 open lines, corrected the line of the debrief-meeting PRDs, moved one step (9b) and corrected one note. No open step line is over 100 characters. Its scope change is `92587c8`.
 - [x] After 00183 closes, open a PRD for the use-qwen vet gap on task 12: a vet with --no-project missed the stray-edit that engines hit with uv run pytest and uv sync (deferred R5/R8 in the 00183 review ledger).
   Done by PRD 00230 (2026-12-20): `vet` refuses a uv-project candidate that hides setup writes, for example with `--no-project`.
-- [ ] Carl: copilot reports model gemini-3.8-flash not available (cycle 2 review, 2026-12-16); check the use-gemini model pin before the next review.
+- [ ] Check the use-gemini model pin for Carl (waiting for the Copilot quota reset)
+  Copilot reports model gemini-3.8-flash not available (cycle 2 review, 2026-12-16). Check the pin before the next review.
   State 2026-12-23: Carl failed again in the 00228 review (2026-12-22): Copilot refused `gemini-3.8-flash` and the native CLI exited 1.
   Waiting for the Copilot monthly quota reset. Probe 2026-12-23: Copilot answers "not available" to an unknown model, but "You have exceeded your monthly quota" to `gemini-4-neon`, so that id is in its catalog.
   After the reset: run `copilot --model gemini-4-neon -s -p "Reply with OK"`. If it answers, set `DEFAULT_COPILOT_MODEL` in `skills/use-gemini/scripts/gemini-run.sh` to it, update the comments and `test_gemini_run.sh`, and add a CHANGELOG line.
