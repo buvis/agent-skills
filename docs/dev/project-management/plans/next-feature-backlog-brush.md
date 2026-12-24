@@ -1,5 +1,6 @@
 # Plan: feature/backlog-brush
 
+One session runs this plan. Close other sessions in this worktree (decided 2026-12-24).
 Implement the four brush trash PRDs in order. Each builds on the one before.
 
 1. Run 00223 (brush trash: path case differs) DONE 2026-12-13
@@ -58,15 +59,23 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 19. Fix --all reporting gap in purge_devtmp.find_stores (LOW, from the 00225 review): a refused outward link is reported only when its label sorts before its owner's store. In add(), return when real is not a directory, test is_refused_outward_store(real, repo_root) before the seen check so a refused link is always recorded and never touches seen. Parametrize test_all_refused_link_does_not_hide_the_store_it_points_at over both name orders. Check: uv run pytest skills/purge-devtmp/scripts. (waiting for the step 16 done-gate session to finish; it holds the tree) DONE 2026-12-13.
 20. Add the rule to skills/brush/SKILL.md that an agent must not set DEVTMP_OUTWARD_STORES: on refused-outward-store it reports the refusal and stops (same sentence as skills/purge-devtmp/SKILL.md). Check: rg -q DEVTMP_OUTWARD_STORES skills/brush/SKILL.md, then validate_skill.py on skills/brush. (waiting for the step 16 done-gate session to finish) DONE 2026-12-13.
 21. Finalize 00226: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00226 from wip/ to done/ and writes the report. Build and review finished 2026-12-14: review file reviews/00226-trash-manifest-mixes-path-bases-v1-review-1.md, head 4b970c3. Do this before step 11 (00200) and step 22. DONE 2026-12-14.
->>> 22a. Handle remaining Brush test work in intake/brush-review-follow-ups.md
 22b. Give Bob the verified brush-637a8e0 packet on the next review's first dispatch DONE 2026-12-22.
 22c. Run 00231 (devtmp store containment) before the draft PR DONE 2026-12-22.
-22f. Finalize 00231: run /autopilot:run-autopilot in a fresh session
-22d. Decide on the Codex findings in intake/brush-637a8e0-bob-findings.md (4 critical) before the PR
+23. Finalize 00200: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00200 from wip/ to done/ and writes the report. Build and review finished 2026-12-16: review file reviews/00200-brush-remote-and-integrity-facts-v1-review-1.md, head 307c4de (commits 5c4b44d, 1f8a8fd, 307c4de). Do this before step 22. DONE 2026-12-18.
+>>> 22f. Finalize 00231 in this session: /autopilot:run-autopilot
+   State is phase done. It moves 00231 from wip/ to done/ and writes the report.
+22d. Verify and fix the Codex findings in intake/brush-637a8e0-bob-findings.md
+   4 critical and 4 high from one reviewer. Only the load_tracked item is confirmed.
+   Fix confirmed ones with regression tests. Record rejected ones with evidence.
 22e. Fix the 00231 review residuals in intake/devtmp-containment-review-residuals.md
+   Small fixes first. Decide the four gaps the PRD does not cover: fix here or new PRD.
+22a. Do the Brush test work in intake/brush-review-follow-ups.md
+   Only "Brush tests and CI" is left. 00231 covers the containment section.
+   It comes after 22d and 22e, because they add tests to the file that gets split.
+26. Run the full gate, then push the branch
+   uv run python scripts/gate.py
 22. Open a draft pull request to run CI
    Check the Linux and Windows results in steps 24 and 25 before marking it ready.
-23. Finalize 00200: run /autopilot:run-autopilot in a fresh session (state is phase done). It moves 00200 from wip/ to done/ and writes the report. Build and review finished 2026-12-16: review file reviews/00200-brush-remote-and-integrity-facts-v1-review-1.md, head 307c4de (commits 5c4b44d, 1f8a8fd, 307c4de). Do this before step 22. DONE 2026-12-18.
 24. Check the 00223 case-sensitive e2e test branch on Linux CI (never ran on this macOS volume)
 25. Check the Windows job on the draft pull request
    Confirm test_allowed_outward_roots_expands_a_leading_tilde and the two dangling_outward_link tests pass, not skip. Commit at review time: 473bdbc.
