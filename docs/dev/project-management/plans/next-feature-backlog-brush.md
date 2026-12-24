@@ -72,10 +72,13 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 22a. Do the Brush test work in intake/brush-review-follow-ups.md
    Only "Brush tests and CI" is left. 00231 covers the containment section.
    It comes after 22d and 22e, because they add tests to the file that gets split.
-26. Run the full gate, then push the branch
-   uv run python scripts/gate.py
+26. Merge origin/master, run the full gate, then push the branch
+   Why: origin/master conflicts again (checked 2026-12-24, d76004d).
+   Do: keep both sides in CHANGELOG.md, the metrics and attempts logs and project-capsule.md.
+   Check: uv run python scripts/gate.py passes, then push.
 22. Open a draft pull request to run CI
    Check the Linux and Windows results in steps 24 and 25 before marking it ready.
 24. Check the 00223 case-sensitive e2e test branch on Linux CI (never ran on this macOS volume)
 25. Check the Windows job on the draft pull request
-   Confirm test_allowed_outward_roots_expands_a_leading_tilde and the two dangling_outward_link tests pass, not skip. Commit at review time: 473bdbc.
+   Confirm test_allowed_outward_roots_expands_a_leading_tilde and the two dangling_outward_link tests pass, not skip. Check them on the pull request head.
+   Also check that the PRD 00231 tests ran on Linux and Windows.

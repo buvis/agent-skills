@@ -24,12 +24,9 @@ repo-root alias listed `.git/HEAD` as stale temp in preview.
   that allowing a parent directory lets other clones select stores within it.
   Repo-to-store binding and concurrent link replacement need separate design.
 
-The discovery and PRD drafts are in `docs/dev/tmp/` under
-`discovery-devtmp-store-containment-beyond-the-top-link.md` and
-`devtmp-store-containment-beyond-the-top-link-prd.md`. Save them through
-the numbered intake after the Autopilot state clears and the branch can
-merge the current default branch. The purge destination collision fix from
-step 13 ships on this branch independently of that store design.
+Done 2026-12-22: PRD 00231 built this section. Do not save the older drafts
+in `docs/dev/tmp/`. What its review left is in
+[the residuals](devtmp-containment-review-residuals.md).
 
 ## Brush tests and CI
 
