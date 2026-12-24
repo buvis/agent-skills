@@ -6,7 +6,7 @@ argument-hint: "[<pasted report or item list>] [drop <item numbers>]"
 
 # Follow Up
 
-Give every follow-up item of a report one outcome: done now, tracked in the worktree plan, written as a backlog PRD, or dropped with a reason. No item stays in the chat only.
+Give every follow-up item of a report one outcome: done now, tracked in the worktree plan, written as a backlog PRD, dropped with a reason, or handed back because it is outside the scope of the plan. No other item stays in the chat only.
 
 Then make the plan true again. The session found things that the plan did not know. Test every open step against them, and leave the steps in the order in which they run.
 
@@ -129,7 +129,9 @@ Use the first row that fits.
 
 The scope of a worktree is the purpose of its branch: read the plan title, its steps, the PRDs that it names and the branch name. On the default branch the scope is the whole repository.
 
-An item for another repository goes to that repository: run step 8 there when the user owns it. When this session cannot write there, the item is Waiting: it waits for a session in that repository. Put the evidence and the proposed change in the details of its step, so that the other session needs nothing from this conversation. A report to other people (an issue in a repository that the user does not own) is a Decision.
+The scope of the plan can be narrower. It is the `Scope:` line of the plan, when the plan has one. Without that line it is the scope of the worktree. Step 5 uses it.
+
+An item for another repository goes to that repository: run step 8 there when the user owns it. When this session cannot write there, the item is Waiting: it waits for a session in that repository. Put the evidence and the proposed change in the details of its step, so that the other session needs nothing from this conversation. When the item is outside the scope of the plan, step 5 gives it no step, and the report carries the same text. A report to other people (an issue in a repository that the user does not own) is a Decision.
 
 ### 4. Re-assess the plan
 
@@ -163,6 +165,12 @@ Limits:
 ### 5. Move and add the steps
 
 Before work on any item, make the moves that step 4 noted, and add one open step for each Decision, Waiting and PRD item. A session that stops in the middle then loses nothing. Do both in one pass from the top of the plan to the bottom.
+
+Test each item against the scope of the plan before you add its step. An item outside the scope gets no step, because the user decides what enters the plan:
+
+- A PRD item still gets its PRD in step 8. The PRD is its record.
+- A Decision item is still asked in step 7 when the session is attended. Its answer makes it Now or PRD.
+- Every other item gets the outcome `out of scope`.
 
 Give each step its place, its line and its details as "The plan" says:
 
@@ -198,7 +206,7 @@ Group items that share a cause or a module into one PRD. For each PRD:
 2. Run `create-prd` on its discovery document. Skip `review-discovery-doc`, and say so in the report. Have `create-prd` put a `Scope:` line below the title, beside `Source:`, with no backticks in it:
    - `Scope: worktree <branch>` when the PRD belongs to the purpose of this branch and this is not the default branch. Build it in the worktree of that branch only.
    - `Scope: repo` for all other PRDs. Such a PRD is not tied to a worktree: do not build it on a branch that has another purpose.
-3. Change the line of the plan step. For `Scope: worktree`, and for all PRDs on the default branch: `Run PRD <NNNNN> <slug>`. For `Scope: repo` on another branch: `Filed PRD <NNNNN> (scope: repo)`, and finish the step. A finished step does not keep the plan of the branch open.
+3. When the item has a plan step, change its line to `Run PRD <NNNNN> <slug>`. A PRD outside the scope of the plan has no step: the outcome line of the report names it.
 
 For an overlap from step 2, edit the backlog PRD in place and commit it where `create-prd` commits PRDs. When one of the two skills stops the save (an autopilot run is active, the tree is dirty), leave the draft where the skill left it. Change the line of the step to `Save PRD draft: <title> (waiting for <blocker>)` and give the path of the draft in its details. When one of the two skills is absent, the line is `Write PRD: <title> (waiting for the <name> skill)`. The outcome of both is `waiting`.
 
@@ -222,8 +230,9 @@ Report one line for each item number, with exactly one outcome:
 - `dropped`, with what covers it
 - `waiting`, with who or what, and the plan step
 - `prd`, with the number and the scope
+- `out of scope`, with the part of the scope that excludes it. Give the line and the details that its step would have, so that the user can paste them where the item belongs.
 
-The count of outcome lines equals the count of items. The follow-up list of this report holds `waiting` items only.
+The count of outcome lines equals the count of items. The follow-up list of this report holds `waiting` and `out of scope` items only.
 
 Then report the plan:
 
