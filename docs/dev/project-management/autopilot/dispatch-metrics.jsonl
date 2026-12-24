@@ -3622,3 +3622,5 @@
 {"id":"e9d5a664","kind":"fast-track:delta","task":"00228-embed-images-crashes-and-unvalidated-page-id-v1-c1","queued_at":1797975179,"prompt_bytes":10159}
 {"id":"e9d5a664","ended_at":1797975335,"elapsed_s":156,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797976181,"phase":"done","prd":"00228-embed-images-crashes-and-unvalidated-page-id-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798121503,"phase":"done","prd":"00228-embed-images-crashes-and-unvalidated-page-id-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798121533,"phase":"build","prd":"00228-embed-images-crashes-and-unvalidated-page-id-v1.md"}

@@ -13,11 +13,11 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Resume `/autopilot:run-autopilot` in a fresh session for the full fast-track review roster. Use the PRD in `wip/` and the range from `547e314`. Keep 00183 separate.
 8. Run 00209 (converters traceback on help). DONE 2026-12-20.
    Direct implementation and independent reviews without Autopilot. Fix `52ba327`. See `reviews/00209-converters-traceback-on-help-v1-review-1.md`.
->>> 9. Run 00228 (embed-images crashes and unvalidated page id).
+9. Run 00228 (embed-images crashes and unvalidated page id). DONE 2026-12-24.
    Build and review done 2026-12-22: `82396a5` tests, `5c73bc4` fix, `e8373f4` rework.
    Full gate `PASS 5418 FAIL 0 SKIP 19 EXIT 0`. State is `next_phase: done`.
    Run `/autopilot:run-autopilot` in a fresh session to finalize.
-10. Create a PRD for `scripts/test_public_doc_paths.py`: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
+>>> 10. Create a PRD for `scripts/test_public_doc_paths.py`: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
 11a. Create a PRD for the 00228 review deferrals (redirect sends the Confluence token)
    Items are in `reviews/00228-embed-images-crashes-and-unvalidated-page-id-v1-review-1.md`.
    Redirect to another host gets the bearer token (embed and attach). Token with CR/LF is printed.

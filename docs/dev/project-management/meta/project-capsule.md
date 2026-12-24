@@ -54,6 +54,16 @@ Generated: 2026-12-16 (catchup on feature/backlog-confluence for 00207; Key Inva
 
 ## Active Work
 
+### Batch 202612220001
+- [x] 00228-embed-images-crashes-and-unvalidated-page-id-v1 (1 cycle,
+  fast-track lane). `confluence_embed_images` rejects a bad page id and a
+  non-Confluence answer. Local only, not pushed, not merged.
+- [ ] 00183 (wip, separate batch); 00200-00203, 00210-00227, 00229 (backlog)
+
+Observations: `autopilot enter` on a `phase: done` state repoints it to the
+lowest PRD in `wip/`; run the done gate instead. 00228 review deferrals
+(redirect forwards the bearer token) still need a PRD (plan step 11a).
+
 ### Batch 202612131021
 - [x] 00204-mermaid-cli-fix-never-rendered-v1 (1 cycle, full lane). Adds a
   `mermaid` CI job that renders a fixture at two widths with the pinned
