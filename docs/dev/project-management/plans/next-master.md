@@ -133,13 +133,15 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
   Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
 - [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
-- [ ] Check the first `/follow-up` run that writes a PRD or asks a decision
-  Those two paths have not run with the skill text of 2026-12-24. The step waits for a report with such an item.
+- [ ] Check the first `/follow-up` run that writes a PRD
+  The PRD path has not run with the skill text of 2026-12-24. The step waits for a report with such an item.
   2026-12-23: the decision path ran once (00183, answer written to step 9a before the next item). The PRD path has not run yet.
   2026-12-24: the skill was rewritten. It re-assesses the whole plan, puts each step where it runs and keeps step lines short. Two scratch trials passed. In the same real run, check the order of the steps, the length of the lines and the plan changes that the report lists.
   2026-12-24: the first real run after the rewrite processed its own report (5 items). It asked no decision and wrote no PRD, so both paths stay open.
   That run shortened 12 open lines, corrected the line of the debrief-meeting PRDs, moved one step (9b) and corrected one note. No open step line is over 100 characters. Its scope change is `92587c8`.
   2026-12-25: the second real run (4 report items, 1 item from a finding) asked no decision and wrote no PRD. It added two steps in run order (9c, 9d) and split the user action out of step 9a. Both paths stay open.
+  2026-12-25: the third real run asked one decision (what happens to this step), so the decision path ran with the new text. It gave the background, four options with good, bad and ugly, and the recommended option first. The PRD path stays open.
+  Decided by the user 2026-12-25: this step stays in "Later" as an exception to the scope of the plan. Do not report it as outside the scope again.
 - [x] After 00183 closes, open a PRD for the use-qwen vet gap on task 12: a vet with --no-project missed the stray-edit that engines hit with uv run pytest and uv sync (deferred R5/R8 in the 00183 review ledger).
   Done by PRD 00230 (2026-12-20): `vet` refuses a uv-project candidate that hides setup writes, for example with `--no-project`.
 - [ ] Check the use-gemini model pin for Carl (waiting for the Copilot quota reset)
