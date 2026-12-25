@@ -7,20 +7,18 @@ The details of finished steps are in git: this file at commit 7dde32d.
 
 ## Open
 
->>> 22d. Verify and fix the Codex findings in intake/brush-637a8e0-bob-findings.md
-   4 critical, 4 high and 3 medium from one reviewer, plus a CI check that step 25 covers.
-   Only the load_tracked item is confirmed. It is still unfixed (checked 2026-12-25).
-   Fix confirmed ones with regression tests. Record rejected ones with evidence.
-22e. Fix the 00231 review residuals in intake/devtmp-containment-review-residuals.md
+>>> 22e. Fix the 00231 review residuals in intake/devtmp-containment-review-residuals.md
    Small fixes first. Decide the four gaps the PRD does not cover: fix here or new PRD.
 22a. Do the Brush test work in intake/brush-review-follow-ups.md
    Only "Brush tests and CI" is left. 00231 covers the containment section.
-   Split test_purge_devtmp.py too if step 22d confirms that finding.
+   Split test_purge_devtmp.py too: step 22d confirmed that finding (980 lines).
    It comes after 22d and 22e, because they add tests to the files that get split.
 26. Merge origin/master, run the full gate, then push the branch
    Why: origin/master conflicts (checked 2026-12-25, 1cb9d4b).
    Do: keep both sides in CHANGELOG.md, the metrics and attempts logs and project-capsule.md.
    Check: uv run python scripts/gate.py passes, then push.
+   Before the push: the gitleaks scan finds nothing.
+   Read it with: ~/bin/warrant wait 5834e0fb07c71b9d731eabd64560e5e9 --timeout 2
 22. Open a draft pull request to run CI
    Mark it ready only after step 25 passes.
 25. Check the Linux and Windows CI jobs on the draft pull request
@@ -59,3 +57,4 @@ The details of finished steps are in git: this file at commit 7dde32d.
 22b. Give Bob the verified brush-637a8e0 packet DONE 2026-12-22.
 22c. Run 00231 (devtmp store containment) DONE 2026-12-22.
 22f. Finalize 00231 DONE 2026-12-24.
+22d. Verify and fix the Codex findings on brush-637a8e0 DONE 2026-12-25.
