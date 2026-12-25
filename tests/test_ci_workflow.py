@@ -341,6 +341,41 @@ def test_gitattributes_keeps_shell_files_lf() -> None:
     )
 
 
+def test_mermaid_job_renders_the_fixture_with_the_pinned_cli() -> None:
+    """The mermaid-cli 12 flag fix is only real if the CLI renders with it."""
+    defined = jobs()
+    assert "mermaid" in defined, (
+        f"{WORKFLOW.name} defines no `mermaid` job, so nothing renders a diagram "
+        f"with the real mermaid-cli. Present jobs: {sorted(defined)}"
+    )
+    job = defined["mermaid"]
+    suppressing = ["the job itself"] if "continue-on-error" in job else []
+    suppressing += [
+        step_label(step, index)
+        for index, step in enumerate(steps_of(job))
+        if "continue-on-error" in step
+    ]
+    assert not suppressing, f"continue-on-error is set on: {suppressing}"
+
+    runs = "\n".join(str(step.get("run", "")) for step in steps_of(job))
+    assert "npm install --prefix skills/publish-confluence-docs" in runs
+    assert "@mermaid-js/mermaid-cli@" not in runs, (
+        "the CLI version comes from the skill's package.json, never an ad hoc pin"
+    )
+    render = (
+        "skills/publish-confluence-docs/scripts/mermaid_to_png.py "
+        "skills/publish-confluence-docs/tests/fixtures/wide-diagram.md"
+    )
+    lines = [line for line in runs.splitlines() if f"{render} " in line]
+    for width in ("300", "600"):
+        matching = [line for line in lines if f"--width {width} --scale 1" in line]
+        assert len(matching) == 1, f"expected one render at --width {width}, found {matching}"
+    assert "w300/Wide.png" in runs
+    assert "w600/Wide.png" in runs
+    fixture = REPO / "skills" / "publish-confluence-docs" / "tests" / "fixtures" / "wide-diagram.md"
+    assert fixture.is_file(), f"{fixture} is missing"
+
+
 def test_pytest_collects_tests_skills_and_scripts() -> None:
     """Otherwise a bare `pytest` never sees the repo-level scripts tests."""
     configured = set(configured_testpaths())

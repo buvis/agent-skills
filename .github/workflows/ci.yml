@@ -225,3 +225,49 @@ jobs:
 
       - name: Test debrief-meeting
         run: npm --prefix skills/debrief-meeting/app test
+
+  # The mermaid-cli 12 fix (--size replaced -w) is otherwise checked only by
+  # an argv assertion. Render a real diagram with the CLI version the skill's
+  # package.json pins, and check that --width reaches the PNG.
+  mermaid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+
+      - name: Install the pinned mermaid-cli
+        run: npm install --prefix skills/publish-confluence-docs --no-audit --no-fund
+
+      # Ubuntu 24.04 runners forbid the unprivileged user namespaces that
+      # Chromium's sandbox needs, so mmdc's headless browser would not start.
+      - name: Allow Chromium's sandbox
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+
+      - name: Render one diagram at two widths
+        run: |
+          python3 skills/publish-confluence-docs/scripts/mermaid_to_png.py skills/publish-confluence-docs/tests/fixtures/wide-diagram.md --output-dir "$RUNNER_TEMP/w300" --width 300 --scale 1
+          python3 skills/publish-confluence-docs/scripts/mermaid_to_png.py skills/publish-confluence-docs/tests/fixtures/wide-diagram.md --output-dir "$RUNNER_TEMP/w600" --width 600 --scale 1
+
+      - name: Check that --width bounds the PNG
+        run: |
+          python3 - "$RUNNER_TEMP/w300/Wide.png" "$RUNNER_TEMP/w600/Wide.png" <<'EOF'
+          import struct, sys
+          def largest(path):
+              with open(path, "rb") as f:
+                  head = f.read(24)
+              if head[:8] != b"\x89PNG\r\n\x1a\n":
+                  sys.exit(f"{path} is not a PNG")
+              return max(struct.unpack(">II", head[16:24]))
+          small, large = largest(sys.argv[1]), largest(sys.argv[2])
+          print(f"largest side: {small} px at --width 300, {large} px at --width 600")
+          if not 0 < small <= 300:
+              sys.exit(f"--width 300 gave a largest side of {small} px")
+          if large <= small:
+              sys.exit(f"--width 600 gave {large} px, not more than {small} px")
+          EOF

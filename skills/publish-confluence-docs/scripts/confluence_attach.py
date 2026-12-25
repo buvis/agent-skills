@@ -10,9 +10,25 @@ exists, it updates the existing attachment data.
 Set CONFLUENCE_BASE_URL explicitly. Token comes from --token or CONFLUENCE_TOKEN.
 No agent configuration files are read.
 """
-import argparse, json, os, subprocess, sys, urllib.request
+import argparse, json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").rstrip("/")
+
+def origin(url):
+    parts = urllib.parse.urlsplit(url)
+    return parts.scheme, parts.hostname, parts.port or {"http": 80, "https": 443}.get(parts.scheme)
+
+class SameOriginRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib copies Authorization to a redirect target, so refuse another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        netloc = urllib.parse.urlsplit(newurl).netloc
+        # Userinfo passes the origin check but breaks http.client, so refuse it too.
+        if "@" in netloc or origin(newurl) != origin(req.full_url):
+            target = f"{urllib.parse.urlsplit(newurl).scheme}://{netloc.rpartition('@')[2]}"
+            raise urllib.error.URLError(
+                f"redirect to {target} refused; check CONFLUENCE_BASE_URL")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 def get_token(explicit=None):
     if explicit:
@@ -33,7 +49,9 @@ def get_existing_attachments(page_id, token):
         )
         with urllib.request.urlopen(req) as resp:
             data = json.load(resp)
-        results = data.get("results", [])
+        results = data.get("results", []) if isinstance(data, dict) else None
+        if not isinstance(results, list):
+            raise ValueError("expected a JSON object with a results list")
         existing.update({a["title"]: a["id"] for a in results})
         if not results or "next" not in data.get("_links", {}):
             return existing
@@ -49,12 +67,15 @@ def upload(page_id, filepath, token, existing):
         url = f"{BASE_URL}/rest/api/content/{page_id}/child/attachment"
         action = "Uploaded"
 
+    path = os.path.join(os.getcwd(), filepath)
+    escaped_path = path.replace("\\", "\\\\").replace('"', '\\"')
+    form_value = f'file=@"{escaped_path}"'
     r = subprocess.run([
         "curl", "-s", "-o", os.devnull, "-w", "%{http_code}",
-        "-H", f"Authorization: Bearer {token}",
-        "-H", "X-Atlassian-Token: nocheck",
-        "-X", "POST", "-F", f"file=@{filepath}", url
-    ], capture_output=True, text=True)
+        "-H", "@-",
+        "-X", "POST", "-F", form_value, url
+    ], input=f"Authorization: Bearer {token}\nX-Atlassian-Token: nocheck\n",
+        capture_output=True, text=True)
 
     code = r.stdout.strip()
     ok = r.returncode == 0 and code.startswith("2")
@@ -64,10 +85,12 @@ def upload(page_id, filepath, token, existing):
 def main(argv=None):
     """Return 0 only when every file was uploaded or updated."""
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("page_id", help="Confluence page ID")
+    p.add_argument("page_id", help="Confluence page ID (digits only)")
     p.add_argument("files", nargs="+", help="Files to attach")
     p.add_argument("--token", default=None, help="Bearer token")
     args = p.parse_args(argv)
+    if not (args.page_id.isascii() and args.page_id.isdigit()):
+        p.error(f"PAGE_ID must be digits only (0-9), got {args.page_id!r}")
 
     if not BASE_URL:
         p.error("Set CONFLUENCE_BASE_URL to the selected Confluence instance.")
@@ -77,10 +100,15 @@ def main(argv=None):
         print("ERROR: No token found. Set CONFLUENCE_TOKEN or pass --token.", file=sys.stderr)
         return 1
 
+    urllib.request.install_opener(urllib.request.build_opener(SameOriginRedirect))
     try:
         existing = get_existing_attachments(args.page_id, token)
     except OSError as exc:  # URLError and HTTPError are OSError subclasses
         print(f"ERROR: could not list attachments: {exc}", file=sys.stderr)
+        return 1
+    except ValueError as exc:  # JSON and decode errors are ValueError subclasses
+        print("ERROR: could not list attachments: response is not Confluence JSON "
+              f"(a login or proxy page?): {exc}", file=sys.stderr)
         return 1
     failed = [f for f in args.files if not upload(args.page_id, f, token, existing)]
     if failed:
