@@ -38,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **publish-confluence-docs**: `confluence_attach.py` and `confluence_embed_images.py` refuse a redirect to another origin, so the Confluence token is no longer sent to another host, such as an SSO login page.
+- **use-qwen**: keep private provider URLs out of diagnostics and reject project checks that only echo a command or show help.
+- **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
+- **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
+- **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
+- **drive-autopilot**: a finished or stalled PRD no longer blocks the next one, `resume` after a pause at the review cap leads to the resume or abandon choice, and a review file named `-review-01.md` counts.
 - **follow-up**: when `plan.mjs done N` refuses a duplicate step number, use the intended step's line address, such as `done L52`.
 - **follow-up**: an item that a plan step only notes is sorted and processed, not dropped as a duplicate. An item for a repository that the session cannot write to becomes a waiting step that holds the evidence and the proposed change.
 - **follow-up**: a new plan step goes where it runs, before the step that needs it, and no longer at the end of the plan with the order written as text. Its line stays short: the reason, the command, the check and the order go in labelled details below it.

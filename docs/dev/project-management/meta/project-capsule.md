@@ -1,5 +1,6 @@
 # Project Capsule: agent-skills
 
+Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -53,6 +54,22 @@
 
 ## Active Work
 
+### Batch 202612201200 (worktree `qwen-eval-evidence`)
+- [x] 00230-harden-eval-evidence-v1 (1 cycle, full lane, done). Prerequisite
+  for an 00183 rerun: run.json schema 2 records a credential-free
+  `provider_url`; `server-samples.json` holds `/props` and `/v1/models`
+  samples before dispatch and after the final attempt; report.md shows
+  server continuity; vet refuses uv-project candidates that bypass the
+  project and catches tracked writes from `uv sync`. 00183 stays in `wip/`
+  (batch 202612102227 paused) and must not change.
+
+Observations: codex and gemini wrappers refused nested dispatch (inherited
+`CODEX_SESSION_ID`), so cycle 1 ran Bob as the Claude fallback and Carl was
+unavailable. A supplemental OpenAI review (`reviews/<prd>-supplement.md`)
+drove the follow-up fixes in `eb6a321`; gate PASS 5842 FAIL 0 SKIP 12. Commits
+are local on `bugfix/qwen-eval-evidence`, not pushed.
+
+### Batch 202612102227 (paused at cycle 2 cap)
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
   experiment PRD: twelve sealed tasks, 24 attempts (qwen vs sonnet), blind
   review by a non-Anthropic, non-Qwen reviewer via `codex-run.sh`. Output is
@@ -126,6 +143,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-20, topic "qwen eval evidence Harden evaluation evidence before
+  rerunning 00183": repo hits are weak (0.015-0.016) reviews of 00086 and
+  00051 (the harness core). The direct context is the 00183 review 1 ledger
+  on this branch (R5, R7, R8). Portfolio scope not queried this pass.
 - 2026-12-10, topic "Qwen in the Ivan Role: Larger Sample, Cross-Family
   Review": repo hits are the 00183 PRD itself (0.033, 0.016), PRD 00050
   `done/00050-qwen-ivan-capability-eval-v1.md:9-17` and `:76-85` (0.016,
@@ -142,6 +163,11 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
+- Measured 2026-12-20: 1 open issue (#54 sweep-fix skips hidden files);
+  5 open Renovate PRs (#55, #57-#60), CI failing on all their branches.
+  Master CI failed at `8a38a19` (2026-12-14) only on
+  `test_public_doc_paths` (the 00183 task 11 oracle placeholder home path,
+  fixed locally in `71fcaf4`, not yet on origin). 654 commits since v0.2.0.
 - Measured 2026-12-10: 0 open issues; 1 open Renovate PR (#44
   debrief-meeting svelte/vite, CI failed 2026-12-08, rerun in progress; #53
   merged). Releases v0.1.0 and v0.2.0 (2026-11-10); 582 commits on master
