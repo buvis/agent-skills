@@ -144,7 +144,7 @@ The steps of the plan are older than the findings. Do not trust a step because i
 | Are its line and its details still true: names, paths, commands, counts, states, what it waits for? | Correct them. |
 | Can it run in its place, with the results of the steps above it only? | Note the move: step 5 makes it. If a step is missing above it, the missing step is a new item. |
 | Is its line short, with the details below it? | Shorten the line and move the rest to the details. |
-| Does it serve the scope of the plan? | Leave it as it is. Name it in the report, for the user to decide. |
+| Does it serve the scope of the plan? | Leave it as it is. Name it in the report, for the user to decide. When its details record that the user keeps it, do not name it again. |
 
 Test the notes of the plan (the lines that are not steps) in the same way, and correct a note that a finding made false. Never change a `Scope:` line.
 
@@ -230,7 +230,7 @@ Report one line for each item number, with exactly one outcome:
 - `dropped`, with what covers it
 - `waiting`, with who or what, and the plan step
 - `prd`, with the number and the scope
-- `out of scope`, with the part of the scope that excludes it. Give the line and the details that its step would have, so that the user can paste them where the item belongs.
+- `out of scope`, with the part of the scope that excludes it. Write the line and the details that its step would have to a file below `docs/dev/tmp/`, and give its path. Do not print them for a copy from the terminal: a long line breaks where the terminal wraps it. When a later run gets the same item, give the same file again.
 
 The count of outcome lines equals the count of items. The follow-up list of this report holds `waiting` and `out of scope` items only.
 
