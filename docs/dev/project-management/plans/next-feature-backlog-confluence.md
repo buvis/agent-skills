@@ -37,7 +37,8 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Order: after 11a, which edits the same request code.
 11c. Run PRD 00234 importers-traceback-on-conversion-errors
    PRD 00234 covers the converter tracebacks noted in step 19.
-11d. Write the redirect fix PRD (waiting for the branch to reach master)
+11d. Write the redirect fix PRD (waiting for the branch to reach master) DONE 2026-12-25.
+   Done: PRD 00235 is in `prds/done/`; the branch reached `master` at `f52f191a`.
    Why: the user's decision of 2026-12-25: publish the PRD with the fix, not before it.
    Do: run `create-prd` on `docs/dev/tmp/discovery-confluence-redirect-token.md` and file it straight into `prds/done/`. The draft is untracked: keep this worktree until then.
    Check: the PRD is in `prds/done/` on `master`.
@@ -45,10 +46,12 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Do: confirm the `windows-latest` jobs (`skill-integrations` and `windows`) pass.
    Check: they do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
 12. Check that the attach upload hides the token (waiting for the user)
+   Wait check: false
    Why: operator check for 00205. It needs credentials and a test page. The agent sandbox denies `ps`.
    Do: run `confluence_attach.py <test page id> <large file>` with `CONFLUENCE_TOKEN` set, and run `pgrep -fl curl` during the upload.
    Check: the curl line shows `-H @-` and no token.
 13a. Check embed images on an SSO Confluence (waiting for the user)
+   Wait check: false
    Why: the 00228 fix ran against fakes only (00228 review, Eve).
    Do: run `confluence_embed_images.py <test page id> <attached image>` once with a valid token, then once with an expired one.
    Check: the first run updates the page. The second prints one `ERROR:` line and no traceback.
@@ -68,6 +71,7 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Do: update `skills/publish-confluence-docs/tests/test_confluence_portability.py`. One test there uses `pymupdf` already; the `find_spec` list and one test still use `fitz`.
    Also recheck the upstream SWIG warnings on the next dependency update.
 17. Save PRD draft: autocodex relative metrics path (waiting for the user)
+   Wait check: false
    Waiting: the user approves the home repo fetch through warrant.
    Draft: `~/.claude/docs/dev/tmp/autocodex-relative-metrics-prd.md`.
    Resume from ~/.claude/docs/dev/tmp/autocodex-relative-metrics-discovery.md. Use the home repo's legacy discovery directory. Refresh master before numbering the discovery and PRD. Update the source link to the saved discovery. File the PRD with repo scope.
@@ -83,11 +87,13 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Input failed with PermissionError, PackageNotFoundError and FileDataError respectively. Output failed with FileNotFoundError.
    Handle conversion errors separately from argument errors. Preserve exit 1 for failed conversions.
 20. Keep the PRD Solution text in fast-track cards (waiting for an agent-plugins session)
+   Wait check: false
    Why: on 00228 the card goal held the Problem and the tasks only. The tasks say "exactly as in Solution", so the exact error message was missing until added by hand.
    Evidence: autopilot 0.10.0 builds the goal from `plan.goal_lines` (`skills/fast-track/scripts/cards_from_prd.py`); intake 00106 there covers fenced blocks only.
    Do: in `buvis/agent-plugins`, add this case to intake 00106: a card must carry, or point to, the PRD text that its tasks cite.
    Its checkout was on another session's branch, so nothing was written there.
 21. Add the done-gate case to agent-plugins intake 00122 (waiting for an agent-plugins session)
+   Wait check: false
    Why: on 2026-12-24 a bare `autopilot enter` over state at the done gate of 00228 selected 00183 and reset four fields (autopilot 0.10.0). The fields were restored by hand with `statectl`.
    Do: in `buvis/agent-plugins`, add to `intake/new/00122-enter-prd-skips-per-prd-reset/idea.md`: while `phase` is `done` and the PRD is still in `wip/`, `enter` must not select or reset anything. The proposed per-PRD reset would drop the pending finalize.
    Check: the intake names this case.
