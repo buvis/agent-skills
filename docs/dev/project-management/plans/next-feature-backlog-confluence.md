@@ -17,32 +17,30 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Build and review done 2026-12-22: `82396a5` tests, `5c73bc4` fix, `e8373f4` rework.
    Full gate `PASS 5418 FAIL 0 SKIP 19 EXIT 0`. State is `next_phase: done`.
    Run `/autopilot:run-autopilot` in a fresh session to finalize.
->>> 10a. Decide: close the leftover autopilot batch (waiting for the user)
+10a. Decide: close the leftover autopilot batch DONE 2026-12-25.
    Why: `autopilot/state.json` from batch 202612220001 makes the PRD skills refuse to save the drafts in steps 10 to 11c.
    Question: move that file to `autopilot/reports/202612220001-state-final.json`?
    Option 1 (recommended): move it, then save the drafts. One `mv` undoes it. Saving pushes to `master`, so the redirect draft is public before its fix.
    Option 2: leave it, and fix the redirect leak directly on this branch with a test and an independent review.
    Option 3: leave the drafts until the batch is closed some other way. `docs/dev/tmp/` is untracked.
-   The session "Autopilot PRD workflow" takes this on and does the saving.
-10. Save PRD draft: home-path test crashes on a missing file (waiting for autopilot state)
-   Why: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
-   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-public-doc-paths-missing-file.md`. The PRD has repo scope.
-   The state file is left from batch 202612220001, which has no work in flight. The user says to close it; then move the file to `autopilot/reports/202612220001-state-final.json`. The same applies to 11a and 11b.
-   Check: the PRD is in `prds/backlog/`.
-11a. Save PRD draft: Confluence redirect sends the token (waiting for autopilot state)
+   Decided 2026-12-25 by the user: fix the redirect leak first and publish its PRD with the fix. Save the other three PRDs now.
+   The state file is archived in `autopilot/reports/202612220001-state-final.json` (commit `d8a41e2e`).
+10. Save PRD 00232 home-path test, repo scope DONE 2026-12-25.
+   PRD 00232 is on `master` (`710cf7f2`). Its scope is the repo: do not build it on this branch.
+11a. Fix: Confluence redirect sends the token DONE 2026-12-25.
    Why: the scripts send the bearer token to another host on a redirect (00228 review).
-   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-redirect-token.md`, then run the PRD.
-   Check: the PRD is in `prds/backlog/`, then in `prds/done/`.
+   Do: refuse a redirect to another origin in both scripts, test first. Requirements: `docs/dev/tmp/discovery-confluence-redirect-token.md`.
+   Check: the redirect tests pass, and an independent review finds no open leak.
+   Done in commit `17bc1bab`. The review found no leak; its three low points are fixed. Gate: `PASS 5908 FAIL 0 SKIP 19 EXIT 0`.
    Order: before the next push, so the fix ships with the branch.
-11b. Save PRD draft: Confluence script error paths (waiting for autopilot state)
-   Why: tracebacks, no timeout, a token echoed in an error line, misleading messages (00206 and 00228 reviews).
-   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-error-paths.md`, then run the PRD.
-   Check: the PRD is in `prds/backlog/`, then in `prds/done/`.
+>>> 11b. Run PRD 00233 confluence-scripts-crash-or-hang-on-bad-answers
    Order: after 11a, which edits the same request code.
-11c. Save PRD draft: importer conversion errors (waiting for autopilot state)
-   Why: the three Markdown importers traceback on unreadable input or a missing output folder (step 19 note; still no `try` block on 2026-12-25).
-   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-importer-errors.md`, then run the PRD.
-   Check: the PRD is in `prds/backlog/`, then in `prds/done/`.
+11c. Run PRD 00234 importers-traceback-on-conversion-errors
+   PRD 00234 covers the converter tracebacks noted in step 19.
+11d. Write the redirect fix PRD (waiting for the branch to reach master)
+   Why: the user's decision of 2026-12-25: publish the PRD with the fix, not before it.
+   Do: run `create-prd` on `docs/dev/tmp/discovery-confluence-redirect-token.md` and file it straight into `prds/done/`. The draft is untracked: keep this worktree until then.
+   Check: the PRD is in `prds/done/` on `master`.
 11. Check the Windows CI jobs after the next push
    Do: confirm the `windows-latest` jobs (`skill-integrations` and `windows`) pass.
    Check: they do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
