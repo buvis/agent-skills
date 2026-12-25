@@ -1,7 +1,7 @@
 ---
 name: review-prd-backlog
 description: Use to review PRD backlog (docs/dev/project-management/prds/backlog) before /run-autopilot - create-prd compliance, collisions, sizing/regrouping, gaps, goal alignment. Triggers on "review backlog", "review prds", "audit backlog", "backlog ready".
-argument-hint: "[backlog dir, default docs/dev/project-management/prds/backlog]"
+argument-hint: "[backlog dir, default docs/dev/project-management/prds/backlog] [report only | walk]"
 compatibility: "Portable backlog gate; large backlogs want a host that can dispatch sub-agents for the grounding lens, and full budget/tier coverage needs the autopilot plugin."
 ---
 
@@ -26,7 +26,7 @@ Review the PRD backlog before `/run-autopilot` drains it unattended. Two levels:
 
 ## Inputs
 
-Default target: `docs/dev/project-management/prds/backlog/` in the current repo. An argument may override the directory. If the directory is missing or empty, say so and stop ("nothing to review; create PRDs with /create-prd"). If the user asked for "report only", skip the interactive resolution (step 8).
+Default target: `docs/dev/project-management/prds/backlog/` in the current repo. An argument may override the directory. If the directory is missing or empty, say so and stop ("nothing to review; create PRDs with /create-prd"). If the user asked for "report only", skip the resolution (step 8). `walk` in the arguments sends every finding to the user (see "Who resolves a finding").
 
 ## Ground rules (load-bearing)
 
@@ -54,8 +54,8 @@ Default target: `docs/dev/project-management/prds/backlog/` in the current repo.
    - **Non-blocking** - weakens quality or efficiency but the loop survives it.
    - **Question** - genuine ambiguity needing the author's intent (mostly from confusion notes).
 7. **Write the report** with the Write tool to `docs/dev/project-management/audit-results/backlog-review-{YYYY-MM-DD}.md` (curated dir per the GC contract; never inside `prds/`; never via shell redirect). Format below. Chat output stays at three sentences plus the verdict.
-8. **Resolve interactively** (skip on report-only). Walk findings severity-first (Blocking → RESHAPE proposals → Question → Non-blocking worth asking), one at a time, using the finding-card format below with `AskUserQuestion`. Record choices; do not edit yet (batch mode).
-9. **Apply pass.** Print the full decision summary to chat first (the recovery record if the session dies mid-apply). Then apply accepted text edits with Edit and reshapes per the mechanics below. Re-run lens A on every touched PRD, update the report file, and print the final verdict.
+8. **Resolve** (skip on report-only). Take the findings severity-first (Blocking → RESHAPE proposals → Question → Non-blocking). Build the card of each finding (format below), then apply "Who resolves a finding": record option 1 for a finding of the reviewer, and ask the user about a finding of the user with `AskUserQuestion`, one at a time. Record choices with who made them; do not edit yet (batch mode).
+9. **Apply pass.** Print the full decision summary to chat first, each finding with its choice and who made it (the recovery record if the session dies mid-apply). Then apply accepted text edits with Edit and reshapes per the mechanics below. Re-run lens A on every touched PRD, update the report file, and print the final verdict.
 
 ## Lenses
 
@@ -75,14 +75,14 @@ Default target: `docs/dev/project-management/prds/backlog/` in the current repo.
 No human is present: nobody answers questions, approves prompts, or eyeballs a UI mid-run.
 
 - Every acceptance criterion, exit criterion, and success metric is verifiable headlessly by a command, test, or file assertion in-repo. "User confirms", "manually check", "looks right in the browser" → Blocking: rewrite as an automated check or HOLD the PRD for attended work.
-- **Unattended feasibility**: sweep the WHOLE PRD, not just acceptance criteria, for human-in-the-loop indicators - "ask the user", "user decides/picks/confirms", "manually test", "validate with the user", a decision or Open Question deferred to implementation time. Any hit → Blocking (unattended hang), and it marks an incorrectly created PRD: create-prd's Unattended rule requires user input to be resolved in the attended phases before PRD creation. This gate is the last attended stop - resolve the point with the user in step 8 and edit the answer in, or HOLD.
+- **Unattended feasibility**: sweep the WHOLE PRD, not just acceptance criteria, for human-in-the-loop indicators - "ask the user", "user decides/picks/confirms", "manually test", "validate with the user", a decision or Open Question deferred to implementation time. Any hit → Blocking (unattended hang), and it marks an incorrectly created PRD: create-prd's Unattended rule requires user input to be resolved in the attended phases before PRD creation. This gate is the last attended stop - resolve the point in step 8 (yourself, or with the user when the decision is theirs) and edit the answer in, or HOLD.
 - Contracts exact and final everywhere a feature or task references one: names, enum values, type shapes, signatures, thresholds, file kinds ("Stop hook" vs "PostToolUse hook"). The test author writes tests from the task text alone and never sees the PRD; if a contract reads two ways, the planner picks one for you → wrong-TDD lock-in.
 - No dependence on credentials, external accounts, interactive auth, or services the session cannot reach → unattended hang.
 - No step the unattended permission profile blocks or prompts on (`chmod +x`, force-push, novel network access). A warden `ask` mid-loop has hung a batch for hours. Flag to pre-authorize, rescope, or HOLD.
 - Resource sanity: no implied wide parallel builds or huge downloads (a workspace-wide parallel cargo rework once exhausted 48GB). `/work` caps at 2 parallel; a PRD that assumes more fights the harness.
 - Self-referential hazard: the PRD edits the autopilot/hook/permission machinery that will execute it or later PRDs → loop self-harm. Resequence it LAST in the batch or HOLD for an attended run.
 - PRD prose tax: plan-tasks adds the PRD slice to EVERY task's context estimate against the 150K cap. Bloated restatement inflates every task, pushing borderline tasks into bad splits or the whole PRD into `hold/`. Trim prose; keep contracts.
-- Frontmatter tuning (Non-blocking suggestions): docs-only or trivial → `catchup: skip`, `design: skip`; known-hard → `rework_cap: 5`, `design_gate: user`, or `default_model: opus`; names no production path → `lane: solo`; named paths fit one card (at most 12 repo-relative paths, goal at most 40 lines) or exactly two phases that each fit → `lane: fast-track`.
+- Frontmatter tuning (suggestions for the report only: step 8 neither applies nor asks one): docs-only or trivial → `catchup: skip`, `design: skip`; known-hard → `rework_cap: 5`, `design_gate: user`, or `default_model: opus`; names no production path → `lane: solo`; named paths fit one card (at most 12 repo-relative paths, goal at most 40 lines) or exactly two phases that each fit → `lane: fast-track`.
 
 ### C. Coherence - do the PRD's own parts agree?
 
@@ -150,9 +150,37 @@ Per PRD:
 
 Backlog: **GO** only when every PRD remaining in `backlog/` is READY after the apply pass - zero unresolved Blocking findings, no pending reshapes. Anything else is **NO-GO** plus the minimal action list to reach GO. If the user waives a Blocking finding, the verdict says so: "GO (user waived: ...)". Never soften a NO-GO.
 
+## Who resolves a finding
+
+The user decides direction and what cannot be undone. The reviewer decides the rest. (In one real review the user was asked four times and took the recommended option four times. Two of those options removed work whose premise was false.)
+
+A finding goes to the user only when one of these is true:
+
+- its options change what a PRD builds for its user (a capability, a behavior that the PRD states, a number that the PRD promises), and the evidence does not settle the choice;
+- its options delete a PRD;
+- no fix is taken for a Blocking finding (a waiver), because a GO with an open Blocking finding is the user's risk to take;
+- it touches a job that the user runs now: a pause of a running loop, an edit to a PRD in `wip/`.
+
+Evidence settles the first kind only. The other three are always the user's.
+
+The evidence settles the choice when the repo shows that a premise is false: the code is there already, the symbol does not exist, no caller uses the type. Take the option that follows the evidence. This is usually the option that removes work.
+
+All other findings are the reviewer's: a contract made exact from the code, a path or a symbol corrected, an acceptance clause taken from the feature text, a template heading, a misspelled frontmatter key or value whose intended form is plain, a renumber, a merge or a split that keeps every requirement, a HOLD of a stale PRD. Severity does not change this.
+
+For a finding of the reviewer:
+
+- Take option 1. Rank the options so that option 1 is the smallest edit that removes the failure mechanism. An option that adds scope (a new task, mechanism, check or guard) is option 1 only when a case that happened, or that the PRD names, needs it. A check that a Blocking finding lacks is the fix, not added scope.
+- Never take an option that removes a test, an acceptance check or a review step from a PRD. Rewrite the check so that it runs headlessly, or give the PRD the verdict HOLD.
+- For a Question finding, write your best reading into the PRD as an explicit assumption when the PRD, its source or the code supports that reading. Ask only when the readings build different things and nothing on record settles the reading.
+- Before step 8, read `## Decisions applied` in the newest earlier `backlog-review-*.md`. A choice of the reviewer that the PRD no longer holds was reversed by the user: do not make it again, and list it in the report as `kept by the user`.
+
+`walk` in the arguments, or a request to be walked through the findings, sends every finding to the user.
+
+In an unattended session, do not ask. Resolve the findings of the reviewer, and list each finding of the user in the report with its options. Give each PRD that such a finding blocks the verdict HOLD and move it to `hold/` (Reshape mechanics), with the open question as the reason in the report and in the chat output.
+
 ## Finding cards and resolution
 
-Present findings one at a time. Card format (three-sentence body, then impact, then options - same discipline as `review-discovery-doc`: three DISTINCT options, recommended first, card order identical to picker order):
+Build a card for each finding, because the options are how you compare the edits. Print it only for a finding of the user, one at a time. Card format (three-sentence body, then impact, then options - same discipline as `review-discovery-doc`: three DISTINCT options, recommended first, card order identical to picker order):
 
 ```
 Finding N of M: <short title>
@@ -169,7 +197,7 @@ Options:
 3. <name> - Edit: <concrete change>
 ```
 
-Then `AskUserQuestion` with the same three options in the same order, `(Recommended)` on option 1. Record the choice; apply nothing until the apply pass. RESHAPE proposals are walked as findings too (e.g. options: apply the merge / keep separate but add `catchup: force` / hold one).
+For a finding of the user, then `AskUserQuestion` with the same three options in the same order, `(Recommended)` on option 1, and say how many questions remain. Record the choice; apply nothing until the apply pass. RESHAPE proposals are findings too (e.g. options: apply the merge / keep separate but add `catchup: force` / hold one).
 
 ## Reshape mechanics (apply pass only)
 
@@ -206,7 +234,7 @@ Verdict: GO | NO-GO ({n} Blocking open)
 | PRD | suggestion | why |
 
 ## Decisions applied
-{filled during the apply pass}
+{filled during the apply pass: one line for each finding - the choice, who made it (reviewer | user), the reason, and the other options, so that the user can reverse a choice of the reviewer}
 ```
 
 ## Success criteria

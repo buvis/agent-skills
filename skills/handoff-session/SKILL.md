@@ -8,7 +8,7 @@ description: Use when a session is ending or about to lose its context and the n
 Turns what this session knows into one paste-ready continuation prompt for the
 next session: state, work done, work ahead, and everything that exists only in
 this conversation. Writes it to a file, shows it, and copies it to the system
-clipboard on request.
+clipboard.
 
 ## Dependencies
 
@@ -17,9 +17,7 @@ clipboard on request.
 - One clipboard CLI per OS (external, see step 5): `pbcopy`, `wl-copy`,
   `xclip`/`xsel`, or `clip.exe`. Missing: report which one and leave the file
   as the only copy; never feed the prompt to a shell command by other means.
-- A yes/no question to the user (`AskUserQuestion` on hosts that have it, a
-  plain question elsewhere). Unattended sessions skip the question and the
-  clipboard step.
+  Unattended sessions skip the clipboard step.
 
 ## Scope
 
@@ -82,6 +80,12 @@ Writing rules:
 - Every section stays; an empty one reads `none`. A dropped section reads as
   "nothing to say", which is a different claim.
 - Mark what you did not verify `(unverified)`.
+- `Needs the user` holds only what no agent can decide or do: a decision that
+  is irreversible or changes direction, and an action that an agent cannot do
+  (an approval or a login that a guard keeps for the user, a physical action,
+  a look that no screenshot or test can replace). A reversible decision is
+  yours: make it now, and write it under `Decisions` with `(agent)` and how to
+  undo it. Its work goes under `Open tasks`.
 - Aim under 80 lines. Past that, the usual cause is restating what is on
   disk; replace with pointers.
 
@@ -130,7 +134,7 @@ Activate first: <mode or skill, e.g. `/ponytail full`, `/work`> | none
 - `<path>` - <why; which lines>
 
 ## Needs the user
-- <question to answer, or action only they can take> - <what waits on it>
+- <decision that only they can make, or action that only they can take> - <what waits on it>
 
 ## Rules for this work
 - <constraints the user stated this session: scope limits, style, "never touch X". Standing rules load on their own on the same host; for another host, name the ones that matter>
@@ -145,11 +149,12 @@ works one
 absent. Outside a repo: `$TMPDIR/handoff-<YYYYMMDD-HHMM>.md`. The file is the
 prompt, byte for byte: it is what the clipboard step reads.
 
-## Step 5 - Show, then offer the clipboard
+## Step 5 - Show, then copy to the clipboard
 
-Show the prompt in chat. Then ask one yes/no question: "Copy the prompt to the
-clipboard?" On yes, run the command for the host OS (`uname -s`; WSL when
-`uname -r` mentions `microsoft`), reading from the file:
+Show the prompt in chat. Then copy it without a question: the user asked for a
+prompt to paste, and the file stays when the clipboard changes. Skip the copy
+only when the request says so ("file only"). Run the command for the host OS
+(`uname -s`; WSL when `uname -r` mentions `microsoft`), reading from the file:
 
 | OS | Command |
 |---|---|
@@ -163,8 +168,8 @@ Report the exit status as it was: "copied with pbcopy" only when it returned
 0. If the tool is missing, say which one and where the file is; do not
 install anything and do not try another route.
 
-Unattended session (no human to answer): skip the question and the clipboard;
-report the file path.
+Unattended session (no human to paste): skip the clipboard; report the file
+path.
 
 ## Step 6 - Report
 

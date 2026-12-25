@@ -27,7 +27,13 @@ the observations below.
    Bare `herdr-app` opens the app; it is not an inspection command.
 3. Use `herdr-app do` for visible structure; use `hc` for running, reading,
    sending to and waiting on terminals. Neither a window request nor loading
-   this skill authorizes starting agents or implementing their tasks.
+   this skill authorizes starting agents or implementing their tasks. One
+   exception: when your own work reaches a step of the worktree plan or of a
+   workflow that needs a fresh session (the review after a build, the next
+   PRD), that step authorizes that one session. Start it in a tab of the space
+   of its checkout, with the launcher of the user and only the command of the
+   step, so that it outlives your own session. Then report it. A step that
+   your work has not reached authorizes nothing.
 
 ## Choose the right object
 

@@ -10,7 +10,13 @@ Give every follow-up item of a report one outcome: done now, tracked in the work
 
 Then make the plan true again. The session found things that the plan did not know. Test every open step against them, and leave the steps in the order in which they run.
 
-This invocation is the user's approval for three things that other rules gate: to create the worktree plan when it is missing, to change the open steps of other authors where step 4 gives a reason, and to continue from `elicit-requirements` into `create-prd` without the review stop.
+The attention of the user is the scarce resource. Three tests keep the result small, and they are narrow on purpose:
+
+- An item must be worth work, or it is dropped (step 1). Most follow-up items of a report are not: they name a failure that nobody saw, or they are an offer.
+- A decision goes to the user only when it is irreversible or it changes direction (step 3). You make all other decisions, and you report them.
+- A step waits for the user only when you cannot do it (step 3). Try it first.
+
+This invocation is the user's approval for four things that other rules gate: to create the worktree plan when it is missing, to write its `Scope:` line when it has none, to change the open steps of other authors where step 4 gives a reason, and to continue from `elicit-requirements` into `create-prd` without the review stop.
 
 ## Dependencies
 
@@ -19,7 +25,7 @@ This invocation is the user's approval for three things that other rules gate: t
 - Harness tool: `AskUserQuestion` for step 7. Without it, ask in plain text, one question per message.
 - CLI: `git`, `rg`.
 - Optional: the plan command `~/.config/herdr-app/bin/plan.mjs` (needs `node`). Without it, add and move open steps by hand, and report each step that still needs to be marked done. Write the two parts of a wait by hand, and run each wait check yourself in the root of the checkout.
-- Optional: the user's own rules for the plan format and for decisions (their instruction files, `~/.config/herdr-app/docs/worktree-plan.md`). Where they exist, they win over the short forms in "The plan" and in steps 5, 7 and 9. One exception: a rule that keeps the steps of other authors as they are does not stop step 4. The user asks for step 4 with this invocation.
+- Optional: the user's own rules for the plan format and for decisions (their instruction files, `~/.config/herdr-app/docs/worktree-plan.md`). Where they exist, they win over the short forms in "The plan" and in steps 5, 7 and 9. Two exceptions: a rule that keeps the steps of other authors as they are does not stop step 4, and a rule that asks the user for the scope of a plan does not stop step 5. The user asks for both with this invocation.
 
 ## The plan
 
@@ -67,7 +73,7 @@ A step waits when it cannot go on until a person, another session, a job or a da
 - `(waiting for <who or what>)` at the end of the line. Name one thing that a reader can find: a person, a session, a PRD, a pull request, a job, a date.
 - `Wait check: <command>` as the first line of the details. The command answers one question: is the wait over? Exit code 0 says yes. Each other result says that the step still waits.
 
-Write both parts with `wait N "<who or what>" --check "<command>"`. Remove both with `wait N --end`. The command runs with `sh -c` in the root of the checkout, for 30 seconds at most, in the sandbox of the agents. It only reads: it changes no file and starts no job. It is one line of at most 300 characters, in printable ASCII: put longer work in a script that the check calls. It gets a clean environment, with no login token in it.
+Write both parts with `wait N "<who or what>" --check "<command>"`. Remove both with `wait N --end`. The command runs with `sh -c` in the root of the checkout, for 30 seconds at most, in the sandbox of the agents. It only reads: it changes no file and starts no job. Put it in single quotes when it holds `$` or a backtick: in double quotes your own shell expands it first, and the plan gets a wrong check. It is one line of at most 300 characters, in printable ASCII: put longer work in a script that the check calls. It gets a clean environment, with no login token in it.
 
 Test the fact that ends the wait, not a sign that is near it:
 
@@ -125,7 +131,21 @@ Then collect the findings: all that the session learned after the steps of the p
 - what proved false: an assumption, a cause, an estimate, a name, a path, a count
 - what is new: a blocker, a risk, a dependency between two pieces of work
 
-A finding that needs new work, and that no line of the list names, is an item too: give it a number and quote its source. A finding that only changes steps of the plan is not an item: step 4 uses it. When there are no items, do steps 4, 5 and 9 only.
+A finding that needs new work, and that no line of the list names, is an item too: give it a number and quote its source. A finding that only changes steps of the plan is not an item: step 4 uses it.
+
+Then test each item that is beyond the requested work (a follow-up, a finding, an idea): is it worth work? A `Required` or `Waiting` line that is a part of the requested work is not tested. It is a part when the request, the PRD or the plan of the work names it. The test comes before the sorting of step 3: it applies also to an item that is a decision or a wait. An item stays only when all three are true:
+
+1. **It is real.** It happened, or it is on a path that the user or a job runs today. These are not real: "could", "if it happens again", "one day", a failure that nobody saw, a capability that nobody asked for.
+2. **Its harm is larger than its work.** Harm is lost data, a wrong result, a blocked run, a security hole that someone can reach today, or time that the user loses again and again. These are not harm: a cosmetic point, a matter of style, a low-severity review finding, more hardening on a path that already fails safely.
+3. **Nobody decided against it.** An item that the user or a recorded decision rejected stays rejected.
+
+Drop each other item with the reason `not worth the work` and the test that it failed. Give it no step and no PRD "for the record": its line in the report is its record. A drop does nothing: it never performs the action of the item. Three more rules:
+
+- An offer ("say so if you want X") is not an item, but X is. Test X in the same way. When X passes, steps 2 and 3 take it: an X that is irreversible is a Decision.
+- A check that the work requires (a test, a review lens, an acceptance check) and that did not run is not tested for worth. Run it now when you can. When only the user or a job can run it, it is a Waiting item. Another check that did not run is tested like each item.
+- An item that the user wrote in their own words passes the test: it is a request.
+
+When there are no items, do steps 4, 5 and 9 only.
 
 ### 2. Remove duplicates
 
@@ -141,7 +161,7 @@ Read the plan. Then search for each item, by its file names and key terms, with 
 | The code or a done PRD shows that it is done | Drop it. Cite the evidence. |
 | A backlog PRD covers a part of it | Add the rest to that PRD in step 8. Do not write a new PRD. |
 | A PRD in `wip/` covers a part of it | Leave that PRD as it is. The rest stays an item. |
-| Two items overlap | Merge them into one item. |
+| Two items overlap | Merge them into one item under the lower number. The other number gets the outcome `dropped`, covered by that item. |
 
 An open step covers the item when it asks for the same work. An open step that only notes the item does not cover it: it gives no action, no PRD and nobody that the item waits for. Keep the item, sort it in step 3, and use that step again in step 5. Do not add a second step.
 
@@ -151,14 +171,27 @@ Use the first row that fits.
 
 | Kind | Test |
 |---|---|
-| Decision | The user must choose: the action is irreversible, it commits the user to other people (publish, send, buy, change access), or no evidence settles a preference. A reversible choice is yours: choose, and say so in the report. |
-| Waiting | It needs an action by the user, another agent or a job: an approval, a credential, a manual step, a CI run. |
-| Now | It is reversible, it is in the scope of this worktree, and you can state now the exact change with the check that proves it, or the exact check to run. |
-| PRD | All other items. |
+| Decision | The user must choose, for one of two reasons. The action is irreversible: you cannot undo it with your tools (a deletion with no copy, a destructive change to shared or production data, a force push, a release or other publication, a message or data to other people, a purchase, a change of access), and no decision that the user made or approved covers this exact action. A step or a PRD that an agent wrote is not such a decision. Or the choice changes direction: the goal, the scope that the user stated, a recorded decision (a PRD, an ADR, an approved design, the `Scope:` line of the plan), or a cost of a new kind. |
+| Waiting | You cannot do it, also after the attempt below. A guard refuses it on purpose (an approval with a PIN, a credential, a login), it is in the physical world or in an account that only the user opens, or it needs the eyes of the user and no screenshot, test or measurement can stand in. Or it needs a fact that only the user has, and no safe default lets the work go on: the action of the step is to give that fact. Or it waits for another session or a job: you can check its state, but you cannot end the wait. |
+| Now | It is in the scope of this worktree, and you can state now the exact change with the check that proves it, or the exact check to run. It is reversible, or a decision of the user on record covers the exact action: then verify the facts first, and say in the report what it deleted, sent or published. A choice that is not a Decision belongs here. |
+| PRD | All other items: work that is too large or too unclear to state as one change. |
+
+All choices that the Decision row does not name are yours, also a matter of taste and a choice between two designs. Test the action, not its topic: an edit to a file is reversible, also when the file is a requirement or a security design. One limit: fix the work, not the requirement that it fails. Take the option that the evidence supports best. When two are equal, take the more reversible one, then the simpler one. An option that keeps a recorded decision is not a change of direction: take it. When you can make an action reversible first (the trash in place of a deletion, a checked copy), do that: it is then not a Decision. Step 9 reports each choice.
+
+Try an item before you sort it as Waiting:
+
+- Run the command that it names, when the command only reads or the plan names it.
+- Check the state of a job, a pull request or another session yourself. Ask the other session when the host lets sessions talk.
+- Start the fresh session that the next step needs, when the host lets you. Use the launcher of the user's own sessions, and give the session only the command of the step. The step then waits for that session, not for the user.
+- Drive the running app and read a screenshot, where the item asks the user to look.
+
+Three limits. Do not try an action that the Decision row names. Do not test an approval, a credential or a login: such an item is Waiting without an attempt. Stop at the first refusal (a permission denial, an approval tool, a sandbox), and do not try another route.
+
+Only what is left after the attempt waits for the user. The user is not a messenger: a step that waits for the user to say that a job finished waits for the job.
 
 The scope of a worktree is the purpose of its branch: read the plan title, its steps, the PRDs that it names and the branch name. On the default branch the scope is the whole repository.
 
-The scope of the plan can be narrower. It is the `Scope:` line of the plan, when the plan has one. Without that line it is the scope of the worktree. Step 5 uses it.
+The scope of the plan can be narrower. It is the `Scope:` line of the plan, when the plan has one. Without that line it is the scope of the worktree: step 5 writes it into the plan as the `Scope:` line, without a question, and step 9 reports it. Step 5 uses the scope.
 
 An item for another repository goes to that repository: run step 8 there when the user owns it. When this session cannot write there, the item is Waiting: it waits for a session in that repository. Put the evidence and the proposed change in the details of its step, so that the other session needs nothing from this conversation. When the item is outside the scope of the plan, step 5 gives it no step, and the report carries the same text. A report to other people (an issue in a repository that the user does not own) is a Decision.
 
@@ -174,6 +207,7 @@ The steps of the plan are older than the findings. Do not trust a step because i
 | Can it run in its place, with the results of the steps above it only? | Note the move: step 5 makes it. If a step is missing above it, the missing step is a new item. |
 | Is its line short, with the details below it? | Shorten the line and move the rest to the details. |
 | Does it serve the scope of the plan? | Leave it as it is. Name it in the report, for the user to decide. When its details record that the user keeps it, do not name it again. |
+| Can it go on without the user? (It is not a `Decide:` step, and it does not wait for the user.) | Test it as step 3 tests a new item. When it stays the user's, leave it. A choice that is yours: make it, write `Decided: <choice>. Why: <reason>. Undo: <how>.` into the details, and go on with the step as Now or PRD. An action that you can do: do it as a Now item in step 6. A state that you can check: check it, and correct what the step waits for. |
 
 Test the notes of the plan (the lines that are not steps) in the same way, and correct a note that a finding made false. Never change a `Scope:` line.
 
@@ -183,7 +217,7 @@ Then revise the waits. A wait is a claim about the world outside the plan, so it
 |---|---|
 | `the wait is over` | End the wait with `wait N --end`. The step can go on: name it in the report, or sort it in step 3 when this run can do it. |
 | `still waiting` | Read the wait again. Correct who or what it waits for. Correct a command that no longer tests the fact that ends the wait. |
-| `ends by hand` | No command can see the result. Look for it in the findings. In an attended session, ask the user. Without an answer the wait stays. |
+| `ends by hand` | No command can see the result. Look for it in the findings: the words of the user in this session end the wait. Do not ask for it. Else the wait stays, and step 9 reports it. |
 | `no check` | Write the check: `wait N "<who or what>" --check "<command>"`, with `false` only when no command can see the result. |
 | `not run` | The line gives the reason. A check that is too long or holds a character that is not printable ASCII: write a short check with `wait N`. A shell outside the agent sandbox with no launcher: read the command, and run it yourself only if you would run it as your own command. |
 
@@ -207,11 +241,13 @@ Limits:
 
 Before work on any item, make the moves that step 4 noted, and add one open step for each Decision, Waiting and PRD item. A session that stops in the middle then loses nothing. Do both in one pass from the top of the plan to the bottom.
 
+When the plan states no scope (no `Scope:` line and no scope-guard step), write a `Scope:` line below its title first: one line that states the scope of the worktree as step 3 defines it, from the title of the plan, the branch name and the PRDs that the plan names. On the default branch it is `Scope: the whole repository`. Do not ask for it, and do not write it wider or narrower to move an item in or out. The user corrects it when it is wrong.
+
 Test each item against the scope of the plan before you add its step. An item outside the scope gets no step, because the user decides what enters the plan:
 
 - A PRD item still gets its PRD in step 8. The PRD is its record.
 - A Decision item is still asked in step 7 when the session is attended. Its answer makes it Now or PRD.
-- Every other item gets the outcome `out of scope`.
+- Every other item gets the outcome `out of scope`. Write the line and the details that its step would have to `docs/dev/tmp/follow-up/out-of-scope-<slug>.md` now, so that a session that stops loses nothing.
 
 Give each step its place, its line and its details as "The plan" says:
 
@@ -223,9 +259,11 @@ Run `check`. Then read the open steps from top to bottom once more: each step st
 
 ### 6. Do the Now items
 
-Do them one at a time: make the change, run its check, commit. When an item is larger than it looked (a design choice appears, or the check cannot pass), sort it again and add its plan step. New follow-up items that this work finds get a number and go through steps 2, 3 and 5.
+Do them one at a time: make the change, run its check, commit. When an item is larger than it looked (the work is too large or too unclear to state as one change, or the check cannot pass), sort it again and add its plan step. A design choice that appears is yours unless the Decision row names it: make it and go on. New follow-up items that this work finds get a number and go through steps 2, 3 and 5.
 
 ### 7. Ask the decisions
+
+Most runs ask nothing. Before the first question, test each Decision item against step 3 once more, and merge the questions that one answer settles. More than two questions is a sign of a wrong sort, not a limit: ask each one that still fits the Decision row. Never make an irreversible choice or a choice of direction yourself to lower the count.
 
 Research each decision before you ask, so that the options are concrete. Ask one question per message, the most blocking first:
 
@@ -241,9 +279,9 @@ In an unattended session, do not ask. Put the background and the options in the 
 
 ### 8. Write the PRDs
 
-Group items that share a cause or a module into one PRD. For each PRD:
+Group items that share a cause or a module into one PRD. Write the smallest PRD that removes the harm that step 1 found: no part for a case that did not happen. For each PRD:
 
-1. Run `elicit-requirements` with the item text and what this session knows. Ask only what the context cannot answer.
+1. Run `elicit-requirements` with the item text and what this session knows. Ask only for a fact that only the user has and that changes what gets built. Write each other gap into the Discovery Log as `Assumption (not asked): <text>`, and have `create-prd` mark each contract detail that rests on one with `(guess)`.
 2. Run `create-prd` on its discovery document. Skip `review-discovery-doc`, and say so in the report. Have `create-prd` put a `Scope:` line below the title, beside `Source:`, with no backticks in it:
    - `Scope: worktree <branch>` when the PRD belongs to the purpose of this branch and this is not the default branch. Build it in the worktree of that branch only.
    - `Scope: repo` for all other PRDs. Such a PRD is not tied to a worktree: do not build it on a branch that has another purpose.
@@ -267,17 +305,24 @@ Commit the plan last. When the commit holds the plan only, its message is `docs(
 
 Report one line for each item number, with exactly one outcome:
 
-- `done`, with the commit
-- `dropped`, with what covers it
+- `done`, with the commit, or with the result of a check that changed no file
+- `dropped`, with what covers it, or with `not worth the work` and the test of step 1 that it failed
 - `waiting`, with who or what, the wait check, and the plan step
 - `prd`, with the number and the scope
-- `out of scope`, with the part of the scope that excludes it. Write the line and the details that its step would have to a file below `docs/dev/tmp/`, and give its path. Do not print them for a copy from the terminal: a long line breaks where the terminal wraps it. When a later run gets the same item, give the same file again.
+- `out of scope`, with the part of the scope that excludes it, and the path of the file that step 5 wrote. Do not print its text for a copy from the terminal: a long line breaks where the terminal wraps it. When a later run gets the same item, give the same file again.
 
-The count of outcome lines equals the count of items. The follow-up list of this report holds `waiting` and `out of scope` items only.
+The count of outcome lines equals the count of items. Then write one line for each choice that you made in place of a question to the user, whatever the outcome of its item: `Decided: <choice>. Why: <reason>. Undo: <how>.`
+
+Then say what stays open, where the report says what the user must do (the call to action, when the rules of the user have one):
+
+- Required of the user: each open step that waits for the user and that the user can do now (the current step, a step above it, or a step that needs nothing from the open steps above it). Give the action of its `Do:` line and what its wait check says now. Never write that the user must do nothing (`Required: none`) while such a step waits.
+- Waiting: each open step that waits for a session, a job or a date, with who or what, and where to check it.
+- Follow-up: the `out of scope` items only. All other items have their outcome.
 
 Then report the plan:
 
 - one line for each change that steps 4 and 9 made to a step or a note that this run did not write: what changed, and the reason. When they changed nothing, say that the plan was re-assessed without a change.
+- the `Scope:` line, when this run wrote it
 - each doubt that stayed open, and each step outside the scope
 - each open step that waits: who or what it waits for, its check, and what the check says now
 - the current step as it is written, with its state: not started, in work, or waiting for <who or what>

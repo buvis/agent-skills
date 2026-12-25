@@ -18,6 +18,8 @@ wait checks).
    step 9 of the skill: when the current step, or an open step above it, waits
    for the user, the report gives its action under `Required`, with the
    command of its `Do:` line and what its wait check says now.
+   Done 2026-12-25: step 9 of the skill has this rule (the `lazy` change). A
+   trial run on a fixture reproduced the defect before the fix.
 2. A repeatable trial. The skill is prose. It changed five times in two days,
    and a sixth change is in work. Each change came after one real run showed a
    defect: the order of the steps, long lines, labels, scope, text that breaks

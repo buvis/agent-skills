@@ -70,7 +70,7 @@ Within any tier, add these techniques when the doc shows the matching signal. Re
 
 ## Tier upgrade during review
 
-If during a review you discover signals that suggest higher stakes than the initial tier assumed, upgrade the tier and continue from the new tier's baseline. Document the tier change and the triggering signal in the resolution log Summary, in the form "Upgraded Tier 1 → Tier 2 because <observable condition discovered>."
+If during a review you discover signals that suggest higher stakes than the initial tier assumed, upgrade the tier and continue from the new tier's baseline. Document the tier change and the triggering signal in the review log of the doc (`## Review log`), in the form "Upgraded Tier 1 → Tier 2 because <observable condition discovered>."
 
 Common upgrade triggers (any one of these escalates to the next tier):
 - Persistent data discovered to be touched but not mentioned in the doc

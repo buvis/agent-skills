@@ -17,8 +17,12 @@ Transform a plan or design document into an RPG-compliant PRD and save to the ba
   Phase 0; `autopilot:design-solution` runs the `design:` sub-step. Without
   the plugin the PRD is still valid - only the automated pipeline is missing,
   so plan and implement it by hand.
-- Personal skill (optional): `spike`, offered by the guess-density gate when
-  the draft is too fuzzy to freeze.
+- Personal skill (optional): `spike`, run by the guess-density gate for a
+  guessed point that only a running build can answer. Absent: such a point
+  keeps its `(guess)` marker.
+- Personal skill (optional): `elicit-requirements`, run by step 0 when the
+  source does not state the problem. Absent: ask the missing points yourself,
+  one question per message.
 - Personal skill (reference only): `structure-git-repo` owns the
   `intake/new` -> `intake/processed` lifecycle rule that step 6.5 applies
   (`references/layout.md`); the step stands on its own when that skill is absent.
@@ -31,13 +35,11 @@ Transform a plan or design document into an RPG-compliant PRD and save to the ba
 Before proceeding, check whether requirements were elicited:
 
 1. If the user passed an intake discovery doc (`docs/dev/project-management/intake/*/NNNNN-*/discovery.md`, by path or by its `NNNNN` ID), a legacy file from `docs/dev/project-management/discovery/`, or a converged spike spec from `docs/dev/project-management/spikes/<slug>/SPEC.md`, requirements were elicited (the spike loop is elicitation by building). Proceed to step 1.
-2. Otherwise (different file, conversation context, or no argument), warn:
+2. Otherwise (different file, conversation context, or no argument), test the source: does it state the problem, the scope, and how to check the result?
+   - Yes: proceed without a question. Say in your last message, after the save, that no discovery doc backs the PRD.
+   - No: name what is missing, and get it. When the source states the problem, ask the user for the rest, one question per message, and go on. When it does not state the problem, run `elicit-requirements` with the source (it asks only what the source does not state), and continue from its discovery doc. In an unattended session, stop and name what is missing.
 
-> No discovery doc provided. Run `/elicit-requirements` first to validate requirements, or say "skip" to proceed without one.
-
-Wait for the user to respond. If they say "skip" (or equivalent), proceed. Otherwise, stop and let them run `/elicit-requirements`.
-
-This gate is advisory, not blocking. The user can always skip it for simple, well-understood features.
+A source that is clear enough needs no discovery doc, and no "skip" from the user.
 
 ### 1. Identify source material
 
@@ -85,7 +87,7 @@ While drafting, mark every contract detail you invented rather than sourced from
 
 **New-symbols rule:** When a Module block introduces a brand-new symbol (a function, class, or file) that does not exist yet in the codebase, list it on a `New symbols:` line inside that Module block (backtick-wrapped, comma-separated) so the grounding gate added in step 5.55 does not flag it as an unresolved reference.
 
-**Unattended rule (no human mid-implementation):** The saved PRD executes in an unattended loop - nobody answers questions, tests by hand, or picks between options mid-run. A PRD whose text needs the user to test, validate, or decide anything ("user confirms", "manual check", "decide during implementation", an Open Question left for the implementer) is incorrectly created. User input belongs in the attended phases BEFORE this skill (`/spike`, `/elicit-requirements`, `/review-discovery-doc`, plan discussion - the human drives those): resolve every such point with the user now and write the answer into the PRD, or send the fuzzy part back to those phases. Acceptance criteria must be checkable headlessly by a command, test, or file assertion.
+**Unattended rule (no human mid-implementation):** The saved PRD executes in an unattended loop - nobody answers questions, tests by hand, or picks between options mid-run. A PRD whose text needs the user to test, validate, or decide anything ("user confirms", "manual check", "decide during implementation", an Open Question left for the implementer) is incorrectly created. User input belongs in the attended phases BEFORE this skill (`/spike`, `/elicit-requirements`, `/review-discovery-doc`, plan discussion - the human drives those): resolve every such point now and write the answer into the PRD, or send the fuzzy part back to those phases. Resolve a point yourself when the evidence settles it: write the answer with its source. When no evidence settles it and its answers differ only in HOW (a name, a file, an internal shape), choose, and mark the choice `(guess)` so that the step 5.5 gate counts it. Ask the user only about a point whose answers build different things: a capability, a behavior that the source states, a number that it promises. Acceptance criteria must be checkable headlessly by a command, test, or file assertion.
 
 **Premise rule (observed-state tasks):** Any task whose action deletes, moves, overwrites, or edits content justified by observed repo state MUST (a) state that premise in its Feature or task text (e.g. `Premise: path X is an unused scaffold, not a live skill`) and (b) include an execution-time re-check in its acceptance criteria — a failed premise means skip and report, never force. Rationale: during the 2026-07-07 skill audit a queued task nearly archived a skill the user was actively building (`brief-portfolio` went live between audit read and PRD write), and only a lucky mid-session refresh caught it. This is authoring guidance, not structure — the `assets/` templates are unaffected.
 
@@ -144,7 +146,7 @@ Walk the chosen template top-to-bottom and confirm every `##`/`###` heading the 
 
 ### 5.5. Guess-density gate
 
-Count unresolved contract markers in the draft: `(guess)`, `TBD`, `TODO`, plus Open Questions that bear on any Feature's Inputs/Outputs/Behavior. **3 or more:** do not save yet - offer via AskUserQuestion: **Spike the fuzzy part** (run the spike skill with the draft as its rough spec; on convergence rewrite the guessed fields from observed behavior, then re-run this gate), **Resolve now** (answer them in conversation), or **Save anyway** (explicit override - the markers stay in the PRD and plan-tasks will freeze them as written). **2 or fewer:** proceed to step 5.55.
+Count unresolved contract markers in the draft: `(guess)`, `TBD`, `TODO`, plus Open Questions that bear on any Feature's Inputs/Outputs/Behavior. **3 or more:** do not save yet. Choose the route for each marked point yourself. **Read** the code or the source when evidence can settle the point. **Spike** it when only a running build can answer it (run the spike skill with the draft as its rough spec; on convergence rewrite the guessed fields from observed behavior). **Ask** the user when its answers build different things, one question per message, with your recommended answer first. Then re-run this gate. **Save with 3 or more markers** only when the user says so in their own words (explicit override - the markers stay in the PRD and plan-tasks will freeze them as written). **2 or fewer:** proceed to step 5.55.
 
 ### 5.55. Grounding gate
 

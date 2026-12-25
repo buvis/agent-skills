@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-qwen**: `run` refuses a task vetted before the `side_effects` and `coverage` checks (re-vet it), and the report shows a `side_effects` and a `coverage` line per task.
 - **use-qwen**: `vetting.json` records gain `side_effects` and `coverage` keys; a record vetted before them still validates.
 - **design-cricut**: create and check true-size Maker 5 cut, pen, and score designs, measure exported SVG geometry, and generate a cardstock test coupon.
+- **lazy**: new skill. Three gates stand before a question, a hand-off and a follow-up item. The user decides only what is irreversible or changes direction, gets a step only when the agent cannot do it, and an item gets work only when it is real and its harm is larger than the work. `/lazy` sweeps the open questions, steps and follow-ups of a session, decides and does what it can, and reports the short list that is left.
 
 ### Fixed
 
@@ -132,6 +133,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **debrief-meeting**: `assets/template.html` is rebuilt with svelte 5.57.3, vite 8.3.5, @sveltejs/vite-plugin-svelte 7.3.1, vite-plugin-singlefile 2.3.4 and jsdom 30.1.3; CI moves to actions/setup-node v7 and astral-sh/setup-uv v10.3.2.
 - **debrief-meeting**: speaker matching in `parse.py` compares a new label only with groups that share its initials, so transcripts with thousands of distinct speaker labels no longer take quadratic time; the resulting speaker names and merges are unchanged.
 - **debrief-meeting**: CI now fails when `assets/template.html` differs from a fresh `npm run build`, and Renovate groups the app's dependency bumps into one PR.
+- **follow-up**: an item must be worth work before it gets a step or a PRD. A failure that nobody saw, a cosmetic point and a low finding are dropped with the reason `not worth the work`; an offer is tested like an item. A decision goes to the user only when it is irreversible or changes direction: the skill makes all other choices, also on the `Decide:` and waiting steps that the plan already has, and reports each with how to undo it. A step waits for the user only after the skill tried it, and the report then names it as a required action of the user. A plan without a `Scope:` line gets one from the purpose of its branch, without a question.
+- **review-discovery-doc**, **review-design-doc**, **review-prd-backlog**: the reviewer resolves a finding itself with the recommended option and records the choice in the document or the report. It asks the user only about a finding that changes direction: what gets built, a number that the user owns, a one-way door, a waived blocker. A review no longer raises a "what if one day" point, and it prefers the smallest edit that removes the defect. In an unattended session it asks nothing and writes each finding of the user into the document or the report. `walk` in the arguments brings back the question for every finding.
+- **handoff-session**: the prompt goes to the clipboard without a question. "Needs the user" holds only what no agent can decide or do: the session makes a reversible decision itself and records it.
+- **create-prd**: a source that states the problem, the scope and the check needs no discovery document and no "skip" from the user. When a part is missing, the skill asks for it or runs `elicit-requirements` itself. A point that the evidence settles is resolved without a question, and the guess-density gate chooses its route (read, spike or ask) without a question.
+- **use-herdr**: when the work of an agent reaches a step of the plan or of a workflow that needs a fresh session, the agent starts that one session in a tab, with the launcher of the user.
 
 ### Removed
 
