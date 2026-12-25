@@ -29,7 +29,9 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
 8. Run 00216 DONE 2026-12-23.
    /autopilot:run-autopilot 00216-failed-triage-report-looks-successful-v1.md
 >>> 9. Launch autoclaude for 00217 and 00229 (waiting for the user)
-   Why: autoclaude takes the lowest PRD in `prds/backlog/`. Only 00217 and 00229 are there now; the other PRDs wait in `prds/hold/` (commit b40a3704).
+   Why: autoclaude takes the lowest PRD in `prds/wip/`, then `prds/backlog/`. Only 00217 and 00229 are in `backlog/` now. 00183 and the other PRDs wait in `prds/hold/` (commits b40a3704 and 9586df10).
+   Proof: `autopilot select` in this worktree returns 00217 from `backlog/` (checked 2026-12-25 after commit 9586df10). Before that commit it returned 00183 from `wip/`.
+   A fresh batch pins the aegis and warden versions at selection, so no version-drift halt is expected. Do not run `plugin update` during the batch.
    Do: in a terminal in this worktree, with no other loop running, type `autoclaude`. It runs both PRDs, with reviews in fresh sessions, and stops when the backlog is empty.
    Check: `prds/backlog/` is empty and both PRDs are in `prds/done/`. If one stalls, it sits in `prds/hold/` and the batch report names the reason.
    Wait check: test ! -e docs/dev/project-management/prds/backlog/00229-check-review-treats-help-directory-v1.md
@@ -51,9 +53,9 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
    Do: read `docs/dev/project-management/audit-results/agoge-2026-12-23.md` and decide each finding.
    Order: findings may add work to this branch, so decide them before the rebase and push.
 13a. Return held PRDs again: drop the hold commit
-   Why: step 9 moved 26 PRDs to `prds/hold/` so autoclaude sees only 00217 and 00229. Pushing that move would hide them from `master`.
-   Do: find the commit with `git log --oneline --grep "hold out-of-lane PRDs, queue 00217"`. Drop it with `git rebase --onto <commit>^ <commit>`.
-   Check: `prds/hold/` holds no 002xx PRD that was in `backlog/` before, and 00183 is in `prds/wip/`. Expect a directory-rename conflict when `wip/` empties: keep 00183 in `wip/`.
+   Why: step 9 moved 26 PRDs and 00183 to `prds/hold/` so autoclaude sees only 00217 and 00229. Pushing those moves would hide them from `master`.
+   Do: drop two commits, one at a time: `git log --oneline --grep "hold 00183 so autoclaude picks 00217"` and `git log --oneline --grep "hold out-of-lane PRDs, queue 00217"`. Drop each with `git rebase --onto <commit>^ <commit>`.
+   Check: `prds/hold/` holds no 002xx PRD that was in `backlog/` before, and 00183 is in `prds/wip/` again. Expect a directory-rename conflict when `wip/` empties: keep 00183 in `wip/`.
    Order: autoclaude must have ended, and the rebase must come before the rebase on master in the next step.
 14. Rebase on master, merge and push
    Start only after steps 10 and 11 are done.
