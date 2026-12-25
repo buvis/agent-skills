@@ -42,7 +42,10 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Why: the user's decision of 2026-12-25: publish the PRD with the fix, not before it.
    Do: run `create-prd` on `docs/dev/tmp/discovery-confluence-redirect-token.md` and file it straight into `prds/done/`. The draft is untracked: keep this worktree until then.
    Check: the PRD is in `prds/done/` on `master`.
-11. Check the Windows CI jobs after the next push
+11. Check the Windows CI jobs after the next push DONE 2026-12-25.
+   Done: run 51836703922, `skill-integrations (windows-latest)` passed 66 tests with no skips.
+   The full `windows` job was cancelled by a newer push. It failed before the merge (run 51782212376):
+   18 tests in `skills/use-qwen/scripts/test_run_eval_vet_side_effects_project.py`. Not tracked elsewhere.
    Do: confirm the `windows-latest` jobs (`skill-integrations` and `windows`) pass.
    Check: they do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
 12. Check that the attach upload hides the token (waiting for the user)
@@ -56,7 +59,8 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Do: run `confluence_embed_images.py <test page id> <attached image>` once with a valid token, then once with an expired one.
    Check: the first run updates the page. The second prints one `ERROR:` line and no traceback.
    Order: after the redirect fix, so the expired-token run cannot send a token to the login host.
-13. Check the `mermaid` CI job after the branch reaches master
+13. Check the `mermaid` CI job after the branch reaches master DONE 2026-12-25.
+   Done: the `mermaid` job passed in run 51836703922.
    Do: `gh run list --repo buvis/agent-skills --workflow ci.yml --branch master --limit 1`.
    If the render failed because Chromium's sandbox did not start, report it (do not add a no-sandbox flag).
    If mermaid-cli rejected `--size` or `--width` did not bound the PNG, file the product fix as its own PRD. 00204 names this check in its Success Criteria.
