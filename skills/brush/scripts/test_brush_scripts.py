@@ -2232,7 +2232,7 @@ def test_remote_branches_never_suggests_the_origin_head_target(origin_repo: Path
     got = _remote_by_name(origin_repo)
 
     assert set(got) == {"origin/old-work"}
-    assert got["origin/old-work"]["merged"] is False
+    assert got["origin/old-work"]["merged"] is True
     _git(origin_repo, "branch", "-m", "retired-master")
     assert cf.detect_default_branch(origin_repo) == "release/stable"
 
@@ -2262,3 +2262,112 @@ def test_worktree_merge_facts_use_the_full_nested_branch_ref(
 
     assert worktree["branch"] == "team/topic"
     assert worktree["merged"] is False
+
+
+def test_remote_branch_merged_only_into_the_origin_head_target_is_not_merged(
+        origin_repo: Path) -> None:
+    _git(origin_repo, "checkout", "-qb", "release/stable")
+    _commit(origin_repo, "stable.txt")
+    _git(origin_repo, "push", "-q", "origin", "release/stable",
+         "release/stable:refs/heads/only-in-stable")
+    _git(origin_repo, "remote", "set-head", "origin", "release/stable")
+    _git(origin_repo, "checkout", "-q", "master")
+
+    got = _remote_by_name(origin_repo)
+
+    assert got["origin/only-in-stable"]["merged"] is False
+
+
+def test_default_branch_ignores_origin_head_without_a_configured_origin(
+        repo: Path) -> None:
+    _git(repo, "branch", "-m", "main")
+    _git(repo, "update-ref", "refs/remotes/origin/stale", "HEAD")
+    _git(repo, "symbolic-ref", "refs/remotes/origin/HEAD",
+         "refs/remotes/origin/stale")
+
+    assert cf.detect_default_branch(repo) == "main"
+
+
+@pytest.mark.parametrize("branch", ["team\u2028two", "team\u0085"])
+def test_worktree_branch_with_a_unicode_line_separator_is_not_truncated(
+        repo: Path, tmp_path: Path, branch: str) -> None:
+    _git(repo, "branch", "team")
+    _git(repo, "worktree", "add", "-q", "-b", branch, str(tmp_path / "linked"))
+
+    (worktree,) = cf.gather_worktrees(repo.resolve(), "master", fast=True)
+
+    assert worktree["branch"] == branch
+
+
+@pytest.mark.parametrize("doc,command", [
+    ("hygiene-rules.md", "git push origin --delete refs/heads/<branch>"),
+    ("hygiene-rules.md", "git push origin refs/tags/<tag>"),
+    ("report-template.md", "git push origin --delete refs/heads/old-feature"),
+    ("report-template.md", "git push origin refs/tags/v1.2.0"),
+])
+def test_report_push_commands_name_the_full_ref(doc: str, command: str) -> None:
+    references = Path(__file__).resolve().parents[1] / "references"
+
+    assert command in (references / doc).read_text(encoding="utf-8")
+
+
+def test_apply_moves_nothing_when_git_cannot_list_tracked_files(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    junk = _old_file(repo, "junk.bin")
+    (repo / ".git/index").write_bytes(b"not an index")
+
+    with pytest.raises(SystemExit, match="git ls-files failed"):
+        _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+
+    assert junk.is_file()
+
+
+@pytest.mark.parametrize("rule", ["a\tb", "a\nb", "a\rb", "a\u2028b"])
+def test_apply_refuses_a_rule_that_would_break_the_manifest_row(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str], rule: str) -> None:
+    junk = _old_file(repo, "junk.bin")
+
+    with pytest.raises(SystemExit) as exc:
+        _run_main(repo, monkeypatch, capsys, "--rule", rule, "--apply", "junk.bin")
+
+    assert exc.value.code == 2
+    assert junk.is_file()
+
+
+def test_apply_does_not_move_a_new_file_into_an_earlier_trashed_directory(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _old_file(repo, "cache/a.bin", "first")
+    _run_main(repo, monkeypatch, capsys, "--apply", "cache")
+    _old_file(repo, "cache/b.bin", "second")
+
+    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "cache/b.bin")
+
+    batch = repo / "docs/dev/tmp/.trash" / FROZEN_DATE
+    assert [p.name for p in (batch / "cache").iterdir()] == ["a.bin"]
+    assert (repo / out["moved"][0]["trash"]).read_text() == "second"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows disallows pipes in loose ref paths")
+def test_local_branch_names_can_contain_pipes(repo: Path) -> None:
+    _git(repo, "branch", "team/a|b")
+
+    (branch,) = cf.gather_branches(repo, "master", fast=True)
+
+    assert (branch["name"], branch["merged"]) == ("team/a|b", True)
+
+
+def test_squash_probe_gets_full_refs(
+        origin_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _push_branch(origin_repo, "gone", commit=True)
+    _git(origin_repo, "branch", "--set-upstream-to=origin/gone", "gone")
+    _git(origin_repo, "push", "-q", "origin", "--delete", "gone")
+    probed = []
+    monkeypatch.setattr(cf, "probe_squash",
+                        lambda root, base, ref: probed.append((base, ref)))
+
+    cf.gather_branches(origin_repo, "master", fast=False)
+
+    assert probed == [("refs/heads/master", "refs/heads/gone")]

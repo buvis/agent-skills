@@ -56,7 +56,7 @@ Safety taxonomy. Every candidate action falls in exactly one class:
 
 ## MANUAL - report section 3, never executed by apply
 
-- Remote branch deletion (`git push origin --delete ...`).
+- Remote branch deletion (`git push origin --delete refs/heads/<branch>`).
 - History rewrite / `git filter-repo` / LFS migration when `big_tracked` or pack size is alarming (>500MB: flag, suggest investigation).
 - Submodule drift surgery.
 - Fork drift: when an `upstream` remote exists, report how far HEAD is
@@ -64,8 +64,8 @@ Safety taxonomy. Every candidate action falls in exactly one class:
   never auto-sync.
 - Live-upstream branch drift: rebasing implies push semantics brush does not
   own; report behind/ahead and leave the rebase to the human.
-- Merged remote branches (facts `remote_branches`, `merged` true): one MANUAL (remote-delete) item each, cmd `git push origin --delete <branch>` with the branch name shell-quoted as a single argument; skip a branch with an open PR, and skip all when `open_prs` is null.
-- Local-only tags (facts `tags.local_only`): MANUAL (tag-push), cmd `git push origin <tag>`. Tags in `tags.differs`: MANUAL (tag-diverged), investigate; never force-push a tag.
+- Merged remote branches (facts `remote_branches`, `merged` true): one MANUAL (remote-delete) item each, cmd `git push origin --delete refs/heads/<branch>` with the whole ref shell-quoted as a single argument; skip a branch with an open PR, and skip all when `open_prs` is null.
+- Local-only tags (facts `tags.local_only`): MANUAL (tag-push), cmd `git push origin refs/tags/<tag>`. Tags in `tags.differs`: MANUAL (tag-diverged), investigate; never force-push a tag.
 - History secrets (facts `history_secrets.count` > 0): one MANUAL (secret-history) item at the top of section 3, after any repo-integrity item, listing rule, file and commit per finding, never a value; rotate any live secret first, history rewrite is the human's. `history_secrets.tool` null: note "gitleaks not installed, history scan skipped" in section 5.
 - Anything involving files matching secret patterns. A TRACKED secret is CRITICAL: put it at the top of the report and stop hygiene until acknowledged.
 

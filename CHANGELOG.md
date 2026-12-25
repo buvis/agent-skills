@@ -30,6 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
+- **brush**: judges a branch on `origin` as merged against `origin/<default>`, not the `origin/HEAD` target, and ignores `origin/HEAD` without a configured `origin`.
+- **brush**: report commands name the full ref, so deleting a branch cannot delete a tag of the same spelling.
+- **brush**: reads worktree branch names that contain Unicode line separators in full.
+- **brush**: `trash_untracked.py` moves nothing when git cannot list tracked files, and refuses a `--rule` with a tab or line break.
+- **brush**, **purge-devtmp**: a later move no longer lands inside a directory trashed earlier the same day, which broke the restore.
 - **brush**: protects the repo root and full Unicode case-folded names, rejects paths that would break the restore record, and preserves existing trash entries when a suffix is occupied.
 - **brush**: keeps the default branch out of remote-delete suggestions when a tag shadows its name, ignores stale tracking refs without a configured `origin`, and reads branch and tag names containing pipes.
 - **brush**: checks local branch and worktree ancestry against exact Git refs, even when tags share branch names or branch names contain slashes.

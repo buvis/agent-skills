@@ -192,7 +192,17 @@ def path_has_unsafe_characters(path: Path) -> str | None:
     return None
 
 
-def _dedup_dest(batch_root: Path, rel: Path) -> Path:
+def trashed_paths(store: Path) -> set[Path]:
+    """Every path the manifest records as moved into the trash."""
+    manifest = store / TRASH_DIR / "manifest.tsv"
+    if not manifest.is_file():
+        return set()
+    with manifest.open(encoding="utf-8", newline="") as handle:
+        rows = (line.split("\t") for line in handle.read().split("\n"))
+        return {store / row[3] for row in rows if len(row) >= 4}
+
+
+def _dedup_dest(batch_root: Path, rel: Path, units: set[Path]) -> Path:
     parts = list(rel.parts)
     for depth, base in enumerate(rel.parts):
         leaf = depth == len(parts) - 1
@@ -201,6 +211,7 @@ def _dedup_dest(batch_root: Path, rel: Path) -> Path:
             candidate = batch_root.joinpath(*parts[: depth + 1])
             collision = os.path.lexists(candidate) and (
                 leaf or candidate.is_symlink() or not candidate.is_dir()
+                or candidate in units
             )
             if not collision:
                 break
@@ -209,8 +220,9 @@ def _dedup_dest(batch_root: Path, rel: Path) -> Path:
     return batch_root.joinpath(*parts)
 
 
-def trash_file(store: Path, rel: Path, batch: str) -> None:
-    destination = _dedup_dest(store / TRASH_DIR / batch, rel)
+def trash_file(store: Path, rel: Path, batch: str, units: set[Path] | None = None) -> None:
+    units = trashed_paths(store) if units is None else units
+    destination = _dedup_dest(store / TRASH_DIR / batch, rel, units)
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(store / rel), str(destination))
     manifest = store / TRASH_DIR / "manifest.tsv"
@@ -297,6 +309,7 @@ def process_store(label: str, store: Path, args, now: float, repo_root: Path | N
     counts: Counter = Counter()
     candidates: list[Path] = []
     refused: list[tuple[Path, str]] = []
+    units = trashed_paths(store)
     for rel, mtime in sorted(walk_store(store)):
         rule = classify(rel, mtime, live, now, args)
         if rule == "stale-temp":
@@ -309,7 +322,7 @@ def process_store(label: str, store: Path, args, now: float, repo_root: Path | N
         if rule == "stale-temp":
             candidates.append(rel)
             if args.apply:
-                trash_file(store, rel, batch)
+                trash_file(store, rel, batch, units)
 
     emptied = 0
     if args.apply:

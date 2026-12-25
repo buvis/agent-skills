@@ -30,9 +30,9 @@ Unchecked = skipped. Apply re-verifies sha/path first; stale items are skipped a
 
 ## 3. Manual only - never executed by apply
 
-- MANUAL BR-5 (remote-delete) `origin/old-feature` looks dead - you run: `git push origin --delete old-feature`
+- MANUAL BR-5 (remote-delete) `origin/old-feature` looks dead - you run: `git push origin --delete refs/heads/old-feature`
 - MANUAL BR-6 (repo-size) pack 1.2GB - consider LFS or `git filter-repo`; investigate before acting
-- MANUAL BR-7 (tag-push) tag `v1.2.0` exists only locally - you run: `git push origin v1.2.0`
+- MANUAL BR-7 (tag-push) tag `v1.2.0` exists only locally - you run: `git push origin refs/tags/v1.2.0`
 - MANUAL BR-8 (secret-history) 2 gitleaks findings: generic-api-key in `config/old.yml` @ `abc123def456` - rotate first; rewriting history is yours
 
 ## 4. Phase digests

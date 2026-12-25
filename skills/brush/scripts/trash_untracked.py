@@ -84,6 +84,8 @@ def repo_root(start: Path) -> Path:
 def load_tracked(root: Path) -> set[str]:
     p = subprocess.run(["git", "-C", str(root), "ls-files", "-z"],
                        capture_output=True, text=True, timeout=30)
+    if p.returncode != 0:
+        raise SystemExit(f"git ls-files failed: {p.stderr.strip()}")
     return set(filter(None, p.stdout.split("\0")))
 
 
@@ -162,23 +164,37 @@ def veto_reason(rel: str, p: Path, tracked_paths: set[str],
     return None
 
 
+def trashed_paths(store: Path) -> set[Path]:
+    """Every path the manifest records as moved into the trash."""
+    manifest = store / ".trash/manifest.tsv"
+    if not manifest.is_file():
+        return set()
+    with manifest.open(encoding="utf-8", newline="") as fh:
+        rows = (line.split("\t") for line in fh.read().split("\n"))
+        return {store / row[3] for row in rows if len(row) >= 4}
+
+
 def trash_dest(root: Path, rel: str, date: str) -> Path:
     """Where `rel` would land under root/docs/dev/tmp/.trash/<date>/.
 
-    Reuse ordinary parent directories, skip links and occupied leaf names.
+    Reuse ordinary parent directories; skip links, occupied leaf names and
+    directories that an earlier move trashed whole.
     Preview and apply each check the trash names that exist at the time.
     """
     parts = Path(rel).parts
     if not parts:
         raise ValueError("the repository root has no trash destination")
     ts = int(datetime.datetime.now().timestamp())
-    dest = root / "docs/dev/tmp/.trash" / date
+    store = root / "docs/dev/tmp"
+    units = trashed_paths(store)
+    dest = store / ".trash" / date
     for depth, part in enumerate(parts):
         base = candidate = dest / part
         leaf = depth == len(parts) - 1
         attempt = 1
         while os.path.lexists(candidate) and (
             leaf or candidate.is_symlink() or not candidate.is_dir()
+            or candidate in units
         ):
             suffix = f".dup{ts}" if attempt == 1 else f".dup{ts}-{attempt}"
             candidate = base.with_name(f"{part}{suffix}")
@@ -203,10 +219,16 @@ def note_manifest(root: Path, date: str, rule: str, rel: str,
         fh.write(f"{date}\t{rule}\t{rel}\t{store_rel}\n")
 
 
+def manifest_rule(value: str) -> str:
+    if "\t" in value or value.splitlines() != [value]:
+        raise argparse.ArgumentTypeError("tab or line break in --rule")
+    return value
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", required=True)
-    ap.add_argument("--rule", default="brush-junk")
+    ap.add_argument("--rule", default="brush-junk", type=manifest_rule)
     ap.add_argument("--min-age-days", type=int, default=3)
     ap.add_argument("--apply", action="store_true",
                     help="move files to .trash (default: dry-run)")

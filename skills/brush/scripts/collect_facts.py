@@ -86,10 +86,11 @@ def gather_repo_ctx(start: Path) -> dict:
 def detect_default_branch(root: Path) -> str:
     if git_rc(root, "show-ref", "--verify", "-q", "refs/heads/master") == 0:
         return "master"
-    head = git_out(root, "symbolic-ref", "refs/remotes/origin/HEAD",
-                   ok_rc=(0, 1, 128)).strip()
-    if head.startswith("refs/remotes/origin/"):
-        return head.removeprefix("refs/remotes/origin/")
+    if "origin" in git_out(root, "remote").splitlines():
+        head = git_out(root, "symbolic-ref", "refs/remotes/origin/HEAD",
+                       ok_rc=(0, 1, 128)).strip()
+        if head.startswith("refs/remotes/origin/"):
+            return head.removeprefix("refs/remotes/origin/")
     if git_rc(root, "show-ref", "--verify", "-q", "refs/heads/main") == 0:
         return "main"
     return git_out(root, "branch", "--show-current").strip()
@@ -249,7 +250,7 @@ def gather_remote_branches(root: Path, default: str) -> list[dict]:
     head = git_out(root, "symbolic-ref", "-q", f"{prefix}HEAD",
                    ok_rc=(0, 1, 128)).strip()
     remote_default = head.removeprefix(prefix) if head.startswith(prefix) else default
-    remote_ref = f"{prefix}{remote_default}"
+    remote_ref = f"{prefix}{default}"
     base = (remote_ref if git_rc(root, "show-ref", "--verify", "-q",
                                  remote_ref) == 0
             else f"refs/heads/{default}")
@@ -319,9 +320,10 @@ def gather_history_secrets(root: Path) -> dict:
 def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:
     blocks = git_out(root, "worktree", "list", "--porcelain").split("\n\n")
     out = []
-    for block in filter(None, (b.strip() for b in blocks)):
+    for block in filter(None, blocks):
         wt: dict = {"prunable": False, "locked": False}
-        for line in block.splitlines():
+        # Not splitlines(): a branch name may hold U+2028 or U+0085.
+        for line in block.split("\n"):
             key, _, val = line.partition(" ")
             if key == "worktree":
                 wt["path"] = val
