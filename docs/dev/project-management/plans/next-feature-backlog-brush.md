@@ -65,8 +65,10 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
 22f. Finalize 00231 in this session: /autopilot:run-autopilot DONE 2026-12-24.
    State is phase done. It moves 00231 from wip/ to done/ and writes the report.
 >>> 22d. Verify and fix the Codex findings in intake/brush-637a8e0-bob-findings.md
-   4 critical and 4 high from one reviewer. Only the load_tracked item is confirmed.
+   4 critical, 4 high and 3 medium from one reviewer, plus a CI check that steps 24 and 25 cover.
+   Only the load_tracked item is confirmed. It is still unfixed (checked 2026-12-25).
    Fix confirmed ones with regression tests. Record rejected ones with evidence.
+   Start: a new session. A bare /autopilot:run-autopilot picks PRD 00183 from another batch.
 22e. Fix the 00231 review residuals in intake/devtmp-containment-review-residuals.md
    Small fixes first. Decide the four gaps the PRD does not cover: fix here or new PRD.
 22a. Do the Brush test work in intake/brush-review-follow-ups.md
@@ -78,7 +80,8 @@ Implement the four brush trash PRDs in order. Each builds on the one before.
    Check: uv run python scripts/gate.py passes, then push.
 22. Open a draft pull request to run CI
    Check the Linux and Windows results in steps 24 and 25 before marking it ready.
-24. Check the 00223 case-sensitive e2e test branch on Linux CI (never ran on this macOS volume)
+24. Check the 00223 case-sensitive e2e test branch on Linux CI
+   Why: the branch never ran on this macOS volume.
 25. Check the Windows job on the draft pull request
    Confirm test_allowed_outward_roots_expands_a_leading_tilde and the two dangling_outward_link tests pass, not skip. Check them on the pull request head.
    Also check that the PRD 00231 tests ran on Linux and Windows.

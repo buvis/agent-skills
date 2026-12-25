@@ -14,6 +14,8 @@ Source: fast-track review of 018674b..7b844b7, 2026-12-22. No CRITICAL or HIGH. 
 - `outward_trash_path`: resolve the store once.
 - Tests: freeze the batch date; make the snapshot helpers raise on `os.walk` errors; use `all()` in the brush refusal helper.
 - Make the brush guard private. The PRD asked for one function returning token and path; purge uses two.
+- Name the refused path in the brush `store_refusal` reason (Eve, LOW).
+- Make the success tests fail against the pre-00231 code where they claim new behaviour (Bob, MEDIUM).
 
 ## Gaps the PRD does not cover
 
