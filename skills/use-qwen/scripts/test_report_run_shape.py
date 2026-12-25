@@ -38,6 +38,15 @@ def _pop(path):
     return mutate
 
 
+def _schema_2_with(**fields):
+    """A schema 2 run.json without `provider_url`, then `fields` on top."""
+    def mutate(run):
+        run["schema_version"] = 2
+        run.pop("provider_url", None)
+        run.update(fields)
+    return mutate
+
+
 _FIRST_SERVER_KEY = records.SERVER_KEYS[0]
 
 RUN_JSON_UNRENDERABLE = [
@@ -54,6 +63,19 @@ RUN_JSON_UNRENDERABLE = [
     pytest.param(_set(("versions",), "x"), "versions", id="versions-is-a-string"),
     pytest.param(_set(("server",), None), "server", id="server-is-null"),
     pytest.param(_pop(("server", _FIRST_SERVER_KEY)), _FIRST_SERVER_KEY, id="server-missing-a-key"),
+    pytest.param(_pop(("schema_version",)), "schema_version", id="run-missing-schema-version"),
+    pytest.param(_set(("schema_version",), 3), "schema_version", id="schema-version-is-unknown"),
+    pytest.param(_set(("schema_version",), True), "schema_version",
+                 id="schema-version-is-a-bool"),
+    pytest.param(_schema_2_with(), "provider_url", id="schema-2-missing-provider-url"),
+    pytest.param(_schema_2_with(provider_url=8080), "provider_url",
+                 id="provider-url-is-not-a-string"),
+    pytest.param(_schema_2_with(provider_url=["http://x"]), "provider_url",
+                 id="provider-url-is-a-list"),
+    pytest.param(_schema_2_with(provider_url={}), "provider_url", id="provider-url-is-a-dict"),
+    pytest.param(_schema_2_with(provider_url=True), "provider_url", id="provider-url-is-a-bool"),
+    pytest.param(_schema_2_with(provider_url="https://localhost/v1?key=private"), "provider_url",
+                 id="provider-url-with-query"),
 ]
 
 

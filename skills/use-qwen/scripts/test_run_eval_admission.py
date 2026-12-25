@@ -3,11 +3,13 @@
 What a run checks before its first attempt: the run id is one path component,
 the engine roster is one or two distinct engines, the prompt every engine sees
 is the one run-level copy and still is at dispatch, a provider name resolves to
-its configured URL or records that it did not, and a tdd run's versions carry
-the sealed references. Every case runs against a copy of the bundle vetted once
-per module (P13).
+its configured URL or records that it did not, a qwen run samples its server
+before the first dispatch and after the final attempt, and a tdd run's versions
+carry the sealed references. Every case runs against a copy of the bundle vetted
+once per module (P13).
 """
 import hashlib
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -21,15 +23,22 @@ from eval_harness_evidence_helpers import REFERENCES, _read_json, _write_json
 # namespace, so they have to be imported even though nothing here calls them.
 from eval_harness_run_helpers import (
     LAUNCHED_UNEDITED,
+    MARKERS,
     NOT_LAUNCHED,
+    SAMPLES,
     _copy,
     _engine,
+    _epoch,
     _expected_versions,
+    _halt_the_second_attempt,
+    _map_provider,
     _marker,
     _run_argv,
     _run_direct,
+    _samples,
     _spy_engine_probes,
     _stub_dispatch,
+    _watch,
     pair,
     scratch,
     shim,
@@ -412,6 +421,327 @@ def test_an_unresolved_provider_name_is_recorded_as_a_diagnostic_and_never_probe
     assert isinstance(server["metadata_error"], str) and "nowhere" in server["metadata_error"]
     assert [server[key] for key in records.SERVER_KEYS[:5]] == [None] * 5
     assert run["config"]["qwen_provider"] == "nowhere"
+
+
+# -- server samples around dispatch -------------------------------------------
+
+PROVIDER = "qwen-eval-provider"
+URL = "http://127.0.0.1:9/v1"
+MOVED_URL = "http://127.0.0.2:19/v1"
+SECRETS = ("evaluser", "pw-s3cr3t", "t0ken-s3cr3t")
+# Fake userinfo, assembled so that no URL literal in this file carries it.
+USERINFO = "%s:%s@" % SECRETS[:2]
+SECRET_URL = "https://" + USERINFO + "127.0.0.3:9443/v1?token=" + SECRETS[2]
+PUBLIC_URL = "https://127.0.0.3:9443/v1"
+NOT_FOUND = "provider %r not found in %s"
+NO_USABLE = "provider %r has no usable http(s) baseUrl in %s"
+# What a provider no sample may probe leaves in the fields a probe would have filled.
+UNPROBED = dict.fromkeys(("provider_url", "model_ids", "model_alias", "build_info", "n_ctx"))
+# Such providers: the baseUrl models.json maps PROVIDER to, the name the run is given, the
+# diagnostic, a part of the URL the samples file must not hold. `qwen-eval` is a prefix of
+# the mapped name, never a match for it; `httpx` only looks like an http(s) scheme.
+UNPROBED_PROVIDERS = {
+    "not-found": (URL, "qwen-eval", NOT_FOUND, "127.0.0.1"),
+    "scheme-less": (USERINFO + "127.0.0.1:9/v1", PROVIDER, NO_USABLE, "127.0.0.1"),
+    "ftp": ("ftp://" + USERINFO + "127.0.0.1:9/v1", PROVIDER, NO_USABLE, "127.0.0.1"),
+    "file": ("file:///tmp/x/v1", PROVIDER, NO_USABLE, "/tmp/x/v1"),
+    "gopher": ("gopher://h:70/v1", PROVIDER, NO_USABLE, "h:70"),
+    "scheme-alike": ("httpx://h:8002/v1", PROVIDER, NO_USABLE, "h:8002"),
+}
+# Sample writes that fail: the first probe call whose answer the record check refuses, whether
+# the run halts, its exit code, its marker, and how many logged lines name RecordError.
+WRITE_FAILURES = {
+    "after-complete": (2, False, 0, "complete.txt", {1}),
+    "after-halted": (2, True, 2, "halted.txt", {1}),
+    "before": (1, False, 0, "complete.txt", {1, 2}),
+}
+
+
+def _qwen_argv(root, run_id, engine_cmds, provider=PROVIDER) -> list:
+    return _run_argv(
+        root, run_id, engine_cmds, "description", "--qwen-provider", provider,
+        "--qwen-model", "m", "--server-reasoning-effort", "medium",
+    )
+
+
+def _probed(sample: dict) -> dict:
+    """A sample without its stamp: what the probe, or the diagnostic in its place, supplied."""
+    return {key: value for key, value in sample.items() if key != "taken"}
+
+
+def _assert_stamped_in_order(samples: dict, run: dict, window: tuple) -> None:
+    before, after = _epoch(samples["before"]["taken"]), _epoch(samples["after"]["taken"])
+    assert window[0] <= _epoch(run["started"]) <= before <= after <= window[1]
+
+
+def test_a_qwen_run_samples_the_server_before_the_first_dispatch_and_after_the_last_attempt(
+    tmp_path, vetted, shim, monkeypatch
+):
+    # Two engines, qwen first: the after sample follows the second engine's attempt, once.
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "sampled"
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
+    probes = _spy_engine_probes(monkeypatch, "sampled")
+    inside = []  # whole seconds, read inside the last dispatch once a second boundary passed
+
+    def cross_a_second_in_the_last_dispatch(count):
+        if count == 2:
+            time.sleep(1.1)
+            inside.append(int(time.time()))
+
+    events = _watch(monkeypatch, run_dir, cross_a_second_in_the_last_dispatch)
+
+    started = int(time.time())
+    rc = run_eval_harness.main(_qwen_argv(root, "sampled", ["qwen", _engine(shim, "pass")]))
+    window = (started, time.time())
+
+    samples, run = _read_json(run_dir / SAMPLES), _read_json(run_dir / "run.json")
+    assert (rc, len(_marker(run_dir / "complete.txt")[1])) == (0, 2)
+    records.validate_record("run", run)
+    records.validate_record("server_samples", samples)
+    assert (run["schema_version"], run["provider_url"]) == (2, URL)
+    written_before = {"before": samples["before"], "after": None}
+    assert events == [
+        ("probe", URL, ()),
+        ("dispatch", written_before),
+        ("dispatch", written_before),
+        ("probe", URL, ()),  # complete.txt did not exist yet
+    ]
+    assert probes.sample_calls == [URL, URL]
+    assert [_probed(samples["before"]), _probed(samples["after"])] == probes.replies
+    _assert_stamped_in_order(samples, run, window)
+    # each sample stamps its own moment: time visibly passed, the after one follows the dispatch
+    before, after = (_epoch(samples[when]["taken"]) for when in ("before", "after"))
+    assert before < inside[0] <= after
+    assert (run_dir / SAMPLES).stat().st_mtime_ns <= (run_dir / "complete.txt").stat().st_mtime_ns
+
+
+def test_a_halted_qwen_run_samples_the_server_after_the_halt_and_before_halted_txt(
+    tmp_path, vetted, shim, monkeypatch
+):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "halted"
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, MOVED_URL)
+    probes = _spy_engine_probes(monkeypatch, "halted")
+    events = _watch(monkeypatch, run_dir, _halt_the_second_attempt(run_dir))
+
+    started = int(time.time())
+    rc = run_eval_harness.main(_qwen_argv(root, "halted", ["qwen", _engine(shim, "pass")]))
+    window = (started, time.time())
+
+    samples, run = _read_json(run_dir / SAMPLES), _read_json(run_dir / "run.json")
+    headers, ids = _marker(run_dir / "halted.txt")
+    assert (rc, headers["reason"], len(ids)) == (2, "HALTED:prompt", 2)
+    assert not (run_dir / "complete.txt").exists()
+    records.validate_record("server_samples", samples)
+    assert run["provider_url"] == MOVED_URL
+    assert events == [
+        ("probe", MOVED_URL, ()),
+        ("dispatch", {"before": samples["before"], "after": None}),
+        ("probe", MOVED_URL, ()),  # after the halt, before halted.txt
+    ]
+    assert [_probed(samples["before"]), _probed(samples["after"])] == probes.replies
+    _assert_stamped_in_order(samples, run, window)
+    assert (run_dir / SAMPLES).stat().st_mtime_ns <= (run_dir / "halted.txt").stat().st_mtime_ns
+
+
+def test_a_harness_only_retry_is_dispatched_before_the_after_sample(tmp_path, vetted, monkeypatch):
+    # The first qwen attempt never launches (DISCARDED:harness), so harness-only retries it as
+    # a2: the after sample follows a2, not the last attempt the roster planned.
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "retried"
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
+    probes = _spy_engine_probes(monkeypatch, "retried")
+    events = _watch(monkeypatch, run_dir, lambda count: dict(
+        NOT_LAUNCHED, usage=dict(NOT_LAUNCHED["usage"])
+    ) if count == 1 else None)
+
+    rc = run_eval_harness.main(
+        _qwen_argv(root, "retried", ["qwen"]) + ["--retry-discarded", "harness-only"]
+    )
+
+    first = _read_json(run_dir / "1-qwen-a1" / "attempt.json")
+    assert (rc, _marker(run_dir / "complete.txt")[1]) == (0, ["1-qwen-a1", "1-qwen-a2"])
+    assert first["validity"] == "DISCARDED:harness"
+    samples = _read_json(run_dir / SAMPLES)
+    records.validate_record("server_samples", samples)
+    written_before = {"before": samples["before"], "after": None}
+    assert events == [
+        ("probe", URL, ()),
+        ("dispatch", written_before),  # a1, never launched
+        ("dispatch", written_before),  # a2, the harness-only retry
+        ("probe", URL, ()),  # after a2; complete.txt did not exist yet
+    ]
+    assert probes.sample_calls == [URL, URL]
+
+
+def test_a_provider_remapped_during_the_run_records_the_url_each_sample_resolved(
+    tmp_path, vetted, monkeypatch
+):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "moved"
+    agent = tmp_path / "agent"
+    _map_provider(monkeypatch, agent, PROVIDER, URL)
+    probes = _spy_engine_probes(monkeypatch, "moved")
+    events = _watch(
+        monkeypatch, run_dir, lambda count: _map_provider(monkeypatch, agent, PROVIDER, MOVED_URL)
+    )
+
+    rc = run_eval_harness.main(_qwen_argv(root, "moved", ["qwen"]))
+
+    samples, run = _read_json(run_dir / SAMPLES), _read_json(run_dir / "run.json")
+    assert (rc, _marker(run_dir / "complete.txt")[1]) == (0, ["1-qwen-a1"])
+    records.validate_record("server_samples", samples)
+    # run.json keeps the admission-time URL; the after sample resolved the name again
+    assert run["provider_url"] == URL
+    assert probes.server_calls == [[URL, "medium"]]
+    assert [event[1] for event in events if event[0] == "probe"] == [URL, MOVED_URL]
+    assert probes.sample_calls == [URL, MOVED_URL]
+    assert [samples["before"]["provider_url"], samples["after"]["provider_url"]] == [
+        URL, MOVED_URL,
+    ]
+
+
+@pytest.mark.parametrize("case", list(UNPROBED_PROVIDERS))
+def test_a_provider_without_a_usable_url_is_sampled_as_a_diagnostic_and_never_probed(
+    tmp_path, vetted, monkeypatch, case
+):
+    base_url, provider, diagnostic, url_part = UNPROBED_PROVIDERS[case]
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / case
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, base_url)
+    probes = _spy_engine_probes(monkeypatch, case)
+    events = _watch(monkeypatch, run_dir)
+
+    rc = run_eval_harness.main(_qwen_argv(root, case, ["qwen"], provider))
+
+    samples, run = _read_json(run_dir / SAMPLES), _read_json(run_dir / "run.json")
+    error = diagnostic % (provider, engines.models_json_path())
+    expected = dict(UNPROBED, props_error=error, models_error=error)
+    assert (rc, _marker(run_dir / "complete.txt")[1]) == (0, ["1-qwen-a1"])
+    records.validate_record("run", run)
+    records.validate_record("server_samples", samples)
+    assert (run["schema_version"], run["provider_url"]) == (2, None)
+    assert probes.sample_calls == []
+    assert events == [("dispatch", {"before": samples["before"], "after": None})]
+    assert [_probed(samples["before"]), _probed(samples["after"])] == [expected, expected]
+    text = (run_dir / SAMPLES).read_text(encoding="utf-8")
+    assert SECRETS[1] not in text and url_part not in text  # no part of the URL
+
+
+def test_a_probe_that_reports_failures_is_recorded_with_its_diagnostics(
+    tmp_path, vetted, monkeypatch
+):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "refused"
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
+    probes = _spy_engine_probes(monkeypatch, "refused")
+    probes.sample_reply = lambda url, call_no: dict(
+        UNPROBED, provider_url=engines.public_url(url),
+        props_error=f"props: connection refused {call_no}", models_error=f"models: 503 {call_no}",
+    )
+    _stub_dispatch(monkeypatch)
+
+    rc = run_eval_harness.main(_qwen_argv(root, "refused", ["qwen"]))
+
+    samples = _read_json(run_dir / SAMPLES)
+    assert (rc, _marker(run_dir / "complete.txt")[1]) == (0, ["1-qwen-a1"])
+    records.validate_record("server_samples", samples)
+    errors = [(samples[w]["props_error"], samples[w]["models_error"]) for w in ("before", "after")]
+    assert errors == [
+        ("props: connection refused 1", "models: 503 1"),
+        ("props: connection refused 2", "models: 503 2"),
+    ]
+    assert [_probed(samples["before"]), _probed(samples["after"])] == probes.replies
+
+
+class ProbeExploded(Exception):
+    """An exception type only this module raises, so its name cannot be a literal elsewhere."""
+
+
+@pytest.mark.parametrize("raised", [RuntimeError, ProbeExploded], ids=lambda kind: kind.__name__)
+def test_a_probe_that_raises_is_recorded_by_exception_type_alone(
+    tmp_path, vetted, monkeypatch, raised
+):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "raised"
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
+    probes = _spy_engine_probes(monkeypatch, "raised")
+    diagnostic = "server sample failed: " + raised.__name__
+
+    def raise_with_the_url_in_the_message(url, call_no):
+        raise raised(f"probe of {url} blew up")
+
+    probes.sample_reply = raise_with_the_url_in_the_message
+    _stub_dispatch(monkeypatch)
+
+    rc = run_eval_harness.main(_qwen_argv(root, "raised", ["qwen"]))
+
+    samples = _read_json(run_dir / SAMPLES)
+    assert (rc, _marker(run_dir / "complete.txt")[1]) == (0, ["1-qwen-a1"])
+    assert probes.sample_calls == [URL, URL]
+    records.validate_record("server_samples", samples)
+    for key in ("before", "after"):
+        sample = samples[key]
+        assert (sample["props_error"], sample["models_error"]) == (diagnostic, diagnostic), key
+    assert "blew up" not in (run_dir / SAMPLES).read_text(encoding="utf-8")
+
+
+def test_a_secret_bearing_base_url_leaves_no_credential_anywhere_under_the_run_dir(
+    tmp_path, vetted, monkeypatch
+):
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / "secret"
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, SECRET_URL)
+    probes = _spy_engine_probes(monkeypatch, "secret")
+    dispatches = _stub_dispatch(monkeypatch)
+
+    rc = run_eval_harness.main(_qwen_argv(root, "secret", ["qwen"]))
+
+    samples, run = _read_json(run_dir / SAMPLES), _read_json(run_dir / "run.json")
+    assert (rc, len(dispatches)) == (0, 1)
+    records.validate_record("run", run)
+    records.validate_record("server_samples", samples)
+    assert run["provider_url"] == PUBLIC_URL  # no userinfo, no query
+    assert [samples["before"]["provider_url"], samples["after"]["provider_url"]] == [
+        PUBLIC_URL, PUBLIC_URL,
+    ]
+    assert [engines.public_url(url) for url in probes.sample_calls] == [PUBLIC_URL, PUBLIC_URL]
+    leaks = [
+        (str(path.relative_to(run_dir)), secret)
+        for path in sorted(run_dir.rglob("*")) if path.is_file()
+        for secret in SECRETS if secret.encode() in path.read_bytes()
+    ]
+    assert leaks == []
+
+
+@pytest.mark.parametrize("case", list(WRITE_FAILURES))
+def test_a_failed_sample_write_is_logged_and_still_leaves_the_marker_and_exit_code(
+    tmp_path, vetted, shim, monkeypatch, case
+):
+    first_bad, halts, expected_rc, marker, logged = WRITE_FAILURES[case]
+    root = _copy(vetted.root, tmp_path.resolve() / "bundle")
+    run_dir = root / "runs" / case
+    _map_provider(monkeypatch, tmp_path / "agent", PROVIDER, URL)
+    probes = _spy_engine_probes(monkeypatch, case)
+    healthy = probes.sample_reply
+    probes.sample_reply = lambda url, call_no: {  # a sample without n_ctx fails the record check
+        key: value for key, value in healthy(url, call_no).items()
+        if key != "n_ctx" or call_no < first_bad
+    }
+    _watch(monkeypatch, run_dir, _halt_the_second_attempt(run_dir) if halts else None)
+
+    rc = run_eval_harness.main(_qwen_argv(root, case, ["qwen", _engine(shim, "pass")]))
+
+    log = (run_dir / "progress.log").read_text(encoding="utf-8").splitlines()
+    assert (rc, probes.sample_calls) == (expected_rc, [URL, URL])
+    assert [name for name in MARKERS if (run_dir / name).exists()] == [marker]
+    assert sum("RecordError" in line for line in log) in logged, log
+    expected = None if first_bad == 1 else {
+        "before": dict(taken=_samples(run_dir)["before"]["taken"], **probes.replies[0]),
+        "after": None,
+    }
+    assert _samples(run_dir) == expected  # a failed before write leaves no samples file
 
 
 # -- the versions map ---------------------------------------------------------

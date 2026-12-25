@@ -346,6 +346,15 @@ def test_a_qwen_run_probes_the_server_for_the_given_provider_and_effort(
     # P6: the provider is a NAME; /props goes to the URL models.json maps it to; config keeps it
     assert probes.server_calls == [["http://127.0.0.1:9/v1", "medium"]]
     assert (run["server"], run["server"]["declared_effort"]) == (probes.server, "medium")
+    # contract change (task 3): schema 2 names the provider URL; the server is sampled
+    # before the dispatch and after the attempt, each time at the URL the name maps to
+    assert (run["schema_version"], run["provider_url"]) == (2, "http://127.0.0.1:9/v1")
+    assert probes.sample_calls == ["http://127.0.0.1:9/v1", "http://127.0.0.1:9/v1"]
+    samples = _read_json(run_dir / "server-samples.json")
+    records.validate_record("server_samples", samples)
+    assert [samples["before"]["build_info"], samples["after"]["build_info"]] == [
+        reply["build_info"] for reply in probes.replies
+    ]
     assert (probes.version_calls, run["versions"]) == ([["qwen"]], probes.versions)
     assert run["engines"] == [{"id": "qwen", "command": "qwen"}]
     config = run["config"]

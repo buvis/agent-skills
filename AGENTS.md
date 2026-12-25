@@ -100,6 +100,21 @@ runtime; the body loads exactly when the skill triggers. See `create-prd`,
 Never point at a plugin skill by filesystem path. Plugin skills live in a
 versioned cache and the path changes on every release.
 
+## Shared checkout
+
+Several sessions commit in the main checkout, and they share one index.
+
+- Never leave a merge, rebase, or cherry-pick open there. Finish it or abort
+  it in the same turn. Do a merge that needs long checks in a worktree.
+- Before a commit, run `git rev-parse -q --verify MERGE_HEAD`. If it prints a
+  commit and the merge is not yours, stop and report it. Do not commit around
+  it with another index: git records your commit as that merge, with the other
+  branch as a parent, and leaves the changes of the branch out of the tree.
+  The branch then looks merged and its work is lost from `master`
+  (2026-12-22, repaired the next day).
+- Staged files that you did not stage belong to another session. Leave them
+  staged and commit only your paths: `git commit -m "..." -- <paths>`.
+
 ## Before committing
 
 ```bash
