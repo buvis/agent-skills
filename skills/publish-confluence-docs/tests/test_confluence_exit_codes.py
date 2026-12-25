@@ -514,5 +514,75 @@ class EmbedTests(unittest.TestCase):
                                       "put-down")
 
 
+@contextlib.contextmanager
+def redirect_server(location, status=302):
+    """Redirect the first GET to `location`; answer later GETs with an empty listing."""
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen.append(self.headers.get("Authorization"))
+            body = b"" if len(seen) == 1 and location else b'{"results": []}'
+            self.send_response(status if not body else 200)
+            if not body:
+                self.send_header("Location", location)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            return None
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}", seen
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+class RedirectTests(unittest.TestCase):
+    def run_main(self, script, args, base):
+        main = load(script)["main"]
+        err = io.StringIO()
+        with patch.dict(os.environ, {"no_proxy": "127.0.0.1"}), \
+                patch.dict(main.__globals__, {"BASE_URL": base}), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            return main(args), err.getvalue()
+
+    def test_token_never_follows_a_redirect_to_another_origin(self):
+        for script, args in (("confluence_attach.py", ["1", "a.png", "--token", "tok"]),
+                             ("confluence_embed_images.py", ["1", "a.png", "--token", "tok"])):
+            for status in (301, 302, 303, 307, 308):
+                with self.subTest(script=script, status=status), \
+                        redirect_server(None) as (other, leaked), \
+                        redirect_server(f"{other}/login", status) as (base, _):
+                    code, err = self.run_main(script, args, base)
+                    self.assertEqual(leaked, [])
+                    self.assertEqual(code, 1)
+                    self.assertIn(f"redirect to {other} refused", err)
+                    self.assertEqual(len(err.strip().splitlines()), 1)
+
+    def test_redirect_with_credentials_is_refused_without_a_traceback(self):
+        with redirect_server(None) as (other, leaked):
+            location = other.replace("//", "//user:secret@") + "/x"
+            with redirect_server(location) as (base, _):
+                code, err = self.run_main(
+                    "confluence_attach.py", ["1", "a.png", "--token", "tok"], base)
+        self.assertEqual((code, leaked), (1, []))
+        self.assertIn(f"redirect to {other} refused", err)
+        self.assertNotIn("secret", err)
+
+    def test_redirect_within_the_same_origin_is_followed(self):
+        with redirect_server("/moved") as (base, seen), \
+                patch("subprocess.run", return_value=curl("200")):
+            code, _ = self.run_main("confluence_attach.py", ["1", "a.png", "--token", "tok"], base)
+        self.assertEqual(code, 0)
+        self.assertEqual(seen, ["Bearer tok", "Bearer tok"])
+
+
 if __name__ == "__main__":
     unittest.main()

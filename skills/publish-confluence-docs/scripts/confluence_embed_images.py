@@ -12,10 +12,26 @@ end of the page.
 Set CONFLUENCE_BASE_URL and CONFLUENCE_SPACE_KEY explicitly.
 Token resolution: --token arg > CONFLUENCE_TOKEN environment variable.
 """
-import argparse, html, json, os, re, sys, urllib.request
+import argparse, html, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").rstrip("/")
 SPACE_KEY = os.environ.get("CONFLUENCE_SPACE_KEY", "")
+
+def origin(url):
+    parts = urllib.parse.urlsplit(url)
+    return parts.scheme, parts.hostname, parts.port or {"http": 80, "https": 443}.get(parts.scheme)
+
+class SameOriginRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib copies Authorization to a redirect target, so refuse another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        netloc = urllib.parse.urlsplit(newurl).netloc
+        # Userinfo passes the origin check but breaks http.client, so refuse it too.
+        if "@" in netloc or origin(newurl) != origin(req.full_url):
+            target = f"{urllib.parse.urlsplit(newurl).scheme}://{netloc.rpartition('@')[2]}"
+            raise urllib.error.URLError(
+                f"redirect to {target} refused; check CONFLUENCE_BASE_URL")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 def get_token(explicit=None):
     if explicit:
@@ -85,6 +101,7 @@ def main(argv=None):
         print("ERROR: No token.", file=sys.stderr)
         return 1
 
+    urllib.request.install_opener(urllib.request.build_opener(SameOriginRedirect))
     try:
         page = get_page(args.page_id, token)
     except (OSError, ValueError) as exc:  # URLError and HTTPError are OSError subclasses
