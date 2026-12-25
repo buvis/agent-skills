@@ -1,0 +1,12 @@
+Done. `codex-run.sh` now sends the prompt to all three codex paths on stdin, with `-` in place of the prompt argument. The test file passes: 42 passed, 0 failed.
+
+- **`-f` prompts:** they're streamed straight from the file, so trailing newlines survive. `$(cat)` would drop them.
+- **Exit codes:** the prompt is fed by process substitution, not a pipe. A codex that exits without reading it still returns its own exit code.
+- **Copilot fallback:** unchanged. It still passes the prompt with `-p`.
+- **Not committed:** I didn't edit `CHANGELOG.md` because only `codex-run.sh` was in scope. If this counts as a `fix` commit, it needs a changelog entry in the same commit.
+
+ASSUMPTIONS:
+- The copilot path should keep passing the prompt as an argument, since no test covers it.
+
+FILES_TOUCHED:
+- skills/use-codex/scripts/codex-run.sh

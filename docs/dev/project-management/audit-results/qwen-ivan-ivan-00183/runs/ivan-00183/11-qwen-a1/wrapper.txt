@@ -1,0 +1,19 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 12 failing tests pass; the three named test files are 272 passed, 0 failed.
+
+Two minimal edits, both driven by the failing tests:
+
+1. `skills/use-qwen/scripts/eval_harness/report.py` — `_vetting_lines` now renders two new lines after the necessity lines, each only when its key is present and not None:
+   - `side_effects (<command>): stray <comma-joined paths or none>`
+   - `coverage: <killed>/<total> mutants killed; survived <sorted ids or none>`
+   Legacy nine-key records and null-valued keys render neither line; the baseline/canonical/necessity lines are unchanged.
+
+2. `skills/use-qwen/scripts/eval_harness/attempt.py` — `_admit` refuses a vetting.json missing `side_effects` or `coverage` with `RefusalError("<task>: vetting.json predates the side_effects and coverage checks; re-run vet")`, raised before `runs/<run-id>/` is created and without touching the `ready` marker.
+
+Verification: `uv run python -m pytest test_report_content.py test_run_eval_vet_coverage.py test_run_eval_vet_side_effects.py -q --tb=line` → `272 passed in 66.85s`.
+
+ASSUMPTIONS: New vetting lines are appended after the necessity lines (tests only constrain presence/count, not order relative to necessity). The refusal check runs right after reading vetting.json, before the gate-bound and shape checks (tests do not pin its position among the pre-checks).
+
+FILES_TOUCHED:
+skills/use-qwen/scripts/eval_harness/report.py
+skills/use-qwen/scripts/eval_harness/attempt.py

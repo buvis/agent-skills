@@ -1,0 +1,27 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-autopilot/cli/test_gate_findings_shapes.py -rA
+.................                                                   [100%]
+==================================== PASSES ====================================
+____ FindingsExitCodeTests.test_each_findings_verdict_exits_by_its_own_tag _____
+----------------------------- Captured stdout call -----------------------------
+uuuuu
+=========================== short test summary info ============================
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_known_classification_answers_membership_and_nothing_wider
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_refless_table_is_refused_even_when_a_cell_quotes_the_ref_header
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_a_refless_row_beside_a_ref_table_row_is_refused
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_offshape_ref_row_is_refused_behind_a_well_formed_row[trailing dot]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_offshape_ref_row_is_refused_behind_a_well_formed_row[trailing letter]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_offshape_ref_row_is_refused_behind_a_well_formed_row[two refs in one cell]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_offshape_ref_row_is_refused_behind_a_well_formed_row[empty ref cell]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_offshape_ref_row_is_refused_behind_a_well_formed_row[unbracketed consensus cell]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_duplicate_table_ref_is_refused_wherever_the_pair_sits[the duplicate refs are not adjacent]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_duplicate_table_ref_is_refused_wherever_the_pair_sits[the duplicate pair is not the first pair]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_duplicate_table_ref_is_refused_wherever_the_pair_sits[the same ref three times]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_ref_with_two_classifications_is_refused_past_the_second_row
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_ghost_ref_row_is_refused_for_every_applied_classification[fix]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_ghost_ref_row_is_refused_for_every_applied_classification[defer]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_ghost_ref_row_is_refused_for_every_applied_classification[carry]
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::test_a_row_carrying_only_a_ref_and_a_classification_is_backed_by_that_ref
+PASSED skills/run-autopilot/cli/test_gate_findings_shapes.py::FindingsExitCodeTests::test_each_findings_verdict_exits_by_its_own_tag
+17 passed, 5 subtests passed in 0.30s
+
+exit: 0

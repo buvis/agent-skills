@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/__main__.py b/skills/run-autopilot/cli/__main__.py
+index 1f93d79..1704099 100644
+--- a/skills/run-autopilot/cli/__main__.py
++++ b/skills/run-autopilot/cli/__main__.py
+@@ -1194,7 +1194,7 @@ def _run_dirty(args: argparse.Namespace) -> int:
+ def _add_record_store(subparsers) -> None:
+     p = subparsers.add_parser("record-store")
+     p.add_argument("--state")
+-    p.add_argument("--site", required=True)
++    p.add_argument("--site")
+     p.add_argument("--prd", default="")
+ 
+ 

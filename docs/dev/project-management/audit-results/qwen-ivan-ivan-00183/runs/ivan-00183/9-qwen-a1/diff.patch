@@ -1,0 +1,49 @@
+diff --git a/skills/use-codex/scripts/codex-run.sh b/skills/use-codex/scripts/codex-run.sh
+index 04961af..915af64 100755
+--- a/skills/use-codex/scripts/codex-run.sh
++++ b/skills/use-codex/scripts/codex-run.sh
+@@ -158,6 +158,17 @@ if [ -n "${RESUME_SET:-}" ] && [ -z "${OUTPUT_FILE:-}" ]; then
+     exit 1
+ fi
+ 
++# Emits the prompt bytes for the codex child's stdin: the -f file's bytes
++# verbatim (trailing newline included), or the positional prompt. The prompt
++# never travels on argv; codex reads it from stdin via the "-" positional.
++feed_prompt() {
++    if [ -n "$PROMPT_FILE" ]; then
++        cat "$PROMPT_FILE"
++    else
++        printf '%s' "$PROMPT"
++    fi
++}
++
+ # Build and run command
+ run_cmd() {
+     if [ -n "$OUTPUT_FILE" ]; then
+@@ -213,7 +224,7 @@ finalize_codex_json_run() {
+     fi
+ }
+ 
+-# Runs `"$@" --json --output-last-message "$OUTPUT_FILE" "$PROMPT" < /dev/null`
++# Runs `feed_prompt | "$@" --json --output-last-message "$OUTPUT_FILE" -`
+ # and consumes codex's JSONL stream: captures the thread id (when
+ # EMIT_THREAD_FILE is set) from the thread.started event, prints a
+ # `codex-event: <type>` liveness marker per line to stderr, never leaks raw
+@@ -241,7 +252,7 @@ run_codex_json_path() {
+ 
+     local line type tid codex_exit
+     set +e
+-    "$@" --json --output-last-message "$OUTPUT_FILE" "$PROMPT" < /dev/null | \
++    feed_prompt | "$@" --json --output-last-message "$OUTPUT_FILE" - | \
+     while IFS= read -r line; do
+         case "$line" in
+             *'"type":"'*)
+@@ -301,7 +312,7 @@ run_codex() {
+     fi
+ 
+     if [ -z "${EMIT_THREAD_FILE:-}" ] && [ -z "${RESUME_SET:-}" ]; then
+-        run_cmd codex exec --skip-git-repo-check "${model[@]}" "${sandbox[@]}" "${ADD_DIRS[@]}" "$PROMPT" < /dev/null
++        feed_prompt | run_cmd codex exec --skip-git-repo-check "${model[@]}" "${sandbox[@]}" "${ADD_DIRS[@]}" -
+         return
+     fi
+ 

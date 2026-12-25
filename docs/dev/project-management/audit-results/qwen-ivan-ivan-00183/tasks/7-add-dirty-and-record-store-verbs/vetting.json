@@ -1,0 +1,155 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.4972361669642851
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": ".........................................                            [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.40631324995774776
+  },
+  "coverage": {
+    "dirty-prints-paths-and-exits-by-them": {
+      "killed": true,
+      "mutant_sha256": "3181bc11299ed565bfa8a767e01211a8803b8791342acc6a9a303cf27f3d608c",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4138597920536995
+      }
+    },
+    "project-root-four-levels-up": {
+      "killed": true,
+      "mutant_sha256": "b354b5a361be7dc668d26145463299393ab80db773a2ee726a52792ed23891c2",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4357493750285357
+      }
+    },
+    "record-store-prd-defaults-empty": {
+      "killed": true,
+      "mutant_sha256": "0ed84a47b6228fa90e6e5c5b23ff485e71a0827e7753526305c1ec50d78ab3d6",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4472916249651462
+      }
+    },
+    "record-store-prints-sha-exits-zero": {
+      "killed": true,
+      "mutant_sha256": "0b573ebe8a5dc2c2cedacd572e8c224c24ec71774caefe321dee1a5e42b2cbbe",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.41686050000134856
+      }
+    },
+    "record-store-requires-site": {
+      "killed": true,
+      "mutant_sha256": "c6ec704349b78c3e1e72df6fe5ecae13021a89775629bccd319707952d8ebb6e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.41486129199620336
+      }
+    },
+    "resolver-falls-back-to-project-root": {
+      "killed": true,
+      "mutant_sha256": "63c6f2e96c760b3f6315dd6b49185c2db620e25fc400858a1668f6a8c56e00e0",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.47544266597833484
+      }
+    },
+    "resolver-reads-repo-and-git-dir": {
+      "killed": true,
+      "mutant_sha256": "5ccffdfb66f98c4999533d5694144e14118cffb21592d4e613f4e3c313097b02",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4453298329608515
+      }
+    },
+    "verbs-resolve-repo-from-state": {
+      "killed": true,
+      "mutant_sha256": "24c5e90fbe5b74c8c693fcba6f4d2a55d4695c14a2f1f3cff1f3733a284676a4",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4244924590457231
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "42cb6521f6812d0c447515458b56c60483bfce4a14e470b7942ac24b446e7c47",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "9ff297a0e8d28d79fcaada7184d177c7ead67cd0ea68f6af2584af9f80016acb",
+    "oracle": "37d85fb7e9237d8dc40f3f2578e81b7559936fe8051603545286be70a5e278ce",
+    "pretask": "4aa7832d956cbf970782382e9a6bad56f1655d2db2a8608e5a7937f545f2d3b2",
+    "prompt:tdd": "761b5a5db4798ae80b0e3aeb1c41875b959dff8ef8a90bf8cfd130fce6391c77",
+    "spec": "7b1eda069803df0c7de93d5a6735d6125226c19f2ed09285beb447ad66f2a0ab"
+  },
+  "necessity": {
+    "skills/run-autopilot/cli/__main__.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.46396474994253367
+      }
+    },
+    "skills/run-autopilot/cli/custody.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5975745000177994
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.4287210830952972
+    },
+    "stray": []
+  },
+  "template_sha": "6ad0c6bc0c4080c5ddd1ff893b28e7f602c76da3",
+  "warmup": []
+}

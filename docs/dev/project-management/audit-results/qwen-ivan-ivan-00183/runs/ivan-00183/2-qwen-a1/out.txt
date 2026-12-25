@@ -1,0 +1,21 @@
+Done. All failing tests in `cli/test_gate_findings_shapes.py` pass (15 previously failing, now green), implemented solely in `skills/run-autopilot/cli/gate.py`.
+
+Changes:
+- Added `KNOWN_CLASSIFICATIONS` tuple and `known_classification(value)` (string-only membership).
+- Added public `findings_verdict` alias of `_cross_check_findings`.
+- `_SKIPPED_CLASSIFICATIONS` is now `("verify", "discard")` — `carry` rows are cross-checked like applied rows.
+- `_table_keys` fails closed: any `|`-led line under the header that is not a separator or a readable data row (off-shape ref, unbracketed consensus, truncated row) makes the whole table `unreadable-table`; duplicate refs (case-normalized, anywhere in the table) do the same.
+- Ref cells read case-insensitively and normalized to upper case (`TABLE_DATA_ROW_RE` now accepts `[Rr]\d+`).
+- `_backed`: a bare `{ref, classification}` row (no severity/file keys) is backed by the ref alone.
+- `_cross_check_findings`: new per-ref classification-conflict check (every findings row, exempt classifications included) returning `mismatch` naming the ref; new `ref-required` verdict when a reviewed row carries no ref and coverage is required.
+- `_findings_exit`: `malformed` splits by cause — no-section exits 1, unreadable table exits 2; `ref-required` exits 2.
+- Module docstring and exit-code list updated to match.
+
+Verification (one run each, `uvx --with pytest`, `-q --tb=line`):
+- `test_gate_findings_shapes.py` + `test_gate_findings_table.py`: 59 passed, 28 subtests passed (the table file was failing on the same functions and is now fully green too).
+- Regression check on `test_gate.py` + `test_gate_findings_real_fixtures.py`: 35 passed; `test_convergence.py` (consumes `TABLE_DATA_ROW_RE`): 19 passed.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+skills/run-autopilot/cli/gate.py

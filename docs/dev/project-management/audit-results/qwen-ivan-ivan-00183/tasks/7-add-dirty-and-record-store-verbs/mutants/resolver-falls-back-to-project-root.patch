@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/custody.py b/skills/run-autopilot/cli/custody.py
+index e1acb16..a62b3e9 100644
+--- a/skills/run-autopilot/cli/custody.py
++++ b/skills/run-autopilot/cli/custody.py
+@@ -188,7 +188,7 @@ def repo_and_git_dir(autopilot_dir: Path) -> tuple[Path, str | None]:
+         loaded = None
+     repo_root = loaded.get("repo_root") if isinstance(loaded, dict) else None
+     if not isinstance(repo_root, str) or not repo_root:
+-        return project_root(autopilot_dir), None
++        return autopilot_dir.parent, None
+     git_dir = loaded.get("git_dir")
+     return Path(repo_root), git_dir if isinstance(git_dir, str) else None
+ 

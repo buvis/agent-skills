@@ -1,0 +1,94 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 29ms
+.............FFFFFFFF..F................................................ [ 26%]
+.....................F.................................................. [ 52%]
+........................................................................ [ 79%]
+.....................................................FF.                 [100%]
+=================================== FAILURES ===================================
+_ test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray0-  side_effects (raw): stray none] _
+skills/use-qwen/scripts/test_report_content.py:357: in test_vetting_lines_render_the_side_effects_command_and_stray_paths
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10c42bcc0>('  side_effects (raw): stray none')
+E    +    where <built-in method count of list object at 0x10c42bcc0> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_side_effects_command_and_stray_paths[candidate-stray1-  side_effects (candidate): stray build/out.txt, data.db] _
+skills/use-qwen/scripts/test_report_content.py:357: in test_vetting_lines_render_the_side_effects_command_and_stray_paths
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10c1bdd40>('  side_effects (candidate): stray build/out.txt, data.db')
+E    +    where <built-in method count of list object at 0x10c1bdd40> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray2-  side_effects (raw): stray README.md] _
+skills/use-qwen/scripts/test_report_content.py:357: in test_vetting_lines_render_the_side_effects_command_and_stray_paths
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10c144500>('  side_effects (raw): stray README.md')
+E    +    where <built-in method count of list object at 0x10c144500> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage0-  coverage: 2/3 mutants killed; survived c-rule] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10c1aa080>('  coverage: 2/3 mutants killed; survived c-rule')
+E    +    where <built-in method count of list object at 0x10c1aa080> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage1-  coverage: 2/2 mutants killed; survived none] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10c155800>('  coverage: 2/2 mutants killed; survived none')
+E    +    where <built-in method count of list object at 0x10c155800> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage2-  coverage: 0/1 mutants killed; survived x-rule] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10c1555c0>('  coverage: 0/1 mutants killed; survived x-rule')
+E    +    where <built-in method count of list object at 0x10c1555c0> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage3-  coverage: 0/2 mutants killed; survived a-rule, b-rule] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10c144180>('  coverage: 0/2 mutants killed; survived a-rule, b-rule')
+E    +    where <built-in method count of list object at 0x10c144180> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_ test_vetting_lines_render_the_coverage_tally_and_survivors[coverage4-  coverage: 0/0 mutants killed; survived none] _
+skills/use-qwen/scripts/test_report_content.py:374: in test_vetting_lines_render_the_coverage_tally_and_survivors
+    assert lines.count(expected) == 1, lines
+E   AssertionError: ['  baseline rc: 1', '  canonical rc: 0']
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of list object at 0x10bf4dd40>('  coverage: 0/0 mutants killed; survived none')
+E    +    where <built-in method count of list object at 0x10bf4dd40> = ['  baseline rc: 1', '  canonical rc: 0'].count
+_______ test_vetting_lines_render_one_new_line_when_only_one_key_is_set ________
+skills/use-qwen/scripts/test_report_content.py:393: in test_vetting_lines_render_one_new_line_when_only_one_key_is_set
+    assert "  coverage: 0/0 mutants killed; survived none" in only_coverage
+E   AssertionError: assert '  coverage: 0/0 mutants killed; survived none' in ['  baseline rc: 1', '  canonical rc: 0']
+__________________ test_run_refuses_vetting_without_coverage ___________________
+skills/use-qwen/scripts/test_run_eval_vet_coverage.py:566: in test_run_refuses_vetting_without_coverage
+    assert rc == 1
+E   assert 0 == 1
+____________ test_run_refuses_vetting_without_side_effects[one-key] ____________
+skills/use-qwen/scripts/test_run_eval_vet_side_effects.py:662: in test_run_refuses_vetting_without_side_effects
+    assert rc == 1
+E   assert 0 == 1
+___________ test_run_refuses_vetting_without_side_effects[both-keys] ___________
+skills/use-qwen/scripts/test_run_eval_vet_side_effects.py:662: in test_run_refuses_vetting_without_side_effects
+    assert rc == 1
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray0-  side_effects (raw): stray none]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_side_effects_command_and_stray_paths[candidate-stray1-  side_effects (candidate): stray build/out.txt, data.db]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_side_effects_command_and_stray_paths[raw-stray2-  side_effects (raw): stray README.md]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage0-  coverage: 2/3 mutants killed; survived c-rule]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage1-  coverage: 2/2 mutants killed; survived none]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage2-  coverage: 0/1 mutants killed; survived x-rule]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage3-  coverage: 0/2 mutants killed; survived a-rule, b-rule]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_the_coverage_tally_and_survivors[coverage4-  coverage: 0/0 mutants killed; survived none]
+FAILED skills/use-qwen/scripts/test_report_content.py::test_vetting_lines_render_one_new_line_when_only_one_key_is_set
+FAILED skills/use-qwen/scripts/test_run_eval_vet_coverage.py::test_run_refuses_vetting_without_coverage
+FAILED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_run_refuses_vetting_without_side_effects[one-key]
+FAILED skills/use-qwen/scripts/test_run_eval_vet_side_effects.py::test_run_refuses_vetting_without_side_effects[both-keys]
+12 failed, 260 passed in 66.77s (0:01:06)

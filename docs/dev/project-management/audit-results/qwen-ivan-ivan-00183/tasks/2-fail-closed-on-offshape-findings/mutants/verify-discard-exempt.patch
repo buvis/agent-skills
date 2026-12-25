@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..05600a7 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -154,7 +154,7 @@ _FINDINGS_PROBLEMS = {
+ # be backed by a review row. Only those two classifications are exempt: a row
+ # with a missing or unknown classification is checked like any applied row, and
+ # so is a `carry` row - a re-queued finding still names a real review row.
+-_SKIPPED_CLASSIFICATIONS = ("verify", "discard")
++_SKIPPED_CLASSIFICATIONS = ("verify",)
+ # The five dispositions a findings row may carry.
+ KNOWN_CLASSIFICATIONS = ("verify", "discard", "fix", "defer", "carry")
+ 

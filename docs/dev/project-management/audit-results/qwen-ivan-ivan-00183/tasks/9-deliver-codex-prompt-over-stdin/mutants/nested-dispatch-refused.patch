@@ -1,0 +1,13 @@
+diff --git a/skills/use-codex/scripts/codex-run.sh b/skills/use-codex/scripts/codex-run.sh
+index 06de61c..3948858 100755
+--- a/skills/use-codex/scripts/codex-run.sh
++++ b/skills/use-codex/scripts/codex-run.sh
+@@ -10,7 +10,7 @@ set -eo pipefail
+ # ponytail: depth backstop is the real guard; the marker check is a nicety.
+ # Exported by this script, never from settings.json - a nested CLI never sees
+ # that env block. Markers are documented in ../references/host-markers.md.
+-if [ -n "${AUTOPILOT_DISPATCH_DEPTH:-}" ] && [ "$AUTOPILOT_DISPATCH_DEPTH" -ge 1 ]; then
++if false; then
+     echo "refusing nested dispatch (depth=$AUTOPILOT_DISPATCH_DEPTH)" >&2
+     exit 3
+ fi

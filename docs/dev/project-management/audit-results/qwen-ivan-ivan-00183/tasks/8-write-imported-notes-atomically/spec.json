@@ -1,0 +1,53 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "3241fe2e",
+  "last": "0aadb0dc",
+  "kind": "multi-file",
+  "writable": [
+    "src/tools/bim/commands/import_note/import_note.py",
+    "src/tools/bim/shared/import_helpers.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal python -m pytest -q --tb=short -p no:cacheprovider tests/tools/bim/test_import_helpers.py tests/tools/bim/test_import_note.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal python -m pytest tests/tools/bim/test_import_helpers.py tests/tools/bim/test_import_note.py"
+  ],
+  "task_text": "Make the two bim note-import paths write the imported note atomically. `CommandImportNote.execute` in src/tools/bim/commands/import_note/import_note.py and `interactive_import` in src/tools/bim/shared/import_helpers.py write the formatted note with a plain `Path.write_text`, so a failure in the middle of the write (for example while `--force` or a confirmed overwrite replaces an existing note) can leave a truncated note in place of the old one. In both places, write the note through `atomic_write_text` from `buvis.pybase.filesystem`, so that a failed write leaves an existing note byte for byte as it was.",
+  "architecture": "bim is the zettelkasten CLI in src/tools/bim/. `CommandImportNote` (commands/import_note/import_note.py) is the batch import command: for each path it reads the note with `ReadZettelUseCase`, skips a note without an id, refuses to overwrite an existing `<id>.md` unless `params.force` is set, renders the note with `PrintZettelUseCase(formatter)` and writes it into the zettelkasten directory. `interactive_import` (shared/import_helpers.py) is the interactive variant: it shows the original and the formatted note side by side, asks the user to confirm, resolves the output path through `resolve_output_path` (overwrite or pick another id), may add suggested tags, then writes the note. `atomic_write_text(path, data, *, encoding=\"utf-8\", mode=0o644)` in src/lib/buvis/pybase/filesystem/atomic_write.py (read-only) writes a sibling temp file, fsyncs it and `os.replace`s it over the target, removing the temp file and re-raising on any failure. The implementation edits only import_note.py and import_helpers.py.",
+  "invariants": [
+    "A failed note write still raises out of the import; neither path swallows the error.",
+    "Without force, `CommandImportNote` still leaves an existing output note untouched and reports it as already existing."
+  ],
+  "read_anchors": [
+    {
+      "path": "src/lib/buvis/pybase/filesystem/atomic_write.py",
+      "symbol": "atomic_write_text",
+      "start_line": 17,
+      "end_line": 43
+    }
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "command-import-writes-atomically",
+      "text": "`CommandImportNote.execute` writes the note with `atomic_write_text`, so a failed write leaves an existing note unchanged.",
+      "mutant": "mutants/command-import-writes-atomically.patch"
+    },
+    {
+      "id": "interactive-import-writes-atomically",
+      "text": "`interactive_import` writes the note with `atomic_write_text`, so a failed write leaves an existing note unchanged.",
+      "mutant": "mutants/interactive-import-writes-atomically.patch"
+    },
+    {
+      "id": "write-failure-propagates",
+      "text": "Invariant: a failed note write raises out of the import; it is not swallowed.",
+      "mutant": "mutants/write-failure-propagates.patch"
+    },
+    {
+      "id": "no-force-keeps-existing-note",
+      "text": "Invariant: without force, an existing output note is left untouched and reported as already existing.",
+      "mutant": "mutants/no-force-keeps-existing-note.patch"
+    }
+  ]
+}

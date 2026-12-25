@@ -1,0 +1,12 @@
+diff --git a/skills/run-autopilot/cli/wave_assemble.py b/skills/run-autopilot/cli/wave_assemble.py
+index 53652c0..46c5457 100644
+--- a/skills/run-autopilot/cli/wave_assemble.py
++++ b/skills/run-autopilot/cli/wave_assemble.py
+@@ -521,7 +521,6 @@ def _drain_lane(
+     names |= _lane_prd_names(Path(lane["worktree"]))
+     lane["held_prds"] = sorted(names)
+     migrate_lane(repo, wave["id"], lane)
+-    save(wave_path, wave)
+     if lane["status"] == "assembled":
+         if Path(lane["worktree"]).exists():
+             run_git(["worktree", "remove", "--force", lane["worktree"]], cwd=repo)

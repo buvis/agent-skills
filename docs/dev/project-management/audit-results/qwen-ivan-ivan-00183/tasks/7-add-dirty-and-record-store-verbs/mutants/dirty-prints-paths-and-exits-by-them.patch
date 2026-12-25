@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/__main__.py b/skills/run-autopilot/cli/__main__.py
+index 1f93d79..287cc8b 100644
+--- a/skills/run-autopilot/cli/__main__.py
++++ b/skills/run-autopilot/cli/__main__.py
+@@ -1188,7 +1188,7 @@ def _run_dirty(args: argparse.Namespace) -> int:
+     paths = store_tree.foreign_dirty(repo, run_git=run_git)
+     for path in paths:
+         print(path)
+-    return 1 if paths else 0
++    return 0
+ 
+ 
+ def _add_record_store(subparsers) -> None:

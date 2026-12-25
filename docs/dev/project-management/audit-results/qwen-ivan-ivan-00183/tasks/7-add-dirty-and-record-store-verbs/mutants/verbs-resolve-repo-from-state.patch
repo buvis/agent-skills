@@ -1,0 +1,14 @@
+diff --git a/skills/run-autopilot/cli/__main__.py b/skills/run-autopilot/cli/__main__.py
+index 1f93d79..a9bdc5b 100644
+--- a/skills/run-autopilot/cli/__main__.py
++++ b/skills/run-autopilot/cli/__main__.py
+@@ -1159,7 +1159,8 @@ def _store_repo(state_arg: str | None) -> tuple[Path, object]:
+     """(repo, run_git) for the store verbs: the repo and git dir from
+     state.json (else the state dir's project root), and a run_git that
+     prefixes every call with custody.git_argv for that repo."""
+-    repo, git_dir = custody.repo_and_git_dir(_resolve_state_path(state_arg).parent)
++    git_dir = None
++    repo = custody.project_root(_resolve_state_path(state_arg).parent)
+     prefix = custody.git_argv(str(repo), git_dir)
+ 
+     def run_git(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess:

@@ -1,0 +1,326 @@
+diff --git a/skills/run-autopilot/cli/__main__.py b/skills/run-autopilot/cli/__main__.py
+index 739f1c8..7d622d8 100644
+--- a/skills/run-autopilot/cli/__main__.py
++++ b/skills/run-autopilot/cli/__main__.py
+@@ -153,6 +153,7 @@ from __future__ import annotations
+ import argparse
+ import json
+ import os
++import subprocess
+ import sys
+ from pathlib import Path
+ 
+@@ -181,6 +182,7 @@ from cli import (
+     state,
+     statectl,
+     status,
++    store_tree,
+     transitions,
+     triage,
+     wave_cli,
+@@ -192,6 +194,8 @@ from cli import (
+ _SCRIPTS_DIR = _SKILL_ROOT / "scripts"
+ if str(_SCRIPTS_DIR) not in sys.path:
+     sys.path.insert(0, str(_SCRIPTS_DIR))
++from datetime import UTC
++
+ import _walk_up
+ 
+ 
+@@ -443,7 +447,9 @@ def _add_check_plan(subparsers) -> None:
+ 
+ 
+ def _check_plan_stall_lines(
+-    verdict: policy.Verdict, ceiling: int, note_path: Path
++    verdict: policy.Verdict,
++    ceiling: int,
++    note_path: Path,
+ ) -> tuple[str, str]:
+     """The two stderr lines of a stall: the fired numbers, then the stall
+     instruction whose detail a caller lifts verbatim into `stall --detail`."""
+@@ -643,10 +649,15 @@ def _run_lane_check(args: argparse.Namespace) -> int:
+     if signal is None:
+         missing = [k for k in ("work_start_sha", "repo_root") if not data.get(k)]
+         if missing:
+-            print(f"autopilot: lane-check: state has no {', '.join(missing)}", file=sys.stderr)
++            print(
++                f"autopilot: lane-check: state has no {', '.join(missing)}",
++                file=sys.stderr,
++            )
+             return 2
+         signal = lane_check.diff_signal(
+-            data["work_start_sha"], data["repo_root"], data.get("git_dir")
++            data["work_start_sha"],
++            data["repo_root"],
++            data.get("git_dir"),
+         )
+     if signal is None:
+         print("lane: ok")
+@@ -750,9 +761,9 @@ def _run_gate(args: argparse.Namespace) -> int:
+ 
+ 
+ def _utc_now() -> str:
+-    from datetime import datetime, timezone
++    from datetime import datetime
+ 
+-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+ 
+ 
+ def _add_render(subparsers) -> None:
+@@ -847,7 +858,10 @@ def _render_metrics_surface(args: argparse.Namespace) -> int:
+ 
+ 
+ def _render_audit_surface(
+-    args: argparse.Namespace, loaded: dict, autopilot_dir: Path, now: str
++    args: argparse.Namespace,
++    loaded: dict,
++    autopilot_dir: Path,
++    now: str,
+ ) -> int:
+     prd = str(loaded.get("prd", ""))
+     if not prd:
+@@ -866,7 +880,14 @@ def _render_audit_surface(
+         )
+         return 2
+     repo_root = autopilot_dir.parents[3]
+-    out_path = repo_root / "docs" / "dev" / "project-management" / "reviews" / f"{prd_base}-audit.md"
++    out_path = (
++        repo_root
++        / "docs"
++        / "dev"
++        / "project-management"
++        / "reviews"
++        / f"{prd_base}-audit.md"
++    )
+     started = now
+     if out_path.exists():
+         try:
+@@ -916,8 +937,14 @@ def _select_report_block(
+         i for i in deferred_items or [] if isinstance(i, dict) and i.get("prd") == prd
+     ]
+     convergence = next(
+-        (r for r in event_rows if r.get("event") == "review_converged"
+-         and r.get("prd") == prd and r.get("batch") == batch_id), None
++        (
++            r
++            for r in event_rows
++            if r.get("event") == "review_converged"
++            and r.get("prd") == prd
++            and r.get("batch") == batch_id
++        ),
++        None,
+     )
+     block = render_report.prd_section(
+         loaded,
+@@ -932,7 +959,10 @@ def _select_report_block(
+ 
+ 
+ def _render_report_surface(
+-    args: argparse.Namespace, loaded: dict, autopilot_dir: Path, now: str
++    args: argparse.Namespace,
++    loaded: dict,
++    autopilot_dir: Path,
++    now: str,
+ ) -> int:
+     batch_id = (loaded.get("batch") or {}).get("id")
+     if not batch_id:
+@@ -946,10 +976,17 @@ def _render_report_surface(
+     rows = render_metrics.load_rows(metrics_path)
+     event_rows = render_metrics.load_event_rows(metrics_path)
+     deferred_items = _deferred_items(
+-        autopilot_dir / "deferred" / f"{batch_id}-deferred.json"
++        autopilot_dir / "deferred" / f"{batch_id}-deferred.json",
+     )
+     selected = _select_report_block(
+-        args, loaded, autopilot_dir, now, batch_id, rows, event_rows, deferred_items
++        args,
++        loaded,
++        autopilot_dir,
++        now,
++        batch_id,
++        rows,
++        event_rows,
++        deferred_items,
+     )
+     if isinstance(selected, int):
+         return selected
+@@ -1097,7 +1134,13 @@ def _run_wave(args: argparse.Namespace) -> int:
+     # caller-supplied --state is input, so a non-canonical one is reported, never
+     # asserted: under `python -O` a bare assert vanishes and the wrong repo root
+     # is derived in silence.
+-    if state_path.parts[-5:] != ("docs", "dev", "project-management", "autopilot", "state.json"):
++    if state_path.parts[-5:] != (
++        "docs",
++        "dev",
++        "project-management",
++        "autopilot",
++        "state.json",
++    ):
+         print(
+             "autopilot: wave needs --state at <repo>/docs/dev/project-management/autopilot/state.json,"
+             f" not {state_path}",
+@@ -1128,7 +1171,10 @@ def _record_minted(state_path: Path, minted: list[str]) -> int:
+     try:
+         statectl.mutate(state_path, apply)
+     except (state.StateError, schema.SchemaError, OSError) as err:
+-        print(f"autopilot: mint-stubs: recording minted stubs failed: {err}", file=sys.stderr)
++        print(
++            f"autopilot: mint-stubs: recording minted stubs failed: {err}",
++            file=sys.stderr,
++        )
+         return 9
+     return 0
+ 
+@@ -1153,6 +1199,50 @@ def _run_mint_stubs(args: argparse.Namespace) -> int:
+     return 0
+ 
+ 
++def _store_repo(raw_state: str | None) -> tuple:
++    """(repo, run_git) for the store verbs; run_git honors a separate git dir."""
++    repo, git_dir = custody.repo_and_git_dir(_resolve_state_path(raw_state).parent)
++
++    def run_git(args, cwd=None):
++        prefix = custody.git_argv(str(repo), git_dir)[1:]
++        return store_tree.run_git([*prefix, *args], cwd=cwd)
++
++    return repo, run_git
++
++
++def _add_dirty(subparsers) -> None:
++    p = subparsers.add_parser("dirty")
++    p.add_argument("--state")
++
++
++def _run_dirty(args: argparse.Namespace) -> int:
++    repo, run_git = _store_repo(args.state)
++    try:
++        paths = store_tree.foreign_dirty(repo, run_git=run_git)
++    except (OSError, subprocess.SubprocessError) as err:
++        # Exit 1 means "dirty", so a git failure must not use it.
++        print(f"autopilot: dirty: {err}", file=sys.stderr)
++        return 2
++    for path in paths:
++        print(path)
++    return 1 if paths else 0
++
++
++def _add_record_store(subparsers) -> None:
++    p = subparsers.add_parser("record-store")
++    p.add_argument("--state")
++    p.add_argument("--site", required=True)
++    p.add_argument("--prd", default="")
++
++
++def _run_record_store(args: argparse.Namespace) -> int:
++    repo, run_git = _store_repo(args.state)
++    sha = store_tree.record_store(repo, args.site, args.prd, run_git=run_git)
++    if sha:
++        print(sha)
++    return 0
++
++
+ # Registry, not an if/elif chain over sys.argv: PRD 00106 adds entries here
+ # (an (add_parser_fn, run_fn) pair per subcommand name).
+ _SUBCOMMANDS: dict[str, tuple] = {
+@@ -1177,6 +1267,8 @@ _SUBCOMMANDS: dict[str, tuple] = {
+     "custody": (_add_custody, _run_custody),
+     "mint-stubs": (_add_mint_stubs, _run_mint_stubs),
+     "wave": (wave_cli.add, _run_wave),
++    "dirty": (_add_dirty, _run_dirty),
++    "record-store": (_add_record_store, _run_record_store),
+ }
+ 
+ 
+diff --git a/skills/run-autopilot/cli/custody.py b/skills/run-autopilot/cli/custody.py
+index e274ccc..aee49ac 100644
+--- a/skills/run-autopilot/cli/custody.py
++++ b/skills/run-autopilot/cli/custody.py
+@@ -21,7 +21,7 @@ import re
+ import subprocess
+ import sys
+ import tempfile
+-from datetime import datetime, timezone
++from datetime import UTC, datetime
+ from pathlib import Path
+ 
+ from . import notify_out, records, render_report, schema, state
+@@ -80,7 +80,7 @@ def read_journal(autopilot_dir: Path) -> list[dict]:
+             row = json.loads(line)
+         except json.JSONDecodeError as err:
+             raise CustodyError(
+-                f"custody journal line {number} is not JSON: {err}"
++                f"custody journal line {number} is not JSON: {err}",
+             ) from err
+         if not isinstance(row, dict):
+             raise CustodyError(f"custody journal line {number} is not an object")
+@@ -157,7 +157,9 @@ def _git(argv: list[str], *args: str, ok: tuple[int, ...] = (0,)) -> str:
+ 
+ 
+ def capture_range(
+-    repo_root: str, git_dir: str | None, base: str
++    repo_root: str,
++    git_dir: str | None,
++    base: str,
+ ) -> tuple[str, int, str]:
+     """("<base>..<end>", count, branch) with `end` = HEAD captured once."""
+     if not _SHA_RE.fullmatch(base):
+@@ -179,6 +181,20 @@ def project_root(autopilot_dir: Path) -> Path:
+     return autopilot_dir.parent
+ 
+ 
++def repo_and_git_dir(autopilot_dir: Path) -> tuple[Path, str | None]:
++    """(repo_root, git_dir) from state.json; (project_root, None) when the file
++    is unreadable or carries no usable repo_root."""
++    try:
++        data = json.loads((autopilot_dir / "state.json").read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        data = None
++    if isinstance(data, dict):
++        repo_root = data.get("repo_root")
++        if isinstance(repo_root, str) and repo_root:
++            return Path(repo_root), data.get("git_dir")
++    return project_root(autopilot_dir), None
++
++
+ def load_marker(path: Path) -> list[dict]:
+     """[] when absent; CustodyError unless the file is {"entries": [dict...]}."""
+     if not path.exists():
+@@ -441,10 +457,16 @@ def _apply_git(autopilot_dir: Path, entry: dict, choice: str) -> int | None:
+     try:
+         _refuse_unless_clean(argv, entry)
+         targets = _git(
+-            argv, "rev-list", end if base == EMPTY_TREE else f"{base}..{end}"
++            argv,
++            "rev-list",
++            end if base == EMPTY_TREE else f"{base}..{end}",
+         ).split()
+         reverted = _reverted_targets(
+-            autopilot_dir, argv, entry["op_id"], choice, targets
++            autopilot_dir,
++            argv,
++            entry["op_id"],
++            choice,
++            targets,
+         )
+         if reverted and reverted != set(targets):
+             raise CustodyError("partial revert; finish by hand, then --choice accept")
+@@ -471,7 +493,7 @@ def _cleanup(
+     state mirror when state.json exists, then the journal compaction. 9 when
+     the mirror write fails (the journal has closed the custody by then)."""
+     op_id = entry["op_id"]
+-    at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++    at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+     append_journal(
+         autopilot_dir,
+         {
+@@ -483,7 +505,8 @@ def _cleanup(
+         },
+     )
+     write_marker(
+-        marker_path, [e for e in load_marker(marker_path) if e.get("op_id") != op_id]
++        marker_path,
++        [e for e in load_marker(marker_path) if e.get("op_id") != op_id],
+     )
+     others = [e for e in entries if e["op_id"] != op_id]
+     if not any(e.get("repo_root") == entry["repo_root"] for e in others):

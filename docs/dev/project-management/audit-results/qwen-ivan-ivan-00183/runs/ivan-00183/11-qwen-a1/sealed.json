@@ -1,0 +1,12 @@
+{
+  "head_sha": "cdee08cf0ee70b73ddbeec9896aa438cc82268f2",
+  "oracle": {
+    "skills/use-qwen/scripts/test_report_content.py": "34057df08d62843e1c08ee0043d0dcfb3117da8a69d95afa7ae76299f59433d4",
+    "skills/use-qwen/scripts/test_run_eval_vet_coverage.py": "6fcd55266974c0885e484dbd2e9a6b1e54f097d8a6f68cecc4f21402517f8bc3",
+    "skills/use-qwen/scripts/test_run_eval_vet_side_effects.py": "bc54d38596979af964fc3d1b388ffe825f89641d239bf820293e157520c8223e"
+  },
+  "writable": {
+    "skills/use-qwen/scripts/eval_harness/attempt.py": "ce5ab62179a4b66e8c21f0924448428bbfe3df53391abca4b6551244a5b4af64",
+    "skills/use-qwen/scripts/eval_harness/report.py": "4df3097a6248ed8fbaeb158aa0f1cf355df9dbef2f2c99274beaa40cbac59c15"
+  }
+}

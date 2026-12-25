@@ -1,0 +1,171 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-autopilot/cli/test_wave_assemble_migrate.py skills/run-autopilot/cli/test_wave_cli_refusals.py -rA
+.............................                                            [100%]
+==================================== PASSES ====================================
+__________________ test_ledger_rows_gain_lane_and_wave_fields __________________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+________________________ test_dispatch_rows_migrate_too ________________________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+___________________ test_deferred_items_migrate_idempotently ___________________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+____________ test_prds_land_in_done_hold_or_backlog_by_lane_status _____________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+________________ test_merged_worktrees_and_branches_are_removed ________________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+__________ test_kept_lane_keeps_its_done_prds_and_worktree[conflict] ___________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+________ test_kept_lane_keeps_its_done_prds_and_worktree[checks_failed] ________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+________ test_wave_report_states_the_real_base_totals_and_lane_batches _________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+_____________ test_wave_report_is_mirrored_into_the_durable_ledger _____________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+___________________________ test_rerun_is_idempotent ___________________________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+_ test_rerun_report_still_names_a_prd_outside_the_lane_roster[00085-parked.md] _
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+_ test_rerun_report_still_names_a_prd_outside_the_lane_roster[00096-shelved.md] _
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+______ test_assemble_adopts_a_preexisting_assembly_worktree_after_a_crash ______
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+__ test_assemble_tolerates_a_lane_worktree_removed_before_its_flag_was_saved ___
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+_______________ test_crash_after_save_before_remove_reruns_clean _______________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+l2  wave/202612110705/l2
+    prds:  00002-b.md
+    paths: y/b.py
+held back: none
+_________________ test_assemble_lets_a_non_os_error_propagate __________________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+__________ test_review_refuses_a_wave_id_that_is_not_a_plain_basename __________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+___________ test_land_refuses_a_wave_id_that_is_not_a_plain_basename ___________
+----------------------------- Captured stdout call -----------------------------
+l1  wave/202612110705/l1
+    prds:  00001-a.md
+    paths: x/a.py
+held back: none
+=========================== short test summary info ============================
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_ledger_rows_gain_lane_and_wave_fields
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_dispatch_rows_migrate_too
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_deferred_items_migrate_idempotently
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_prds_land_in_done_hold_or_backlog_by_lane_status
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_merged_worktrees_and_branches_are_removed
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_kept_lane_keeps_its_done_prds_and_worktree[conflict]
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_kept_lane_keeps_its_done_prds_and_worktree[checks_failed]
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_wave_report_states_the_real_base_totals_and_lane_batches
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_wave_report_is_mirrored_into_the_durable_ledger
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_rerun_is_idempotent
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_rerun_report_still_names_a_prd_outside_the_lane_roster[00085-parked.md]
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_rerun_report_still_names_a_prd_outside_the_lane_roster[00096-shelved.md]
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_assemble_adopts_a_preexisting_assembly_worktree_after_a_crash
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_assemble_tolerates_a_lane_worktree_removed_before_its_flag_was_saved
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_crash_after_save_before_remove_reruns_clean
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_migrate_jsonl_skips_a_blank_or_whitespace_only_line
+PASSED skills/run-autopilot/cli/test_wave_assemble_migrate.py::test_wave_rows_skips_a_blank_or_whitespace_only_line
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_run_review_reports_a_not_yet_assembled_wave_instead_of_raising
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_run_land_reports_a_failed_git_call_instead_of_raising
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_assemble_os_error_is_one_line_exit_one[every_save]
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_assemble_os_error_is_one_line_exit_one[post_loop_save]
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_assemble_lets_a_non_os_error_propagate
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_run_land_prints_a_reason_when_review_failed
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_run_wave_run_reports_a_precondition_failure_instead_of_raising
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_review_refuses_a_wave_id_that_is_not_a_plain_basename
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_land_refuses_a_wave_id_that_is_not_a_plain_basename
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_seed_batch_raises_naming_the_file_and_the_missing_pinned_plugin[aegis@buvis-plugins]
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_seed_batch_raises_naming_the_file_and_the_missing_pinned_plugin[warden@buvis-plugins]
+PASSED skills/run-autopilot/cli/test_wave_cli_refusals.py::test_seed_batch_raises_naming_the_missing_plugins_file
+29 passed in 7.67s
+
+exit: 0

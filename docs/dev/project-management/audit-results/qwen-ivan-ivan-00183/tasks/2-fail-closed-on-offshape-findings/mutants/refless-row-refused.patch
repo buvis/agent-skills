@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..a022db2 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -464,8 +464,6 @@ def _cross_check_findings(
+                 f"{dispositions[ref]} and {classification}"
+             )
+         dispositions[ref] = classification
+-    if require_coverage and reviewed and any(row.ref == "" for row in reviewed):
+-        return "ref-required", _FINDINGS_PROBLEMS["ref-required"]
+     for row in findings:
+         if row.get("classification") in _SKIPPED_CLASSIFICATIONS:
+             continue

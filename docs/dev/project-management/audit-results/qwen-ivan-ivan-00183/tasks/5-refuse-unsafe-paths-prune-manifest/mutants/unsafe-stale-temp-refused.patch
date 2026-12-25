@@ -1,0 +1,12 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..fc23bbf 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -240,7 +240,6 @@ def process_store(label: str, store: Path, args, now: float) -> Counter:
+             if reason is not None:
+                 counts["refused-unsafe-path"] += 1
+                 refused.append((rel, reason))
+-                continue
+         counts[rule] += 1
+         if rule == "stale-temp":
+             candidates.append(rel)

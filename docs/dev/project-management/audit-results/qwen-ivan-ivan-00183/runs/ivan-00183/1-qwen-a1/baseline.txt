@@ -1,0 +1,20 @@
+............................................FF......................     [100%]
+=================================== FAILURES ===================================
+____________ test_negation_before_a_comma_does_not_hide_delegation _____________
+hooks/test_guard_phase_delegation.py:220: in test_negation_before_a_comma_does_not_hide_delegation
+    assert _guard_module().is_phase_delegation({"prompt": prompt}) is True
+E   AssertionError: assert False is True
+E    +  where False = <function is_phase_delegation at 0x1098a17a0>({'prompt': 'Never stop, run the work phase for PRD 7.'})
+E    +    where <function is_phase_delegation at 0x1098a17a0> = <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/1-qwen-a1/baseline-clone/hooks/guard_phase_delegation.py'>.is_phase_delegation
+E    +      where <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/1-qwen-a1/baseline-clone/hooks/guard_phase_delegation.py'> = _guard_module()
+_________ test_negation_in_an_earlier_clause_does_not_hide_delegation __________
+hooks/test_guard_phase_delegation.py:228: in test_negation_in_an_earlier_clause_does_not_hide_delegation
+    assert _guard_module().is_phase_delegation({"prompt": prompt}) is True
+E   AssertionError: assert False is True
+E    +  where False = <function is_phase_delegation at 0x1098a17a0>({'prompt': 'OK; not now. Run the work phase for PRD 7.'})
+E    +    where <function is_phase_delegation at 0x1098a17a0> = <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/1-qwen-a1/baseline-clone/hooks/guard_phase_delegation.py'>.is_phase_delegation
+E    +      where <module 'guard_phase_delegation' from '/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/1-qwen-a1/baseline-clone/hooks/guard_phase_delegation.py'> = _guard_module()
+=========================== short test summary info ============================
+FAILED hooks/test_guard_phase_delegation.py::test_negation_before_a_comma_does_not_hide_delegation
+FAILED hooks/test_guard_phase_delegation.py::test_negation_in_an_earlier_clause_does_not_hide_delegation
+2 failed, 66 passed in 2.17s

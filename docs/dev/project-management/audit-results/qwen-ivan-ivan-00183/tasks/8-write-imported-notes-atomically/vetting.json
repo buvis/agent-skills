@@ -1,0 +1,111 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.5558417909778655
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "............                                                             [100%]",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.4954040829325095
+  },
+  "coverage": {
+    "command-import-writes-atomically": {
+      "killed": true,
+      "mutant_sha256": "fa1dc7496803cb9e3a192666979406a9dca112305075cd230282d1de58c02a66",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.47758587496355176
+      }
+    },
+    "interactive-import-writes-atomically": {
+      "killed": true,
+      "mutant_sha256": "b6e9e4203a34f1c3c93f51f66c3c0e9e6f41c71428680f58e5ae462f8491be5f",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4760253330459818
+      }
+    },
+    "no-force-keeps-existing-note": {
+      "killed": true,
+      "mutant_sha256": "e8ec75f40785278a051f184cb3209d85e03794f7efc6eac2b19c428635a6ba0e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4962114170193672
+      }
+    },
+    "write-failure-propagates": {
+      "killed": true,
+      "mutant_sha256": "f136856c55c61820b604ccc20c8704b86be67cccdac7227cc6dc3485d27b461b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.48406079097185284
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "b37ad3c03296af7d2173eb73b151f58ca210b2db8c38322fd3a859a94536752f",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "e2f1fab8560fd853b3ddfd4ab5b40e5de48a7f0d7f0a683d8513027f262c03b4",
+    "oracle": "04b3a399044a53de9e212a0fe8da930db78240623c82ffdd3a3465a4fb5939b1",
+    "pretask": "2657a37ccfe7210c6cf5304a96edd67a34e746b8a906620508e0091ec7efa623",
+    "prompt:tdd": "9b73ffdf9652d93331215b7682c560db552c3e3e066fd06eed0f946e3356a4c2",
+    "spec": "2724611b583ea8f271abbd8256f7e3741639863d89feda4e5879be9e30d853a9"
+  },
+  "necessity": {
+    "src/tools/bim/commands/import_note/import_note.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5002308749826625
+      }
+    },
+    "src/tools/bim/shared/import_helpers.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.48176904092542827
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.4718455000547692
+    },
+    "stray": []
+  },
+  "template_sha": "270bfe41ddbf4d11a94331346fb688b66a15974c",
+  "warmup": []
+}

@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/wave_assemble.py b/skills/run-autopilot/cli/wave_assemble.py
+index 53652c0..2ff7b7b 100644
+--- a/skills/run-autopilot/cli/wave_assemble.py
++++ b/skills/run-autopilot/cli/wave_assemble.py
+@@ -408,7 +408,7 @@ def migrate_lane(main: Path, wave_id: str, lane: dict) -> None:
+     lane_ap, main_ap = worktree / _AUTOPILOT, main / _AUTOPILOT
+     batch_id = _batch_id(lane_ap)
+     lane["batch_id"] = batch_id
+-    if not lane.get("migrated_at"):
++    if True:
+         tags = {"lane": lane["name"], "wave": wave_id}
+         if batch_id is not None:
+             tags["batch"] = batch_id

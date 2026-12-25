@@ -20,21 +20,27 @@ ATTEMPT_KEYS = ("task", "engine", "attempt", "shape", "clone", "prep", "baseline
                 "validity", "changed", "stray", "oracle_intact", "dropped", "gates", "outcome",
                 "class", "started", "finished")
 RUN_KEYS = ("schema_version", "run_id", "started", "config", "engines", "tasks", "versions",
-            "server")
+            "server", "provider_url")
+_LEGACY_RUN_KEYS = RUN_KEYS[:8]  # schema_version 1, before provider_url
 SERVER_KEYS = ("n_ctx", "model_alias", "build_info", "sampling", "supports_reasoning_effort",
                "declared_effort", "metadata_error")
+SERVER_SAMPLE_KEYS = ("taken", "provider_url", "props_error", "models_error", "model_ids",
+                      "model_alias", "build_info", "n_ctx")
+SERVER_SAMPLES_KEYS = ("before", "after")
 RECORD_KINDS = ("attempt", "run", "pretask", "sealed", "vetting", "command_result", "engine_run",
-                "usage", "server")
+                "usage", "server", "server_sample", "server_samples")
 REQUIRED_GATES = {"tdd": ("gate",), "description": ("gate", "own", "ablate")}
 
 _KEYS = {"attempt": ATTEMPT_KEYS, "run": RUN_KEYS, "pretask": PRETASK_KEYS, "sealed": SEALED_KEYS,
          "vetting": VETTING_KEYS, "command_result": COMMAND_RESULT_KEYS,
-         "engine_run": ENGINE_RUN_KEYS, "usage": USAGE_KEYS, "server": SERVER_KEYS}
+         "engine_run": ENGINE_RUN_KEYS, "usage": USAGE_KEYS, "server": SERVER_KEYS,
+         "server_sample": SERVER_SAMPLE_KEYS, "server_samples": SERVER_SAMPLES_KEYS}
 _PREP_KEYS = ("status", "differing_paths")
 _CHANGED_KEYS = ("status", "path", "old_path")
 _NECESSITY_KEYS = ("result", "holds")
 _LEGACY_VETTING_KEYS = VETTING_KEYS[:9]  # a record written before side_effects and coverage
-_SIDE_EFFECTS_KEYS = ("command", "result", "stray")
+_SIDE_EFFECTS_KEYS = ("command", "result", "stray", "setup", "refusal")
+_LEGACY_SIDE_EFFECTS_KEYS = _SIDE_EFFECTS_KEYS[:3]  # a block written before setup and refusal
 _SIDE_EFFECTS_COMMANDS = ("candidate", "raw")
 _MUTANT_KEYS = ("mutant_sha256", "result", "killed")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
@@ -72,7 +78,8 @@ def _require(ok: bool, field: str, value: object) -> None:
 
 
 def _check_keys(record: object, keys: tuple, where: str) -> None:
-    _require(isinstance(record, dict) and set(record) == set(keys), where + " keys", record)
+    if not isinstance(record, dict) or set(record) != set(keys):
+        raise RecordError("%s keys: expected %s" % (where, keys))
 
 
 def _is_int(value: object) -> bool:
@@ -252,12 +259,23 @@ def _check_vetting(record: dict) -> None:
                  entry["holds"])
     side_effects = record.get("side_effects")
     if side_effects is not None:
-        _check_keys(side_effects, _SIDE_EFFECTS_KEYS, "vetting.side_effects")
+        legacy = (isinstance(side_effects, dict)
+                  and set(side_effects) == set(_LEGACY_SIDE_EFFECTS_KEYS))
+        _check_keys(side_effects, _LEGACY_SIDE_EFFECTS_KEYS if legacy else _SIDE_EFFECTS_KEYS,
+                    "vetting.side_effects")
         _require(side_effects["command"] in _SIDE_EFFECTS_COMMANDS, "side_effects.command",
                  side_effects["command"])
-        _check_command_result(side_effects["result"], "side_effects.result")
+        refused = not legacy and isinstance(side_effects["refusal"], str)
+        if side_effects["result"] is not None or not refused:
+            _check_command_result(side_effects["result"], "side_effects.result")
         _require(_is_path_list(side_effects["stray"]), "side_effects.stray",
                  side_effects["stray"])
+        if not legacy:
+            if side_effects["setup"] is not None:
+                _check_command_result(side_effects["setup"], "side_effects.setup")
+            refusal = side_effects["refusal"]
+            _require(refusal is None or (isinstance(refusal, str) and refusal != ""),
+                     "side_effects.refusal", refusal)
     coverage = record.get("coverage")
     if coverage is not None:
         _require(isinstance(coverage, dict), "vetting.coverage", coverage)
@@ -280,13 +298,56 @@ def validate_record(kind: str, record: dict) -> None:
     """Raise RecordError unless the record is a well-formed record of this kind."""
     from eval_harness import records_domains  # lazy: the sibling imports the helpers above
     _require(kind in RECORD_KINDS, "record kind", kind)
-    legacy = (kind == "vetting" and isinstance(record, dict)
-              and set(record) == set(_LEGACY_VETTING_KEYS))
-    _check_keys(record, _LEGACY_VETTING_KEYS if legacy else _KEYS[kind], kind)
+    keys = _KEYS[kind]
+    if kind == "vetting" and isinstance(record, dict) and set(record) == set(_LEGACY_VETTING_KEYS):
+        keys = _LEGACY_VETTING_KEYS
+    elif kind == "run" and isinstance(record, dict) and "provider_url" not in record:
+        keys = _LEGACY_RUN_KEYS
+    _check_keys(record, keys, kind)
     for key, value in record.items():
         _require(_is_jsonable(value), "%s.%s" % (kind, key), value)
     check = _CHECKS.get(kind) or records_domains.CHECKS[kind]
     check(record)
+
+
+def server_continuity(run: dict, samples: dict | None) -> tuple[str, list[str]]:
+    """("not-applicable" | "verified" | "unverified", problems), from the records alone."""
+    if not any(engine["id"] == "qwen" for engine in run["engines"]):
+        return ("not-applicable", [])
+    if run["schema_version"] == 1:
+        return ("unverified", ["run.json predates server samples (schema 1)"])
+    if samples is None:
+        return ("unverified", ["server-samples.json missing"])
+    if samples["after"] is None:
+        return ("unverified", ["no final server sample"])
+    before, after = samples["before"], samples["after"]
+    model = run["config"].get("qwen_model")
+    problems = []
+    for which, sample in (("before", before), ("after", after)):
+        for key in ("props_error", "models_error"):
+            if sample[key] is not None:
+                problems.append("%s %s: %s" % (which, key, sample[key]))
+        for key in ("provider_url", "model_ids", "model_alias", "build_info", "n_ctx"):
+            if sample[key] is None or sample[key] == [] or sample[key] == "":
+                problems.append("%s %s missing" % (which, key))
+        if sample["model_ids"] and model not in sample["model_ids"]:
+            problems.append("%s does not serve %s" % (which, model))
+    urls = (run["provider_url"], before["provider_url"], after["provider_url"])
+    if urls[0] is None:
+        problems.append("run.json provider_url missing")
+    if not urls[0] == urls[1] == urls[2]:
+        problems.append("provider_url changed: %s / %s / %s" % urls)
+    for key in ("model_ids", "model_alias", "build_info", "n_ctx"):
+        if before[key] != after[key]:
+            problems.append("%s changed: %s -> %s" % (key, before[key], after[key]))
+    started = run.get("started")
+    if started is not None and not isinstance(started, str):
+        problems.append("run.json started is not a string")
+    elif started is not None and before["taken"] < started:
+        problems.append("before sample taken before run started")
+    if after["taken"] < before["taken"]:
+        problems.append("after sample taken before before sample")
+    return ("unverified" if problems else "verified", problems)
 
 
 def _ran_to_completion(run: dict) -> bool:

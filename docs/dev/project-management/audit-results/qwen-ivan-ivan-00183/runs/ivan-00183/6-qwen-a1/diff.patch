@@ -1,0 +1,51 @@
+diff --git a/skills/run-agoge/scripts/allocate_prd_number.py b/skills/run-agoge/scripts/allocate_prd_number.py
+index e7c6788..337dc37 100644
+--- a/skills/run-agoge/scripts/allocate_prd_number.py
++++ b/skills/run-agoge/scripts/allocate_prd_number.py
+@@ -19,6 +19,7 @@ why the scan covers every lifecycle directory rather than just `backlog/`.
+ from __future__ import annotations
+ 
+ import errno
++import fcntl
+ import os
+ import re
+ import sys
+@@ -53,19 +54,25 @@ def claim(repo: Path, slug: str) -> Path:
+     backlog = repo / "docs" / "dev" / "project-management" / "prds" / "backlog"
+     backlog.mkdir(parents=True, exist_ok=True)
+ 
+-    number = max(claimed_numbers(repo), default=0) + 1
+-    for _ in range(MAX_ATTEMPTS):
+-        target = backlog / f"{number:05d}-{slug}-v1.md"
+-        try:
+-            # The whole point: exclusive create, so a concurrent writer that
+-            # scanned the same maximum loses the race here instead of silently
+-            # sharing our number.
+-            os.close(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644))
+-            return target
+-        except OSError as exc:
+-            if exc.errno != errno.EEXIST:
+-                raise
+-            number += 1
++    # O_EXCL only guards identical names: concurrent writers with different
++    # slugs would each create 00001-<their-slug>-v1.md and share a number.
++    # A lock outside prds/ serializes scan-then-create per repo.
++    lock_path = repo / "docs" / "dev" / "project-management" / ".prd-claim.lock"
++    with open(lock_path, "a+") as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        number = max(claimed_numbers(repo), default=0) + 1
++        for _ in range(MAX_ATTEMPTS):
++            target = backlog / f"{number:05d}-{slug}-v1.md"
++            try:
++                # The whole point: exclusive create, so a concurrent writer that
++                # scanned the same maximum loses the race here instead of silently
++                # sharing our number.
++                os.close(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644))
++                return target
++            except OSError as exc:
++                if exc.errno != errno.EEXIST:
++                    raise
++                number += 1
+     raise SystemExit(f"no free PRD number after {MAX_ATTEMPTS} attempts from {number}")
+ 
+ 

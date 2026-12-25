@@ -292,6 +292,14 @@ def _side_effects(**over):
     return base
 
 
+def _side_effects_v2(**over):
+    """The five-key side_effects block: no setup command, no refusal."""
+    base = {"command": "candidate", "result": _result(rc=0), "stray": [], "setup": None,
+            "refusal": None}
+    base.update(over)
+    return base
+
+
 def _mutant(**over):
     base = {"mutant_sha256": _SHA_A, "result": _failing(), "killed": True}
     base.update(over)
@@ -370,7 +378,7 @@ def test_accepts_a_well_formed_side_effects_entry(side_effects):
 @pytest.mark.parametrize("side_effects", [
     # not an object
     [], "candidate", ["candidate", _result(), []],
-    # key set must be exactly command, result, stray
+    # key set must be exactly the three legacy keys or the five current ones
     {"command": "candidate", "result": _result()},
     {"command": "candidate", "stray": []},
     {"result": _result(), "stray": []},
@@ -406,6 +414,86 @@ def test_accepts_a_well_formed_side_effects_entry(side_effects):
 def test_refuses_a_malformed_side_effects_entry(side_effects):
     with pytest.raises(records.RecordError):
         records.validate_record("vetting", _vetting(side_effects=side_effects))
+
+
+def test_side_effects_key_sets_are_the_five_keys_and_their_legacy_three():
+    assert records._SIDE_EFFECTS_KEYS == ("command", "result", "stray", "setup", "refusal")
+    assert records._LEGACY_SIDE_EFFECTS_KEYS == ("command", "result", "stray")
+
+
+@pytest.mark.parametrize("side_effects", [
+    _side_effects_v2(),
+    _side_effects_v2(command="raw", result=_failing(rc=2), stray=["docs/x.md"]),
+    _side_effects_v2(setup=_result(rc=0)),
+    _side_effects_v2(setup=_failing(rc=3), stray=["README.md", "docs/a.md"]),
+    # a refused probe never ran its command, so it has no result
+    _side_effects_v2(result=None, refusal="candidate_cmd writes outside the clone"),
+    _side_effects_v2(command="raw", result=None, refusal="setup failed"),
+    # a refusal beside a result is still well formed
+    _side_effects_v2(result=_result(rc=1), refusal="setup failed"),
+    _side_effects_v2(result=_result(rc=None, timed_out=True, wall_s=600.0),
+                     setup=_result(rc=0, wall_s=0.2)),
+], ids=lambda value: repr(value)[:60])
+def test_accepts_a_well_formed_five_key_side_effects_entry(side_effects):
+    assert records.validate_record("vetting", _vetting(side_effects=side_effects)) is None
+    assert records.validate_record(
+        "vetting", _vetting(side_effects=side_effects, variant=1)) is None
+
+
+@pytest.mark.parametrize("side_effects", [
+    # four keys are neither shape, whichever new key is missing
+    {k: v for k, v in _side_effects_v2().items() if k != "setup"},
+    {k: v for k, v in _side_effects_v2().items() if k != "refusal"},
+    dict(_side_effects_v2(), note=None),
+    dict({k: v for k, v in _side_effects_v2().items() if k != "refusal"}, refusals=None),
+    # command keeps its two exact words
+    _side_effects_v2(command="cand"), _side_effects_v2(command="raws"),
+    _side_effects_v2(command=None),
+    # result is null only when the probe was refused
+    _side_effects_v2(result=None),
+    _side_effects_v2(result=None, setup=_result(rc=0)),
+    _side_effects_v2(result=_result(failure_kind="lint")),
+    _side_effects_v2(result={k: v for k, v in _result().items() if k != "wall_s"}),
+    # setup is null or a command result
+    _side_effects_v2(setup="make deps"), _side_effects_v2(setup=[]),
+    _side_effects_v2(setup=0), _side_effects_v2(setup=_result(rc="0")),
+    _side_effects_v2(setup={k: v for k, v in _result().items() if k != "rc"}),
+    # refusal is null or a non-empty string
+    _side_effects_v2(refusal=""), _side_effects_v2(refusal=7),
+    _side_effects_v2(refusal=True), _side_effects_v2(refusal=["setup failed"]),
+    _side_effects_v2(result=None, refusal=""),
+    _side_effects_v2(result=None, refusal=False),
+    # stray keeps its sorted relative path rule
+    _side_effects_v2(stray=["z.md", "a.md"]), _side_effects_v2(stray=["/etc/x"]),
+    _side_effects_v2(stray=None),
+], ids=lambda value: repr(value)[:60])
+def test_refuses_a_malformed_five_key_side_effects_entry(side_effects):
+    with pytest.raises(records.RecordError):
+        records.validate_record("vetting", _vetting(side_effects=side_effects))
+
+
+_REFUSAL = "candidate_cmd writes outside the clone"
+
+
+# A valid refusal excuses a null result, never a bad value in any other field.
+@pytest.mark.parametrize("override, field", [
+    ({"command": "cand", "result": None}, "command"),
+    ({"command": "Raw"}, "command"),
+    ({"command": None, "result": None}, "command"),
+    ({"stray": ["/etc/x"], "result": None}, "stray"),
+    ({"stray": ["z.md", "a.md"]}, "stray"),
+    ({"stray": None, "result": None}, "stray"),
+    ({"setup": 7, "result": None}, "setup"),
+    ({"setup": "make deps"}, "setup"),
+    ({"result": "x"}, "result"),
+    ({"result": _result(failure_kind="lint")}, "result"),
+], ids=lambda value: repr(value)[:60])
+def test_a_refusal_does_not_excuse_a_bad_field(override, field):
+    side_effects = _side_effects_v2(refusal=_REFUSAL, **override)
+    with pytest.raises(records.RecordError) as exc:
+        records.validate_record("vetting", _vetting(side_effects=side_effects))
+    # the field path, before the value's repr: the whole block's repr names every key
+    assert field in str(exc.value).split(": ", 1)[0], str(exc.value)
 
 
 @pytest.mark.parametrize("coverage", [
@@ -581,7 +669,9 @@ def test_vet_runs_raw_test_cmd_and_records_a_full_row_when_no_candidate_cmd_is_s
     assert rc == 0, capsys.readouterr().err
     assert (task / "ready").exists()
     side_effects = record["side_effects"]
-    assert set(side_effects) == {"command", "result", "stray"}
+    # Contract change (PRD 00230 task 5): side_effects grew `setup` and `refusal`.
+    assert set(side_effects) == {"command", "result", "stray", "setup", "refusal"}
+    assert side_effects["setup"] is None and side_effects["refusal"] is None
     assert side_effects["command"] == "raw"
     assert side_effects["stray"] == []
     assert side_effects["result"]["rc"] == 0

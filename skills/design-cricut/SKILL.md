@@ -27,4 +27,5 @@ uv run --script ~/.agents/skills/design-cricut/scripts/check_design.py part.svg 
 ```
 
 6. Inspect the exported preview at full size and zoom in on difficult details. Deliver the SVG, preview, generator, measured results, operation map and same-scale test coupon. Include the project's most fragile feature, closest pen line and any critical fold or fit. For unfamiliar cardstock, use the standard coupon command in that export reference.
+   A design is not done without an instructions file in its own output folder: `README.md`, unless the repository names another file. Write it as "Instructions file" in `~/.agents/skills/design-cricut/references/design-space.md` says. After every change of a layer, update it and repeat the layer colours in your reply.
 7. For a saved project, compare its source, dimensions, visible layers, operations and Attach groups with the SVG before using the SVG measurements. Follow `~/.agents/skills/design-cricut/references/design-space.md` for local project lookup and the import handoff. Report file checks, app evidence and physical trials separately. Leave loading and starting the machine to its operator.

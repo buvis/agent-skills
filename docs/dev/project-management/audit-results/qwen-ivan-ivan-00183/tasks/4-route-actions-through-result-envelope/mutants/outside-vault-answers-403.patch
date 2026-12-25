@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/serve/_actions.py b/src/tools/bim/commands/serve/_actions.py
+index 5acd0ba..27ed90f 100644
+--- a/src/tools/bim/commands/serve/_actions.py
++++ b/src/tools/bim/commands/serve/_actions.py
+@@ -40,7 +40,7 @@ async def handle_patch(file_path: str, args: dict[str, Any], app_state: AppState
+ 
+ 
+ async def handle_sync_note(file_path: str, args: dict[str, Any], app_state: AppState) -> CommandResult:
+-    fp = confine_path(file_path, app_state)
++    fp = Path(file_path)
+     from bim.commands.sync_note.sync_note import CommandSyncNote
+     from bim.dependencies import get_formatter, get_repo
+     from bim.params.sync_note import SyncNoteParams

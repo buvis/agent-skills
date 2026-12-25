@@ -1,0 +1,74 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "e5bbdd27",
+  "last": "d909003c",
+  "kind": "multi-file",
+  "writable": [
+    "src/tools/bim/commands/serve/_actions.py",
+    "src/tools/bim/commands/serve/_routes.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal --with fastapi --with httpx --with uvicorn --with jira python -m pytest -q --tb=short -p no:cacheprovider tests/tools/bim/test_serve.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest --with pytest-mock --with click --with inflection --with pydantic --with pydantic-settings --with pyyaml --with rich --with tzlocal --with fastapi --with httpx --with uvicorn --with jira python -m pytest tests/tools/bim/test_serve.py"
+  ],
+  "task_text": "Route the `bim serve` action handlers through the `CommandResult` envelope. Today every handler in src/tools/bim/commands/serve/_actions.py returns an ad hoc `{\"status\": ...}` dict and folds a failed command into `{\"status\": \"error\", \"message\": ...}`, so the API answers 200 even when the command failed. Make every action handler return a `CommandResult`: the handlers that run a bim command (sync_note, create_note, archive, format, delete, import) return the command's own result, failures included, and the patch and open handlers return a successful result. In src/tools/bim/commands/serve/_routes.py, `POST /api/actions/{action_name}` must answer with the handler's result as the full envelope dict, and with HTTP 422 when the result is not successful. `POST /api/open` must answer with a successful envelope dict too.",
+  "architecture": "src/tools/bim/commands/serve/ is the FastAPI backend of `bim serve`. _actions.py holds one async handler per action, `handler(file_path, args, app_state)`, registered in `ACTION_HANDLERS`; each confines the path to the vault with `confine_path` (403 outside it) and builds and executes a bim command object (CommandSyncNote, CommandCreateNote, ...) whose `execute()` returns a `CommandResult`. _routes.py defines the API router: `exec_action` looks up the handler (404 for an unknown action), resolves templates and awaits it; `open_file` opens a vault file in the OS; `health` and `patch_zettel` answer `{\"status\": \"ok\"}`. `CommandResult` (src/lib/buvis/pybase/result.py, read-only) is a frozen dataclass with success, output, error, info, warnings and metadata, and `to_dict()` returns all six keys. The implementation edits only _actions.py and _routes.py.",
+  "invariants": [
+    "An unknown action name still answers 404.",
+    "A path outside the vault still answers 403 before any command object is created.",
+    "`GET /api/health` and `PATCH /api/zettels/{path}` keep answering the plain `{\"status\": \"ok\"}` body."
+  ],
+  "read_anchors": [
+    {
+      "path": "src/lib/buvis/pybase/result.py",
+      "symbol": "CommandResult",
+      "start_line": 31,
+      "end_line": 50
+    }
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "command-handlers-return-command-result",
+      "text": "The handlers that run a bim command return the command's own `CommandResult`, failures included.",
+      "mutant": "mutants/command-handlers-return-command-result.patch"
+    },
+    {
+      "id": "open-handler-returns-success-result",
+      "text": "The patch and open handlers return a successful `CommandResult`.",
+      "mutant": "mutants/open-handler-returns-success-result.patch"
+    },
+    {
+      "id": "action-response-is-full-envelope",
+      "text": "`POST /api/actions/{action_name}` answers with the handler's result as the full envelope dict.",
+      "mutant": "mutants/action-response-is-full-envelope.patch"
+    },
+    {
+      "id": "failed-result-answers-422",
+      "text": "`POST /api/actions/{action_name}` answers HTTP 422 when the result is not successful.",
+      "mutant": "mutants/failed-result-answers-422.patch"
+    },
+    {
+      "id": "open-route-returns-envelope",
+      "text": "`POST /api/open` answers with a successful envelope dict.",
+      "mutant": "mutants/open-route-returns-envelope.patch"
+    },
+    {
+      "id": "unknown-action-answers-404",
+      "text": "Invariant: an unknown action name answers 404.",
+      "mutant": "mutants/unknown-action-answers-404.patch"
+    },
+    {
+      "id": "outside-vault-answers-403",
+      "text": "Invariant: a path outside the vault answers 403 before any command object is created.",
+      "mutant": "mutants/outside-vault-answers-403.patch"
+    },
+    {
+      "id": "plain-status-endpoints-kept",
+      "text": "Invariant: health and zettel PATCH keep the plain `{\"status\": \"ok\"}` body.",
+      "mutant": "mutants/plain-status-endpoints-kept.patch"
+    }
+  ]
+}

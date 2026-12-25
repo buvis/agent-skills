@@ -1,0 +1,10 @@
+{
+  "head_sha": "527588ebc9d70b5111bf238804ed79acfdf45271",
+  "oracle": {
+    "tests/tools/bim/test_serve.py": "0ef524ed23112706f90d92e987c80b53a9f0250a0475d3b9c0e740041c544218"
+  },
+  "writable": {
+    "src/tools/bim/commands/serve/_actions.py": "99905fccad0d39f3bbfacbd1390a0dd8705bd24ae6ad65a25fa9164f6c30c154",
+    "src/tools/bim/commands/serve/_routes.py": "067735c3d220b29b9777d2709c6468fc6240a3ec23f835b571a5b52c9e68f914"
+  }
+}

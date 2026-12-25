@@ -1,0 +1,19 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 67 tests in `tests/tools/bim/test_serve.py` pass (was 14 failed, 53 passed).
+
+Changes:
+
+**`src/tools/bim/commands/serve/_actions.py`**
+- Command-based handlers (`sync_note`, `create_note`, `archive`, `delete`, `format`, `import`) now return `cmd.execute().to_dict()` — the full `CommandResult` envelope — instead of the old `{"status": "ok"/"error"}` dict.
+- `handle_open` returns `CommandResult(success=True).to_dict()`.
+- Handler return annotations and `ActionHandler` type widened to `dict[str, Any]`. `handle_patch` unchanged (no test covers its success body; it keeps `{"status": "ok"}`).
+
+**`src/tools/bim/commands/serve/_routes.py`**
+- `exec_action`: returns the handler's envelope with 200 on success, or `JSONResponse(status_code=422, content=result)` when `success is False`; added `response_model=None` so FastAPI accepts the `dict | JSONResponse` annotation. Unknown action still 404s before any handler runs.
+- `open_file` (`/api/open`): returns `CommandResult(success=True).to_dict()` instead of `{"status": "ok"}`.
+
+Invariants hold: 404 for unknown actions, 403 from `confine_path` before any command object is created, `health`/`patch_zettel` still return plain `{"status": "ok"}`.
+
+ASSUMPTIONS: `handle_patch` keeps its `{"status": "ok"}` body (route only maps to 422 when `success` is explicitly `False`); no test covers a successful patch action.
+FILES_TOUCHED: src/tools/bim/commands/serve/_actions.py
+FILES_TOUCHED: src/tools/bim/commands/serve/_routes.py

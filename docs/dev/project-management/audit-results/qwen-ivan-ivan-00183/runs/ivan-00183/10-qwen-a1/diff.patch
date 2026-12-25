@@ -1,0 +1,36 @@
+diff --git a/skills/brush/scripts/collect_facts.py b/skills/brush/scripts/collect_facts.py
+index 578f8cd..52df12c 100755
+--- a/skills/brush/scripts/collect_facts.py
++++ b/skills/brush/scripts/collect_facts.py
+@@ -207,17 +207,21 @@ def gather_branches(root: Path, default: str, fast: bool) -> list[dict]:
+     return out
+ 
+ 
+-def gather_prs(root: Path) -> list[dict] | None:
++def gather_prs(root: Path) -> list[dict]:
++    """Raises on any failure: an unknown state must never read as []."""
+     if not shutil.which("gh"):
+-        return None
+-    try:
+-        p = subprocess.run(["gh", "pr", "list", "--json",
+-                            "number,headRefName,state", "--limit", "100"],
+-                           capture_output=True, text=True, timeout=15,
+-                           cwd=root)
+-        return json.loads(p.stdout) if p.returncode == 0 else None
+-    except (subprocess.SubprocessError, json.JSONDecodeError):
+-        return None
++        raise RuntimeError("gh not installed")
++    p = subprocess.run(["gh", "pr", "list", "--json",
++                        "number,headRefName,state", "--limit", "100"],
++                       capture_output=True, text=True, timeout=15,
++                       cwd=root)
++    if p.returncode != 0:
++        raise RuntimeError(
++            f"gh pr list rc={p.returncode}: {p.stderr.strip()[:200]}")
++    prs = json.loads(p.stdout)  # JSONDecodeError propagates (a ValueError)
++    if not isinstance(prs, list):
++        raise RuntimeError("gh pr list returned a non-list result")
++    return prs
+ 
+ 
+ def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:

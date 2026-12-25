@@ -1,0 +1,72 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+  "first": "80deb8d6",
+  "last": "e8585fcb",
+  "kind": "multi-file",
+  "writable": [
+    "skills/run-autopilot/cli/__main__.py",
+    "skills/run-autopilot/cli/custody.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-autopilot/cli/test_store_tree.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest skills/run-autopilot/cli/test_store_tree.py"
+  ],
+  "task_text": "Expose the tracked-store helpers in skills/run-autopilot/cli/store_tree.py as two `autopilot` CLI verbs. First, in skills/run-autopilot/cli/custody.py add `repo_and_git_dir(autopilot_dir)`: it reads `<autopilot_dir>/state.json` and returns `(Path(repo_root), git_dir)`, with git_dir None when the state carries no string git_dir; when state.json is absent, unreadable, not valid JSON, not a JSON object, or has no non-empty string repo_root, it returns `(project_root(autopilot_dir), None)`. Then, in skills/run-autopilot/cli/__main__.py, register `dirty --state` and `record-store --state --site --prd`. Both find the repo with `repo_and_git_dir` on the directory of the state file. `dirty` calls `store_tree.foreign_dirty` for that repo, prints each returned path on its own line and exits 1 when there is any path, and exits 0 with no output when there is none. `record-store` requires `--site`, defaults `--prd` to the empty string, calls `store_tree.record_store(repo, site, prd, ...)`, prints the returned sha on one line when there is one, and exits 0 whether or not a sha came back.",
+  "architecture": "skills/run-autopilot/cli/__main__.py is the argparse front end of the autopilot state CLI: `_SUBCOMMANDS` maps each verb name to an (add_parser_fn, run_fn) pair, `_build_parser` calls every add_parser_fn, and `main(argv)` runs the chosen run_fn and returns its exit code. `_resolve_state_path(raw)` turns `--state` into the state.json path. skills/run-autopilot/cli/store_tree.py (read-only) holds `foreign_dirty(repo, run_git=run_git)` (dirty paths outside the store roots) and `record_store(repo, site, prd, run_git=run_git)` (commits the store only; the new sha or None); its `run_git(args, cwd=None)` runs one git command. custody.py holds the custody core: `project_root(autopilot_dir)` maps a `<repo>/docs/dev/project-management/autopilot` dir to `<repo>` and any other dir to its parent, and `git_argv(repo_root, git_dir)` builds the git argv prefix for a work tree with an optional separate git dir. The implementation edits only __main__.py and custody.py.",
+  "invariants": [
+    "`custody.project_root` still maps a `<repo>/docs/dev/project-management/autopilot` directory to `<repo>`."
+  ],
+  "read_anchors": [
+    {
+      "path": "skills/run-autopilot/cli/store_tree.py",
+      "symbol": "foreign_dirty, record_store",
+      "start_line": 31,
+      "end_line": 66
+    }
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "resolver-reads-repo-and-git-dir",
+      "text": "`repo_and_git_dir` returns `(Path(repo_root), git_dir)` from state.json, git_dir None when the state has none.",
+      "mutant": "mutants/resolver-reads-repo-and-git-dir.patch"
+    },
+    {
+      "id": "resolver-falls-back-to-project-root",
+      "text": "`repo_and_git_dir` returns `(project_root(autopilot_dir), None)` when state.json is absent, unreadable, invalid, not an object, or has no non-empty string repo_root.",
+      "mutant": "mutants/resolver-falls-back-to-project-root.patch"
+    },
+    {
+      "id": "verbs-resolve-repo-from-state",
+      "text": "`dirty` and `record-store` find the repo with `repo_and_git_dir` on the state file's directory.",
+      "mutant": "mutants/verbs-resolve-repo-from-state.patch"
+    },
+    {
+      "id": "dirty-prints-paths-and-exits-by-them",
+      "text": "`dirty` prints each foreign path on its own line and exits 1 when there is any, 0 with no output when there is none.",
+      "mutant": "mutants/dirty-prints-paths-and-exits-by-them.patch"
+    },
+    {
+      "id": "record-store-requires-site",
+      "text": "`record-store` refuses to run without `--site`.",
+      "mutant": "mutants/record-store-requires-site.patch"
+    },
+    {
+      "id": "record-store-prd-defaults-empty",
+      "text": "`record-store` defaults `--prd` to the empty string.",
+      "mutant": "mutants/record-store-prd-defaults-empty.patch"
+    },
+    {
+      "id": "record-store-prints-sha-exits-zero",
+      "text": "`record-store` calls `record_store(repo, site, prd)`, prints the sha on one line when there is one, and exits 0 either way.",
+      "mutant": "mutants/record-store-prints-sha-exits-zero.patch"
+    },
+    {
+      "id": "project-root-four-levels-up",
+      "text": "Invariant: `project_root` maps a `<repo>/docs/dev/project-management/autopilot` directory to `<repo>`.",
+      "mutant": "mutants/project-root-four-levels-up.patch"
+    }
+  ]
+}

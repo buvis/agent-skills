@@ -1,0 +1,294 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 2.7293072500033304
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "src/tools/dot/tui/app.py",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/dot/tui/screens/main.py",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/dot/tui/widgets/status_bar.py",
+      "status": "M"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/assets/2.RVyfeGLa.css",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/assets/2.CFIyyifL.css",
+      "status": "R066"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/sIFfLXx3.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/BxqAwqk2.js",
+      "status": "R098"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CtqXmHOv.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CQitpK35.js",
+      "status": "R099"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CRzLMJPS.js",
+      "status": "A"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/uMCGavIK.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CUb0PfJ4.js",
+      "status": "R078"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DD2zgGJL.js",
+      "status": "A"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/A-XVwFep.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/dK-f8-4J.js",
+      "status": "R081"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/uBIymjUX.js",
+      "status": "D"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/uIezhEct.js",
+      "status": "D"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.DRd2dWzT.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.Cf03EsMh.js",
+      "status": "R063"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.D8S7fhf6.js",
+      "status": "D"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.HVZfM24l.js",
+      "status": "A"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.B61K2c8f.js",
+      "status": "D"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.CQi2r_Ic.js",
+      "status": "A"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.O5mNibez.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.DvNcBBvY.js",
+      "status": "R063"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/2.CB2Mh7XP.js",
+      "status": "A"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/2.DNBHgyiE.js",
+      "status": "D"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/3.DT6y6VzP.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/3.7vsPnjpD.js",
+      "status": "R096"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/4.s_wYUXZu.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/4.ChFrZC1T.js",
+      "status": "R096"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/5.D-o--pfZ.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/5.7EpjnXFb.js",
+      "status": "R094"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.JfF6mG2j.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.cMI7t85w.js",
+      "status": "R098"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/7.CrpyPNAn.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/7.CU5D6FLI.js",
+      "status": "R097"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/8.CJMIKAWT.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/8.DFr_JzV2.js",
+      "status": "R095"
+    },
+    {
+      "old_path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/9.DFM90uyh.js",
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/9.Djvh8wQl.js",
+      "status": "R096"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/_app/version.json",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/activity.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/index.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/matrix.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/prds.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/repos.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/todos.html",
+      "status": "M"
+    },
+    {
+      "old_path": null,
+      "path": "src/tools/postup/adapters/web/frontend/build/work.html",
+      "status": "M"
+    }
+  ],
+  "class": "stray-edit",
+  "clone": "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-sonnet-a1/clone",
+  "dropped": [],
+  "engine": "sonnet",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-sonnet/scripts/sonnet-run.sh",
+      "-y",
+      "-m",
+      "claude-sonnet-5-5",
+      "-d",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-sonnet-a1/clone",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-sonnet-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-sonnet-a1/out.txt",
+      "-S",
+      "f2bad58d-47a2-4ac0-b042-19ba798ed90c"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 1494,
+    "first_edit_s": null,
+    "identity": "claude-sonnet-5-5",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 406901,
+      "cache_write_tokens": 146112,
+      "cost_usd": null,
+      "input_tokens": 12,
+      "output_tokens": 4734
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 52.87410779192578
+  },
+  "finished": "2026-12-13T20:40:11Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "................                                                         [100%]",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.7094563340069726
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "FAIL",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-12-13T20:39:09Z",
+  "stray": [
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/assets/2.CFIyyifL.css",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/assets/2.RVyfeGLa.css",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/A-XVwFep.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/BxqAwqk2.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CQitpK35.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CRzLMJPS.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CUb0PfJ4.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/CtqXmHOv.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/DD2zgGJL.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/dK-f8-4J.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/sIFfLXx3.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/uBIymjUX.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/uIezhEct.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/chunks/uMCGavIK.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.Cf03EsMh.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/app.DRd2dWzT.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.D8S7fhf6.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/entry/start.HVZfM24l.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.B61K2c8f.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/0.CQi2r_Ic.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.DvNcBBvY.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/1.O5mNibez.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/2.CB2Mh7XP.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/2.DNBHgyiE.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/3.7vsPnjpD.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/3.DT6y6VzP.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/4.ChFrZC1T.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/4.s_wYUXZu.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/5.7EpjnXFb.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/5.D-o--pfZ.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.JfF6mG2j.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/6.cMI7t85w.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/7.CU5D6FLI.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/7.CrpyPNAn.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/8.CJMIKAWT.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/8.DFr_JzV2.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/9.DFM90uyh.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/immutable/nodes/9.Djvh8wQl.js",
+    "src/tools/postup/adapters/web/frontend/build/_app/version.json",
+    "src/tools/postup/adapters/web/frontend/build/activity.html",
+    "src/tools/postup/adapters/web/frontend/build/index.html",
+    "src/tools/postup/adapters/web/frontend/build/matrix.html",
+    "src/tools/postup/adapters/web/frontend/build/prds.html",
+    "src/tools/postup/adapters/web/frontend/build/repos.html",
+    "src/tools/postup/adapters/web/frontend/build/todos.html",
+    "src/tools/postup/adapters/web/frontend/build/work.html"
+  ],
+  "task": 12,
+  "validity": "VALID"
+}

@@ -7,9 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **debrief-meeting**: document the withdrawal of GHSA-fc5q-39xc-vjpf and verify the existing locked build; no dependency change is required for this advisory.
+
 ### Added
 
+- **drive-autopilot**: run or resume one PRD from another agent with the installed Autopilot runtime, isolated reviews and shared state.
+- **follow-up**: new skill. Processes the follow-up items of a final report: it does what can be done now, asks each decision one at a time with options and a recommendation, writes a backlog PRD with a `Scope:` line for the rest, and records every open item in the worktree plan, so that no item is lost or duplicated.
+- **follow-up**: the labels of the worktree plan read in order (1, 2, 3); the skill never writes or leaves a suffixed label such as `4a`.
+- **follow-up**: each run re-assesses the whole worktree plan against what the session found. It finishes the steps that are done or obsolete, corrects stale details and notes, moves a step that stands in the wrong place, and reports each change with its reason.
 - **backup-cricut-projects**: new skill. Copies the Cricut Design Space projects that are saved for offline use to a private repository and lists them. It marks a project as public-eligible only when every layer comes from the user's own uploads and it has no text. Its `compare` command checks a saved project against its SVG source: layer names, operations, hidden layers, Attach, mirror, the place and size of each layer, and the total size.
+- **design-cricut**: a design with pen or score layers always comes with the Design Space steps to set each layer's operation and pen, and a list of what each layer draws.
+- **design-cricut**: every design gets an instructions file in its output folder with a table of layers, operations and colours, and the reply repeats the layer colours after each layer change. The steps are written for a beginner and include Attach and the mat check.
 - **design-cricut**: the Design Space handoff points at the `compare` command of `backup-cricut-projects` for the saved-project check.
 - **catchup-herdr-gallery**: new skill. Checks the herdr.dev mod gallery against a Herdr setup and asks only about mods that fit. Every mod seen gets a verdict in `gallery-ledger.jsonl` in the Herdr home, so a decided mod is not asked about again; a skipped mod returns only after strong star growth, a deferred one on its date.
 - **use-herdr**: new skill grounded in Herdr's installed guide and CLI manuals, with worktree spaces, terminal routing, customization checks, and observed tab-versus-space behavior.
@@ -36,6 +46,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **document-abap-solution**, **review-abap-solution-documentation**: check_run.py and check_trust.py answer -h and --help with their usage and exit 0, instead of failing with "not a directory: --help".
 - **review-abap-solution-documentation**: check_trust.py on a directory with no documentation files prints `no documentation files found in <dir>` and exits 2, instead of reporting "No mechanical findings." and exiting 0.
 - **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same.
+- **use-qwen**: keep private provider URLs out of diagnostics and reject project checks that only echo a command or show help.
+- **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
+- **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
+- **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
+- **drive-autopilot**: a finished or stalled PRD no longer blocks the next one, `resume` after a pause at the review cap leads to the resume or abandon choice, and a review file named `-review-01.md` counts.
+- **follow-up**: when `plan.mjs done N` refuses a duplicate step number, use the intended step's line address, such as `done L52`.
+- **follow-up**: an item that a plan step only notes is sorted and processed, not dropped as a duplicate. An item for a repository that the session cannot write to becomes a waiting step that holds the evidence and the proposed change.
+- **follow-up**: a new plan step goes where it runs, before the step that needs it, and no longer at the end of the plan with the order written as text. Its line stays short: the reason, the command, the check and the order go in labelled details below it.
+- **follow-up**: an item outside the scope of the plan gets no plan step. A PRD item still gets its backlog PRD. The report hands every other such item back with a file that holds the text of its step, for the user to place. A run no longer reports an out-of-scope step that the user decided to keep.
+- **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same. The workflow also tells the user to keep Design Space open until the backup is done, because a close and open can drop the offline copies.
+- **backup-cricut-projects**: the skill no longer names a copy back as the probable restore. A test showed that Design Space deletes a copied-back project that the Cricut cloud does not know. The skill now says that the backup is a record, and how to make a lost project again.
 - **watch-ci**: the notify step runs `~/.claude/hooks/notify.py --send` when that hook exists, so the notification is signed and goes to the desktop or the phone by presence. The `NTFY_URL` and `NTFY_TOPIC` curl stays as the fallback.
 - **copy-rich-text**: `copy_rich.py -h` and `--help` print the usage and exit, instead of copying the text `--help` to the clipboard.
 - **copy-rich-text**: Markdown text, link URLs and image attributes are HTML-escaped, and only http, https and mailto links stay clickable; any other scheme is copied as plain text.
@@ -44,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **convert-to-icon**: a first run on a machine no longer fails with `module 'vtracer' has no attribute 'convert_image_to_svg_py'`. The script now requires vtracer below 1.0, because vtracer 1.0.0 replaced that function.
 - **use-qwen**: a failed template build now removes empty directories it created, even when an intermediate directory is already gone.
 - **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.
+- **use-qwen**: the eval harness now records the qwen provider URL in `run.json` and samples the server before and after dispatch in `server-samples.json`; the report marks server continuity `unverified` when the samples are missing, fail, or differ. `vet` now refuses a uv-project candidate that hides setup writes: it must run the tests through `uv run` with no bypass flag or variable, after a `uv sync` on the same clone.
 - **use-qwen**: a template build refuses an executable file that needs an index mode change and has no matching tracked path.
 - **use-qwen**: hashing or overlaying a list of files walks the tree once, and empty lists skip the walk.
 - **use-qwen**: when the tar reader detects a truncated template archive, the build reports an unreadable archive and cleans up staging.

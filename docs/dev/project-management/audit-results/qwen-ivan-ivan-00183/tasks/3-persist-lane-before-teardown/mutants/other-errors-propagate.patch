@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/wave_cli.py b/skills/run-autopilot/cli/wave_cli.py
+index 50a680e..a72eeb5 100644
+--- a/skills/run-autopilot/cli/wave_cli.py
++++ b/skills/run-autopilot/cli/wave_cli.py
+@@ -71,7 +71,7 @@ def run(args: argparse.Namespace, repo: Path, wave_path: Path) -> int:
+     if args.verb == "assemble":
+         return _guarded(
+             lambda: wave_assemble.assemble(repo, wave_path),
+-            (subprocess.CalledProcessError, wave.WaveCorruptError, OSError),
++            (subprocess.CalledProcessError, wave.WaveCorruptError, Exception),
+         )
+     if args.verb == "run":
+         return _guarded(

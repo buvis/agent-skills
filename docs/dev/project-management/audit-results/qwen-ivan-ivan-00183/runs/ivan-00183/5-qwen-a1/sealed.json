@@ -1,0 +1,9 @@
+{
+  "head_sha": "4fe4b06216d836c5e4f52a656081fe13b08f607d",
+  "oracle": {
+    "skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py": "c12ffb563bff96382e475f16652299421ffbe238de7de39164c9c94f114230c0"
+  },
+  "writable": {
+    "skills/purge-devtmp/scripts/purge_devtmp.py": "84da6ca770fd86889c2f428938adef78abf84e4625510932b8e000510421087e"
+  }
+}

@@ -1,0 +1,14 @@
+All 41 tests in `test_store_tree.py` pass (plus 4 subtests); I'm now writing the final report.
+
+`dirty` and `record-store` are added in `cli/__main__.py`, and `repo_and_git_dir` in `cli/custody.py`. Nothing is committed, and I ran only that test file.
+
+ASSUMPTIONS:
+- When state has a `git_dir`, both verbs pass it to git through `custody.git_argv`, so bare-backed repos work. No test covers this path.
+- `dirty` exits 2 on a git failure, because exit 1 means "dirty". No test covers this either.
+- `repo_and_git_dir` reads `state.json` in the `--state` file's directory, even if `--state` names a different file.
+- Neither verb runs the schema-version preflight; both only read `repo_root` and `git_dir`.
+- No `CHANGELOG.md` entry, since it is outside my file list. A `feat` commit needs one.
+
+FILES_TOUCHED:
+- skills/run-autopilot/cli/__main__.py
+- skills/run-autopilot/cli/custody.py

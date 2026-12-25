@@ -1,0 +1,13 @@
+diff --git a/skills/use-codex/scripts/codex-run.sh b/skills/use-codex/scripts/codex-run.sh
+index 06de61c..df96672 100755
+--- a/skills/use-codex/scripts/codex-run.sh
++++ b/skills/use-codex/scripts/codex-run.sh
+@@ -264,7 +264,7 @@ run_codex_json_path() {
+         fi
+         echo "codex-event: $type" >&2
+     done
+-    codex_exit=$?
++    codex_exit=${PIPESTATUS[0]}
+     set -e
+ 
+     finalize_codex_json_run "$codex_exit" "$fallback_id"

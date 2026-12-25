@@ -1,0 +1,123 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "not ok - codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the sentinel case' with no trace of SENTINEL_STDIN_DATA",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.6816424590069801
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "ok - --emit-thread-id: codex argv --output-last-message value is the -o target",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.5157764579635113
+  },
+  "coverage": {
+    "json-path-exit-code-is-codex-own": {
+      "killed": true,
+      "mutant_sha256": "b973119c8c6d6cd6b5b071111f907663b554556afda2a103f30f9f01934cb540",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - resume failure: exactly one resume call and one fresh call happened -- invocation count: 1, resume calls: 1, log: === invocation 1 ===|exec|resume|aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee|--skip-git-repo-check|-c|sandbox_mode=read-only|--json|--output-last-message|/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/tmp.iaKyItIm1l/fallback.out|-|",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4951549170073122
+      }
+    },
+    "json-path-prompt-on-stdin": {
+      "killed": true,
+      "mutant_sha256": "4a55ac268b43966520ee72177b325a802e07c7b25eae1392c04309c9dc0706a9",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - --emit-thread-id: codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the thread case' with no trace of SENTINEL_STDIN_DATA",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.50196558306925
+      }
+    },
+    "nested-dispatch-refused": {
+      "killed": true,
+      "mutant_sha256": "90236678541f1fe2543f5c618cb94dee56089263998bf35d35b4547f1815062a",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - AUTOPILOT_DISPATCH_DEPTH=1: refuses with exit 3, no codex call -- exit: 0 (want 3) -- stub argv bytes: 49 (want 0) -- output: ",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5224330000346527
+      }
+    },
+    "plain-path-prompt-on-stdin": {
+      "killed": true,
+      "mutant_sha256": "54e7b42ebacd315469a5ca5c1b656c620df262e6a991355e6e513c49060c7173",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the sentinel case' with no trace of SENTINEL_STDIN_DATA",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5196532499976456
+      }
+    },
+    "prompt-file-bytes-verbatim": {
+      "killed": true,
+      "mutant_sha256": "02a3df790e7f78afe95239401b413f7aeeba4229cc5f00f1f2df6f3474178fac",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - -f PROMPTFILE with a leading-dash first line: codex child stdin is the file's bytes verbatim -- stub captured stdin: - [ ] item; expected file contents: - [ ] item|",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5202280000085011
+      }
+    },
+    "wrapper-stdin-never-reaches-codex": {
+      "killed": true,
+      "mutant_sha256": "9678f94b50de27b547dc4b40c9490ded54d96781f8257c7e0a838d8ecde50a3d",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: SENTINEL_STDIN_DATA|; expected exactly the prompt 'analyze the sentinel case' with no trace of SENTINEL_STDIN_DATA",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.5254957089200616
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "6250cfbaec18282782a3a13901e1097de1f4819e0d117880b48c3736f4dda566",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "2ce70a142fa6e8dc31f5523aa258bc4f7a373c9e2fce22bf358877de7b54db0d",
+    "oracle": "31852d6755d0db8e6036ac2b2022bd06ce29765d164e9c4d7fc43ed5e7c89c50",
+    "pretask": "1b341475e82f717f31f7b0a5c80fe6f47b3834e1ddc0ac4f1d7f2788a0580d0e",
+    "prompt:tdd": "e2afe90cb43ff6459d027d2cd9012da0c2d909112de99e9355b802c4df6064a6",
+    "spec": "ce7178e72ab88570030e095ce0d96015db3b303fc53638ed65da9577db0fb80f"
+  },
+  "necessity": {
+    "skills/use-codex/scripts/codex-run.sh": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the sentinel case' with no trace of SENTINEL_STDIN_DATA",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.518052582978271
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "PASS: --emit-thread-id: codex argv --output-last-message value is the -o target",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.5022594589972869
+    },
+    "stray": []
+  },
+  "template_sha": "6b8a4044d8ae61fc3b67194fa93648344fe37f68",
+  "warmup": []
+}

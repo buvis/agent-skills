@@ -1,0 +1,13 @@
+diff --git a/skills/brush/scripts/collect_facts.py b/skills/brush/scripts/collect_facts.py
+index 74a0d33..d486a24 100755
+--- a/skills/brush/scripts/collect_facts.py
++++ b/skills/brush/scripts/collect_facts.py
+@@ -218,7 +218,7 @@ def gather_prs(root: Path) -> list[dict]:
+     except subprocess.SubprocessError as e:
+         raise RuntimeError(f"gh pr list failed: {e}") from e
+     if p.returncode != 0:
+-        raise RuntimeError(
++        raise OSError(
+             f"gh pr list rc={p.returncode}: {p.stderr.strip()[:200]}")
+     try:
+         data = json.loads(p.stdout)

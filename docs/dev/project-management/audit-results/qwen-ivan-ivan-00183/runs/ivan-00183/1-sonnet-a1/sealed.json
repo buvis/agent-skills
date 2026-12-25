@@ -1,0 +1,9 @@
+{
+  "head_sha": "ee3c7778b0c03617c77e194ffb813ab3e77c8dcc",
+  "oracle": {
+    "hooks/test_guard_phase_delegation.py": "f4a0b0b03fade649916b4162e3df7ae47e27000f4428dff3aab362f607a9ae97"
+  },
+  "writable": {
+    "hooks/guard_phase_delegation.py": "00394d6788d2ac09afcbb2a4b743a2e11ce8980ce16f0403dda1a71acffb4644"
+  }
+}

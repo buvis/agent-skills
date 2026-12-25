@@ -1,0 +1,31 @@
+Done. `gate.py` now passes all 17 tests in `test_gate_findings_shapes.py`.
+
+I ran the shapes file with `test_gate_findings_table.py` and `test_gate.py`. All 88 tests pass, with 31 subtests.
+
+I also ran `test_review_close.py`, `test_loop_gates.py`, `test_loop_exports.py` and `test_wave_launch_abort.py` as a regression check. Four tests fail in them: one with `No module named 'skills'`, and three that need `ps`, which the sandbox denies. Those four failed the same way before my edit, so I left them alone.
+
+What changed in `skills/run-autopilot/cli/gate.py`:
+- **Classifications:** I added `KNOWN_CLASSIFICATIONS` and `known_classification()`. `findings_verdict` is now an alias of `_cross_check_findings`. Only `verify` and `discard` are exempt from the cross-check, so a `carry` row naming a ref the review never listed is now a mismatch.
+- **Table parsing:** under a Ref header, every pipe row must have a ref like `R1` (case-insensitive) and a consensus cell like `[m/n]`. An off-shape cell or a duplicate ref makes the whole table `unreadable-table`.
+- **Cross-check:**
+  - One ref carrying two classifications is a `mismatch`.
+  - A bare `{ref, classification}` row is backed by the ref alone. Severity and file are compared only when the row states them.
+  - With coverage required, a review row without a ref gives `ref-required`.
+- **Exit codes:** exit 1 only when the review file has no consolidated-findings section. Every other refusal exits 2.
+- **Docstring:** I updated the module docstring to match.
+
+Call to action:
+- Required: none
+- Follow-up:
+  - I widened the public `TABLE_DATA_ROW_RE` to `[Rr]\d+`, so `convergence.py` counts lowercase refs the gate now accepts. Revert that one character if you want it out of scope.
+  - Bullet-only review files with findings now exit 2 (`ref-required`), as the tests require.
+  - I did not commit and did not touch `CHANGELOG.md`.
+  - I also left `/tmp/gate-edit-00183.py`, the one-shot edit script I wrote to apply the changes, in `/tmp`.
+
+ASSUMPTIONS:
+- A findings row's ref is compared exactly. Only the review table's refs are upper-cased.
+- The no-section case is told apart from other `malformed` verdicts by its detail text, because both share the tag `malformed`.
+- A table with a Ref header and zero data rows stays `unreadable-table`, as before.
+
+FILES_TOUCHED:
+skills/run-autopilot/cli/gate.py

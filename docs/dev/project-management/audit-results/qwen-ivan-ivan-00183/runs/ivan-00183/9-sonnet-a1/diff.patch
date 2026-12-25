@@ -1,0 +1,51 @@
+diff --git a/skills/use-codex/scripts/codex-run.sh b/skills/use-codex/scripts/codex-run.sh
+index 04961af..2685617 100755
+--- a/skills/use-codex/scripts/codex-run.sh
++++ b/skills/use-codex/scripts/codex-run.sh
+@@ -167,6 +167,17 @@ run_cmd() {
+     fi
+ }
+ 
++# The prompt as codex reads it on stdin. -f is streamed from the file because
++# $(cat) drops trailing newlines. Feed it by process substitution, not a pipe:
++# a codex that exits without reading must keep its own exit code.
++emit_prompt() {
++    if [ -n "$PROMPT_FILE" ]; then
++        cat "$PROMPT_FILE"
++    else
++        printf '%s' "$PROMPT"
++    fi
++}
++
+ # Resolves --resume-thread's VALUE to a codex resume id: if VALUE names a
+ # readable file, the id is that file's first line, stripped of surrounding
+ # whitespace; otherwise VALUE itself is the id.
+@@ -213,8 +224,8 @@ finalize_codex_json_run() {
+     fi
+ }
+ 
+-# Runs `"$@" --json --output-last-message "$OUTPUT_FILE" "$PROMPT" < /dev/null`
+-# and consumes codex's JSONL stream: captures the thread id (when
++# Runs `"$@" --json --output-last-message "$OUTPUT_FILE" -` with the prompt on
++# stdin and consumes codex's JSONL stream: captures the thread id (when
+ # EMIT_THREAD_FILE is set) from the thread.started event, prints a
+ # `codex-event: <type>` liveness marker per line to stderr, never leaks raw
+ # JSONL onto stdout, and on a zero exit cats OUTPUT_FILE to stdout for
+@@ -241,7 +252,7 @@ run_codex_json_path() {
+ 
+     local line type tid codex_exit
+     set +e
+-    "$@" --json --output-last-message "$OUTPUT_FILE" "$PROMPT" < /dev/null | \
++    "$@" --json --output-last-message "$OUTPUT_FILE" - < <(emit_prompt) | \
+     while IFS= read -r line; do
+         case "$line" in
+             *'"type":"'*)
+@@ -301,7 +312,7 @@ run_codex() {
+     fi
+ 
+     if [ -z "${EMIT_THREAD_FILE:-}" ] && [ -z "${RESUME_SET:-}" ]; then
+-        run_cmd codex exec --skip-git-repo-check "${model[@]}" "${sandbox[@]}" "${ADD_DIRS[@]}" "$PROMPT" < /dev/null
++        run_cmd codex exec --skip-git-repo-check "${model[@]}" "${sandbox[@]}" "${ADD_DIRS[@]}" - < <(emit_prompt)
+         return
+     fi
+ 

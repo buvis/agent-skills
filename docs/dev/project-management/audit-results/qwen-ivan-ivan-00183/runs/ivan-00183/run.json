@@ -1,0 +1,222 @@
+{
+  "config": {
+    "alternate": true,
+    "bound": 1200.0,
+    "engines": [
+      "qwen",
+      "sonnet"
+    ],
+    "gate_bound": 1800.0,
+    "qwen_model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+    "qwen_provider": "llamacpp8002",
+    "retry_discarded": "harness-only",
+    "run_id": "ivan-00183",
+    "server_reasoning_effort": "high",
+    "shape": "tdd",
+    "sonnet_model": "claude-sonnet-5-5",
+    "usage_limit_cmd": null
+  },
+  "engines": [
+    {
+      "command": "qwen",
+      "id": "qwen"
+    },
+    {
+      "command": "sonnet",
+      "id": "sonnet"
+    }
+  ],
+  "run_id": "ivan-00183",
+  "schema_version": 1,
+  "server": {
+    "build_info": "b12977-1579b0254",
+    "declared_effort": "high",
+    "metadata_error": null,
+    "model_alias": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+    "n_ctx": 131072,
+    "sampling": {
+      "min_p": 0.0,
+      "temperature": 0.6000000238418579,
+      "top_k": 20,
+      "top_p": 0.949999988079071
+    },
+    "supports_reasoning_effort": true
+  },
+  "started": "2026-12-13T19:45:29Z",
+  "tasks": [
+    {
+      "id": 1,
+      "kind": "single-file",
+      "oracle": [
+        "hooks/test_guard_phase_delegation.py"
+      ],
+      "prompt_sha256": "7d5110feca490a1b559cddc2ff9a1403a5a9310ea089320c63a0fb8ebd68395a",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+      "slug": "honor-last-clause-boundary",
+      "writable": [
+        "hooks/guard_phase_delegation.py"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "single-file",
+      "oracle": [
+        "skills/run-autopilot/cli/test_gate_findings_shapes.py"
+      ],
+      "prompt_sha256": "23881ebd1795f910f8d96f99bad10b45d905f3485ab04196317db53ceb7a25d1",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+      "slug": "fail-closed-on-offshape-findings",
+      "writable": [
+        "skills/run-autopilot/cli/gate.py"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "multi-file",
+      "oracle": [
+        "skills/run-autopilot/cli/test_wave_assemble_migrate.py",
+        "skills/run-autopilot/cli/test_wave_cli_refusals.py"
+      ],
+      "prompt_sha256": "0a882923441ff1866ba182b0c8ad2b2f51c5eee4e84699939b8d0ba6ed0e5977",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+      "slug": "persist-lane-before-teardown",
+      "writable": [
+        "skills/run-autopilot/cli/wave_assemble.py",
+        "skills/run-autopilot/cli/wave_cli.py"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/bim/test_serve.py"
+      ],
+      "prompt_sha256": "b093604c0f458b6252271d3e793bd05fba63e7ccc5571629ef60e9544b286803",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "route-actions-through-result-envelope",
+      "writable": [
+        "src/tools/bim/commands/serve/_actions.py",
+        "src/tools/bim/commands/serve/_routes.py"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "single-file",
+      "oracle": [
+        "skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py"
+      ],
+      "prompt_sha256": "dd9c771de4c99271ee7c9e6f23df8e688d7eb41ecea756315b4ce32af05e9c5b",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "refuse-unsafe-paths-prune-manifest",
+      "writable": [
+        "skills/purge-devtmp/scripts/purge_devtmp.py"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "single-file",
+      "oracle": [
+        "skills/run-agoge/scripts/test_allocate_prd_number.py"
+      ],
+      "prompt_sha256": "aa69d5bccc4d1dce5e03f0ab2625964106dbe84c4ee29b635dd24e3a3a7417fb",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-agoge",
+      "slug": "serialize-prd-number-claims",
+      "writable": [
+        "skills/run-agoge/scripts/allocate_prd_number.py"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "multi-file",
+      "oracle": [
+        "skills/run-autopilot/cli/test_store_tree.py"
+      ],
+      "prompt_sha256": "761b5a5db4798ae80b0e3aeb1c41875b959dff8ef8a90bf8cfd130fce6391c77",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+      "slug": "add-dirty-and-record-store-verbs",
+      "writable": [
+        "skills/run-autopilot/cli/__main__.py",
+        "skills/run-autopilot/cli/custody.py"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/bim/test_import_helpers.py",
+        "tests/tools/bim/test_import_note.py"
+      ],
+      "prompt_sha256": "9b73ffdf9652d93331215b7682c560db552c3e3e066fd06eed0f946e3356a4c2",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "write-imported-notes-atomically",
+      "writable": [
+        "src/tools/bim/commands/import_note/import_note.py",
+        "src/tools/bim/shared/import_helpers.py"
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "single-file",
+      "oracle": [
+        "skills/use-codex/scripts/test_codex_run.sh"
+      ],
+      "prompt_sha256": "e2afe90cb43ff6459d027d2cd9012da0c2d909112de99e9355b802c4df6064a6",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+      "slug": "deliver-codex-prompt-over-stdin",
+      "writable": [
+        "skills/use-codex/scripts/codex-run.sh"
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "single-file",
+      "oracle": [
+        "skills/brush/scripts/test_brush_scripts.py"
+      ],
+      "prompt_sha256": "f43ef743b37a13f28cf680490c4cf80fc01264ab4d3b9461fdd04627eb7460fd",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "raise-on-failed-pr-probe",
+      "writable": [
+        "skills/brush/scripts/collect_facts.py"
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "multi-file",
+      "oracle": [
+        "skills/use-qwen/scripts/test_report_content.py",
+        "skills/use-qwen/scripts/test_run_eval_vet_coverage.py",
+        "skills/use-qwen/scripts/test_run_eval_vet_side_effects.py"
+      ],
+      "prompt_sha256": "8ac959550146fbb8f9ac6e76615952bd1af28b6430b0840063aec6659e9e23cf",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "refuse-pre-check-vettings",
+      "writable": [
+        "skills/use-qwen/scripts/eval_harness/attempt.py",
+        "skills/use-qwen/scripts/eval_harness/report.py"
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/dot/test_status_bar.py",
+        "tests/tools/dot/test_tui_host_links.py"
+      ],
+      "prompt_sha256": "2fa6b9c46b9c7d862a0820e1e7c181eb5927b28eaeeb290aa9bf0cab02471c01",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "show-host-link-problems-in-tui",
+      "writable": [
+        "src/tools/dot/tui/app.py",
+        "src/tools/dot/tui/screens/main.py",
+        "src/tools/dot/tui/widgets/status_bar.py"
+      ]
+    }
+  ],
+  "versions": {
+    "claude": "2.1.346 (Claude Code)",
+    "ivan": "0.10.0",
+    "pi": "1.7.0",
+    "subagent-dispatch": "0.10.0"
+  }
+}

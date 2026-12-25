@@ -70,9 +70,11 @@ The maintainer deciding whether guarded local implementation saves cloud work.
 - **Outputs**: `runs/ivan-00183/` attempt records.
 - **Behavior**: `python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py run <evidence-dir>
   --run-id ivan-00183 --shape tdd --engines qwen,sonnet --bound 1200 --gate-bound 1800 --alternate
-  --retry-discarded harness-only --server-reasoning-effort medium --qwen-provider llamacpp8002
+  --retry-discarded harness-only --server-reasoning-effort high --qwen-provider llamacpp8002
   --qwen-model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --sonnet-model claude-sonnet-5-5`.
-  `medium` is the level 00050's calibration record chose. Before the run, record the server's
+  `high` replaces 00050's `medium`: the Qwen4 chat template accepts only xhigh, high, low and
+  off, and rejects `medium` with HTTP 500 (user decision 2026-12-13, deviation D5; `high` is the
+  template default). Before the run, record the server's
   PID, start time and launch flags in `protocol.md`; after the run, record them again. A
   different instance after the run invalidates the Qwen attempts: record it and stop.
 

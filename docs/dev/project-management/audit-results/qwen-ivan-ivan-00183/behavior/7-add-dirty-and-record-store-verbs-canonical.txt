@@ -1,0 +1,55 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-autopilot/cli/test_store_tree.py -rA
+.........................................                            [100%]
+==================================== PASSES ====================================
+_________ RecordStoreTests.test_record_store_survives_a_commit_failure _________
+----------------------------- Captured stdout call -----------------------------
+uuuu
+_____________ test_cli_record_store_refuses_to_run_without_a_site ______________
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot record-store [-h] [--state STATE] --site SITE [--prd PRD]
+autopilot record-store: error: the following arguments are required: --site
+=========================== short test summary info ============================
+PASSED skills/run-autopilot/cli/test_store_tree.py::StorePrefixesTests::test_store_prefixes_are_the_two_slash_terminated_store_roots
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_clean_tree_has_no_foreign_paths
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_path_outside_the_store_is_foreign
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_rename_into_the_store_reports_the_outside_old_path
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_rename_out_of_the_store_is_foreign
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_an_untracked_store_reports_only_the_non_store_paths
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_rename_and_copy_old_paths_are_not_misread_as_entries
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_store_paths_are_never_foreign
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_collapses_a_multiline_error_into_one_stderr_line
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_names_any_site_in_the_message
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_omits_the_prd_from_the_message_when_prd_is_empty
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_returns_none_when_nothing_changed
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_stages_only_the_store
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_survives_a_commit_failure
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_dirty_exits_one_on_foreign_paths
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_dirty_is_silent_and_exits_zero_on_a_clean_tree
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_dirty_checks_the_project_root_when_state_has_no_repo_root
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_record_store_commits_with_the_site_and_prd
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_record_store_defaults_prd_to_empty_and_is_silent_when_nothing_changed
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_record_store_refuses_to_run_without_a_site
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-state-file-dirty]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-state-file-record-store]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[invalid-json-dirty]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[invalid-json-record-store]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[list-body-dirty]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[list-body-record-store]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[non-str-repo-root-dirty]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[non-str-repo-root-record-store]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-repo-root-dirty]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-repo-root-record-store]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_reads_repo_root_and_git_dir_from_state
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_defaults_git_dir_to_none_when_state_omits_it
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[no-state-file]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[invalid-json]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[no-repo-root]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[empty-repo-root]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[list-body]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[string-body]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[list-repo-root]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[int-repo-root]
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_when_the_state_file_is_unreadable
+41 passed, 4 subtests passed in 0.12s
+
+exit: 0

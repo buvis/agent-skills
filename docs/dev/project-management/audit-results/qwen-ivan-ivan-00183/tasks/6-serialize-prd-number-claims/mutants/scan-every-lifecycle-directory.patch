@@ -1,0 +1,13 @@
+diff --git a/skills/run-agoge/scripts/allocate_prd_number.py b/skills/run-agoge/scripts/allocate_prd_number.py
+index f5d1d3b..9da8f62 100644
+--- a/skills/run-agoge/scripts/allocate_prd_number.py
++++ b/skills/run-agoge/scripts/allocate_prd_number.py
+@@ -34,7 +34,7 @@ MAX_ATTEMPTS = 200
+ 
+ def claimed_numbers(repo: Path) -> set[int]:
+     """Every sequence number already spoken for anywhere in the repo."""
+-    roots = [repo / "docs" / "dev" / "project-management" / "prds", repo / "docs" / "dev" / "project-management" / "discovery"]
++    roots = [repo / "docs" / "dev" / "project-management" / "prds" / "backlog"]
+     numbers: set[int] = set()
+     for root in roots:
+         if not root.is_dir():

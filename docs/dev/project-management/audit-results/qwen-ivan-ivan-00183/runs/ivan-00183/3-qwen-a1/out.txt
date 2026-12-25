@@ -1,0 +1,12 @@
+Done. All 29 tests in the two failing files pass (29 passed, exit 0).
+
+Two changes:
+
+1. `skills/run-autopilot/cli/wave_assemble.py`: split `_drain_lane` so it only migrates and returns held PRDs; a new `_remove_lane` does the worktree/branch removal and sets `worktree_removed`. The per-lane loop now saves wave.json after migration (persisting `assembled` status, `held_prds`, `migrated_at`), then removes, then saves again. A crash between the two saves leaves the worktree and branch on disk, and the rerun takes them down.
+2. `skills/run-autopilot/cli/wave_cli.py`: the `assemble` verb's `_guarded` catch tuple now includes `OSError`, so a disk error becomes one `autopilot: <message>` line with exit 1. `KeyError` and other non-listed exceptions still propagate, per the invariant.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+skills/run-autopilot/cli/wave_assemble.py
+skills/run-autopilot/cli/wave_cli.py

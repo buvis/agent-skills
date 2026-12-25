@@ -1,0 +1,35 @@
+...................................................................      [100%]
+=============================== warnings summary ===============================
+tests/tools/bim/test_serve.py:19
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/4-qwen-a1/gate-clone/tests/tools/bim/test_serve.py:19: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tools/bim/test_serve.py: 65 warnings
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/4-qwen-a1/gate-clone/src/tools/bim/commands/serve/_app.py:31: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/tools/bim/test_serve.py: 130 warnings
+  /Users/you/.cache/uv/archive-v0/Azx4ePGTkF9MP7RF/lib/python3.15/site-packages/fastapi/applications.py:5039: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+tests/tools/bim/test_serve.py: 65 warnings
+  /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/4-qwen-a1/gate-clone/src/tools/bim/commands/serve/_app.py:35: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+67 passed, 261 warnings in 1.03s

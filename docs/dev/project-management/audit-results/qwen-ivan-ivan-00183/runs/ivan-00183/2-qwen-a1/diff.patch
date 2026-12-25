@@ -1,0 +1,188 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index ff40254..0226b37 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -50,9 +50,9 @@ pipe table `| Ref | Consensus | Severity | Issue | File | Task | Found By |`.
+ A chosen row carrying a `"ref"` is backed by the review row holding that exact
+ ref, severity and file; a row carrying none falls back to an exact (severity,
+ file, normalized issue) match. One direction only — the review may carry rows
+-the batch is not applying. A review file with no such section, or one whose
+-findings table cannot be read, is reported as a shape gap (exit 1), not a
+-mismatch.
++the batch is not applying. A review file with no such section is the
++operator's shape gap (exit 1); a section whose table cannot be read, or whose
++rows carry no ref to be covered by, is a refusal (exit 2), not a mismatch.
+ 
+ CLI: autopilot gate --review-file <path> [--reviewers alice,you,...]
+ [--require-codex-guard] [--assert-constraint-met] [--findings <path>]
+@@ -65,7 +65,8 @@ Exit codes (gate-scoped, unchanged from check_review_file.py):
+     1  shape gap (or missing review file, or an unusable --findings file, or
+        no consolidated-findings section to check --findings against)
+     2  --assert-constraint-met and the guard line records `; constraint UNMET`;
+-       or a --findings row the review file never recorded
++       or a --findings row the review file never recorded; or a findings table
++       that cannot be read, or a findings section whose rows carry no ref
+ """
+ 
+ from __future__ import annotations
+@@ -110,8 +111,10 @@ _FINDING_ROW_RE = re.compile(r"^-\s*\[\d+/\d+\]\s*(.+)$", re.MULTILINE)
+ # Ref-bearing form `| R2 | [2/3] | 🟠 | ... |`. Public, no leading underscore,
+ # because convergence.py counts severities with it: the optional leading cell
+ # is what keeps every row of every existing review file matching once the Ref
+-# column lands.
+-TABLE_DATA_ROW_RE = re.compile(r"^\|(?:\s*R\d+\s*\|)?\s*\[\d+/\d+\]\s*\|", re.MULTILINE)
++# column lands. The ref cell is read case-insensitively (`r1` is `R1`).
++TABLE_DATA_ROW_RE = re.compile(r"^\|(?:\s*[Rr]\d+\s*\|)?\s*\[\d+/\d+\]\s*\|", re.MULTILINE)
++# A `|-----|----|` rule row under the header: part of the table, not a data row.
++_TABLE_SEPARATOR_RE = re.compile(r"^\|[\s:|-]+\|\s*$")
+ # `| Consensus | Severity | Issue | File | Task | Found By |`
+ _TABLE_HEADER_RE = re.compile(r"^\|(.+)\|\s*$", re.MULTILINE)
+ # The three columns a findings table must name; a header missing any of them
+@@ -135,10 +138,21 @@ _FINDINGS_PROBLEMS = {
+         "| [m/n] | ... | (optionally led by a | R1 | ref cell)"
+     ),
+ }
++# The five dispositions a findings row may carry. Public: the test suites pin
++# this exact list against their own copy.
++KNOWN_CLASSIFICATIONS = ("verify", "discard", "fix", "defer", "carry")
++
++
++def known_classification(value: object) -> bool:
++    """Is `value` one of the five dispositions? Non-strings are never one."""
++    return isinstance(value, str) and value in KNOWN_CLASSIFICATIONS
++
++
+ # verify/discard rows are never applied to state, so nothing of theirs has to
+ # be backed by a review row. Only those two classifications are exempt: a row
+ # with a missing or unknown classification is checked like any applied row.
+-_SKIPPED_CLASSIFICATIONS = ("verify", "discard", "carry")
++# `carry` is NOT exempt: a re-queued row is a disposition applied to state.
++_SKIPPED_CLASSIFICATIONS = ("verify", "discard")
+ 
+ 
+ def reviewer_section_nonempty(lines: list[str], name: str) -> bool:
+@@ -282,7 +296,9 @@ def _row_from_table(header: list[str], cells: list[str]) -> Row | None:
+     ref_i = header.index("ref") if "ref" in header else 0
+     if len(cells) <= max(sev_i, issue_i, file_i, ref_i):
+         return None
+-    ref = cells[ref_i].strip() if "ref" in header else ""
++    # A ref is read case-insensitively and normalized to upper case, so `r1`
++    # and `R1` are the same ref for the duplicate check and the cross-check.
++    ref = cells[ref_i].strip().upper() if "ref" in header else ""
+     if len(cells) == len(header):
+         issue, file = cells[issue_i], cells[file_i]
+     else:
+@@ -319,11 +335,30 @@ def _table_keys(section: str) -> tuple[list[Row], str | None]:
+             if _TABLE_HEADER_RE.match(line) and all(c in cells for c in _TABLE_COLUMNS):
+                 header = cells
+             continue
+-        if TABLE_DATA_ROW_RE.match(line):
+-            row = _row_from_table(header, _table_cells(line))
+-            if row is None:
++        if not line.strip().startswith("|"):
++            continue
++        if _TABLE_SEPARATOR_RE.match(line):
++            continue
++        # Fail closed: a `|`-led line under the header that is not a readable
++        # data row (an off-shape ref cell, an unbracketed consensus cell, a
++        # truncated row) makes the WHOLE table unreadable. Dropping it quietly
++        # would hand the caller a short row list and a clean `None`, so a row
++        # the gate could not read - possibly the severe finding - reads as a
++        # table gap instead of vanishing.
++        if not TABLE_DATA_ROW_RE.match(line):
++            return [], "unreadable-table"
++        row = _row_from_table(header, _table_cells(line))
++        if row is None:
++            return [], "unreadable-table"
++        rows.append(row)
++    seen_refs: set[str] = set()
++    for row in rows:
++        if row.ref:
++            # Two rows sharing a ref (however far apart, however cased) make
++            # every findings row naming it ambiguous: unreadable, not first-wins.
++            if row.ref in seen_refs:
+                 return [], "unreadable-table"
+-            rows.append(row)
++            seen_refs.add(row.ref)
+     if rows:
+         return rows, None
+     if header is None and not TABLE_DATA_ROW_RE.search(section):
+@@ -372,9 +407,15 @@ def _backed(row: dict, reviewed: list[Row]) -> bool:
+     )
+     ref = str(row.get("ref", "")).strip()
+     if ref:
+-        return any(
+-            r.ref == ref and (r.severity, r.file) == (severity, file) for r in reviewed
+-        )
++        matching = [r for r in reviewed if r.ref == ref]
++        if not matching:
++            return False
++        # A saved findings JSON writes a bare `{ref, classification}` row for a
++        # review row nobody is fixing: severity and file are checked only when
++        # the row carries them - the ref alone backs it.
++        if "severity" not in row and "file" not in row:
++            return True
++        return any((r.severity, r.file) == (severity, file) for r in matching)
+     if not issue:
+         return False
+     return any(
+@@ -404,6 +445,21 @@ def _cross_check_findings(
+     reviewed, problem = _reviewed_keys(text)
+     if problem is not None:
+         return "malformed", _FINDINGS_PROBLEMS[problem]
++    # One review row cannot hold two dispositions. The conflict check reads
++    # EVERY findings row naming a ref, exempt classifications included: two
++    # `verify`/`discard` rows disagreeing about one ref is still a contradiction.
++    seen_classifications: dict[str, object] = {}
++    for row in findings:
++        ref = str(row.get("ref", "")).strip()
++        if not ref:
++            continue
++        classification = row.get("classification")
++        if ref in seen_classifications and seen_classifications[ref] != classification:
++            return "mismatch", (
++                f"findings rows name ref {ref} with two classifications: "
++                f"{seen_classifications[ref]!r} and {classification!r}"
++            )
++        seen_classifications.setdefault(ref, classification)
+     for row in findings:
+         if row.get("classification") in _SKIPPED_CLASSIFICATIONS:
+             continue
+@@ -417,6 +473,12 @@ def _cross_check_findings(
+             )
+     if not require_coverage:
+         return "ok", None
++    if any(not row.ref for row in reviewed):
++        return "ref-required", (
++            "a consolidated-findings row carries no ref, so no findings-JSON "
++            "row can name it: give the table a Ref column, or the section is "
++            "uncoverable"
++        )
+     covered_refs = {str(row.get("ref", "")).strip() for row in findings}
+     for row in reviewed:
+         if row.ref and row.ref not in covered_refs:
+@@ -449,7 +511,23 @@ def _findings_exit(text: str, findings_file: Path) -> int:
+     if tag == "ok":
+         return 0
+     sys.stderr.write(f"{detail}\n")
+-    return 2 if tag in ("mismatch", "uncovered") else 1
++    if tag == "malformed":
++        # The two malformed reasons exit differently: a review file with no
++        # consolidated-findings section at all is the operator's own shape gap
++        # (exit 1), while a section whose table cannot be read is a refusal the
++        # gate cannot cover the batch against (exit 2).
++        _, problem = _reviewed_keys(text)
++        return 1 if problem == "no-section" else 2
++    return 2
++
++
++def findings_verdict(
++    text: str,
++    findings: list[dict],
++    require_coverage: bool = True,
++) -> tuple[str, str | None]:
++    """Public alias of `_cross_check_findings` for callers outside the gate."""
++    return _cross_check_findings(text, findings, require_coverage)
+ 
+ 
+ def run_gate(

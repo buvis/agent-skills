@@ -1,0 +1,247 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/run-autopilot/cli/test_store_tree.py -rA
+..............FFFFF.FFFFFFFFFFFFFFFFFFFFF                            [100%]
+=================================== FAILURES ===================================
+__________________ test_cli_dirty_exits_one_on_foreign_paths ___________________
+skills/run-autopilot/cli/test_store_tree.py:457: in test_cli_dirty_exits_one_on_foreign_paths
+    assert [args[:1] for args in calls] == [(repo,)], calls
+E   AssertionError: []
+E   assert [] == [(PosixPath('...elsewhere'),)]
+E     
+E     Right contains one more item: (PosixPath('/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1635/test_cli_dirty_exits_one_on_fo0/elsewhere'),)
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+___________ test_cli_dirty_is_silent_and_exits_zero_on_a_clean_tree ____________
+skills/run-autopilot/cli/test_store_tree.py:473: in test_cli_dirty_is_silent_and_exits_zero_on_a_clean_tree
+    assert code == 0
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+______ test_cli_dirty_checks_the_project_root_when_state_has_no_repo_root ______
+skills/run-autopilot/cli/test_store_tree.py:489: in test_cli_dirty_checks_the_project_root_when_state_has_no_repo_root
+    assert code == 0
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_____________ test_cli_record_store_commits_with_the_site_and_prd ______________
+skills/run-autopilot/cli/test_store_tree.py:516: in test_cli_record_store_commits_with_the_site_and_prd
+    assert code == 0
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_record_store_defaults_prd_to_empty_and_is_silent_when_nothing_changed _
+skills/run-autopilot/cli/test_store_tree.py:535: in test_cli_record_store_defaults_prd_to_empty_and_is_silent_when_nothing_changed
+    assert code == 0, "nothing to commit is still a success"
+E   AssertionError: nothing to commit is still a success
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[no-state-file-dirty] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[no-state-file-record-store] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[invalid-json-dirty] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[invalid-json-record-store] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+__ test_cli_falls_back_to_the_project_root_of_any_state_dir[list-body-dirty] ___
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[list-body-record-store] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[non-str-repo-root-dirty] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[non-str-repo-root-record-store] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[no-repo-root-dirty] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'dirty' (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_ test_cli_falls_back_to_the_project_root_of_any_state_dir[no-repo-root-record-store] _
+skills/run-autopilot/cli/test_store_tree.py:583: in test_cli_falls_back_to_the_project_root_of_any_state_dir
+    assert code == 0, "an unusable state.json falls back, it never crashes the CLI"
+E   AssertionError: an unusable state.json falls back, it never crashes the CLI
+E   assert 1 == 0
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+_________ test_repo_and_git_dir_reads_repo_root_and_git_dir_from_state _________
+skills/run-autopilot/cli/test_store_tree.py:600: in test_repo_and_git_dir_reads_repo_root_and_git_dir_from_state
+    assert custody.repo_and_git_dir(autopilot_dir) == (repo, git_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+______ test_repo_and_git_dir_defaults_git_dir_to_none_when_state_omits_it ______
+skills/run-autopilot/cli/test_store_tree.py:610: in test_repo_and_git_dir_defaults_git_dir_to_none_when_state_omits_it
+    assert custody.repo_and_git_dir(autopilot_dir) == (repo, None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+_____ test_repo_and_git_dir_falls_back_to_the_project_root[no-state-file] ______
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+______ test_repo_and_git_dir_falls_back_to_the_project_root[invalid-json] ______
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+______ test_repo_and_git_dir_falls_back_to_the_project_root[no-repo-root] ______
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+____ test_repo_and_git_dir_falls_back_to_the_project_root[empty-repo-root] _____
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+_______ test_repo_and_git_dir_falls_back_to_the_project_root[list-body] ________
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+______ test_repo_and_git_dir_falls_back_to_the_project_root[string-body] _______
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+_____ test_repo_and_git_dir_falls_back_to_the_project_root[list-repo-root] _____
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+_____ test_repo_and_git_dir_falls_back_to_the_project_root[int-repo-root] ______
+skills/run-autopilot/cli/test_store_tree.py:644: in test_repo_and_git_dir_falls_back_to_the_project_root
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+______ test_repo_and_git_dir_falls_back_when_the_state_file_is_unreadable ______
+skills/run-autopilot/cli/test_store_tree.py:659: in test_repo_and_git_dir_falls_back_when_the_state_file_is_unreadable
+    result = custody.repo_and_git_dir(autopilot_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'cli.custody' has no attribute 'repo_and_git_dir'
+==================================== PASSES ====================================
+_________ RecordStoreTests.test_record_store_survives_a_commit_failure _________
+----------------------------- Captured stdout call -----------------------------
+uuuu
+_____________ test_cli_record_store_refuses_to_run_without_a_site ______________
+----------------------------- Captured stderr call -----------------------------
+usage: autopilot [-h]
+                 {init,enter,stall,park,reset-prd,defer,restore,check-plan,select,frontmatter,lane-check,phase-done,resume-target,gate,render,status,loop,review-once,custody,mint-stubs,wave} ...
+autopilot: error: argument command: invalid choice: 'record-store', maybe you meant 'restore'? (choose from 'init', 'enter', 'stall', 'park', 'reset-prd', 'defer', 'restore', 'check-plan', 'select', 'frontmatter', 'lane-check', 'phase-done', 'resume-target', 'gate', 'render', 'status', 'loop', 'review-once', 'custody', 'mint-stubs', 'wave')
+=========================== short test summary info ============================
+PASSED skills/run-autopilot/cli/test_store_tree.py::StorePrefixesTests::test_store_prefixes_are_the_two_slash_terminated_store_roots
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_clean_tree_has_no_foreign_paths
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_path_outside_the_store_is_foreign
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_rename_into_the_store_reports_the_outside_old_path
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_a_rename_out_of_the_store_is_foreign
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_an_untracked_store_reports_only_the_non_store_paths
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_rename_and_copy_old_paths_are_not_misread_as_entries
+PASSED skills/run-autopilot/cli/test_store_tree.py::ForeignDirtyTests::test_store_paths_are_never_foreign
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_collapses_a_multiline_error_into_one_stderr_line
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_names_any_site_in_the_message
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_omits_the_prd_from_the_message_when_prd_is_empty
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_returns_none_when_nothing_changed
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_stages_only_the_store
+PASSED skills/run-autopilot/cli/test_store_tree.py::RecordStoreTests::test_record_store_survives_a_commit_failure
+PASSED skills/run-autopilot/cli/test_store_tree.py::test_cli_record_store_refuses_to_run_without_a_site
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_dirty_exits_one_on_foreign_paths
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_dirty_is_silent_and_exits_zero_on_a_clean_tree
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_dirty_checks_the_project_root_when_state_has_no_repo_root
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_record_store_commits_with_the_site_and_prd
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_record_store_defaults_prd_to_empty_and_is_silent_when_nothing_changed
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-state-file-dirty]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-state-file-record-store]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[invalid-json-dirty]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[invalid-json-record-store]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[list-body-dirty]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[list-body-record-store]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[non-str-repo-root-dirty]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[non-str-repo-root-record-store]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-repo-root-dirty]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_cli_falls_back_to_the_project_root_of_any_state_dir[no-repo-root-record-store]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_reads_repo_root_and_git_dir_from_state
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_defaults_git_dir_to_none_when_state_omits_it
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[no-state-file]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[invalid-json]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[no-repo-root]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[empty-repo-root]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[list-body]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[string-body]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[list-repo-root]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_to_the_project_root[int-repo-root]
+FAILED skills/run-autopilot/cli/test_store_tree.py::test_repo_and_git_dir_falls_back_when_the_state_file_is_unreadable
+26 failed, 15 passed, 4 subtests passed in 0.22s
+
+exit: 1

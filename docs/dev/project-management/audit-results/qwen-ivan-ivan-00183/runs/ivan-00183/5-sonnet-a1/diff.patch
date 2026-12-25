@@ -1,0 +1,94 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index 3763a71..d35f098 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -123,6 +123,15 @@ def classify(rel: Path, mtime: float, live: set[str], now: float, args) -> str:
+     return "stale-temp"
+ 
+ 
++def path_has_unsafe_characters(rel: Path) -> str | None:
++    """Return why rel cannot be recorded in the TSV manifest, or None."""
++    text = rel.as_posix()
++    for char, name in (("\t", "tab"), ("\n", "newline"), ("\r", "carriage return")):
++        if char in text:
++            return f"path contains a {name}"
++    return None
++
++
+ def _dedup_dest(batch_root: Path, rel: Path) -> Path:
+     parts = list(rel.parts)
+     for depth, base in enumerate(rel.parts):
+@@ -177,7 +186,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
+     trash = store / TRASH_DIR
+     if not trash.is_dir():
+         return 0
+-    removed = 0
++    removed: set[str] = set()
+     for batch in trash.iterdir():
+         if not batch.is_dir() or batch.name == keep:
+             continue
+@@ -186,9 +195,31 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
+         except ValueError:
+             continue
+         if (now - batch_time) / DAY > days:
+-            shutil.rmtree(batch)
+-            removed += 1
+-    return removed
++            try:
++                shutil.rmtree(batch)
++            except OSError as error:
++                print(f"warning: could not remove {batch}: {error}", file=sys.stderr)
++                continue
++            removed.add(batch.name)
++    if removed:
++        drop_manifest_rows(trash / "manifest.tsv", removed)
++    return len(removed)
++
++
++def drop_manifest_rows(manifest: Path, batches: set[str]) -> None:
++    """Atomically drop the 4-field rows of these batches, keeping all other bytes."""
++    if not manifest.is_file():
++        return
++    temp = manifest.with_name(manifest.name + ".tmp")
++    names = {batch.encode() for batch in batches}
++    try:
++        rows = manifest.read_bytes().split(b"\n")
++        kept = [r for r in rows if not (r.count(b"\t") == 3 and r.split(b"\t")[0] in names)]
++        temp.write_bytes(b"\n".join(kept))
++        os.replace(temp, manifest)
++    except OSError as error:
++        temp.unlink(missing_ok=True)
++        print(f"warning: could not update {manifest}: {error}", file=sys.stderr)
+ 
+ 
+ def process_store(label: str, store: Path, args, now: float) -> Counter:
+@@ -196,8 +227,13 @@ def process_store(label: str, store: Path, args, now: float) -> Counter:
+     live = live_prd_numbers(store)
+     counts: Counter = Counter()
+     candidates: list[Path] = []
++    refused: list[tuple[Path, str]] = []
+     for rel, mtime in sorted(walk_store(store)):
+         rule = classify(rel, mtime, live, now, args)
++        reason = path_has_unsafe_characters(rel) if rule == "stale-temp" else None
++        if reason:
++            rule = "refused-unsafe-path"
++            refused.append((rel, reason))
+         counts[rule] += 1
+         if rule == "stale-temp":
+             candidates.append(rel)
+@@ -212,11 +248,14 @@ def process_store(label: str, store: Path, args, now: float) -> Counter:
+ 
+     print(
+         f"{label}: trash={len(candidates)} live-linked={counts['live-linked']} "
+-        f"fresh={counts['fresh']} trash-batches-emptied={emptied}"
++        f"fresh={counts['fresh']} trash-batches-emptied={emptied} "
++        f"stale-temp={counts['stale-temp']} refused-unsafe-path={counts['refused-unsafe-path']}"
+     )
+     if args.verbose:
+         for rel in candidates:
+             print(f"  stale-temp: {rel.as_posix()}")
++        for rel, reason in refused:
++            print(f"  refused-unsafe-path: {rel.as_posix()!r} ({reason})")
+     return counts
+ 
+ 

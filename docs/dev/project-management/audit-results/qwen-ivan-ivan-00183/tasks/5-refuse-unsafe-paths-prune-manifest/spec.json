@@ -1,0 +1,80 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "93f72f14",
+  "last": "d51d30c3",
+  "kind": "single-file",
+  "writable": [
+    "skills/purge-devtmp/scripts/purge_devtmp.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --no-project --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline pytest skills/purge-devtmp/scripts/test_purge_devtmp_manifest.py"
+  ],
+  "task_text": "In skills/purge-devtmp/scripts/purge_devtmp.py, stop writing unsafe paths into the tab-separated trash manifest and stop keeping manifest rows for batches that no longer exist. Add `path_has_unsafe_characters(path)`, which returns a reason naming a tab or a newline when any component of the path holds one, and None otherwise. `process_store` must leave a stale-temp file whose relative path is unsafe where it is, count it as `refused-unsafe-path` instead of `stale-temp`, and still trash the ordinary files. Its summary line also reports `stale-temp=<n> refused-unsafe-path=<n>`, and verbose mode lists each refused path with its reason. When `empty_old_trash` removes a batch, it drops the manifest rows whose first field names that batch. A batch whose deletion raises OSError is skipped: not counted, and its directory and rows stay. Rows of batches that were not removed, including malformed historical rows, stay byte for byte, and a failure while rewriting the manifest leaves it unchanged without raising.",
+  "architecture": "purge_devtmp.py is the purge-devtmp skill's script. `walk_store` lists files under a docs/dev/tmp store, `classify` marks each live-linked, fresh or stale-temp, and `process_store` moves stale-temp files into `.trash/<YYYY-MM-DD>/` with `trash_file`, which appends a `batch<TAB>rule<TAB>rel<TAB>dest` row to `.trash/manifest.tsv`. With --apply it then prunes empty directories and calls `empty_old_trash(store, now, days, keep)`, which removes trash batches older than `days`. The implementation edits only purge_devtmp.py.",
+  "invariants": [
+    "A dry run (no --apply) touches nothing on disk: no file moves and no .trash directory appears.",
+    "The batch named `keep` is never removed, even when it is older than `days`, and its manifest rows stay."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "unsafe-tab-or-newline-flagged",
+      "text": "`path_has_unsafe_characters` returns a reason naming a tab or a newline when the path holds one, and None for an ordinary name.",
+      "mutant": "mutants/unsafe-tab-or-newline-flagged.patch"
+    },
+    {
+      "id": "unsafe-any-component",
+      "text": "Any component of the path is checked, not only the file name.",
+      "mutant": "mutants/unsafe-any-component.patch"
+    },
+    {
+      "id": "unsafe-stale-temp-refused",
+      "text": "`process_store` leaves an unsafe stale-temp file in place, counts it as `refused-unsafe-path` instead of `stale-temp`, and still trashes the ordinary files.",
+      "mutant": "mutants/unsafe-stale-temp-refused.patch"
+    },
+    {
+      "id": "summary-reports-refusals",
+      "text": "The summary line also reports `stale-temp=<n> refused-unsafe-path=<n>`.",
+      "mutant": "mutants/summary-reports-refusals.patch"
+    },
+    {
+      "id": "verbose-lists-refusals",
+      "text": "Verbose mode lists each refused path with its reason.",
+      "mutant": "mutants/verbose-lists-refusals.patch"
+    },
+    {
+      "id": "emptied-batch-rows-pruned",
+      "text": "When `empty_old_trash` removes a batch, it drops the manifest rows whose first field names that batch.",
+      "mutant": "mutants/emptied-batch-rows-pruned.patch"
+    },
+    {
+      "id": "failed-batch-delete-kept",
+      "text": "A batch whose deletion raises OSError is skipped: not counted, and its directory and rows stay.",
+      "mutant": "mutants/failed-batch-delete-kept.patch"
+    },
+    {
+      "id": "malformed-rows-preserved",
+      "text": "Rows of batches that were not removed, including malformed historical rows, stay byte for byte.",
+      "mutant": "mutants/malformed-rows-preserved.patch"
+    },
+    {
+      "id": "manifest-rewrite-failure-tolerated",
+      "text": "A failure while rewriting the manifest leaves it unchanged without raising.",
+      "mutant": "mutants/manifest-rewrite-failure-tolerated.patch"
+    },
+    {
+      "id": "dry-run-touches-nothing",
+      "text": "Invariant: a dry run touches nothing on disk.",
+      "mutant": "mutants/dry-run-touches-nothing.patch"
+    },
+    {
+      "id": "keep-batch-spared",
+      "text": "Invariant: the batch named `keep` is never removed, and its manifest rows stay.",
+      "mutant": "mutants/keep-batch-spared.patch"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "f184871c",
+  "last": "c604d5f5",
+  "kind": "single-file",
+  "writable": [
+    "skills/brush/scripts/collect_facts.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/brush/scripts/test_brush_scripts.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline pytest skills/brush/scripts/test_brush_scripts.py"
+  ],
+  "task_text": "In skills/brush/scripts/collect_facts.py, `gather_prs` hides every failure of the open pull-request probe: when `gh` is not installed, when `gh pr list` exits non-zero, when the call times out, or when its output is not valid JSON, it returns None, and when `gh` exits 0 with an error object such as `{\"message\": \"rate limited\"}` it returns that object as if it were the list. A branch-deletion guard reading the facts then cannot tell \"no open PRs\" from \"could not find out\". Make `gather_prs` raise in each of these five cases instead. The exception must be one that `main` already turns into `open_prs: null` plus a warning that starts with `open_prs`, so the other fact sections are still collected.",
+  "architecture": "collect_facts.py is the brush skill's read-only fact collector: it gathers git hygiene facts about one repository and prints them as JSON. `main` resolves the repo context, then runs a dict of named sections (dirty, untracked, tracked_junk, branches, open_prs, worktrees, stashes, sizes, gitignore_missing, submodules, maintenance_registered) in order; each section that raises RuntimeError, subprocess.SubprocessError or ValueError is recorded as `None` with a `<section>: <error>` line in `facts[\"warnings\"]`, and the loop moves on. The `open_prs` section calls `gather_prs(root)`, which checks `shutil.which(\"gh\")` and runs `gh pr list --json number,headRefName,state --limit 100` with `subprocess.run(..., capture_output=True, text=True, timeout=15, cwd=root)`. The implementation edits only collect_facts.py.",
+  "invariants": [
+    "On a successful `gh pr list` call, `gather_prs` returns the parsed list of pull requests, and an empty list when there are none, so a known-empty result stays distinct from an unknown one.",
+    "A failed section never stops `main` from collecting the sections after it."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "missing-gh-raises",
+      "text": "`gather_prs` raises when `gh` is not installed.",
+      "mutant": "mutants/missing-gh-raises.patch"
+    },
+    {
+      "id": "nonzero-exit-raises",
+      "text": "`gather_prs` raises when `gh pr list` exits non-zero.",
+      "mutant": "mutants/nonzero-exit-raises.patch"
+    },
+    {
+      "id": "timeout-raises",
+      "text": "`gather_prs` raises when the `gh pr list` call times out.",
+      "mutant": "mutants/timeout-raises.patch"
+    },
+    {
+      "id": "malformed-json-raises",
+      "text": "`gather_prs` raises when the output is not valid JSON.",
+      "mutant": "mutants/malformed-json-raises.patch"
+    },
+    {
+      "id": "error-object-raises",
+      "text": "`gather_prs` raises when `gh` exits 0 with an error object instead of a list.",
+      "mutant": "mutants/error-object-raises.patch"
+    },
+    {
+      "id": "failure-becomes-open-prs-warning",
+      "text": "Each raised failure is of a kind `main` turns into `open_prs: null` plus an `open_prs` warning, so the other fact sections are still collected.",
+      "mutant": "mutants/failure-becomes-open-prs-warning.patch"
+    },
+    {
+      "id": "success-returns-parsed-list",
+      "text": "Invariant: a successful call returns the parsed list, and an empty list when there are no open pull requests.",
+      "mutant": "mutants/success-returns-parsed-list.patch"
+    },
+    {
+      "id": "failed-section-does-not-stop-collection",
+      "text": "Invariant: a failed section never stops `main` from collecting the sections after it.",
+      "mutant": "mutants/failed-section-does-not-stop-collection.patch"
+    }
+  ]
+}

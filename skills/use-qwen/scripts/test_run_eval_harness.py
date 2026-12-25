@@ -270,7 +270,9 @@ def test_run_json_records_the_resolved_config_engines_and_tasks(rounds, vetted, 
     prompt = vetted.task / "prompts" / "description.txt"
 
     records.validate_record("run", run)
-    assert (run["schema_version"], run["run_id"]) == (1, "r1")
+    # contract change (task 3): schema 2 adds provider_url, null when no qwen runs
+    assert (run["schema_version"], run["run_id"], run["provider_url"]) == (2, "r1", None)
+    assert set(run) == set(records.RUN_KEYS)
     assert STAMP.match(run["started"])
     config = run["config"]
     assert set(config) == CONFIG_KEYS
@@ -388,6 +390,9 @@ def test_every_round_probes_versions_once_and_never_the_server_without_qwen(roun
 
     assert (round_.probes.version_calls, round_.probes.server_calls) == ([round_.engine_ids], [])
     assert versions == _expected_versions(round_.probes.versions, ROUNDS[run_id][2])
+    # no qwen: no server sample is probed or written
+    assert round_.probes.sample_calls == []
+    assert not (round_.run / "server-samples.json").exists()
 
 
 # -- budget (P13): keep this the last test in the module ---------------------

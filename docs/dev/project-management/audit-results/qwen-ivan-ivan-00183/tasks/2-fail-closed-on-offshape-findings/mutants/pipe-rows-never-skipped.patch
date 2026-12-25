@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..25eee4d 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -362,7 +362,7 @@ def _table_keys(section: str) -> tuple[list[Row], str | None]:
+             if _TABLE_HEADER_RE.match(line) and all(c in cells for c in _TABLE_COLUMNS):
+                 header = cells
+             continue
+-        if _CANDIDATE_ROW_RE.match(line) and not _SEPARATOR_ROW_RE.match(line):
++        if TABLE_DATA_ROW_RE.match(line):
+             row = _row_from_table(header, _table_cells(line))
+             if row is None or (row.ref and row.ref in refs):
+                 return [], "unreadable-table"

@@ -1,0 +1,266 @@
+.......FFF.FF.FF                                                         [100%]
+=================================== FAILURES ===================================
+_ TestStatusBarLinkProblems.test_renders_link_problem_count_when_nonzero[asyncio] _
+tests/tools/dot/test_status_bar.py:105: in test_renders_link_problem_count_when_nonzero
+    assert "1 link problem(s)" in text
+E   AssertionError: assert '1 link problem(s)' in ''
+
+During handling of the above exception, another exception occurred:
+tests/tools/dot/test_status_bar.py:102: in test_renders_link_problem_count_when_nonzero
+    async with app.run_test(size=(80, 4)) as pilot:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/contextlib.py:297: in __aexit__
+    await self.gen.athrow(value)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:2218: in run_test
+    raise self._exception
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3493: in _process_messages
+    await run_process_messages()
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3438: in run_process_messages
+    await self._dispatch_message(events.Mount())
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:727: in _dispatch_message
+    await self.on_event(message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:4148: in on_event
+    await super().on_event(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:808: in on_event
+    await self._on_message(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:829: in _on_message
+    await invoke(method, message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:96: in invoke
+    return await _invoke(callback, *params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:56: in _invoke
+    result = callback(*params[:parameter_count])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/dot/test_status_bar.py:95: in on_mount
+    self.query_one(StatusBar).update_info(self._info, error=self._error, **kwargs)
+E   TypeError: StatusBar.update_info() got an unexpected keyword argument 'link_problems'
+----------------------------- Captured stderr call -----------------------------
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-qwe │
+│ n-a1/baseline-clone/tests/tools/dot/test_status_bar.py:95 in on_mount        │
+│                                                                              │
+│    92 │   │   kwargs: dict[str, object] = {}                                 │
+│    93 │   │   if self._link_problems is not None:                            │
+│    94 │   │   │   kwargs["link_problems"] = self._link_problems              │
+│ ❱  95 │   │   self.query_one(StatusBar).update_info(self._info, error=self._ │
+│    96                                                                        │
+│    97                                                                        │
+│    98 class TestStatusBarLinkProblems:                                       │
+│                                                                              │
+│ ╭─────────────────── locals ────────────────────╮                            │
+│ │ kwargs = {'link_problems': 1}                 │                            │
+│ │   self = LinkProblemsHost(                    │                            │
+│ │          │   title='LinkProblemsHost',        │                            │
+│ │          │   classes={'-dark-mode'},          │                            │
+│ │          │   pseudo_classes={                 │                            │
+│ │          │   │   'dark',                      │                            │
+│ │          │   │   'focus'                      │                            │
+│ │          │   }                                │                            │
+│ │          )                                    │                            │
+│ ╰───────────────────────────────────────────────╯                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+TypeError: StatusBar.update_info() got an unexpected keyword argument 
+'link_problems'
+___ TestStatusBarLinkProblems.test_renders_exact_link_problem_count[asyncio] ___
+tests/tools/dot/test_status_bar.py:113: in test_renders_exact_link_problem_count
+    assert "4 link problem(s)" in text
+E   AssertionError: assert '4 link problem(s)' in ''
+
+During handling of the above exception, another exception occurred:
+tests/tools/dot/test_status_bar.py:110: in test_renders_exact_link_problem_count
+    async with app.run_test(size=(80, 4)) as pilot:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/contextlib.py:297: in __aexit__
+    await self.gen.athrow(value)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:2218: in run_test
+    raise self._exception
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3493: in _process_messages
+    await run_process_messages()
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3438: in run_process_messages
+    await self._dispatch_message(events.Mount())
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:727: in _dispatch_message
+    await self.on_event(message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:4148: in on_event
+    await super().on_event(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:808: in on_event
+    await self._on_message(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:829: in _on_message
+    await invoke(method, message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:96: in invoke
+    return await _invoke(callback, *params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:56: in _invoke
+    result = callback(*params[:parameter_count])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/dot/test_status_bar.py:95: in on_mount
+    self.query_one(StatusBar).update_info(self._info, error=self._error, **kwargs)
+E   TypeError: StatusBar.update_info() got an unexpected keyword argument 'link_problems'
+----------------------------- Captured stderr call -----------------------------
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-qwe │
+│ n-a1/baseline-clone/tests/tools/dot/test_status_bar.py:95 in on_mount        │
+│                                                                              │
+│    92 │   │   kwargs: dict[str, object] = {}                                 │
+│    93 │   │   if self._link_problems is not None:                            │
+│    94 │   │   │   kwargs["link_problems"] = self._link_problems              │
+│ ❱  95 │   │   self.query_one(StatusBar).update_info(self._info, error=self._ │
+│    96                                                                        │
+│    97                                                                        │
+│    98 class TestStatusBarLinkProblems:                                       │
+│                                                                              │
+│ ╭─────────────────── locals ────────────────────╮                            │
+│ │ kwargs = {'link_problems': 4}                 │                            │
+│ │   self = LinkProblemsHost(                    │                            │
+│ │          │   title='LinkProblemsHost',        │                            │
+│ │          │   classes={'-dark-mode'},          │                            │
+│ │          │   pseudo_classes={                 │                            │
+│ │          │   │   'dark',                      │                            │
+│ │          │   │   'focus'                      │                            │
+│ │          │   }                                │                            │
+│ │          )                                    │                            │
+│ ╰───────────────────────────────────────────────╯                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+TypeError: StatusBar.update_info() got an unexpected keyword argument 
+'link_problems'
+____ TestStatusBarLinkProblems.test_hides_link_problems_when_zero[asyncio] _____
+tests/tools/dot/test_status_bar.py:118: in test_hides_link_problems_when_zero
+    async with app.run_test(size=(80, 4)) as pilot:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/contextlib.py:283: in __aexit__
+    await anext(self.gen)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:2218: in run_test
+    raise self._exception
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3493: in _process_messages
+    await run_process_messages()
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3438: in run_process_messages
+    await self._dispatch_message(events.Mount())
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:727: in _dispatch_message
+    await self.on_event(message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:4148: in on_event
+    await super().on_event(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:808: in on_event
+    await self._on_message(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:829: in _on_message
+    await invoke(method, message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:96: in invoke
+    return await _invoke(callback, *params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:56: in _invoke
+    result = callback(*params[:parameter_count])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/dot/test_status_bar.py:95: in on_mount
+    self.query_one(StatusBar).update_info(self._info, error=self._error, **kwargs)
+E   TypeError: StatusBar.update_info() got an unexpected keyword argument 'link_problems'
+----------------------------- Captured stderr call -----------------------------
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-qwe │
+│ n-a1/baseline-clone/tests/tools/dot/test_status_bar.py:95 in on_mount        │
+│                                                                              │
+│    92 │   │   kwargs: dict[str, object] = {}                                 │
+│    93 │   │   if self._link_problems is not None:                            │
+│    94 │   │   │   kwargs["link_problems"] = self._link_problems              │
+│ ❱  95 │   │   self.query_one(StatusBar).update_info(self._info, error=self._ │
+│    96                                                                        │
+│    97                                                                        │
+│    98 class TestStatusBarLinkProblems:                                       │
+│                                                                              │
+│ ╭─────────────────── locals ────────────────────╮                            │
+│ │ kwargs = {'link_problems': 0}                 │                            │
+│ │   self = LinkProblemsHost(                    │                            │
+│ │          │   title='LinkProblemsHost',        │                            │
+│ │          │   classes={'-dark-mode'},          │                            │
+│ │          │   pseudo_classes={                 │                            │
+│ │          │   │   'dark',                      │                            │
+│ │          │   │   'focus'                      │                            │
+│ │          │   }                                │                            │
+│ │          )                                    │                            │
+│ ╰───────────────────────────────────────────────╯                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+TypeError: StatusBar.update_info() got an unexpected keyword argument 
+'link_problems'
+_ TestStatusBarLinkProblems.test_orders_secrets_then_link_problems_then_error[asyncio] _
+tests/tools/dot/test_status_bar.py:137: in test_orders_secrets_then_link_problems_then_error
+    assert "secret" in text.lower()
+E   AssertionError: assert 'secret' in ''
+E    +  where '' = <built-in method lower of str object at 0x101388b20>()
+E    +    where <built-in method lower of str object at 0x101388b20> = ''.lower
+
+During handling of the above exception, another exception occurred:
+tests/tools/dot/test_status_bar.py:134: in test_orders_secrets_then_link_problems_then_error
+    async with app.run_test(size=(120, 4)) as pilot:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/contextlib.py:297: in __aexit__
+    await self.gen.athrow(value)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:2218: in run_test
+    raise self._exception
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3493: in _process_messages
+    await run_process_messages()
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:3438: in run_process_messages
+    await self._dispatch_message(events.Mount())
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:727: in _dispatch_message
+    await self.on_event(message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/app.py:4148: in on_event
+    await super().on_event(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:808: in on_event
+    await self._on_message(event)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/message_pump.py:829: in _on_message
+    await invoke(method, message)
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:96: in invoke
+    return await _invoke(callback, *params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.cache/uv/archive-v0/Uzig_7XZyJY-BeFu/lib/python3.15/site-packages/textual/_callback.py:56: in _invoke
+    result = callback(*params[:parameter_count])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/dot/test_status_bar.py:95: in on_mount
+    self.query_one(StatusBar).update_info(self._info, error=self._error, **kwargs)
+E   TypeError: StatusBar.update_info() got an unexpected keyword argument 'link_problems'
+----------------------------- Captured stderr call -----------------------------
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/12-qwe │
+│ n-a1/baseline-clone/tests/tools/dot/test_status_bar.py:95 in on_mount        │
+│                                                                              │
+│    92 │   │   kwargs: dict[str, object] = {}                                 │
+│    93 │   │   if self._link_problems is not None:                            │
+│    94 │   │   │   kwargs["link_problems"] = self._link_problems              │
+│ ❱  95 │   │   self.query_one(StatusBar).update_info(self._info, error=self._ │
+│    96                                                                        │
+│    97                                                                        │
+│    98 class TestStatusBarLinkProblems:                                       │
+│                                                                              │
+│ ╭─────────────────── locals ────────────────────╮                            │
+│ │ kwargs = {'link_problems': 1}                 │                            │
+│ │   self = LinkProblemsHost(                    │                            │
+│ │          │   title='LinkProblemsHost',        │                            │
+│ │          │   classes={'-dark-mode'},          │                            │
+│ │          │   pseudo_classes={                 │                            │
+│ │          │   │   'dark',                      │                            │
+│ │          │   │   'focus'                      │                            │
+│ │          │   }                                │                            │
+│ │          )                                    │                            │
+│ ╰───────────────────────────────────────────────╯                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+TypeError: StatusBar.update_info() got an unexpected keyword argument 
+'link_problems'
+_ TestTuiHostLinks.test_status_bar_shows_link_problem_for_missing_host_file[asyncio] _
+tests/tools/dot/test_tui_host_links.py:52: in test_status_bar_shows_link_problem_for_missing_host_file
+    assert "1 link problem(s)" in _status_text(app)
+E   AssertionError: assert '1 link problem(s)' in 'master'
+E    +  where 'master' = _status_text(DotApp(title='DotApp', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+_____ TestTuiHostLinks.test_l_key_links_host_file_and_reports_it[asyncio] ______
+tests/tools/dot/test_tui_host_links.py:87: in test_l_key_links_host_file_and_reports_it
+    assert "linked linked.conf" in diff_view.update_diff.call_args_list[0].args[0]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+__ TestTuiHostLinks.test_l_key_reports_current_when_nothing_to_link[asyncio] ___
+tests/tools/dot/test_tui_host_links.py:109: in test_l_key_reports_current_when_nothing_to_link
+    diff_view.update_diff.assert_called_once_with("Host links current")
+E   AssertionError: Expected 'mock' to be called once. Called 0 times.
+=========================== short test summary info ============================
+FAILED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_renders_link_problem_count_when_nonzero[asyncio]
+FAILED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_renders_exact_link_problem_count[asyncio]
+FAILED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_hides_link_problems_when_zero[asyncio]
+FAILED tests/tools/dot/test_status_bar.py::TestStatusBarLinkProblems::test_orders_secrets_then_link_problems_then_error[asyncio]
+FAILED tests/tools/dot/test_tui_host_links.py::TestTuiHostLinks::test_status_bar_shows_link_problem_for_missing_host_file[asyncio]
+FAILED tests/tools/dot/test_tui_host_links.py::TestTuiHostLinks::test_l_key_links_host_file_and_reports_it[asyncio]
+FAILED tests/tools/dot/test_tui_host_links.py::TestTuiHostLinks::test_l_key_reports_current_when_nothing_to_link[asyncio]
+7 failed, 9 passed in 1.21s

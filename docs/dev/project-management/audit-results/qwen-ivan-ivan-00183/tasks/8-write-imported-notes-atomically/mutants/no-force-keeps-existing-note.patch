@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/import_note/import_note.py b/src/tools/bim/commands/import_note/import_note.py
+index dc8fd1e..052df25 100644
+--- a/src/tools/bim/commands/import_note/import_note.py
++++ b/src/tools/bim/commands/import_note/import_note.py
+@@ -54,7 +54,7 @@ class CommandImportNote:
+                 continue
+ 
+             path_output = self.path_zettelkasten / f"{note.id}.md"
+-            if path_output.is_file() and not self.params.force:
++            if path_output.is_file() and self.params.force is None:
+                 warnings.append(f"{path_output} already exists")
+                 continue
+ 

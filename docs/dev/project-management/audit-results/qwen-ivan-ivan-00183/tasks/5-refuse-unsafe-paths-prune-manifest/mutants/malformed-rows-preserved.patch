@@ -1,0 +1,15 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..57d1298 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -214,7 +214,9 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
+         if manifest.is_file():
+             lines = manifest.read_text(encoding="utf-8").splitlines()
+             kept_lines = [
+-                line for line in lines if line.split("\t", 1)[0] not in removed_batches
++                line
++                for line in lines
++                if line.split("\t", 1)[0] not in removed_batches and line.count("\t") >= 3
+             ]
+             if len(kept_lines) != len(lines):
+                 try:

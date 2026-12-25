@@ -1,0 +1,77 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "not ok - codex child stdin is exactly the prompt, never the wrapper's stdin -- stub captured stdin: ; expected exactly the prompt 'analyze the sentinel case' with no trace of SENTINEL_STDIN_DATA",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.6032833749195561
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "skills/use-codex/scripts/codex-run.sh",
+      "status": "M"
+    }
+  ],
+  "class": null,
+  "clone": "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/9-sonnet-a1/clone",
+  "dropped": [],
+  "engine": "sonnet",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-sonnet/scripts/sonnet-run.sh",
+      "-y",
+      "-m",
+      "claude-sonnet-5-5",
+      "-d",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/9-sonnet-a1/clone",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/9-sonnet-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-run/runs/ivan-00183/9-sonnet-a1/out.txt",
+      "-S",
+      "3b844227-9f31-47fd-92e8-f84afd6d8f0a"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 830,
+    "first_edit_s": null,
+    "identity": "claude-sonnet-5-5",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 289925,
+      "cache_write_tokens": 93325,
+      "cost_usd": null,
+      "input_tokens": 10,
+      "output_tokens": 2895
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 25.007392124971375
+  },
+  "finished": "2026-12-13T20:16:36Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "ok - --emit-thread-id: codex argv --output-last-message value is the -o target",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.6051163750234991
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "PASS",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-12-13T20:16:09Z",
+  "stray": [],
+  "task": 9,
+  "validity": "VALID"
+}

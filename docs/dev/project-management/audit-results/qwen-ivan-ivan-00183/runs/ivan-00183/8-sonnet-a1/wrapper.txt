@@ -1,0 +1,12 @@
+Done. Both import paths in `bim` now write notes with `atomic_write_text`, so a failed write leaves the existing note unchanged and still raises.
+
+- **Changes:** one write call and one import in each of `import_note.py` and `import_helpers.py`.
+- **Tests:** the two named files gave 12 passed, exit 0. I did not run the full suite or mypy.
+- **Environment:** the first test run failed because the new `.venv` had no `pytest`. I ran `uv sync --all-groups --all-extras`, then the tests passed.
+- **Not committed:** `CHANGELOG.md` was outside the two files I was allowed to edit. If you commit this as a `fix`, add this under `[Unreleased]` / `### Fixed` in the same commit: `- **bim**: a failed note import no longer damages an existing note`
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+- src/tools/bim/commands/import_note/import_note.py
+- src/tools/bim/shared/import_helpers.py

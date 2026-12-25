@@ -1,0 +1,12 @@
+diff --git a/skills/brush/scripts/collect_facts.py b/skills/brush/scripts/collect_facts.py
+index 74a0d33..2e1abd2 100755
+--- a/skills/brush/scripts/collect_facts.py
++++ b/skills/brush/scripts/collect_facts.py
+@@ -341,6 +341,7 @@ def main() -> int:
+         except (RuntimeError, subprocess.SubprocessError, ValueError) as e:
+             warnings.append(f"{key}: {e}")
+             facts[key] = None
++            break
+     facts["warnings"] = warnings
+     print(json.dumps(facts, indent=2))
+     return 0

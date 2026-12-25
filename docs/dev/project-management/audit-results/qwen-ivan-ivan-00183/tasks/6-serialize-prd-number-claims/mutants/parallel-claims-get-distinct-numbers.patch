@@ -1,0 +1,12 @@
+diff --git a/skills/run-agoge/scripts/allocate_prd_number.py b/skills/run-agoge/scripts/allocate_prd_number.py
+index f5d1d3b..a22a264 100644
+--- a/skills/run-agoge/scripts/allocate_prd_number.py
++++ b/skills/run-agoge/scripts/allocate_prd_number.py
+@@ -60,7 +60,6 @@ def claim(repo: Path, slug: str) -> Path:
+     # leaves no lock file behind.
+     lock_fd = os.open(backlog.parent, os.O_RDONLY)
+     try:
+-        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+         number = max(claimed_numbers(repo), default=0) + 1
+         for _ in range(MAX_ATTEMPTS):
+             target = backlog / f"{number:05d}-{slug}-v1.md"

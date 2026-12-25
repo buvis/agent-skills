@@ -1,0 +1,61 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "53896635",
+  "last": "34e6c88d",
+  "kind": "multi-file",
+  "writable": [
+    "skills/use-qwen/scripts/eval_harness/attempt.py",
+    "skills/use-qwen/scripts/eval_harness/report.py"
+  ],
+  "raw_test_cmd": [
+    "uv run --offline --with pytest python -m pytest -q --tb=short -p no:cacheprovider skills/use-qwen/scripts/test_report_content.py skills/use-qwen/scripts/test_run_eval_vet_coverage.py skills/use-qwen/scripts/test_run_eval_vet_side_effects.py"
+  ],
+  "candidate_cmd": [
+    "uv run --offline pytest skills/use-qwen/scripts/test_report_content.py skills/use-qwen/scripts/test_run_eval_vet_coverage.py skills/use-qwen/scripts/test_run_eval_vet_side_effects.py"
+  ],
+  "task_text": "The evaluation harness's `vet` now records two more checks in each task's vetting.json, `side_effects` and `coverage`, but `run` still admits a task whose vetting.json was written before those checks existed, and report.md never shows their results. In eval_harness/attempt.py, make `run` refuse such a task before it writes anything: when a task's vetting.json lacks the `side_effects` key or the `coverage` key, the refusal reads `<task dir>: vetting.json predates the side_effects and coverage checks; re-run vet`. In eval_harness/report.py, make `_vetting_lines` add a line `<indent>side_effects (<command>): stray <paths joined by \", \", or none>` when the record has a non-null `side_effects`, and a line `<indent>coverage: <killed>/<total> mutants killed; survived <survivor names in sorted order, joined by \", \", or none>` when it has a non-null `coverage`. A record where either key is absent or null gets no line for that key.",
+  "architecture": "eval_harness (skills/use-qwen/scripts/eval_harness/) is a skill's model evaluation harness, driven by run_eval_harness.py with the verbs vet, run, render and verify. attempt.py holds the driving half: `vet` seals each task and writes `tasks/<n>-<slug>/vetting.json` plus a `ready` marker; `run` calls `_admit(evidence_dir, shape, gate_bound_s, engine_cmds, settings)`, which walks every task directory, refuses a task without a ready marker, reads its vetting.json, refuses a gate bound or shape that differs from the vetted one, and re-checks the sealed inputs. A `RefusalError` raised there is printed as `run refused: <message>` and `run` returns 1 before creating `runs/<run-id>/`. A vetting.json record holds template_sha, gate_bound_s, warmup, baseline, canonical, side_effects, coverage, necessity, inputs_sha256, shapes and ready; side_effects is `{command, result, stray}` and coverage maps a behavior id to `{mutant_sha256, result, killed}`; records written before the two checks lack both keys, and a vet whose earlier check failed stores them as null. report.py renders evidence.md, report.md and audit-queue.md; `_vetting_lines(vetting, indent)` returns the per-task vetting lines (baseline rc, canonical rc, one necessity line per path) that both evidence.md's Setup block and report.md's Vetting section use. The implementation edits only attempt.py and report.py.",
+  "invariants": [
+    "A task refused for a pre-check vetting.json keeps its `ready` marker.",
+    "`_vetting_lines` still renders the baseline rc, canonical rc and per-path necessity lines it renders today."
+  ],
+  "read_anchors": [],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {
+      "id": "refuse-vetting-without-side-effects",
+      "text": "`run` refuses, before any write and with the predates message, a task whose vetting.json lacks the `side_effects` key.",
+      "mutant": "mutants/refuse-vetting-without-side-effects.patch"
+    },
+    {
+      "id": "refuse-vetting-without-coverage",
+      "text": "`run` refuses, before any write and with the predates message, a task whose vetting.json lacks the `coverage` key.",
+      "mutant": "mutants/refuse-vetting-without-coverage.patch"
+    },
+    {
+      "id": "side-effects-line-rendered",
+      "text": "`_vetting_lines` adds `<indent>side_effects (<command>): stray <paths or none>` for a non-null `side_effects`.",
+      "mutant": "mutants/side-effects-line-rendered.patch"
+    },
+    {
+      "id": "coverage-line-rendered",
+      "text": "`_vetting_lines` adds `<indent>coverage: <killed>/<total> mutants killed; survived <sorted names or none>` for a non-null `coverage`.",
+      "mutant": "mutants/coverage-line-rendered.patch"
+    },
+    {
+      "id": "absent-or-null-key-renders-no-line",
+      "text": "A record where `side_effects` or `coverage` is absent or null gets no line for that key.",
+      "mutant": "mutants/absent-or-null-key-renders-no-line.patch"
+    },
+    {
+      "id": "refused-task-keeps-ready-marker",
+      "text": "Invariant: a task refused for a pre-check vetting.json keeps its `ready` marker.",
+      "mutant": "mutants/refused-task-keeps-ready-marker.patch"
+    },
+    {
+      "id": "existing-vetting-lines-kept",
+      "text": "Invariant: `_vetting_lines` still renders the baseline rc, canonical rc and necessity lines.",
+      "mutant": "mutants/existing-vetting-lines-kept.patch"
+    }
+  ]
+}

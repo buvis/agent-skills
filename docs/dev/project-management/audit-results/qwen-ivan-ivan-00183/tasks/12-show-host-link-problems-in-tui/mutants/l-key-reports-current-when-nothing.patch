@@ -1,0 +1,13 @@
+diff --git a/src/tools/dot/tui/screens/main.py b/src/tools/dot/tui/screens/main.py
+index 2be6e2f..89b37fe 100644
+--- a/src/tools/dot/tui/screens/main.py
++++ b/src/tools/dot/tui/screens/main.py
+@@ -178,7 +178,7 @@ class MainScreen(Screen[None]):
+         if self._dotfiles_root is None:
+             return
+         result = CommandMaterialize(self._git_ops.shell, self._dotfiles_root, git_service=self._git_ops).execute()
+-        self._show_message("\n".join([*result.info, *result.warnings]) or "Host links current")
++        self._show_message("\n".join([*result.info, *result.warnings]))
+         self.refresh_status()
+ 
+     def action_focus_next_pane(self) -> None:

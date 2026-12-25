@@ -1,0 +1,13 @@
+diff --git a/skills/run-autopilot/cli/gate.py b/skills/run-autopilot/cli/gate.py
+index dc8ef90..cc62e9c 100644
+--- a/skills/run-autopilot/cli/gate.py
++++ b/skills/run-autopilot/cli/gate.py
+@@ -161,7 +161,7 @@ KNOWN_CLASSIFICATIONS = ("verify", "discard", "fix", "defer", "carry")
+ 
+ def known_classification(value: object) -> bool:
+     """True for exactly the five dispositions, spelled exactly."""
+-    return isinstance(value, str) and value in KNOWN_CLASSIFICATIONS
++    return isinstance(value, str) and value.strip().lower() in KNOWN_CLASSIFICATIONS
+ 
+ 
+ def reviewer_section_nonempty(lines: list[str], name: str) -> bool:

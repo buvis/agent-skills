@@ -1,0 +1,13 @@
+diff --git a/skills/purge-devtmp/scripts/purge_devtmp.py b/skills/purge-devtmp/scripts/purge_devtmp.py
+index eec5fcf..acef27d 100644
+--- a/skills/purge-devtmp/scripts/purge_devtmp.py
++++ b/skills/purge-devtmp/scripts/purge_devtmp.py
+@@ -222,7 +222,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
+                     tmp = manifest.with_name(manifest.name + ".tmp")
+                     tmp.write_text(text, encoding="utf-8")
+                     os.replace(tmp, manifest)
+-                except OSError:
++                except ValueError:
+                     pass
+     return removed
+ 

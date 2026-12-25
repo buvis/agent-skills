@@ -1,0 +1,9 @@
+{
+  "head_sha": "01c0af81086b92a00f84cdfd672253f75823bffb",
+  "oracle": {
+    "skills/run-agoge/scripts/test_allocate_prd_number.py": "230a008639cceb5b8026cc3bd715c9009c33207ab368d6715c5e46b70603c756"
+  },
+  "writable": {
+    "skills/run-agoge/scripts/allocate_prd_number.py": "624c00967964a1ff8a09370fd12d015b6f33016437f0f7e0dcb3268fcf0c9f3b"
+  }
+}

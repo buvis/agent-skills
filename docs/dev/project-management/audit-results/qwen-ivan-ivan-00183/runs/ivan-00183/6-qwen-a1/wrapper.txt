@@ -1,0 +1,16 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 14 tests in `skills/run-agoge/scripts/test_allocate_prd_number.py` pass.
+
+**Problem:** `test_parallel_distinct_slugs_get_distinct_numbers` failed. O_EXCL only guards identical filenames, so 16 concurrent writers with different slugs each created `00001-<their-slug>-v1.md` and shared numbers.
+
+**Fix (in `allocate_prd_number.py` only):** wrap the scan-then-create in an exclusive `fcntl.flock` on a lock file at `docs/dev/project-management/.prd-claim.lock` — deliberately outside `prds/`, since the test asserts `prds/` contains only claimed PRD files. The O_EXCL create and EEXIST advance loop stay as the inner guard.
+
+Verification: `uv run --with pytest pytest test_allocate_prd_number.py -q` → `14 passed`.
+
+Call to action:
+- Required: none
+- Follow-up: the lock file `.prd-claim.lock` is left in `docs/dev/project-management/` after each claim; harmless, but if a clean tree matters, the caller can ignore or gitignore it.
+
+ASSUMPTIONS: the lock file location outside `prds/` is acceptable (tests only constrain `prds/` contents); POSIX-only `fcntl` is fine (test uses fork).
+
+FILES_TOUCHED: skills/run-agoge/scripts/allocate_prd_number.py
