@@ -49,12 +49,12 @@ Wrong. The line holds everything, and the order is prose:
 
 Right. Inserted with: add "Check that the upload hides the token (waiting for the user)" --before 7
 
-7a. Check that the upload hides the token (waiting for the user)
+7. Check that the upload hides the token (waiting for the user)
    Why: the fix of PRD 00042 ran against a fake curl only (reviews/00042-review-1.md, finding 3).
    Do: run `upload.py <page id> <file>` with `API_TOKEN` set. Run `pgrep -fl curl` during the upload.
    Check: the curl line shows `-H @-` and no token.
    Order: the pull request must not open while the token can show on the command line.
-7. Open the pull request
+8. Open the pull request
 ```
 
 ### The order of the steps
@@ -67,14 +67,14 @@ The place of a step says when it runs. Two questions give the place:
 When no step needs it, it goes last, or in the section that the plan keeps for such steps (for example "Later"). When the two answers contradict, an older step stands in the wrong place: move that step first.
 
 - Insert a step with `add "text" --before N`. Plain `add "text"` puts the step last: use it only when last is its place.
-- Decide all places first. Then insert from the top of the plan to the bottom. Steps that go before the same N go in in the order in which they run: the command keeps that order (`7a`, `7b`, then `7`).
-- Where you can, take for N a step that was in the plan before this run. The labels then read in order. A label is a name: where the command still puts `7b` above `7a`, leave it.
-- The command cannot move a step. To move one, insert its line at the new place with `add`, move its details below the new line by hand, and delete the old line. The step has a new label then: correct each "step <old label>" in the plan. If it was the current step, run `point` on it.
+- The labels of a plan read in order from top to bottom: 1, 2, 3. Never write a suffixed label such as `4a`, and never leave one. When the plan has one, or a number out of order, run `plan.mjs fix`, or put the numbers in order by hand when the command cannot.
+- An insertion moves the later labels. Decide all places first. Then insert from the top of the plan to the bottom, and read the plan again before each insertion to get N. Correct each "step <old label>" in the plan: the command prints the labels that changed.
+- The command cannot move a step. To move one, insert its line at the new place with `add`, move its details below the new line by hand, and delete the old line. Then run `plan.mjs fix` and correct each "step <old label>" in the plan. If it was the current step, run `point` on it.
 
 ### Changes to the file
 
 - Read the file again immediately before each change. Other sessions and the user change it.
-- Run `node ~/.config/herdr-app/bin/plan.mjs` inside the checkout of the plan. It has `add`, `done N`, `point N` and `check`. If it refuses N because N names several steps, repeat the command with the line of the intended step from its list, for example `done L52`.
+- Run `node ~/.config/herdr-app/bin/plan.mjs` inside the checkout of the plan. It has `add`, `done N`, `point N`, `fix` and `check`. If it refuses N because N names several steps, repeat the command with the line of the intended step from its list, for example `done L52`.
 - A finished step has `[x]` behind its marker, or `DONE <date>` on its line. All other steps are open.
 - Never edit a mark by hand. Edit the text of a line and the details by hand. Without the command, you can still add an open step in the style of its list (`- [ ] text`, or a free number) at its place.
 - Change only the lines that you mean to change. Never write the whole file again: that drops what the user changed after you read it.
