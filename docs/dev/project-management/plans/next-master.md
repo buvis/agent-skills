@@ -27,19 +27,29 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
 8. Resolve the three cycle 2 cap-pause findings for PRD 00183 by hand and rerun `uv run python scripts/gate.py`. DONE 2026-12-17.
    R1: remove the two rejected home path literals from review 1. R2: distinguish the task 3 pre-vet omission from the task 4 coverage gap. R3: apply the design's unverified continuity rule without a waiver.
    Gate: `PASS 5392 FAIL 0 SKIP 12 EXIT 0`. No new review cycle ran, and batch `202612102227` stays paused.
->>> 9a. Rerun 00183 in full with the 00230 harness (waiting for the user to start the Qwen server)
+>>> 9c. Start the Qwen server for the 00183 rerun (waiting for the user)
+   Why: a server that the agent started on 2026-12-24 got a stop signal after 80 minutes (cause not found). A server loss in the run spends the 12 tasks, because no pair is replayed.
+   Do: in a terminal outside the agent sandbox, run `bash ~/.local/state/agent-evidence/00183/start-server.sh`. Keep the terminal open until the run of step 9a is complete. Then tell the session of step 9a.
+   Check: the script prints `Server PID <number>` and writes `ivan-rerun/server-start.txt`. `curl http://127.0.0.1:8002/health` answers 200 after the model loads.
+   Order: step 9a cannot dispatch without the server. State 2026-12-25 02:16: no listener on port 8002.
+9a. Rerun 00183 in full with the 00230 harness (waiting for the Qwen server)
    Decided by the user 2026-12-23: full rerun, 24 attempts (Qwen and Sonnet), as a new run. Keep the old run intact.
    State 2026-12-24: a fresh rerun was prepared on 2026-12-20 in `~/.local/state/agent-evidence/00183/ivan-rerun` (12 new tasks, own `protocol.md`). Use it. Do not vet the old `ivan-run` again.
    Its formal vet died on 2026-12-21 at task 12 and left a stale `.gate-in-flight` marker. The marker is removed and the vet ran again (`rerun-prep/session-2026-12-24/vet.sh`).
    Vet result 2026-12-24 15:46: exit 0, 12 of 12 tasks `ready`, harness at `94b752f`. Do not vet again.
-   Server: the user starts it in a terminal outside the sandbox with `bash ~/.local/state/agent-evidence/00183/start-server.sh`, and keeps the terminal open during the run.
-   Reason: a server that the agent started on 2026-12-24 got a stop signal after 80 minutes (cause not found). A server loss in the run spends the 12 tasks, because no pair is replayed.
-   `start-qwen.sh` of step 3 is the wrong script: it serves Qwen3.8. The new script uses the Qwen4 flags of the 2026-12-13 run with `--reasoning-effort high`.
+   Server: step 9c starts it. `start-qwen.sh` of step 3 is the wrong script: it serves Qwen3.8. The new script uses the Qwen4 flags of the 2026-12-13 run with `--reasoning-effort high`.
    Continuity samples before and after `run`: `rerun-prep/session-2026-12-24/sample_server.py` (`lsof` and `psutil` work in the sandbox; `ps` does not, and no warrant is necessary).
    Order: vet, sample, `run` (command in the design, "Harness commands", with the evidence directory `ivan-rerun`), sample, blind review, render, comparison, archive, public bundle.
    Review scripts: `docs/dev/tmp/00183-rerun/review/` (`dryrun.py`, `build_packets.py`, `run_reviews.py`, `access_scan.py`, `write_audit.py`). Bundle scripts of the first run: `docs/dev/tmp/00183-bundle/`.
    The Copilot monthly quota is used up (2026-12-23), so the review has no Copilot fallback before the reset. A packet that fails twice on the Codex route waits for the reset.
-   The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Then run the fresh review of step 9 in a new session.
+   Copilot route: on 2026-12-20 it could not start Node under the PATH that the design prescribes (private `protocol.md`, "Review"). Repair it and pass its dry run before a packet goes to it, or record the route as unavailable.
+   The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Step 9d runs the fresh review.
+   Check: `report.md` shows server continuity `verified`, 24 terminal pairs and 24 qualifying blind reviews. `verify` exits 0 on the evidence directory and on a restored archive copy. The public bundle is committed.
+9d. Run the fresh review of 00183 in a new session (waiting for the user)
+   Why: step 9 needs a converged review, and no step ran one. The batch is `phase: paused` at cycle 2 of cap 2 with 3 recorded findings (`state.json`, 2026-12-25). Step 8 resolved them by hand.
+   Do: after step 9a commits the new bundle, start a fresh session and run `/autopilot:run-autopilot`. Its Cap-Pause Resume Handler asks for resume or abandon: choose resume with a raised cap. Never run the review in the session of step 9a.
+   Check: the new review file for 00183 records all lenses, and the batch leaves `phase: paused`.
+   Order: the review must see the rerun evidence of step 9a. Steps 9b and 9 finalize after it.
 9b. Fix the stale 'qualified Q6 model' wording in PRD 00183
    Why: the wording is at PRD line 30, and Qwen4 Q4 at high was run.
    Do: fix it at 00183 finalize. The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and 22 of 24 blind reviews.
@@ -52,7 +62,7 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Merge `1e4fa1f` named the 00230 branch as a parent but left its changes out of the tree. `e1eecfd` restores them (gate `PASS 5842 FAIL 0 SKIP 12 EXIT 0`).
    `master` was pushed on 2026-12-23 (user decision): merge `c58ae67` brought in `origin/master` (PR #61 `drive-autopilot`), gate `PASS 5879 FAIL 0 SKIP 12 EXIT 0`. The push no longer waits for 00183.
    For later pushes, do not use `pull --rebase`: local `master` holds merge commits. Each lane must rebase or merge on the new `master`.
-   The worktree `qwen-eval-evidence` (branch `bugfix/qwen-eval-evidence`) is clean and fully in `master`. Step 1a below "Later" removes it.
+   The worktree `qwen-eval-evidence` and its branch `bugfix/qwen-eval-evidence` were removed on 2026-12-23 (step 1a below "Later").
 
 ## Agoge walk (done 2026-12-13)
 
@@ -69,6 +79,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-small`. PRDs: 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
   State 2026-12-23 09:11: 00210 to 00216 are in `prds/done/` on the branch. 00217 is in `prds/hold/` (stalled; its work is on branch `fast-track/00217-glean-git-dir-escapes-home-v1-c1`, 3 commits, not in the lane).
   The lane plan adds 00229 (step 10, not run; the PRD is on `master` only). A session rebased the lane at 09:08 to return the held PRDs. The branch is clean, not pushed, 69 ahead of `master` and 66 behind.
+  State 2026-12-25 02:20: the lane is still on its step 9 (00217 in `prds/hold/`), and 00229 has not run. Its plan has a new step 11b (walk the agoge QA packets, waiting for the user). The branch is 70 ahead of `master` and 83 behind.
 - [ ] **Lane B, `feature/backlog-confluence`:** run 00204 to 00209, then 00228
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-confluence`. 00207 needs 00205 and 00206 done first.
   State 2026-12-23 09:11: 00204 to 00209 are in `prds/done/` on the branch (one combined commit, `348fd75`). 00228 is built and reviewed; only the finalize session is left (lane step 9).
@@ -102,7 +113,8 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Check `docs/dev/tmp/` in the worktree first: the removal deletes it. Make sure that no session uses the worktree.
   Then run `git worktree remove` and `git branch -d bugfix/qwen-eval-evidence`.
   Done 2026-12-23: worktree and branch removed. Its temporary files are in `docs/dev/tmp/worktree-qwen-eval-evidence/` of the main checkout.
-- [ ] use-qwen PRDs 00221, 00222, 00227 after 00183 closes.
+- [ ] Run the use-qwen PRDs 00221, 00222, 00227
+  Order: after 00183 closes (step 9). Do not batch them while 00183 is open.
 2a. [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.
@@ -127,6 +139,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   2026-12-24: the skill was rewritten. It re-assesses the whole plan, puts each step where it runs and keeps step lines short. Two scratch trials passed. In the same real run, check the order of the steps, the length of the lines and the plan changes that the report lists.
   2026-12-24: the first real run after the rewrite processed its own report (5 items). It asked no decision and wrote no PRD, so both paths stay open.
   That run shortened 12 open lines, corrected the line of the debrief-meeting PRDs, moved one step (9b) and corrected one note. No open step line is over 100 characters. Its scope change is `92587c8`.
+  2026-12-25: the second real run (4 report items, 1 item from a finding) asked no decision and wrote no PRD. It added two steps in run order (9c, 9d) and split the user action out of step 9a. Both paths stay open.
 - [x] After 00183 closes, open a PRD for the use-qwen vet gap on task 12: a vet with --no-project missed the stray-edit that engines hit with uv run pytest and uv sync (deferred R5/R8 in the 00183 review ledger).
   Done by PRD 00230 (2026-12-20): `vet` refuses a uv-project candidate that hides setup writes, for example with `--no-project`.
 - [ ] Check the use-gemini model pin for Carl (waiting for the Copilot quota reset)
