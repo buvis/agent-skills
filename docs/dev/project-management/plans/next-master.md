@@ -34,14 +34,14 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Check: the script prints `Server PID <number>` and writes `ivan-rerun/server-start.txt`. `curl http://127.0.0.1:8002/health` answers 200 after the model loads.
    Order: step 11 cannot dispatch without the server.
    Done 2026-12-25: PID 77669, started 22:42:19, `/health` 200, model and effort as in the script (sample at 22:51).
->>> 10. Renew the Claude login for the Sonnet engine (waiting for the user)
+10. Renew the Claude login for the Sonnet engine (waiting for the user) DONE 2026-12-25.
    Wait check: `false`
    Why: the Sonnet probe failed three times on 2026-12-25 ("Failed to refresh OAuth token: can't save to the Keychain"). The Qwen probe passed.
    The sandbox blocks the setup-token file on purpose, so `sonnet-run.sh` uses the Keychain login. Its access token is expired, and the sandbox cannot save a new one.
    Do: in a terminal outside the agent sandbox, run `RUN_AGENT_CLAUDE_LOGIN=1 claude-unbound`, then `/login`, then `/exit`. Then tell the session of step 11.
    Check: that session repeats the Sonnet probe (`sonnet-run.sh` with the arguments of the harness, `-S` included) and gets `OK`.
    Order: a failed login in the run of step 11 spends the 12 Sonnet attempts, because no pair is replayed.
-11. Rerun 00183 in full with the 00230 harness
+>>> 11. Rerun 00183 in full with the 00230 harness
    Decided by the user 2026-12-23: full rerun, 24 attempts (Qwen and Sonnet), as a new run. Keep the old run intact.
    State 2026-12-24: a fresh rerun was prepared on 2026-12-20 in `~/.local/state/agent-evidence/00183/ivan-rerun` (12 new tasks, own `protocol.md`). Use it. Do not vet the old `ivan-run` again.
    Its formal vet died on 2026-12-21 at task 12 and left a stale `.gate-in-flight` marker. The marker is removed and the vet ran again (`rerun-prep/session-2026-12-24/vet.sh`).
@@ -49,17 +49,18 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Server: step 9 starts it. `start-qwen.sh` of step 3 is the wrong script: it serves Qwen3.8. The new script uses the Qwen4 flags of the 2026-12-13 run with `--reasoning-effort high`.
    Continuity samples before and after `run`: `rerun-prep/session-2026-12-24/sample_server.py` (`lsof` and `psutil` work in the sandbox; `ps` does not, and no warrant is necessary).
    Order: vet, sample, `run` (command in the design, "Harness commands", with the evidence directory `ivan-rerun`), sample, blind review, render, comparison, archive, public bundle.
-   Run script: `rerun-prep/session-2026-12-24/run.sh`. It probes both engines, stops before any dispatch when one fails, and takes both samples. Not started yet.
+   Run script: `rerun-prep/session-2026-12-24/run.sh`. It probes both engines, stops before any dispatch when one fails, and takes both samples.
+   State: `run` started 2026-12-25 23:12:53 as run `ivan-00183` in `ivan-rerun/runs/` (harness at `6c5cbe3b`, both probes OK). Do not start it again.
+   Do not change `skills/use-qwen` or `skills/use-sonnet` in the main checkout until the run ends: the run uses these files live.
    Codex review route: dry run passed 2026-12-25 (model `gpt-6.3-astra`, record `rerun-review/dryrun/dryrun-codex.json`).
    Review scripts: `docs/dev/tmp/00183-rerun/review/` (`dryrun.py`, `build_packets.py`, `run_reviews.py`, `access_scan.py`, `write_audit.py`). Bundle scripts of the first run: `docs/dev/tmp/00183-bundle/`.
    The Copilot monthly quota is used up (2026-12-23), so the review has no Copilot fallback before the reset. A packet that fails twice on the Codex route waits for the reset.
    Copilot route: on 2026-12-20 it could not start Node under the PATH that the design prescribes (private `protocol.md`, "Review"). Repair it and pass its dry run before a packet goes to it, or record the route as unavailable.
    The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Step 12 runs the fresh review.
    Check: `report.md` shows server continuity `verified`, 24 terminal pairs and 24 qualifying blind reviews. `verify` exits 0 on the evidence directory and on a restored archive copy. The public bundle is committed.
-12. Run the fresh review of 00183 in a new session (waiting for the user)
-   Wait check: `test -f docs/dev/project-management/reviews/00183-qwen-ivan-capability-eval-v2-review-3.md`
+12. Run the fresh review of 00183 in a new session
    Why: step 14 needs a converged review, and no step ran one. The batch is `phase: paused` at cycle 2 of cap 2 with 3 recorded findings (`state.json`, 2026-12-25). Step 8 resolved them by hand.
-   Do: after step 11 commits the new bundle, start a fresh session and run `/autopilot:run-autopilot`. Its Cap-Pause Resume Handler asks for resume or abandon: choose resume with a raised cap. Never run the review in the session of step 11.
+   Do: after step 11 commits the new bundle, the session of step 11 starts a fresh session (Herdr tab, `~/bin/run-agent`) and gives it `/autopilot:run-autopilot`. Its Cap-Pause Resume Handler asks for resume or abandon: choose resume with a raised cap. Never run the review in the session of step 11.
    Check: the new review file for 00183 records all lenses, and the batch leaves `phase: paused`.
    Order: the review must see the rerun evidence of step 11. Steps 13 and 14 finalize after it.
 13. Fix the stale 'qualified Q6 model' wording in PRD 00183
