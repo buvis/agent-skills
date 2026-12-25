@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **drive-autopilot**: run or resume one PRD from another agent with the installed Autopilot runtime, isolated reviews and shared state.
 - **follow-up**: new skill. Processes the follow-up items of a final report: it does what can be done now, asks each decision one at a time with options and a recommendation, writes a backlog PRD with a `Scope:` line for the rest, and records every open item in the worktree plan, so that no item is lost or duplicated.
+- **follow-up**: the labels of the worktree plan read in order (1, 2, 3); the skill never writes or leaves a suffixed label such as `4a`.
 - **follow-up**: each run re-assesses the whole worktree plan against what the session found. It finishes the steps that are done or obsolete, corrects stale details and notes, moves a step that stands in the wrong place, and reports each change with its reason.
 - **backup-cricut-projects**: new skill. Copies the Cricut Design Space projects that are saved for offline use to a private repository and lists them. It marks a project as public-eligible only when every layer comes from the user's own uploads and it has no text. Its `compare` command checks a saved project against its SVG source: layer names, operations, hidden layers, Attach, mirror, the place and size of each layer, and the total size.
 - **design-cricut**: a design with pen or score layers always comes with the Design Space steps to set each layer's operation and pen, and a list of what each layer draws.
