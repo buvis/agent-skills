@@ -230,7 +230,7 @@ Report one line for each item number, with exactly one outcome:
 - `dropped`, with what covers it
 - `waiting`, with who or what, and the plan step
 - `prd`, with the number and the scope
-- `out of scope`, with the part of the scope that excludes it. Give the line and the details that its step would have, so that the user can paste them where the item belongs.
+- `out of scope`, with the part of the scope that excludes it. Write the line and the details that its step would have to a file below `docs/dev/tmp/`, and give its path. Do not print them for a copy from the terminal: a long line breaks where the terminal wraps it. When a later run gets the same item, give the same file again.
 
 The count of outcome lines equals the count of items. The follow-up list of this report holds `waiting` and `out of scope` items only.
 
