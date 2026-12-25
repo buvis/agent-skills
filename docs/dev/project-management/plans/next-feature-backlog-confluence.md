@@ -17,7 +17,14 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Build and review done 2026-12-22: `82396a5` tests, `5c73bc4` fix, `e8373f4` rework.
    Full gate `PASS 5418 FAIL 0 SKIP 19 EXIT 0`. State is `next_phase: done`.
    Run `/autopilot:run-autopilot` in a fresh session to finalize.
->>> 10. Save PRD draft: home-path test crashes on a missing file (waiting for autopilot state)
+>>> 10a. Decide: close the leftover autopilot batch (waiting for the user)
+   Why: `autopilot/state.json` from batch 202612220001 makes the PRD skills refuse to save the drafts in steps 10 to 11c.
+   Question: move that file to `autopilot/reports/202612220001-state-final.json`?
+   Option 1 (recommended): move it, then save the drafts. One `mv` undoes it. Saving pushes to `master`, so the redirect draft is public before its fix.
+   Option 2: leave it, and fix the redirect leak directly on this branch with a test and an independent review.
+   Option 3: leave the drafts until the batch is closed some other way. `docs/dev/tmp/` is untracked.
+   The session "Autopilot PRD workflow" takes this on and does the saving.
+10. Save PRD draft: home-path test crashes on a missing file (waiting for autopilot state)
    Why: it raises `FileNotFoundError` on a tracked file missing from the tree, so a gate run between a PRD move and its commit is red and checks nothing. The defect predates 00205 and sits outside its files.
    Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-public-doc-paths-missing-file.md`. The PRD has repo scope.
    The state file is left from batch 202612220001, which has no work in flight. The user says to close it; then move the file to `autopilot/reports/202612220001-state-final.json`. The same applies to 11a and 11b.
@@ -32,6 +39,10 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-error-paths.md`, then run the PRD.
    Check: the PRD is in `prds/backlog/`, then in `prds/done/`.
    Order: after 11a, which edits the same request code.
+11c. Save PRD draft: importer conversion errors (waiting for autopilot state)
+   Why: the three Markdown importers traceback on unreadable input or a missing output folder (step 19 note; still no `try` block on 2026-12-25).
+   Do: once `autopilot/state.json` is gone, run `create-prd` on `docs/dev/tmp/discovery-confluence-importer-errors.md`, then run the PRD.
+   Check: the PRD is in `prds/backlog/`, then in `prds/done/`.
 11. Check the Windows CI jobs after the next push
    Do: confirm the `windows-latest` jobs (`skill-integrations` and `windows`) pass.
    Check: they do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
