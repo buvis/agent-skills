@@ -43,7 +43,13 @@ the host's task list when it keeps one. When the worktree plan
 (`plans/next-<branch>.md`) exists, bring it up to date with
 `node ~/.config/herdr-app/bin/plan.mjs` (`done`, `point`, `add`; `check` must
 pass) and put its current step (`plan.mjs show`) in the handoff prompt. Never
-edit its marks by hand. Rules: `~/.config/herdr-app/docs/worktree-plan.md`. If the project's verify command
+edit its marks by hand. Revise its waits too: `plan.mjs waits` runs the check
+of each step that waits. End each wait that is over (`wait N --end`), correct
+the rest, and give each step that this session leaves waiting its wait
+(`wait N "<who or what>" --check "<command>"`: exit 0 when the wait is over,
+`false` when only a person ends it). Put each wait that still holds in the
+prompt, with its check: under "Needs the user" when it waits for the user,
+else under "Open tasks". Rules: `~/.config/herdr-app/docs/worktree-plan.md`. If the project's verify command
 (tests, lint, build) runs in under a minute, run it now; otherwise report the
 last run with its time. A result not observed this session is "not run",
 never "passing".
