@@ -124,7 +124,7 @@ is present in an interactive session.
 
 ## Tests
 
-`python3 -m pytest ~/.agents/skills/brush/scripts/test_brush_scripts.py -q`
+`python3 -m pytest ~/.agents/skills/brush/scripts -q`
 
 ## Non-goals
 

@@ -115,5 +115,5 @@ are preserved.
 ## Tests
 
 ```bash
-python3 -m pytest ~/.agents/skills/purge-devtmp/scripts/test_purge_devtmp.py -q
+python3 -m pytest ~/.agents/skills/purge-devtmp/scripts -q
 ```

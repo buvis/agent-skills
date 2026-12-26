@@ -78,7 +78,7 @@ any other link or the wrong type (`refused-unusable-trash`) are always refused.
 - `SKILL.md` - the orchestrator Claude follows
 - `scripts/collect_facts.py` - read-only repo facts as JSON
 - `scripts/trash_untracked.py` - trash-first mover with manifest
-- `scripts/test_brush_scripts.py` - regression net (`python3 -m pytest ... -q`)
+- `scripts/test_brush_*.py` - regression net (`python3 -m pytest ... -q`)
 - `references/hygiene-rules.md` - full AUTO/ASK/MANUAL/NEVER matrix + guards
 - `references/report-template.md` - report format and BR-item grammar
 
