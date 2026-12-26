@@ -3730,3 +3730,6 @@
 {"id":"509a6b59","ended_at":1797805423,"elapsed_s":21,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797806014,"phase":"done","prd":"00230-harden-eval-evidence-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797807356,"phase":"done","prd":"00230-harden-eval-evidence-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798276079,"phase":"build","prd":"00217-glean-git-dir-escapes-home-v1.md"}
+{"id":"a23fd32a","kind":"fast-track:ivan","task":"00217-glean-git-dir-escapes-home-v1-c1","queued_at":1798276136,"prompt_bytes":1524}
+{"id":"a23fd32a","ended_at":1798276190,"elapsed_s":54,"outcome":"ok","detail":null}
