@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **brush**: a refused store reports the path that caused it.
 - **brush**: judges a branch on `origin` as merged against `origin/<default>`, not the `origin/HEAD` target, and ignores `origin/HEAD` without a configured `origin`.
 - **brush**: report commands name the full ref, so deleting a branch cannot delete a tag of the same spelling.
+- **brush**: no longer lists the main checkout as a linked worktree on Windows.
 - **brush**: reads worktree branch names that contain Unicode line separators in full.
 - **brush**: `trash_untracked.py` moves nothing when git cannot list tracked files, and refuses a `--rule` with a tab or line break.
 - **brush**, **purge-devtmp**: a later move no longer lands inside a directory trashed earlier the same day, which broke the restore.

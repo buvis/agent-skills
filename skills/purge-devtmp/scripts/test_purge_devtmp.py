@@ -516,6 +516,7 @@ def test_trash_collision_keeps_existing_link_and_records_the_move(tmp_path, pare
         target.mkdir()
     link = dest / rel.parts[0]
     link.symlink_to(target, target_is_directory=parent_link)
+    linked_to = link.readlink()  # Windows adds a prefix to the target
     source = store / rel
     source.parent.mkdir(parents=True, exist_ok=True)
     source.write_text("junk")
@@ -526,7 +527,7 @@ def test_trash_collision_keeps_existing_link_and_records_the_move(tmp_path, pare
     assert fields[2] == f"docs/dev/tmp/{rel.as_posix()}"
     assert (store / fields[3]).read_text() == "junk"
     assert link.is_symlink()
-    assert link.readlink() == target
+    assert link.readlink() == linked_to
     if parent_link:
         assert list(target.iterdir()) == []
     else:

@@ -340,7 +340,7 @@ def test_remote_branch_limit_bounds_ancestry_checks(origin_repo: Path, monkeypat
     updates = "".join(f"create refs/remotes/origin/branch-{i:03d} {sha}\n"
                       for i in range(201))
     subprocess.run(["git", "-C", str(origin_repo), "update-ref", "--stdin"],
-                   input=updates, text=True, capture_output=True, check=True)
+                   input=updates.encode(), capture_output=True, check=True)
     probes = []
 
     def git_rc(root, *args):

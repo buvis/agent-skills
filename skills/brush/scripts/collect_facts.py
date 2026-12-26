@@ -333,7 +333,8 @@ def gather_worktrees(root: Path, default: str, fast: bool) -> list[dict]:
                 wt["prunable"] = True
             elif key == "locked":
                 wt["locked"] = True
-        if wt.get("path") == str(root):
+        # As paths, not text: git prints forward slashes on Windows.
+        if Path(wt.get("path", "")) == root:
             continue
         wtp = Path(wt.get("path", ""))
         if not fast and wtp.is_dir():
