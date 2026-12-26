@@ -17,7 +17,7 @@ If unchanged: a ledger edit can point glean at a repository outside HOME. The le
 
 In `load_ledgers`, resolve both paths before the containment check: the `git_dir` path (after `git_dir` has expanded `~` and joined a relative value to HOME) and HOME itself, each with the pathlib resolve call (which collapses `..` and follows symlinks). Refuse when the resolved `git_dir` is not inside the resolved HOME. The refusal is unchanged: exit 1 with `glean: git_dir <path> is outside the supported home layout (<HOME>)`, where `<path>` is the configured path as `git_dir` returns it.
 
-Decided: resolving follows symlinks, so a `git_dir` that is a symlink under HOME to a directory outside HOME is refused too. A `git_dir` whose `..` stays inside HOME (for example `.config/../.dots`) is still accepted. `cmd_scan` keeps building its exclude pathspec from the configured path; git normalizes `..` in that pathspec (checked: `git ls-files -o` with `:(top,exclude).config/../.dots/**` exits 0).
+Decided: resolving follows symlinks, so a `git_dir` that is a symlink under HOME to a directory outside HOME is refused too. A `git_dir` whose `..` stays inside HOME (for example `.config/../.dots`) is still accepted. `cmd_scan` builds its exclude pathspec from the resolved path too (amended 2026-12-26 after review: with the configured path, `.config/../.dots` exits 0 but lists `.dots/` as a candidate, and a real-path `git_dir` under a symlinked HOME raises `ValueError`).
 
 ## Requirements
 
