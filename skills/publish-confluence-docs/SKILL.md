@@ -1,7 +1,7 @@
 ---
 name: publish-confluence-docs
 description: Convert Word, PDF, Markdown, and Confluence documents, render Mermaid diagrams, and publish attachments. Use when publishing to Confluence, converting downloaded SharePoint documents, exporting pages to Word, or embedding diagrams.
-compatibility: "Portable; needs Python 3.12+ with uv, Node 22.13+ with npm for Mermaid (plus its Chromium prerequisites), curl for uploads, LibreOffice for legacy .doc, and caller-supplied Confluence access."
+compatibility: "Portable; needs Python 3.12+ with uv, Node 22.13+ with npm for Mermaid (plus its Chromium prerequisites), curl 7.55+ for uploads, LibreOffice for legacy .doc, and caller-supplied Confluence access."
 ---
 
 # Publish Confluence Docs
@@ -51,7 +51,7 @@ npm install --prefix ~/.agents/skills/publish-confluence-docs
 The included `pyproject.toml` declares python-docx, PyMuPDF, and PyYAML.
 The included `package.json` declares Mermaid CLI. Legacy `.doc` conversion also
 needs LibreOffice (`soffice` on PATH). Mermaid needs a supported Node version and
-its Chromium/browser prerequisites. Uploads need `curl`. Report a missing
+its Chromium/browser prerequisites. Uploads need `curl` 7.55 or newer: `confluence_attach.py` passes the token header to curl on stdin (`-H @-`), never on its command line. Report a missing
 dependency before starting its conversion; never report an uncreated output.
 
 ## Neutral document style
@@ -146,6 +146,7 @@ source: "sharepoint"  # or "confluence" or "new"
 - `md_to_confluence.py` without `--output` prints to stdout; pass that content using the page provider's supported request format
 - `confluence_attach.py` auto-detects existing attachments and updates instead of failing on duplicates
 - Image embedding replaces a matching leaf note macro; notes containing nested macros are preserved and the image is appended if no leaf matches
-- Tokens come only from `CONFLUENCE_TOKEN` or the explicit `--token` option; prefer the environment to avoid command-history exposure
+- Tokens come only from `CONFLUENCE_TOKEN` or the explicit `--token` option; prefer the environment, because `--token` puts the token in shell history and the process list
 - Check the configured provider's payload limit; never silently truncate content to fit
 - Always render Mermaid to PNG via mmdc (not SVG→PNG) — mmdc uses `<foreignObject>` which only Chromium renders correctly
+- `mermaid_to_png.py` names each PNG after the heading above its block; a repeated name (ignoring case) gets `_2`, `_3`, ... appended, so embed those names too

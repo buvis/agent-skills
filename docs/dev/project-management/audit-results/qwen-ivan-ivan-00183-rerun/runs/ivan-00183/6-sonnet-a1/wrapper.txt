@@ -1,0 +1,12 @@
+All 15 tests in `test_confluence_exit_codes.py` pass. That is the only test file I ran. I did not run the full suite, `validate_skill.py` or `braid --check`.
+
+The one change is in `upload()` in `confluence_attach.py`. Two tests were still failing:
+- **Token off the command line:** curl now gets a single `-H @-`. The `Authorization` and `X-Atlassian-Token: nocheck` headers go in through stdin, so the token no longer shows in the process arguments.
+- **File named `-`:** the `-F` value now uses `os.path.abspath(filepath)`. A file named `-` can no longer make curl read stdin.
+
+The other invariants were already met: failure on a non-zero curl exit, `-o` to the null device, exit codes from `main`, and following every page of the listing.
+
+I left the `CHANGELOG.md` entry out because the new `-H @-` behavior is user-visible. I also didn't check whether `SKILL.md` lines 37 and 147 need a matching doc update.
+
+ASSUMPTIONS: none
+FILES_TOUCHED: skills/publish-confluence-docs/scripts/confluence_attach.py

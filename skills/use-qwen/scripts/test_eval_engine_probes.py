@@ -1,4 +1,4 @@
-"""Tests for eval_harness/engines.py: version probes, server_root and /props."""
+"""Tests for eval_harness/engines.py: version probes, server_root, /props and the server sample."""
 import http.server
 import json
 import os
@@ -10,7 +10,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 import pytest
 
@@ -115,15 +115,28 @@ def _random_props():
     }
 
 
+def _random_models():
+    """A real-shape /v1/models body naming three ids drawn for this test, listed
+    on the wire in an order that is neither sorted nor reverse-sorted."""
+    ids = ["mm-" + uuid.uuid4().hex[:10], "zz-" + uuid.uuid4().hex[:10],
+           "aa-" + uuid.uuid4().hex[:10]]
+    return {"object": "list",
+            "data": [{"id": model_id, "object": "model", "owned_by": "llamacpp"}
+                     for model_id in ids]}
+
+
 @pytest.fixture
 def owned_props_server():
-    """A loopback server this test owns: it answers `/props` with a payload the
-    test chose and writes down every path it was asked for.
+    """A loopback server this test owns: it answers `/props` and `/v1/models`
+    with payloads the test chose and writes down every path it was asked for.
 
     The shared mock serves one fixed payload, so a fetch that never reads a body
-    can still repeat the mock's numbers; this one serves numbers of its own.
+    can still repeat the mock's numbers; this one serves numbers of its own. A
+    test may replace a route's `(status, document)` in `routes` before it asks.
     """
     payload = _random_props()
+    models = _random_models()
+    routes = {"/props": (200, payload), "/v1/models": (200, models)}
     paths = []
 
     class Handler(http.server.BaseHTTPRequestHandler):
@@ -133,10 +146,8 @@ def owned_props_server():
 
         def do_GET(self):
             paths.append(self.path)
-            if self.path.rstrip("/") == "/props":
-                code, body = 200, json.dumps(payload).encode("utf-8")
-            else:
-                code, body = 404, b"{}"
+            code, doc = routes.get(self.path.rstrip("/"), (404, {}))
+            body = json.dumps(doc).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -147,7 +158,7 @@ def owned_props_server():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         yield {"url": "http://127.0.0.1:%d" % server.server_address[1],
-               "payload": payload, "paths": paths}
+               "payload": payload, "models": models, "routes": routes, "paths": paths}
     finally:
         server.shutdown()
         server.server_close()
@@ -395,6 +406,261 @@ def test_keeps_a_credential_out_of_the_server_record(owned_props_server, tail, s
     assert MUST_NOT_LEAK not in json.dumps(record)
 
 
+# -- public_url and probe_server ---------------------------------------------
+
+
+# The keys of a server sample, in the order probe_server returns them.
+SAMPLE_KEYS = ["provider_url", "props_error", "models_error", "model_ids",
+               "model_alias", "build_info", "n_ctx"]
+
+# What models_error says when /v1/models answered an object without usable ids.
+NO_ID_LIST = "GET /v1/models answered no data[].id list"
+
+# The value of a provider URL's query string, which is never sent nor sampled.
+QUERY_MUST_NOT_LEAK = "query-value-never-on-the-wire"
+LEAKY_QUERY = urlencode({"token": QUERY_MUST_NOT_LEAK})
+
+
+def _login(user, pw=None):
+    """The userinfo part of a URL netloc, `@` included."""
+    return user + ("" if pw is None else ":" + pw) + "@"
+
+
+def _sample(provider_url, payload, models):
+    """The sample a probe has to return after reading `payload` and `models`."""
+    return {"provider_url": provider_url, "props_error": None, "models_error": None,
+            "model_ids": sorted(entry["id"] for entry in models["data"]),
+            "model_alias": payload["model_alias"],
+            "build_info": payload["build_info"],
+            "n_ctx": payload["default_generation_settings"]["n_ctx"]}
+
+
+@pytest.mark.parametrize("template, expected", [
+    ("http://{login}h:8002/v1?{query}#frag", "http://h:8002/v1"),
+    ("http://{user}h/v1/", "http://h/v1/"),
+    ("http://{at_login}h:9/v1", "http://h:9/v1"),
+    ("http://h:8002/v1/a@b", "http://h:8002/v1/a@b"),
+    ("http://h/v1?{query}", "http://h/v1"),
+    ("http://h/v1#frag", "http://h/v1"),
+    ("http://h:8002/v1", "http://h:8002/v1"),
+    ("https://{login}h/v1?{query}#frag", "https://h/v1"),
+    ("https://h:8443/v1/", "https://h:8443/v1/"),
+    ("", ""),
+], ids=["userinfo-query-fragment", "user-only", "at-in-password", "at-in-path",
+        "query-only", "fragment-only", "already-public", "https-userinfo-query-fragment",
+        "https-already-public", "empty"])
+def test_public_url_drops_userinfo_query_and_fragment_and_is_idempotent(template, expected):
+    # Only the part of the netloc after its last `@` survives: a password that
+    # holds an `@` goes with it, while an `@` in the path is address, not login.
+    url = template.format(login=_login("evaluser", MUST_NOT_LEAK), user=_login("evaluser"),
+                          at_login=_login("evaluser", "p@" + MUST_NOT_LEAK),
+                          query=LEAKY_QUERY)
+
+    assert engines.public_url(url) == expected
+    assert engines.public_url(engines.public_url(url)) == expected
+
+
+@PROVIDER_SUFFIXES
+def test_probe_samples_props_and_models_from_the_server_root(owned_props_server, suffix):
+    # Both answers carry values drawn for this test, and the ids arrive neither
+    # sorted nor reverse-sorted: the sample can only match by reading both bodies
+    # off the wire and sorting the ids. Each path is asked once, at the root.
+    url = owned_props_server["url"] + suffix
+
+    sample = engines.probe_server(url, timeout_s=5.0)
+
+    assert sorted(owned_props_server["paths"]) == ["/props", "/v1/models"]
+    assert list(sample) == SAMPLE_KEYS
+    assert sample == _sample(url, owned_props_server["payload"], owned_props_server["models"])
+
+
+_ABSENT = object()
+
+
+@pytest.mark.parametrize("path, value, key", [
+    (("model_alias",), "", "model_alias"),
+    (("model_alias",), 42, "model_alias"),
+    (("model_alias",), _ABSENT, "model_alias"),
+    (("build_info",), "", "build_info"),
+    (("build_info",), ["b1"], "build_info"),
+    (("default_generation_settings", "n_ctx"), True, "n_ctx"),
+    (("default_generation_settings", "n_ctx"), "4096", "n_ctx"),
+    (("default_generation_settings", "n_ctx"), 4096.0, "n_ctx"),
+    (("default_generation_settings", "n_ctx"), _ABSENT, "n_ctx"),
+], ids=["alias-empty", "alias-int", "alias-absent", "build-empty", "build-list",
+        "n-ctx-bool", "n-ctx-str", "n-ctx-float", "n-ctx-absent"])
+def test_probe_nulls_a_props_field_of_the_wrong_type(owned_props_server, path, value, key):
+    # An empty alias or build string must never read as continuity, and a bool
+    # is not a context size; the field goes null while the rest still reads.
+    payload = owned_props_server["payload"]
+    parent = payload
+    for part in path[:-1]:
+        parent = parent[part]
+    expected = dict(_sample(owned_props_server["url"], payload, owned_props_server["models"]),
+                    **{key: None})
+    if value is _ABSENT:
+        del parent[path[-1]]
+    else:
+        parent[path[-1]] = value
+
+    sample = engines.probe_server(owned_props_server["url"])
+
+    assert sample == expected
+
+
+@pytest.mark.parametrize("route, error", [
+    ((404, {}), "GET /v1/models answered HTTP 404"),
+    ((500, {}), "GET /v1/models answered HTTP 500"),
+    ((200, {"object": "list"}), NO_ID_LIST),
+    ((200, {"models": [{"id": "m"}]}), NO_ID_LIST),
+    ((200, {"data": {"id": "m"}}), NO_ID_LIST),
+    ((200, {"data": ["m"]}), NO_ID_LIST),
+    ((200, {"data": [{"name": "m"}]}), NO_ID_LIST),
+    ((200, {"data": [{"id": ""}]}), NO_ID_LIST),
+    ((200, {"data": [{"id": 7}]}), NO_ID_LIST),
+    ((200, {"data": [{"id": "m"}, {"id": 7}]}), NO_ID_LIST),
+    ((200, {"data": [{"id": "m"}, "x"]}), NO_ID_LIST),
+    ((200, {"data": [{"id": "m"}, {"id": ""}]}), NO_ID_LIST),
+], ids=["http-404", "http-500", "no-data", "models-not-data", "data-an-object",
+        "entries-not-objects", "entries-without-id", "id-empty", "id-not-a-string",
+        "second-id-not-a-string", "second-entry-not-an-object", "second-id-empty"])
+def test_probe_reports_models_error_without_ids_when_models_is_unusable(
+        owned_props_server, route, error):
+    # /props still answers, so its fields are read; only the model list is
+    # lost, and the reason is kept in models_error.
+    owned_props_server["routes"]["/v1/models"] = route
+    url = owned_props_server["url"] + "/v1"
+
+    sample = engines.probe_server(url)
+
+    assert "/v1/models" in owned_props_server["paths"]
+    expected = _sample(url, owned_props_server["payload"], owned_props_server["models"])
+    assert sample == dict(expected, models_error=error, model_ids=None)
+
+
+def test_probe_reads_an_empty_model_list_as_no_models_rather_than_an_error(owned_props_server):
+    # Every entry of an empty list is valid, so the list is the answer: [] ids
+    # and no models_error, never None.
+    owned_props_server["routes"]["/v1/models"] = (200, {"object": "list", "data": []})
+    url = owned_props_server["url"] + "/v1"
+
+    sample = engines.probe_server(url)
+
+    assert sample["model_ids"] == []
+    assert sample == _sample(url, owned_props_server["payload"], {"data": []})
+
+
+def test_probe_gives_up_on_a_silent_server_after_the_timeout_it_was_given():
+    # This socket accepts connections and never answers, so only the caller's
+    # timeout can end each request. The probe runs in a thread: one that ignores
+    # timeout_s is still waiting when the join gives up.
+    silent = socket.socket()
+    try:
+        silent.bind(("127.0.0.1", 0))
+        silent.listen(8)
+        url = "http://127.0.0.1:%d/v1" % silent.getsockname()[1]
+        result = {}
+
+        def probe():
+            try:
+                result["sample"] = engines.probe_server(url, timeout_s=0.5)
+            except BaseException as exc:  # re-raised below, on the test's thread
+                result["error"] = exc
+
+        worker = threading.Thread(target=probe, daemon=True)
+        started = time.monotonic()
+        worker.start()
+        worker.join(timeout=10.0)
+        elapsed = time.monotonic() - started
+
+        assert not worker.is_alive(), "probe_server did not honor timeout_s=0.5"
+        if "error" in result:
+            raise result["error"]
+        assert elapsed < 5.0
+        sample = result["sample"]
+        assert list(sample) == SAMPLE_KEYS
+        assert sample["provider_url"] == url
+        assert sample["props_error"].startswith("GET /props failed: ")
+        assert sample["models_error"].startswith("GET /v1/models failed: ")
+        assert [sample[key] for key in SAMPLE_KEYS[3:]] == [None] * 4
+    finally:
+        silent.close()
+
+
+def test_probe_reports_props_error_and_keeps_the_model_list_when_props_is_missing(
+        owned_props_server):
+    owned_props_server["routes"]["/props"] = (404, {})
+    url = owned_props_server["url"] + "/v1"
+
+    sample = engines.probe_server(url)
+
+    expected = _sample(url, owned_props_server["payload"], owned_props_server["models"])
+    assert sample == dict(expected, props_error="GET /props answered HTTP 404",
+                          model_alias=None, build_info=None, n_ctx=None)
+
+
+def test_probe_reports_both_failures_when_the_server_is_unreachable():
+    # Nothing listens on this port: both requests fail, the reasons are kept,
+    # and the probe returns a sample instead of raising.
+    url = "http://127.0.0.1:%d/v1" % _free_port()
+
+    sample = engines.probe_server(url, timeout_s=5.0)
+
+    assert list(sample) == SAMPLE_KEYS
+    assert sample["provider_url"] == url
+    assert sample["props_error"].startswith("GET /props failed: ")
+    assert sample["models_error"].startswith("GET /v1/models failed: ")
+    assert [sample[key] for key in SAMPLE_KEYS[3:]] == [None] * 4
+
+
+@pytest.mark.parametrize("reachable", [True, False], ids=["served", "unreachable"])
+def test_probe_keeps_userinfo_and_query_out_of_the_sample_and_off_the_wire(
+        owned_props_server, reachable):
+    # The password and the query value may reach neither a value nor a
+    # diagnostic, and the query is never sent: the server records every path.
+    base = owned_props_server["url"] if reachable else "http://127.0.0.1:%d" % _free_port()
+    leaky_url = (base.replace("http://", "http://" + _login("evaluser", MUST_NOT_LEAK))
+                 + "/v1?" + LEAKY_QUERY + "#" + QUERY_MUST_NOT_LEAK)
+
+    sample = engines.probe_server(leaky_url, timeout_s=5.0)
+
+    dumped = json.dumps(sample)
+    for leaked in (MUST_NOT_LEAK, QUERY_MUST_NOT_LEAK, "evaluser", LEAKY_QUERY):
+        assert leaked not in dumped
+    assert sample["provider_url"] == base + "/v1"
+    if reachable:
+        assert sorted(owned_props_server["paths"]) == ["/props", "/v1/models"]
+        assert sample == _sample(base + "/v1", owned_props_server["payload"],
+                                 owned_props_server["models"])
+    else:
+        assert owned_props_server["paths"] == []
+        assert sample["props_error"].startswith("GET /props failed: ")
+        assert sample["models_error"].startswith("GET /v1/models failed: ")
+
+
+@pytest.mark.parametrize("route", [(404, {}), (503, {}), (200, ["not", "an", "object"])],
+                         ids=["http-404", "http-503", "json-list"])
+def test_props_diagnostics_stay_identical_and_relabel_for_models(owned_props_server, route):
+    # fetch_server_props keeps its /props wording byte for byte; probe_server
+    # reports the same text for /props and the same text under the /v1/models
+    # label for a models answer of the same shape.
+    owned_props_server["routes"]["/props"] = route
+    owned_props_server["routes"]["/v1/models"] = route
+    url = owned_props_server["url"] + "/v1"
+
+    block = engines.fetch_server_props(url, None)
+    sample = engines.probe_server(url)
+
+    message = block["metadata_error"]
+    if route[0] == 200:
+        assert message.startswith("GET /props answered a JSON ")
+        assert message.endswith(", not an object")
+    else:
+        assert message == "GET /props answered HTTP %d" % route[0]
+    assert sample["props_error"] == message
+    assert sample["models_error"] == message.replace("GET /props ", "GET /v1/models ", 1)
+
+
 # -- the run driver: a named provider reaches its configured server ---------
 
 
@@ -425,3 +691,10 @@ def test_a_qwen_run_reads_props_from_the_url_its_provider_name_resolves_to(
                              "supports_reasoning_effort": True, "declared_effort": None,
                              "metadata_error": None}
     assert run["config"]["qwen_provider"] == "qwen-eval-provider"
+
+
+def test_legacy_props_uses_only_the_public_root(owned_props_server):
+    url = owned_props_server["url"] + "/v1?key=" + MUST_NOT_LEAK
+    record = engines.fetch_server_props(url, "high")
+    assert owned_props_server["paths"] == ["/props"]
+    assert record["metadata_error"] is None

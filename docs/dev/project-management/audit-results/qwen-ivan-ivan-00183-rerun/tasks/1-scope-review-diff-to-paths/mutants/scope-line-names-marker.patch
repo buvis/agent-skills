@@ -1,0 +1,13 @@
+diff --git a/skills/review-work-completion/scripts/gather-context.sh b/skills/review-work-completion/scripts/gather-context.sh
+index c4d5662..2d3b1d0 100755
+--- a/skills/review-work-completion/scripts/gather-context.sh
++++ b/skills/review-work-completion/scripts/gather-context.sh
+@@ -113,7 +113,7 @@ CREATED_FILES+=("$CONTEXT_FILE")
+     done < "$REVIEW_PATHS_MARKER"
+   fi
+   if [[ ${#REVIEW_PATHS[@]} -gt 0 ]]; then
+-    DIFF_SCOPE="path-scoped review (${#REVIEW_PATHS[@]} paths from docs/dev/project-management/autopilot/review-paths)"
++    DIFF_SCOPE="path-scoped review (paths from docs/dev/project-management/autopilot/review-paths)"
+   fi
+ 
+   if [[ -n "$DIFF_BASE" ]]; then

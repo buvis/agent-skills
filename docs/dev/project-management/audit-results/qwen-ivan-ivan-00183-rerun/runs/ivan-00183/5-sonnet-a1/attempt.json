@@ -1,0 +1,77 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 1.1846820420469157
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "skills/sweep-fix/scripts/sweep.py",
+      "status": "M"
+    }
+  ],
+  "class": null,
+  "clone": "/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/5-sonnet-a1/clone",
+  "dropped": [],
+  "engine": "sonnet",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-sonnet/scripts/sonnet-run.sh",
+      "-y",
+      "-m",
+      "claude-sonnet-5-5",
+      "-d",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/5-sonnet-a1/clone",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/5-sonnet-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/5-sonnet-a1/out.txt",
+      "-S",
+      "83b44153-b38d-48f2-acae-d69d3c338094"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 1039,
+    "first_edit_s": null,
+    "identity": "claude-sonnet-5-5",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 291829,
+      "cache_write_tokens": 92746,
+      "cost_usd": null,
+      "input_tokens": 10,
+      "output_tokens": 1488
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 16.284245165996253
+  },
+  "finished": "2026-12-25T22:27:46Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "Using CPython 3.15.2",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.1582612909842283
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "PASS",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-12-25T22:27:25Z",
+  "stray": [],
+  "task": 5,
+  "validity": "VALID"
+}

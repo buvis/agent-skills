@@ -7,11 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **debrief-meeting**: document the withdrawal of GHSA-fc5q-39xc-vjpf and verify the existing locked build; no dependency change is required for this advisory.
+
 ### Added
 
 - **brush**: reports repo corruption (`git fsck`), merged branches on `origin`, tags missing or different on `origin`, and gitleaks history findings, as manual report items; a failed fsck blocks branch and worktree deletion.
+- **drive-autopilot**: run or resume one PRD from another agent with the installed Autopilot runtime, isolated reviews and shared state.
 - **follow-up**: new skill. Processes the follow-up items of a final report: it does what can be done now, asks each decision one at a time with options and a recommendation, writes a backlog PRD with a `Scope:` line for the rest, and records every open item in the worktree plan, so that no item is lost or duplicated.
+- **follow-up**: the labels of the worktree plan read in order (1, 2, 3); the skill never writes or leaves a suffixed label such as `4a`.
+- **follow-up**: each run re-assesses the whole worktree plan against what the session found. It finishes the steps that are done or obsolete, corrects stale details and notes, moves a step that stands in the wrong place, and reports each change with its reason.
+- **follow-up**: a plan step that waits says what it waits for and holds a `Wait check:` command that tells if the wait is over. The skill writes the two parts together, and each run runs the checks: it ends a wait that is over, corrects the rest, and reports what each check says.
+- **handoff-session**: the hand-off revises the waits of the worktree plan and puts each wait that still holds in the prompt, with its check.
+- **sync-plan-issue**: a waiting step of the worktree plan keeps its `(waiting for ...)` words in the issue.
 - **backup-cricut-projects**: new skill. Copies the Cricut Design Space projects that are saved for offline use to a private repository and lists them. It marks a project as public-eligible only when every layer comes from the user's own uploads and it has no text. Its `compare` command checks a saved project against its SVG source: layer names, operations, hidden layers, Attach, mirror, the place and size of each layer, and the total size.
+- **design-cricut**: a design with pen or score layers always comes with the Design Space steps to set each layer's operation and pen, and a list of what each layer draws.
+- **design-cricut**: every design gets an instructions file in its output folder with a table of layers, operations and colours, and the reply repeats the layer colours after each layer change. The steps are written for a beginner and include Attach and the mat check.
 - **design-cricut**: the Design Space handoff points at the `compare` command of `backup-cricut-projects` for the saved-project check.
 - **catchup-herdr-gallery**: new skill. Checks the herdr.dev mod gallery against a Herdr setup and asks only about mods that fit. Every mod seen gets a verdict in `gallery-ledger.jsonl` in the Herdr home, so a decided mod is not asked about again; a skipped mod returns only after strong star growth, a deferred one on its date.
 - **use-herdr**: new skill grounded in Herdr's installed guide and CLI manuals, with worktree spaces, terminal routing, customization checks, and observed tab-versus-space behavior.
@@ -26,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-qwen**: `run` refuses a task vetted before the `side_effects` and `coverage` checks (re-vet it), and the report shows a `side_effects` and a `coverage` line per task.
 - **use-qwen**: `vetting.json` records gain `side_effects` and `coverage` keys; a record vetted before them still validates.
 - **design-cricut**: create and check true-size Maker 5 cut, pen, and score designs, measure exported SVG geometry, and generate a cardstock test coupon.
+- **lazy**: new skill. Three gates stand before a question, a hand-off and a follow-up item. The user decides only what is irreversible or changes direction, gets a step only when the agent cannot do it, and an item gets work only when it is real and its harm is larger than the work. `/lazy` sweeps the open questions, steps and follow-ups of a session, decides and does what it can, and reports the short list that is left.
 
 ### Fixed
 
@@ -48,16 +61,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **purge-devtmp**: `--all` now always reports a refused outward store link, whichever order its label and its owner's store sort in.
 - **brush**: `trash_untracked.py` trashes a symlink itself, judged by its own age, instead of the file or directory it points to; a dangling link can now be trashed, and a link already in the trash is no longer replaced. Exact `.git`, `docs`, and `doc` paths are refused, and nested moves avoid trashed symlink parents.
 - **brush**: `trash_untracked.py` folds case before its vetoes, so `DOCS/...`, `.GIT/...`, `SRC/keep.py` or `notes.MD` typed on a case-insensitive disk is refused instead of moving a project record, `.git` internals or a tracked file.
+- **copy-rich-text**: Markdown that names an HTML tag in inline code, such as `` `<br>` ``, is converted as Markdown. Before, the whole file was pasted as raw source without escaping.
+- **copy-rich-text**: with `JIRA_BASE_URL` set, an issue key in an image URL, alt text or another HTML attribute stays as it is and no longer breaks the tag.
+- **copy-rich-text**: a link or image address may hold balanced parentheses, such as `.../wiki/Foo_(bar)`.
+- **copy-rich-text**: a `|` in a list item, a heading or plain text stays text. Only a header line with a `|---|` line below it opens a table.
+- **backup-cricut-projects**: one unreadable project no longer leaves an old `PROJECTS.md` beside newer files. `backup` writes the list with that project as `no: the project cannot be read`, names it and exits 2.
+- **backup-cricut-projects**: every run without a result exits 2, so exit 1 from `compare` means only that the project differs from the file. An SVG with a width of zero is refused without a traceback.
+- **backup-cricut-projects**: `compare` and the skill say that shapes are not compared, `PROJECTS.md` names each hidden layer, and `Changed` shows the time, so a second change on the same day is visible.
+- **distil-memory**: a `--distil` run whose every model call failed exits 1 with an error, and a judge that fails without an error message is reported with its exit code.
+- **use-qwen**: the eval harness makes its own commits without the user's commit signing, so `vet` no longer fails when the signing agent is locked, and a failed template seal shows git's own error.
+- **drive-autopilot**: the skill names the command that abandons a PRD at the review cap for good, so that the next PRD can start.
+- **review-abap-solution-documentation**: check_review.py answers -h and --help with its usage and exit 0, instead of failing with "not a directory: --help".
+- **glean**: a ledger `git_dir` that leaves `$HOME` through `..` or a symlink is now refused as outside the supported home layout, the same as an absolute path outside `$HOME`.
+- **glean**: when `$HOME` itself is a symlink, a `git_dir` given by its real path inside the home directory is now accepted, and a `git_dir` that is a symlink loop is refused as outside the supported home layout. A `git_dir` with an unknown `~user` exits 1 with a message instead of a traceback.
+- **distil-memory**: a `funnel.py` run whose triage failed now says so in the saved report: a `triage_error:` line names the error, and a failure note replaces "How to proceed", so the file no longer reads like a dry run.
+- **review-deps-prs**: when one repo's `gh pr list` fails, `list-dep-prs.sh` prints gh's own error on the line after "gh pr list failed for <repo>", and it reads repo names one per line, so a name is never split on spaces or expanded as a glob.
+- **sweep-fix**: a rerun with `--out` outside `audit-results/` no longer counts its previous report as hits, and no longer aborts as a broken pattern when only that report holds the control term.
+- **sweep-fix**: keep scanning other repositories when a hit path cannot be resolved and report path errors during the control check.
+- **document-abap-solution**, **review-abap-solution-documentation**: check_run.py and check_trust.py answer -h and --help with their usage and exit 0, instead of failing with "not a directory: --help".
+- **review-abap-solution-documentation**: check_trust.py on a directory with no documentation files prints `no documentation files found in <dir>` and exits 2, instead of reporting "No mechanical findings." and exiting 0.
+- **use-qwen**: keep private provider URLs out of diagnostics and reject a project check that starts no program through `uv run`, such as `echo uv run pytest` or `uv run --help`.
+- **use-sonnet**: `sonnet-run.sh -d DIR` without `-S` passes the prompt to claude again; it was read as one more directory.
+- **publish-confluence-docs**: `confluence_attach.py` and `confluence_embed_images.py` refuse a redirect to another origin, so the Confluence token is no longer sent to another host, such as an SSO login page.
+- **publish-confluence-docs**: on Python 3.10, a 308 redirect to another origin is refused with the message that names the target, not with a bare `HTTP Error 308`.
+- **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
+- **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
+- **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
+- **drive-autopilot**: a finished or stalled PRD no longer blocks the next one, `resume` after a pause at the review cap leads to the resume or abandon choice, and a review file named `-review-01.md` counts.
 - **follow-up**: when `plan.mjs done N` refuses a duplicate step number, use the intended step's line address, such as `done L52`.
 - **follow-up**: an item that a plan step only notes is sorted and processed, not dropped as a duplicate. An item for a repository that the session cannot write to becomes a waiting step that holds the evidence and the proposed change.
+- **follow-up**: a new plan step goes where it runs, before the step that needs it, and no longer at the end of the plan with the order written as text. Its line stays short: the reason, the command, the check and the order go in labelled details below it.
+- **follow-up**: an item outside the scope of the plan gets no plan step. A PRD item still gets its backlog PRD. The report hands every other such item back with a file that holds the text of its step, for the user to place. A run no longer reports an out-of-scope step that the user decided to keep.
 - **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same. The workflow also tells the user to keep Design Space open until the backup is done, because a close and open can drop the offline copies.
 - **backup-cricut-projects**: the skill no longer names a copy back as the probable restore. A test showed that Design Space deletes a copied-back project that the Cricut cloud does not know. The skill now says that the backup is a record, and how to make a lost project again.
 - **watch-ci**: the notify step runs `~/.claude/hooks/notify.py --send` when that hook exists, so the notification is signed and goes to the desktop or the phone by presence. The `NTFY_URL` and `NTFY_TOPIC` curl stays as the fallback.
 - **copy-rich-text**: `copy_rich.py -h` and `--help` print the usage and exit, instead of copying the text `--help` to the clipboard.
+- **copy-rich-text**: Markdown text, link URLs and image attributes are HTML-escaped, and only http, https and mailto links stay clickable; any other scheme is copied as plain text.
+- **copy-rich-text**: a local image is embedded only when it is an image file in the directory of the `-f` input file or below it. Any other local path, and every local path in argument or stdin input, shows `[image not embedded: ...]` and prints a warning.
 - **purge-devtmp**: a file named like `file00123.conf` or `café00123.conf` (with the accent composed or decomposed), or a git object or pack whose hash holds or starts with `00123`, no longer counts as linked to live PRD 00123, so it is trashed when old.
 - **convert-to-icon**: a first run on a machine no longer fails with `module 'vtracer' has no attribute 'convert_image_to_svg_py'`. The script now requires vtracer below 1.0, because vtracer 1.0.0 replaced that function.
 - **use-qwen**: a failed template build now removes empty directories it created, even when an intermediate directory is already gone.
 - **use-qwen**: a template file executable only by group or other now lands non-executable on every Python, as `tarfile`'s data filter does.
+- **use-qwen**: the eval harness now records the qwen provider URL in `run.json` and samples the server before and after dispatch in `server-samples.json`; the report marks server continuity `unverified` when the samples are missing, fail, or differ. `vet` now refuses a uv-project candidate that hides setup writes: it must run the tests through `uv run` with no bypass flag or variable, after a `uv sync` on the same clone.
 - **use-qwen**: a template build refuses an executable file that needs an index mode change and has no matching tracked path.
 - **use-qwen**: hashing or overlaying a list of files walks the tree once, and empty lists skip the walk.
 - **use-qwen**: when the tar reader detects a truncated template archive, the build reports an unreadable archive and cleans up staging.
@@ -129,11 +174,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **run-agoge** (documentation copy): every finding in the JSON sidecar carries `lanes`, the lanes merged into it, and the contract says `agoge-gym`'s scorer matches the finding's `title`. The gym notes point at the arm `bin/arm` prints, outside the gym, and say to copy a run's report out before re-arming. Mirrors the agoge plugin.
 - **run-agoge** (documentation copy): synced to agoge 0.3.1. Runs snapshot the target before and after the lanes and fail on any change, lanes follow a scratch contract, the report and sidecar carry the target's integrity, and emitted PRDs take create-prd's minimal shape.
 - **sweep-fix**: `sweep.py` scans every gita-registered repo in parallel instead of one at a time, bounded by the `--deadline` above (default 300s).
-- **debrief-meeting**: `assets/template.html` is rebuilt with svelte 5.57.3, vite 8.3.5, @sveltejs/vite-plugin-svelte 7.3.1, vite-plugin-singlefile 2.3.4 and jsdom 30.1.3; CI moves to actions/setup-node v7 and astral-sh/setup-uv v10.3.2.
+- **debrief-meeting**: `assets/template.html` is rebuilt with current releases of svelte, vite and their plugins.
 - **debrief-meeting**: speaker matching in `parse.py` compares a new label only with groups that share its initials, so transcripts with thousands of distinct speaker labels no longer take quadratic time; the resulting speaker names and merges are unchanged.
 - **debrief-meeting**: CI now fails when `assets/template.html` differs from a fresh `npm run build`, and Renovate groups the app's dependency bumps into one PR.
 - **purge-devtmp**: a `docs/dev/tmp` symlink that leads out of its repo is skipped and reported as `refused-outward-store`, in `--all` and `--repo` runs alike, unless `DEVTMP_OUTWARD_STORES` names its target; before, a cloned repo could use that link to aim the 30-day trash delete at any directory you own.
 - **brush**: `trash_untracked.py` refuses every path with `refused-outward-store` when `docs/dev/tmp` leads out of the repo, unless `DEVTMP_OUTWARD_STORES` names its target.
+- **follow-up**: an item must be worth work before it gets a step or a PRD. A failure that nobody saw, a cosmetic point and a low finding are dropped with the reason `not worth the work`; an offer is tested like an item. A decision goes to the user only when it is irreversible or changes direction: the skill makes all other choices, also on the `Decide:` and waiting steps that the plan already has, and reports each with how to undo it. A step waits for the user only after the skill tried it, and the report then names it as a required action of the user. A plan without a `Scope:` line gets one from the purpose of its branch, without a question.
+- **review-discovery-doc**, **review-design-doc**, **review-prd-backlog**: the reviewer resolves a finding itself with the recommended option and records the choice in the document or the report. It asks the user only about a finding that changes direction: what gets built, a number that the user owns, a one-way door, a waived blocker. A review no longer raises a "what if one day" point, and it prefers the smallest edit that removes the defect. In an unattended session it asks nothing and writes each finding of the user into the document or the report. `walk` in the arguments brings back the question for every finding.
+- **handoff-session**: the prompt goes to the clipboard without a question. "Needs the user" holds only what no agent can decide or do: the session makes a reversible decision itself and records it.
+- **create-prd**: a source that states the problem, the scope and the check needs no discovery document and no "skip" from the user. When a part is missing, the skill asks for it or runs `elicit-requirements` itself. A point that the evidence settles is resolved without a question, and the guess-density gate chooses its route (read, spike or ask) without a question.
+- **use-herdr**: when the work of an agent reaches a step of the plan or of a workflow that needs a fresh session, the agent starts that one session in a tab, with the launcher of the user.
 
 ### Removed
 

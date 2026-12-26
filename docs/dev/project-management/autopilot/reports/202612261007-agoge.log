@@ -1,0 +1,36 @@
+Done. The agoge product check ran on `agent-skills`, branch `feature/backlog-small`, at `3fb4496`.
+
+**Result:** 29 findings: 0 CRITICAL, 0 HIGH, 7 MEDIUM, 22 LOW. 13 are verified. 16 were seen only with fixtures, shims or hand-set state.
+
+The MEDIUM findings:
+1. `drive-autopilot` cannot resume after a pause that is not the review cap.
+2. An abandoned PRD that reached its review cap blocks all other PRDs.
+3. `vet` fails when git commit signing is on and the signer is not available.
+4. CI on `master` is red on Windows: 18 `vet` tests fail. This branch has the same code, but no CI run.
+5. One field of the wrong type from the model server crashes an eval run.
+6. Each waiting step that `follow-up` writes makes the plan check fail.
+7. A password in the model server address is saved in the run folder when the server is down.
+
+`master` also has a second red CI job, on Python 3.10. It fails 2 Confluence tests that this branch does not have.
+
+**Checks**
+- The target is unchanged in both comparisons. The pins section is byte-identical.
+- Security probes ran under `--authorized autoclaude-drain`.
+- The performance lane found no defect.
+- Not run: the browser lane, Windows, a real model server, and a full-suite timing on an idle machine.
+
+**Side effects:** 1Password may have shown signing prompts from scratch commits. Scratch folders `agoge-*` stay in the temp directory (several hundred MB).
+
+**Decisions**
+- Decided: skip the browser lane. Why: its playbook requires Playwright in the repo itself. Undo: add Playwright and run again.
+- Decided: write no tests. Why: the work tree is not clean. Undo: run again on a clean tree.
+- Decided: commit only the profile (`aae76d33`, not pushed). Why: the local git exclude file ignores agoge reports. Undo: revert the commit.
+
+The report exists only in this worktree: `docs/dev/project-management/audit-results/agoge-2026-12-26.md`. Its `.json` sidecar is beside it.
+
+**Call to action**
+- Required (you), in this order:
+  1. Still open: walk the 2026-12-23 report. This is the current plan step, 13.
+  2. Run `/run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-26.md`.
+  3. Accept, defer or reject each finding. Accepted findings become PRDs.
+- Follow-up: none outside the report.

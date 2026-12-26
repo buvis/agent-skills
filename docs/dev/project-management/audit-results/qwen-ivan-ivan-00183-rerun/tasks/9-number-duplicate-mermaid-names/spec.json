@@ -1,0 +1,32 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "15656066c23ba43cd8c27afd70ac912c60a2a08d",
+  "last": "6ecadeaf41ec4306aa476aab2a06728693376557",
+  "kind": "single-file",
+  "writable": ["skills/publish-confluence-docs/scripts/mermaid_to_png.py"],
+  "oracle": ["skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"],
+  "raw_test_cmd": ["uv run --offline --with pytest python -m pytest -q --tb=short skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"],
+  "candidate_cmd": ["uv run --with pytest python -m pytest skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"],
+  "task_text": "mermaid_to_png.py names each rendered diagram after the heading above its Mermaid block. Two blocks under one heading, or two headings that give the same name, write the same .mmd and .png files, so the later diagram overwrites the earlier one. Give every block of one run its own name: the first block keeps the plain name, and a later block whose name is already used gets `_2` appended to its name, or `_3`, and so on, taking the lowest number that is still free. Names compare ignoring case, so `Flow` and `flow` collide. A name made with a suffix counts as used too, so a later heading whose own name equals that suffixed name gets a suffix of its own.",
+  "architecture": "skills/publish-confluence-docs/scripts/mermaid_to_png.py is a standalone Python CLI of the publish-confluence-docs skill (skills/publish-confluence-docs/SKILL.md). `extract_mermaid_blocks(md_path)` reads the Markdown file and returns a list of `(name, source)` pairs, one per ```mermaid block, where the name comes from the nearest preceding heading; `render(blocks, output_dir, width, scale)` writes `<name>.mmd` and renders `<name>.png` with mmdc through `subprocess.run`; `main(argv)` ties them together and returns the exit code. The sibling scripts confluence_attach.py and confluence_embed_images.py are covered by the same test module and are read-only here.",
+  "invariants": [
+    "A block with no heading above it is named `diagram_<k>`, where `<k>` is the block's 1-based position in the file.",
+    "A heading becomes a name by replacing every character other than an ASCII letter, a digit, `_` or `-` with `_`.",
+    "Each block's `<name>.mmd` file holds the block's source with surrounding whitespace removed.",
+    "`main` returns 0 when every block rendered, and 1 when any block failed to render."
+  ],
+  "read_anchors": [
+    {"path": "skills/publish-confluence-docs/SKILL.md", "symbol": "mermaid_to_png.py", "start_line": 36, "end_line": 36},
+    {"path": "skills/publish-confluence-docs/SKILL.md", "symbol": "mermaid_to_png.py", "start_line": 123, "end_line": 123}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "duplicate-name-gets-next-suffix", "text": "The first block keeps the plain name; a later block whose name is already used gets `_2`, then `_3`, and so on, the lowest free number.", "mutant": "mutants/duplicate-name-gets-next-suffix.patch"},
+    {"id": "names-compare-ignoring-case", "text": "Names compare ignoring case, so `Flow` and `flow` collide.", "mutant": "mutants/names-compare-ignoring-case.patch"},
+    {"id": "generated-name-is-taken", "text": "A name made with a suffix counts as used, so a later heading whose own name equals it gets a suffix of its own.", "mutant": "mutants/generated-name-is-taken.patch"},
+    {"id": "headingless-blocks-numbered-by-position", "text": "A block with no heading above it is named `diagram_<k>`, where `<k>` is the block's 1-based position in the file.", "mutant": "mutants/headingless-blocks-numbered-by-position.patch"},
+    {"id": "heading-sanitized-to-underscores", "text": "A heading becomes a name by replacing every character other than an ASCII letter, a digit, `_` or `-` with `_`.", "mutant": "mutants/heading-sanitized-to-underscores.patch"},
+    {"id": "mmd-holds-stripped-source", "text": "Each block's `<name>.mmd` file holds the block's source with surrounding whitespace removed.", "mutant": "mutants/mmd-holds-stripped-source.patch"},
+    {"id": "failed-render-exits-one", "text": "`main` returns 0 when every block rendered, and 1 when any block failed to render.", "mutant": "mutants/failed-render-exits-one.patch"}
+  ]
+}

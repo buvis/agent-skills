@@ -1,0 +1,12 @@
+{
+  "batch_id": "202612131945",
+  "items": [
+    {
+      "type": "stall",
+      "site": "fast_track_blocked",
+      "detail": "fast-track/00217-glean-git-dir-escapes-home-v1-c1: HIGH test_load_ledgers_rejects_git_dir_symlink_loop fails on Python 3.13 (windows CI lane too) - Path.resolve() no longer raises RuntimeError there; test pins the 3.10-3.12-only message",
+      "op_id": "3fd99da797ad",
+      "prd": "00217-glean-git-dir-escapes-home-v1.md"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..b7f4c61 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -64,7 +64,7 @@ class QueryTuiApp(App[None]):
+         super().__init__()
+         self._rows = rows
+         self._all_columns = columns
+-        self._display_columns = [c for c in columns if c != "file_path"]
++        self._display_columns = list(columns)
+         self._archive_dir = archive_dir
+ 
+     def compose(self) -> ComposeResult:

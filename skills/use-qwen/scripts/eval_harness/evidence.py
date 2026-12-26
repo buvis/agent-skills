@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
+from eval_harness.admission import SAMPLES_FILE
 from eval_harness.evidence_verify import check_artifacts
 from eval_harness.prompts import SHAPES, load_dispatch_references, render_prompt
 from eval_harness.records import RecordError, validate_record
@@ -366,10 +367,18 @@ def _check_attempts(lines: list[str], run: Path, prefix: str) -> None:
 
 def _check_run(lines: list[str], evidence_dir: Path, run: Path) -> None:
     prefix = "runs/%s" % run.name
+    record = None
     if (run / "run.json").exists():
-        _load(lines, run / "run.json", prefix + "/run.json", partial(validate_record, "run"))
+        record = _load(lines, run / "run.json", prefix + "/run.json",
+                       partial(validate_record, "run"))
     else:
         _note(lines, prefix + "/run.json", "missing")
+    samples_where = "%s/%s" % (prefix, SAMPLES_FILE)
+    if (run / SAMPLES_FILE).exists():
+        _load(lines, run / SAMPLES_FILE, samples_where, partial(validate_record, "server_samples"))
+    elif (record is not None and record["schema_version"] == 2
+          and any(engine["id"] == "qwen" for engine in record["engines"])):
+        _note(lines, samples_where, "missing")
     _check_sealed_inputs(lines, evidence_dir, run, prefix)
     _check_attempts(lines, run, prefix)
 

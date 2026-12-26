@@ -1,0 +1,13 @@
+diff --git a/skills/review-work-completion/scripts/gather-context.sh b/skills/review-work-completion/scripts/gather-context.sh
+index c4d5662..0ad9692 100755
+--- a/skills/review-work-completion/scripts/gather-context.sh
++++ b/skills/review-work-completion/scripts/gather-context.sh
+@@ -130,7 +130,7 @@ CREATED_FILES+=("$CONTEXT_FILE")
+     echo
+     DIFF_FILE="$TMP_DIR/review-diff-${_ID}.diff"
+     if [[ ${#REVIEW_PATHS[@]} -gt 0 ]]; then
+-      git -C "$PROJECT_ROOT" diff "$DIFF_BASE" -- "${REVIEW_PATHS[@]}" > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
++      git -C "$PROJECT_ROOT" diff "$DIFF_BASE" > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
+     else
+       git -C "$PROJECT_ROOT" diff "$DIFF_BASE" > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
+     fi

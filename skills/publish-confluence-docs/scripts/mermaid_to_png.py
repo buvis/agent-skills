@@ -11,7 +11,9 @@ Prerequisites:
     Install package.json from this skill's root with npm install.
 
 Output files are named based on the heading preceding each mermaid block,
-or diagram_1.png, diagram_2.png if no heading found.
+or diagram_1.png, diagram_2.png if no heading found. A name already used in
+the run (compared ignoring case) gets _2, _3, ... appended; the first block
+keeps the plain name.
 """
 import argparse, os, re, subprocess, sys
 from pathlib import Path
@@ -20,6 +22,7 @@ def extract_mermaid_blocks(md_path):
     with open(md_path, 'r') as f:
         content = f.read()
     blocks = []
+    taken = set()
     # Find each mermaid block with the nearest preceding heading
     for m in re.finditer(r'```mermaid\n(.*?)```', content, re.DOTALL):
         preceding = content[:m.start()]
@@ -27,7 +30,12 @@ def extract_mermaid_blocks(md_path):
         name = headings[-1] if headings else f'diagram_{len(blocks)+1}'
         # Sanitize name for filename
         safe = re.sub(r'[^a-zA-Z0-9_-]', '_', name).strip('_')
-        blocks.append((safe, m.group(1).strip()))
+        unique, n = safe, 2
+        while unique.lower() in taken:
+            unique = f'{safe}_{n}'
+            n += 1
+        taken.add(unique.lower())
+        blocks.append((unique, m.group(1).strip()))
     return blocks
 
 def render(blocks, output_dir, width, scale):

@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/edit_note.py b/src/tools/bim/tui/edit_note.py
+index 42b6d42..e9fed35 100644
+--- a/src/tools/bim/tui/edit_note.py
++++ b/src/tools/bim/tui/edit_note.py
+@@ -35,7 +35,7 @@ def _build_form_fields(metadata: dict[str, Any]) -> ComposeResult:
+ 
+     yield Label("Tags (comma-separated)", classes="field-label")
+     tags = metadata.get("tags", [])
+-    tags_str = ", ".join(tags) if isinstance(tags, list) else str(tags or "")
++    tags_str = ",".join(tags) if isinstance(tags, list) else str(tags or "")
+     yield Input(value=tags_str, id="edit-tags")
+ 
+     yield Label("Processed", classes="field-label")

@@ -1,0 +1,169 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612131021",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00204-mermaid-cli-fix-never-rendered-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 1,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "fast-track",
+        "lane_reason": "uncardable",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00205-confluence-token-on-curl-argv-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 0,
+        "escalated_decisions": 0,
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "lane": "fast-track",
+        "lane_reason": "card_sized",
+        "lane_effective": "fast-track",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00206-attach-crashes-on-non-json-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 5,
+        "escalated_decisions": 0,
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "lane": "fast-track",
+        "lane_reason": "card_sized",
+        "lane_effective": "fast-track",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00207-attach-misreads-semicolon-file-names-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 4,
+        "escalated_decisions": 0,
+        "tasks_completed": 3,
+        "tasks_total": 3,
+        "lane": "fast-track",
+        "lane_reason": "uncardable",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00208-two-mermaid-diagrams-lose-first-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 0,
+        "escalated_decisions": 0,
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "lane": "fast-track",
+        "lane_reason": "card_sized",
+        "lane_effective": "fast-track",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.4.1",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "catchup_head_sha": "7208537a979f6928751398cdcffbb77042094e08",
+    "catchup_completed_at": "2026-12-16T12:00:00Z",
+    "parks_consecutive": 0
+  },
+  "prd": "00208-two-mermaid-diagrams-lose-first-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "fast-track",
+  "lane_reason": "card_sized",
+  "lane_effective": "fast-track",
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "cycle": 1,
+  "applied_review_batches": [
+    "docs/dev/project-management/reviews/00204-mermaid-cli-fix-never-rendered-v1-review-1.md::decision-gate",
+    "docs/dev/project-management/reviews/00204-mermaid-cli-fix-never-rendered-v1-review-1.md::tail-sweep",
+    "docs/dev/project-management/reviews/00207-attach-misreads-semicolon-file-names-v1-review-1.md::decision-gate"
+  ],
+  "phases_completed": [
+    "review"
+  ],
+  "replan_count": 0,
+  "catchup_probe": {
+    "batch_id": "202612131021",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-16T21:52:17Z"
+  },
+  "contract_card": "step: 00208 review converged, phase done | invariants: base 547e314; no push/merge; no plan or 00183 edits | next: fresh done session finalizes only 00208, then stops before selection.\nBoth provider rosters and Eve retained; all six receipts and done-boundary adapter checks pass. Optional Carl unavailable, wrapper refusal preserved. Victor refutes current metrics defect; public-path tests 25 passed. Full suite reused: 5407 passed, 12 skipped. Skill suite 36 passed, 2 skipped. Canonical review: docs/dev/project-management/reviews/00208-two-mermaid-diagrams-lose-first-v1-review-1.md.",
+  "prd_budget_since": "2026-12-18T07:40:56Z",
+  "design_mode": "skip",
+  "work_start_sha": "547e314bd3564d80d049c4dd59e14b3c18ecbaba",
+  "repo_root": ".",
+  "tasks": [],
+  "review_cycles": [
+    {
+      "cycle": 1,
+      "review_file": "docs/dev/project-management/reviews/00208-two-mermaid-diagrams-lose-first-v1-review-1.md"
+    }
+  ],
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass",
+      "source": "codex"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass",
+      "source": "codex"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass",
+      "source": "codex"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass",
+      "source": "codex"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass",
+      "source": "codex"
+    },
+    {
+      "rule_id": "D1",
+      "verdict": "pass",
+      "source": "fable"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass",
+      "source": "fable"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass",
+      "source": "fable"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass",
+      "source": "fable"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass",
+      "source": "fable"
+    }
+  ]
+}

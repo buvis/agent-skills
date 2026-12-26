@@ -42,6 +42,8 @@ python3 ~/.agents/skills/sweep-fix/scripts/sweep.py \
   [--registry PATH] [--cwd PATH] [--cap N] [--deadline N] [--out PATH]
 ```
 
+`--out PATH` must resolve inside the `--cwd` directory (a relative path is read from `--cwd`); any other path makes `sweep.py` exit 1 with an `outside the --cwd repo` line on stderr before it scans anything, and no report is written.
+
 `--deadline N` is a wall-clock budget in seconds for the whole sweep (default
 300), not per repo. A repo whose search has not finished when the budget runs
 out is reported, not waited for: it lands in the report's `Failed:` block and
@@ -97,8 +99,11 @@ registered-but-not-a-repo path, so the two unresolved-registry cases read as
 distinct rather than one undifferentiated gap.
 
 A `kind: rg` scan excludes `docs/dev/project-management/audit-results/**` from
-every repo it searches, so a sweep never counts an earlier report (or the one
-it is about to write) as a source hit.
+every repo it searches.
+
+The scan and the control check also skip the one file `--out` resolves to.
+Reuse that destination on a rerun to skip the previous report outside
+`audit-results/`.
 
 When the scan tool cannot be resolved, the registry is missing or unreadable,
 or the control repo cannot be scanned or searched, `main()` exits 1 with one

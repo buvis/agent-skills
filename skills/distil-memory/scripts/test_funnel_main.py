@@ -242,28 +242,55 @@ def _fail_with_timeout(cmd, **kwargs):
 
 
 @pytest.mark.parametrize(
-    "fake_run, expected_stderr_substring",
+    "fake_run, expected_stderr_substring, expected_triage_error",
     [
-        (_fail_with_runtime_error, "claude cli exploded"),
-        (_fail_with_missing_binary, "No such file or directory"),
-        (_fail_with_timeout, "claude timed out after 120s"),
+        (_fail_with_runtime_error, "claude cli exploded", "claude cli exploded"),
+        (
+            _fail_with_missing_binary,
+            "No such file or directory",
+            "[Errno 2] No such file or directory: 'claude'",
+        ),
+        (_fail_with_timeout, "claude timed out after 120s", "claude timed out after 120s"),
     ],
     ids=["runtime_error", "missing_binary", "timeout"],
 )
 def test_main_prints_known_counts_and_survivors_n_a_and_writes_stderr_and_returns_nonzero_when_judge_fails(
-    known_counts_transcript, monkeypatch, capsys, fake_run, expected_stderr_substring
+    known_counts_transcript, monkeypatch, capsys, fake_run, expected_stderr_substring, expected_triage_error
 ):
     monkeypatch.setattr(funnel.subprocess, "run", fake_run)
 
     exit_code = funnel.main([])
 
     assert exit_code != 0
-    expected_report = funnel.render_yield(_expected_known_counts(known_counts_transcript))
+    expected_report = funnel.render_yield(
+        _expected_known_counts(known_counts_transcript), triage_error=expected_triage_error
+    )
 
     captured = capsys.readouterr()
     assert expected_report in captured.out
     assert "survivors: n/a" in captured.out
     assert expected_stderr_substring in captured.err
+    assert "triage_error:" in captured.out
+    assert "How to proceed:" not in captured.out
+
+
+def test_main_saved_report_names_the_triage_error_when_the_judge_call_fails(
+    known_counts_transcript, monkeypatch, tmp_path
+):
+    """Pins the requirement against the file on disk, not just stdout: the
+    saved report is the artifact a later reader keeps, and must carry the
+    same `triage_error:` line and failure note as the printed one."""
+    monkeypatch.setattr(funnel.subprocess, "run", _fail_with_runtime_error)
+
+    exit_code = funnel.main([])
+
+    assert exit_code == 1
+    report_files = sorted((tmp_path / "docs" / "dev" / "project-management" / "audit-results").glob("distil-memory-*.md"))
+    assert len(report_files) == 1
+    report_text = report_files[0].read_text()
+    assert "triage_error: claude cli exploded" in report_text
+    assert report_text.rstrip("\n").splitlines()[-1] == funnel._TRIAGE_FAILURE_NOTE
+    assert "How to proceed:" not in report_text
 
 
 def test_run_triage_returns_the_surviving_slices_with_a_matching_count_and_no_error(monkeypatch):
@@ -583,12 +610,16 @@ def test_main_never_leaks_transcript_slice_text_to_stderr_when_claude_cli_times_
     exit_code = funnel.main([])
 
     assert exit_code != 0
-    expected_report = funnel.render_yield(_expected_known_counts(known_counts_transcript))
+    expected_report = funnel.render_yield(
+        _expected_known_counts(known_counts_transcript), triage_error="claude timed out after 120s"
+    )
 
     captured = capsys.readouterr()
     assert expected_report in captured.out
     assert "survivors: n/a" in captured.out
     assert sentinel not in captured.err
+    assert "triage_error:" in captured.out
+    assert "How to proceed:" not in captured.out
 
 
 def test_main_stderr_still_states_the_timeout_duration_when_claude_cli_times_out(
@@ -619,7 +650,7 @@ def _triage_replies(replies: dict[str, str]):
 
 
 @pytest.mark.parametrize("reply", ["", "Invalid API key"], ids=["empty", "auth_error"])
-def test_main_fails_with_a_written_report_and_no_distil_when_every_judge_reply_is_unclassified(
+def test_main_saved_report_names_the_triage_error_when_every_reply_is_unclassified(
     make_corpus, monkeypatch, capsys, reply
 ):
     """The observed failure: a judge printing nothing, or an auth error, with
@@ -635,9 +666,20 @@ def test_main_fails_with_a_written_report_and_no_distil_when_every_judge_reply_i
     assert "unclassified: 2" in captured.out
     assert "proposals: n/a" in captured.out
     assert "triage failed: none of the 2 judge replies was 'transient' or 'durable'" in captured.err
+    assert (
+        "triage_error: triage failed: none of the 2 judge replies was 'transient' or 'durable'"
+        in captured.out
+    )
+    assert "How to proceed:" not in captured.out
     reports = sorted(built.audit_dir.glob("distil-memory-*.md"))
     assert len(reports) == 1
-    assert "unclassified: 2" in reports[0].read_text()
+    report_text = reports[0].read_text()
+    assert "unclassified: 2" in report_text
+    assert (
+        "triage_error: triage failed: none of the 2 judge replies was 'transient' or 'durable'"
+        in report_text
+    )
+    assert "How to proceed:" not in report_text
     assert sorted(built.audit_dir.glob("distil-memory-*-proposals")) == []
     if reply:
         assert reply not in captured.err

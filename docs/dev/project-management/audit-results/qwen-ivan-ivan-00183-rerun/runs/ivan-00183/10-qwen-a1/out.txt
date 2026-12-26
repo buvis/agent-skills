@@ -1,0 +1,8 @@
+Done. All 6 tests in the named file pass (was 4 passed, 2 failed).
+
+The fix: `main()` in `skills/review-abap-solution-documentation/scripts/check_trust.py` now rejects a directory with zero documentation files — after `run_audit`, if `metadata["doc_files_checked"] == 0`, it prints `no documentation files found in <root>` to stderr and returns 2, before any report reaches stdout. This satisfies both failing layouts (empty dir, research-notes-only) and leaves the one-doc-file audit path (exit 0, `Checked 1 doc files` on stdout, empty stderr) untouched.
+
+Verification: `uv run pytest skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py -q --tb=line` → `6 passed`.
+
+ASSUMPTIONS: none
+FILES_TOUCHED: skills/review-abap-solution-documentation/scripts/check_trust.py

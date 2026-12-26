@@ -1,0 +1,16 @@
+diff --git a/skills/review-abap-solution-documentation/scripts/check_trust.py b/skills/review-abap-solution-documentation/scripts/check_trust.py
+index 8e90cfc..38f12b3 100644
+--- a/skills/review-abap-solution-documentation/scripts/check_trust.py
++++ b/skills/review-abap-solution-documentation/scripts/check_trust.py
+@@ -732,7 +732,10 @@ def main(argv: list[str]) -> int:
+         return 2
+ 
+     findings, metadata = run_audit(root)
+-    report = format_report(findings, metadata)
++    if metadata["doc_files_checked"] == 0:
++        print("no documentation files found in %s" % root, file=sys.stderr)
++        return 2
++    report =format_report(findings, metadata)
+     print(report)
+ 
+     # Exit code = count of HIGH+ findings

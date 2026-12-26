@@ -9,7 +9,7 @@ rambling or half-written answer leaves a named discard instead of a bad file.
 import json
 import subprocess
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import dedup
@@ -51,11 +51,13 @@ class Discard:
     """A slice that produced no memory file, with the reason it produced none.
 
     The reason is written to the run's report, so it names the failure and
-    never quotes the slice itself.
+    never quotes the slice itself. `call_failed` tells a call that gave no answer
+    from an answer that was turned down.
     """
 
     slice_: funnel.Slice
     reason: str
+    call_failed: bool = field(default=False, compare=False)
 
 
 def load_examples(memory_dir: Path, index_text: str, limit: int = EXAMPLE_COUNT) -> list[str]:
@@ -99,11 +101,11 @@ def distil(
     except FileNotFoundError:
         raise
     except subprocess.TimeoutExpired:
-        return Discard(slice_, "the model timed out before answering")
+        return Discard(slice_, "the model timed out before answering", call_failed=True)
     except OSError:
-        return Discard(slice_, "the model call failed with an operating system error")
+        return Discard(slice_, "the model call failed with an operating system error", call_failed=True)
     except RuntimeError:
-        return Discard(slice_, "the model call exited with an error")
+        return Discard(slice_, "the model call exited with an error", call_failed=True)
 
     if not answer:
         return Discard(slice_, "the model returned an empty answer")

@@ -373,12 +373,30 @@ def _spy_engine_probes(patch, run_id: str) -> SimpleNamespace:
     """Replace the CLI and server probes with spies whose answers are unique to this run.
 
     `server_calls` lists the values every `fetch_server_props` call was given, in call
-    order; `server` is what the last call returned.
+    order; `server` is what the last call returned. `sample_calls` lists the URL every
+    `probe_server` call was given, in call order, and `replies` what each call returned;
+    `sample_reply(url, call_no)` builds that answer (a healthy server unless a test swaps it).
     """
     probes = SimpleNamespace(
         version_calls=[], server_calls=[], versions={"pi": None, "claude": f"spy {run_id}"},
-        server=None,
+        server=None, sample_calls=[], replies=[],
     )
+
+    def healthy_reply(url, call_no):
+        return {
+            "provider_url": engines.public_url(url), "props_error": None, "models_error": None,
+            "model_ids": [f"spy-{run_id}"], "model_alias": f"spy {run_id}",
+            "build_info": f"spy build {call_no}", "n_ctx": 4096 * call_no,
+        }
+
+    probes.sample_reply = healthy_reply
+
+    def spy_sample(*args, **kwargs):
+        url = args[0] if args else kwargs["provider_url"]
+        probes.sample_calls.append(url)
+        reply = probes.sample_reply(url, len(probes.sample_calls))
+        probes.replies.append(reply)
+        return dict(reply)
 
     def spy_versions(engine_ids, settings):
         probes.version_calls.append(list(engine_ids))
@@ -395,6 +413,7 @@ def _spy_engine_probes(patch, run_id: str) -> SimpleNamespace:
 
     patch.setattr(engines, "record_versions", spy_versions)
     patch.setattr(engines, "fetch_server_props", spy_server)
+    patch.setattr(engines, "probe_server", spy_sample)
     return probes
 
 
@@ -411,6 +430,52 @@ def _stub_dispatch(patch) -> list:
 
     patch.setattr(engines, "dispatch", dispatch)
     return calls
+
+
+SAMPLES = "server-samples.json"
+MARKERS = ("complete.txt", "halted.txt")
+
+
+def _samples(run_dir: Path):
+    path = run_dir / SAMPLES
+    return _read_json(path) if path.exists() else None
+
+
+def _watch(patch, run_dir: Path, on_dispatch=None) -> list:
+    """Every sample probe and dispatch in call order, with what the run dir held then:
+    `("probe", public url, markers present)` or `("dispatch", samples file or None)`.
+    `on_dispatch(n)` runs inside the n-th dispatch; what it returns, if anything, is that
+    dispatch's engine run. Call it after `_spy_engine_probes`.
+    """
+    events = []
+    spy = engines.probe_server
+
+    def probe(*args, **kwargs):
+        url = args[0] if args else kwargs["provider_url"]
+        present = tuple(name for name in MARKERS if (run_dir / name).exists())
+        events.append(("probe", engines.public_url(url), present))
+        return spy(*args, **kwargs)
+
+    def dispatch(*args, **kwargs):
+        events.append(("dispatch", _samples(run_dir)))
+        reply = None
+        if on_dispatch is not None:
+            reply = on_dispatch(sum(event[0] == "dispatch" for event in events))
+        return reply or dict(LAUNCHED_UNEDITED, usage=dict(LAUNCHED_UNEDITED["usage"]))
+
+    patch.setattr(engines, "probe_server", probe)
+    patch.setattr(engines, "dispatch", dispatch)
+    return events
+
+
+def _halt_the_second_attempt(run_dir: Path):
+    """An `on_dispatch` that moves the run-level prompt inside the first dispatch, so the next
+    attempt halts with HALTED:prompt before its own dispatch."""
+    def move_the_prompt(count):
+        if count == 1:
+            prompt = run_dir / "1-calc.prompt.txt"
+            prompt.write_bytes(prompt.read_bytes() + b"\nmoved during dispatch\n")
+    return move_the_prompt
 
 
 def _map_provider(patch, directory: Path, name: str, url: str) -> None:

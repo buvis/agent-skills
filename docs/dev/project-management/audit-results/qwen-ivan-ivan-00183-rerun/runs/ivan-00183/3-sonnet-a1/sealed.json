@@ -1,0 +1,12 @@
+{
+  "head_sha": "42c5624f4f4e18099294dec2621b6e93e23c43e8",
+  "oracle": {
+    "tests/tools/bim/date_range_cases.py": "f34e5db299be1d37cd6cf7fe7245d7f8c5b8a181b7e7857b132dd1139c1f8140",
+    "tests/tools/bim/test_archive_note.py": "3fbe706be18cf9c050ea75de90901f27b6f0daf41dd20bc4d2b7b4a8cec84e88",
+    "tests/tools/bim/test_show_note.py": "8f892541d549b609bcda3279daefc147f491dec62c19ceced25921fd66bc0fd3"
+  },
+  "writable": {
+    "src/tools/bim/commands/archive_note/archive_note.py": "0fd8ab732d662a24dd3a19858da6376e2d562e7971b8e8decd226d09a91ed097",
+    "src/tools/bim/commands/show_note/show_note.py": "1a897d802bdbf06612da76e7bb67d52460a997647bfb1b20c56c3454ad6f34c8"
+  }
+}

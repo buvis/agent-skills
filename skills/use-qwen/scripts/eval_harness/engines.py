@@ -244,7 +244,12 @@ def fetch_server_props(provider_url: str, declared_effort: str | None,
     The declared effort is the operator's label and travels as given; what the
     server says about supporting one is reported beside it, never in its place.
     """
-    body, error = _get_json(server_root(provider_url) + "/props", timeout_s)
+    try:
+        root = server_root(public_url(provider_url))
+    except ValueError:
+        body, error = {}, "invalid provider URL"
+    else:
+        body, error = _get_json(root + "/props", timeout_s)
     generation = _object(body.get("default_generation_settings"))
     params = generation.get("params")
     return {"n_ctx": generation.get("n_ctx"),
@@ -258,27 +263,52 @@ def fetch_server_props(provider_url: str, declared_effort: str | None,
             "metadata_error": error}
 
 
+def public_url(url: str) -> str:
+    """`url` without userinfo, query and fragment: the only form a record or diagnostic holds."""
+    parts = urlsplit(url)
+    return urlunsplit(parts._replace(netloc=parts.netloc.rpartition("@")[2],
+                                     query="", fragment=""))
+
+
+def probe_server(provider_url: str, timeout_s: float = 10.0) -> dict:
+    """GET <root>/props and <root>/v1/models; every SERVER_SAMPLE_KEYS field except `taken`."""
+    url = public_url(provider_url)
+    root = server_root(url)
+    props, props_error = _get_json(root + "/props", timeout_s)
+    models, models_error = _get_json(root + "/v1/models", timeout_s, "/v1/models")
+    data = models.get("data")
+    model_ids = None
+    if models_error is None:
+        if isinstance(data, list) and all(
+                isinstance(entry, dict) and isinstance(entry.get("id"), str) and entry["id"]
+                for entry in data):
+            model_ids = sorted(entry["id"] for entry in data)
+        else:
+            models_error = "GET /v1/models answered no data[].id list"
+    alias, build = props.get("model_alias"), props.get("build_info")
+    n_ctx = _object(props.get("default_generation_settings")).get("n_ctx")
+    return {"provider_url": url,
+            "props_error": props_error,
+            "models_error": models_error,
+            "model_ids": model_ids,
+            "model_alias": alias if isinstance(alias, str) and alias else None,
+            "build_info": build if isinstance(build, str) and build else None,
+            "n_ctx": n_ctx if isinstance(n_ctx, int) and not isinstance(n_ctx, bool) else None}
+
+
 def _object(value: object) -> dict:
     return value if isinstance(value, dict) else {}
 
 
-def _get_json(url: str, timeout_s: float) -> tuple[dict, str | None]:
+def _get_json(url: str, timeout_s: float, label: str = "/props") -> tuple[dict, str | None]:
     """The JSON object at `url`, or an empty one and a credential-free diagnostic."""
     try:
-        with urllib.request.urlopen(_without_credential(url), timeout=timeout_s) as response:
+        with urllib.request.urlopen(url, timeout=timeout_s) as response:
             body = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
-        return {}, f"GET /props answered HTTP {error.code}"
+        return {}, f"GET {label} answered HTTP {error.code}"
     except (OSError, http.client.HTTPException, ValueError) as error:
-        return {}, f"GET /props failed: {error}"
+        return {}, f"GET {label} failed: {error}"
     if not isinstance(body, dict):
-        return {}, f"GET /props answered a JSON {type(body).__name__}, not an object"
+        return {}, f"GET {label} answered a JSON {type(body).__name__}, not an object"
     return body, None
-
-
-def _without_credential(url: str) -> str:
-    """`url` with any userinfo dropped: it belongs in no request line and no diagnostic."""
-    parts = urlsplit(url)
-    if "@" not in parts.netloc:
-        return url
-    return urlunsplit(parts._replace(netloc=parts.netloc.rpartition("@")[2]))

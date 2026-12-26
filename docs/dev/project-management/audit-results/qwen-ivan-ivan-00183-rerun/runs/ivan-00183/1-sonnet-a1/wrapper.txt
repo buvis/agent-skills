@@ -1,0 +1,11 @@
+`skills/review-work-completion/scripts/test_gather_context_paths.sh` now passes, all 8 checks. I ran only that file, not the other `gather-context.sh` tests.
+
+I changed only `skills/review-work-completion/scripts/gather-context.sh`. It now reads `docs/dev/project-management/autopilot/review-paths` and, when the file has at least one non-blank line, passes those paths to both `git diff` calls (the stat listing and the diff file). The scope line then reads `path-scoped review (N paths from docs/dev/project-management/autopilot/review-paths)`. If the file is absent or empty, the script behaves exactly as before.
+
+ASSUMPTIONS:
+- Blank lines in the marker file are ignored, and paths are taken relative to the project root.
+- A non-empty marker overrides the `--since` scope line. The tests don't cover that case.
+- I wrote the array handling so it also works on bash 3.2 (macOS default).
+
+FILES_TOUCHED:
+skills/review-work-completion/scripts/gather-context.sh

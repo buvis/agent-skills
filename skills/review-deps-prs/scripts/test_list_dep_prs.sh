@@ -42,7 +42,9 @@ case "$1" in
     api)
         if [ "$API_REPOS" != "1" ]; then echo "stub gh: unexpected call: $*" >&2; exit 64; fi
         [ -n "${STUB_FAIL_API:-}" ] && { echo "gh: Bad credentials (HTTP 401)" >&2; exit 1; }
-        if [ -n "${STUB_FAIL_REPO:-}" ]; then
+        if [ -n "${STUB_ODD_NAMES:-}" ]; then
+            DATA='[{"full_name":"own/has space"},{"full_name":"o/*"}]'
+        elif [ -n "${STUB_FAIL_REPO:-}" ]; then
             # A third repo, queried after the one that fails, proves the loop
             # keeps going instead of stopping at the first failure.
             DATA='[{"full_name":"me/personal"},{"full_name":"acme/org-repo"},{"full_name":"acme/third-repo"}]'
@@ -50,6 +52,8 @@ case "$1" in
             DATA='[{"full_name":"me/personal"},{"full_name":"acme/org-repo"}]'
         fi ;;
     pr)
+        [ -n "${STUB_PR_READS_STDIN:-}" ] && cat > /dev/null
+        [ -n "${STUB_PR_LOG:-}" ] && printf '%s\n' "$REPO" >> "$STUB_PR_LOG"
         if [ -n "${STUB_FAIL_ALL_PRS:-}" ]; then
             echo "gh: rate limited (HTTP 403) for $REPO" >&2
             exit 1
@@ -226,6 +230,51 @@ if grep -qE -- "(^| )(-f|-F|--field|--raw-field|--input|-X|--method)( |$)" "$CAL
     FAIL "repository enumeration stays a GET request (no field-adding or method-override flags)" "recorded: $RECORDED_A"
 else
     PASS "repository enumeration stays a GET request (no field-adding or method-override flags)"
+fi
+
+# 10. When one repo's PR lookup fails, the script's own diagnostic must not
+#     swallow gh's own error -- it must appear right after it, so the user
+#     learns why (rate limit, permission, server error) without rerunning gh.
+if grep -A1 -F "gh pr list failed for acme/org-repo" "$PARTIAL_ERR" | grep -qF "gh: rate limited (HTTP 403) for acme/org-repo"; then
+    PASS "prints gh's own error on the line after the failure message"
+else
+    FAIL "prints gh's own error on the line after the failure message" "stderr: $(tr '\n' '|' < "$PARTIAL_ERR")"
+fi
+
+# 11. When every repo's PR lookup fails, gh's own error must appear for each
+#     one, not just the first.
+if [ "$(grep -c -F "gh: rate limited (HTTP 403)" "$ALLFAIL_ERR")" -eq 2 ]; then
+    PASS "prints gh's own error for every failed repository"
+else
+    FAIL "prints gh's own error for every failed repository" "stderr: $(tr '\n' '|' < "$ALLFAIL_ERR")"
+fi
+
+# 12. The repo loop must not split a name on whitespace or glob-expand it
+#     against the current directory.
+ODDDIR=$(mktemp -d)
+mkdir -p "$ODDDIR/o"
+: > "$ODDDIR/o/planted"
+ODD_LOG="$STUBDIR/odd_log.txt"
+: > "$ODD_LOG"
+(cd "$ODDDIR" && PATH="$STUBDIR:$PATH" STUB_ODD_NAMES=1 STUB_PR_LOG="$ODD_LOG" bash "$LIST_SH" < /dev/null > /dev/null 2>/dev/null)
+rm -rf "$ODDDIR"
+
+ODD_RECORDED="$(tr '\n' '|' < "$ODD_LOG")"
+if [ "$(wc -l < "$ODD_LOG" | tr -d ' ')" -eq 2 ] && grep -qxF "own/has space" "$ODD_LOG" && grep -qxF "o/*" "$ODD_LOG"; then
+    PASS "queries each repository name whole, without word splitting or glob expansion"
+else
+    FAIL "queries each repository name whole, without word splitting or glob expansion" "log: $ODD_RECORDED"
+fi
+
+# 13. If gh ever reads stdin inside the pr branch, the loop must not lose the
+#     repo list to it; both repos must still be queried.
+STDIN_OUT="$STUBDIR/stdin_out.txt"
+PATH="$STUBDIR:$PATH" STUB_PR_READS_STDIN=1 bash "$LIST_SH" < /dev/null > "$STDIN_OUT" 2>/dev/null
+
+if grep -qF -- "--- me/personal ---" "$STDIN_OUT" && grep -qF -- "--- acme/org-repo ---" "$STDIN_OUT"; then
+    PASS "keeps listing every repository when gh reads stdin"
+else
+    FAIL "keeps listing every repository when gh reads stdin" "stdout: $(tr '\n' '|' < "$STDIN_OUT")"
 fi
 
 echo ""

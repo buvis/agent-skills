@@ -1,0 +1,27 @@
+$ uv run --offline --with pytest python -m pytest -q --tb=short skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 24ms
+..FF..                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_check_trust_rejects_a_directory_without_documentation_files[empty] ____
+skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py:30: in test_check_trust_rejects_a_directory_without_documentation_files
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/10-refuse-trust-check-without-...chanical findings.** All identifiers trace to research, counts are consistent, no fabrication signals.\n\n', stderr='').returncode
+_ test_check_trust_rejects_a_directory_without_documentation_files[research_notes_only] _
+skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py:30: in test_check_trust_rejects_a_directory_without_documentation_files
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/10-refuse-trust-check-without-...chanical findings.** All identifiers trace to research, counts are consistent, no fabrication signals.\n\n', stderr='').returncode
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_selftest_passes[check_review.py]
+PASSED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_selftest_passes[check_trust.py]
+PASSED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_check_trust_still_audits_a_directory_with_one_documentation_file
+PASSED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_check_trust_fails_loudly_without_document_skill
+FAILED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_check_trust_rejects_a_directory_without_documentation_files[empty]
+FAILED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_check_trust_rejects_a_directory_without_documentation_files[research_notes_only]
+2 failed, 4 passed in 0.21s
+
+exit: 1

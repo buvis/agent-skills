@@ -1,0 +1,30 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "88a017f4d4a48914d6f661b2cf29e6c0908364a9",
+  "last": "1ba6e755053a017c77c6a596163cf8b935a65037",
+  "kind": "single-file",
+  "writable": ["skills/sweep-fix/scripts/sweep.py"],
+  "oracle": ["skills/sweep-fix/scripts/test_sweep_main.py"],
+  "raw_test_cmd": ["uv run --offline --with pytest python -m pytest -q --tb=short skills/sweep-fix/scripts/test_sweep_main.py"],
+  "candidate_cmd": ["uv run --with pytest python -m pytest skills/sweep-fix/scripts/test_sweep_main.py"],
+  "task_text": "sweep.py searches every registered repository for a bug pattern and writes a report, by default under docs/dev/project-management/audit-results/ of the current repository. The report quotes the pattern and every hit, so a second sweep counts the first sweep's report as new hits, and a sweep run after the bug is fixed still reports the stale report instead of zero hits. Make the rg scan skip everything under docs/dev/project-management/audit-results/ in each scanned repository, so earlier reports never count as hits.",
+  "architecture": "skills/sweep-fix/scripts/sweep.py is a standalone Python CLI used by the sweep-fix skill (skills/sweep-fix/SKILL.md). `main` parses flags, resolves the report path under `--cwd`, enumerates repositories from the registry (`enumerate_repos`), scans them (`scan`, which calls `_scan_rg` for the rg kind or ast-grep otherwise), runs `verify_control` when the scan found no hits, renders the report (`render_report`) and writes it. skills/sweep-fix/scripts/sweep_test_helpers.py builds the fixture repositories and registries the tests use and is read-only here.",
+  "invariants": [
+    "An `--out` path that resolves outside the `--cwd` repository is refused with exit 1 before any repository is scanned and no report is written.",
+    "`--cap` and `--deadline` accept only positive integers; zero, negative and non-integer values are rejected.",
+    "When the scan finds no hits and the control term is present in the control repository, the sweep aborts as unverified with exit 1.",
+    "A missing registry exits 1 with an error that names the registry path."
+  ],
+  "read_anchors": [
+    {"path": "skills/sweep-fix/SKILL.md", "symbol": "sweep.py", "start_line": 26, "end_line": 40},
+    {"path": "skills/sweep-fix/scripts/sweep_test_helpers.py", "symbol": "_plant_matches", "start_line": 32, "end_line": 39}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "rg-scan-skips-audit-results", "text": "The rg scan skips everything under docs/dev/project-management/audit-results/ in each scanned repository, so earlier sweep reports never count as hits.", "mutant": "mutants/rg-scan-skips-audit-results.patch"},
+    {"id": "out-outside-cwd-repo-refused", "text": "An `--out` path that resolves outside the `--cwd` repository is refused with exit 1 before any repository is scanned and no report is written.", "mutant": "mutants/out-outside-cwd-repo-refused.patch"},
+    {"id": "non-positive-flag-rejected", "text": "`--cap` and `--deadline` accept only positive integers; zero, negative and non-integer values are rejected.", "mutant": "mutants/non-positive-flag-rejected.patch"},
+    {"id": "zero-hits-with-control-term-unverified", "text": "When the scan finds no hits and the control term is present in the control repository, the sweep aborts as unverified with exit 1.", "mutant": "mutants/zero-hits-with-control-term-unverified.patch"},
+    {"id": "missing-registry-names-path", "text": "A missing registry exits 1 with an error that names the registry path.", "mutant": "mutants/missing-registry-names-path.patch"}
+  ]
+}

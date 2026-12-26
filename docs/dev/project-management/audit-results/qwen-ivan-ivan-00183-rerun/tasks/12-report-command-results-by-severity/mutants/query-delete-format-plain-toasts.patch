@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..df8ee15 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -228,7 +228,7 @@ class QueryTuiApp(App[None]):
+         notify_result(result, self.notify)
+         if not result.success:
+             return
+-        self.notify(f"Formatted {Path(fp).name}")
++        self.notify(f"Formatted {Path(fp).name}", severity="information")
+ 
+     def action_edit(self) -> None:
+         table = self.query_one(DataTable)

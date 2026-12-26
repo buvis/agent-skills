@@ -11,6 +11,7 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
+from typing import NoReturn
 
 LOCAL_DATA = Path.home() / ".cricut-design-space" / "LocalData"
 # Never copy UserSessionData: it holds the login.
@@ -23,6 +24,12 @@ NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 IDENTITY = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 # Record types that cannot hold content of their own. Any other type makes a project private.
 PLAIN_GROUPS = {"GROUP", "ATTACH", "UNION", "DIFFERENCE", "LAYER"}
+
+
+def stop(message: str) -> NoReturn:
+    """End a run that has no result. Exit code 1 is only for a project that differs from its file."""
+    print(message, file=sys.stderr)
+    sys.exit(2)
 
 
 def find_groups(node):
@@ -126,7 +133,7 @@ def read_project(folder: Path) -> dict:
         "id": str(details.get("canvasId", folder.name)),
         "name": details.get("name") or canvas.get("projectName") or "",
         # Details holds the time of the offline save; the project file holds the last change.
-        "changed": str(canvas.get("lastModified") or details.get("lastModified") or "")[:10],
+        "changed": str(canvas.get("lastModified") or details.get("lastModified") or "")[:16].replace("T", " "),
         "size_mm": size_mm,
         "size_note": size_note,
         "layers": layers,
@@ -138,63 +145,65 @@ def read_project(folder: Path) -> dict:
     }
 
 
-def load_projects(folder: Path) -> list[dict]:
+def load_projects(folder: Path) -> tuple[list[dict], list[tuple[Path, str]]]:
+    """Return the projects by name, and the folder and the error of each one that cannot be read."""
     canvas = folder / "Canvas"
     if not canvas.is_dir():
-        sys.exit(f"no Canvas folder in {folder}")
-    found = []
+        stop(f"no Canvas folder in {folder}")
+    found, unreadable = [], []
     for project in sorted(canvas.iterdir()):
         if not (project / "JSON").is_file():
             continue
         try:
             found.append(read_project(project))
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-            sys.exit(f"cannot read project {project.name}: {error!r}")
-    if not found:
-        sys.exit(f"no project in {canvas}: save the projects for offline use in Design Space first")
-    return sorted(found, key=lambda project: project["name"].lower())
+            unreadable.append((project, f"cannot read project {project.name}: {error!r}"))
+    if not found and not unreadable:
+        stop(f"no project in {canvas}: save the projects for offline use in Design Space first")
+    return sorted(found, key=lambda project: project["name"].lower()), unreadable
 
 
-def render_markdown(projects: list[dict]) -> str:
+def render_markdown(projects: list[dict], unreadable: list[tuple[Path, str]] = ()) -> str:
     lines = [
         HEADER,
         "",
         "Written by `cricut_projects.py`. Do not edit.",
         "Public `yes`: every layer comes from a vector upload of the account owner, and the project has no text.",
         "",
-        "| Project | ID | Changed | Size (mm) | Layers | Made from | Public |",
+        "| Project | ID | Changed (UTC) | Size (mm) | Layers | Made from | Public |",
         "|---|---|---|---|---|---|---|",
     ]
     for project in projects:
         size = "{:.2f} x {:.2f}".format(*project["size_mm"]) if project["size_mm"] else project["size_note"]
         counts = Counter(layer["operation"] for layer in project["layers"])
         layers = ", ".join(f"{n} {operation}" for operation, n in sorted(counts.items()))
-        hidden = sum(1 for layer in project["layers"] if not layer["visible"])
-        layers += f" ({hidden} hidden)" if hidden else ""
+        hidden = [layer["name"] or "unnamed" for layer in project["layers"] if not layer["visible"]]
+        layers += f" (hidden: {', '.join(hidden)})" if hidden else ""
         made_from = ", ".join(f"{name} ({kind})" for kind, name in project["sources"])
         public = "yes" if not project["reasons"] else "no: " + "; ".join(project["reasons"])
         cells = [project["name"], project["id"], project["changed"], size, layers, made_from, public]
         lines.append("| " + " | ".join(str(cell).replace("|", "\\|") for cell in cells) + " |")
+    lines += [f"| ? | {folder.name} | ? | ? | ? | ? | no: the project cannot be read |" for folder, _ in unreadable]
     return "\n".join(lines) + "\n"
 
 
 def find_account_dir(source: Path) -> Path:
     if not source.is_dir():
-        sys.exit(f"no Design Space data in {source}")
+        stop(f"no Design Space data in {source}")
     if (source / "Canvas").is_dir():
         return source
     accounts = [p for p in sorted(source.iterdir()) if p.name.isdigit() and (p / "Canvas").is_dir()]
     if len(accounts) != 1:
-        sys.exit(f"found {len(accounts)} account folders in {source}: pass one as --source")
+        stop(f"found {len(accounts)} account folders in {source}: pass one as --source")
     return accounts[0]
 
 
 def back_up(source: Path, dest: Path) -> None:
     if not dest.is_dir():
-        sys.exit(f"backup folder does not exist: {dest}")
+        stop(f"backup folder does not exist: {dest}")
     index = dest / "PROJECTS.md"
     if index.exists() and not index.read_text(encoding="utf-8").startswith(HEADER):
-        sys.exit(f"{index} is not a list that this tool wrote: move it first")
+        stop(f"{index} is not a list that this tool wrote: move it first")
     account = find_account_dir(source)
     target = dest / "design-space"
     target.mkdir(exist_ok=True)
@@ -204,10 +213,12 @@ def back_up(source: Path, dest: Path) -> None:
             shutil.copytree(item, target / name, dirs_exist_ok=True)
         elif item.is_file():
             shutil.copy2(item, target / name)
-    projects = load_projects(target)
-    index.write_text(render_markdown(projects), encoding="utf-8")
+    projects, unreadable = load_projects(target)
+    index.write_text(render_markdown(projects, unreadable), encoding="utf-8")
     public = sum(1 for project in projects if not project["reasons"])
     print(f"BACKUP: {len(projects)} projects in {target}, {public} public-eligible, list in {index}")
+    if unreadable:
+        stop("\n".join(f"{error} in {folder}" for folder, error in unreadable))
 
 
 def expect_operation(name: str) -> str | None:
@@ -224,7 +235,10 @@ def read_length_mm(value: str | None) -> float:
     match = re.fullmatch(rf"\s*({NUMBER})\s*([a-z]*)\s*", value or "")
     if not match or match.group(2) not in UNIT_MM:
         raise ValueError("the SVG needs a width and a height in mm, cm, in, pt or px")
-    return float(match.group(1)) * UNIT_MM[match.group(2)]
+    length = float(match.group(1)) * UNIT_MM[match.group(2)]
+    if length <= 0:
+        raise ValueError("the SVG needs a width and a height above zero")
+    return length
 
 
 def read_svg(path: Path) -> tuple[dict[str, tuple[float, float, float, float]], float]:
@@ -309,7 +323,7 @@ def compare_project(project: dict, svg: Path) -> list[tuple[bool, str]]:
 def pick_project(projects: list[dict], wanted: str) -> dict:
     matches = [p for p in projects if wanted in (p["id"], p["name"])]
     if len(matches) != 1:
-        sys.exit(f"{len(matches)} projects match {wanted!r}; known: {[p['name'] for p in projects]}")
+        stop(f"{len(matches)} projects match {wanted!r}; known: {[p['name'] for p in projects]}")
     return matches[0]
 
 
@@ -330,7 +344,9 @@ def main() -> int:
     if args.command == "backup":
         back_up(args.source.expanduser(), args.dest.expanduser())
         return 0
-    projects = load_projects(args.folder.expanduser())
+    projects, unreadable = load_projects(args.folder.expanduser())
+    if unreadable:
+        stop("\n".join(error for _, error in unreadable))
     if args.command == "report":
         print(render_markdown(projects), end="")
         return 0
@@ -347,6 +363,7 @@ def main() -> int:
             print(f"INFO pen colour of {layer['name']}: {layer['colour']}")
     if project["uploads"] != [args.svg.stem]:
         print(f"INFO the upload name {project['uploads']} is not the file name {args.svg.stem!r}: the file may be a newer revision")
+    print("INFO the shape of a path is not compared, only its place and size: look at Preview.png")
     passed = all(ok for ok, _ in results)
     print(f"RESULT: {'PASS' if passed else 'FAIL'} {project['name']} against {args.svg.name}")
     return 0 if passed else 1

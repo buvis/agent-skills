@@ -210,6 +210,8 @@ elif [ -n "$SESSION_ID" ]; then
     SESSION_ARGS=("--session-id" "$SESSION_ID")
 fi
 
+# --tools and --add-dir each take every value up to the next option, so both
+# stand before --effort: directly before the prompt they would swallow it.
 case $MODE in
     resume)
         if [ -n "$PROMPT" ]; then
@@ -227,7 +229,7 @@ case $MODE in
             usage >&2
             exit 1
         fi
-        run_cmd claude --model "$MODEL" "${TOOLS_ARGS[@]}" --effort "$EFFORT" $PERM "${ADD_DIRS[@]}" "$PROMPT"
+        run_cmd claude --model "$MODEL" "${TOOLS_ARGS[@]}" "${ADD_DIRS[@]}" --effort "$EFFORT" $PERM "$PROMPT"
         ;;
     prompt|resume-print)
         if [ -z "$PROMPT" ]; then
@@ -247,10 +249,10 @@ case $MODE in
         # prompt from stdin byte-verbatim when no positional prompt is given.
         case "$PROMPT" in
             -*)
-                printf '%s' "$PROMPT" | run_cmd claude --print --model "$MODEL" "${TOOLS_ARGS[@]}" --effort "$EFFORT" $PERM "${ADD_DIRS[@]}" "${SESSION_ARGS[@]+"${SESSION_ARGS[@]}"}"
+                printf '%s' "$PROMPT" | run_cmd claude --print --model "$MODEL" "${TOOLS_ARGS[@]}" "${ADD_DIRS[@]}" --effort "$EFFORT" $PERM "${SESSION_ARGS[@]+"${SESSION_ARGS[@]}"}"
                 ;;
             *)
-                run_cmd claude --print --model "$MODEL" "${TOOLS_ARGS[@]}" --effort "$EFFORT" $PERM "${ADD_DIRS[@]}" "${SESSION_ARGS[@]+"${SESSION_ARGS[@]}"}" "$PROMPT" < /dev/null
+                run_cmd claude --print --model "$MODEL" "${TOOLS_ARGS[@]}" "${ADD_DIRS[@]}" --effort "$EFFORT" $PERM "${SESSION_ARGS[@]+"${SESSION_ARGS[@]}"}" "$PROMPT" < /dev/null
                 ;;
         esac
         ;;

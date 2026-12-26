@@ -2,10 +2,10 @@
 
 
 - **Evidence over assertion**: every finding cites a specific section, heading, or line. If you cannot cite it, you have not earned the finding.
-- **No invented content**: if something is missing, say "not addressed". Do not speculate about what the author meant.
+- **No invented content**: if something is missing, say "not addressed". Write a reading into the doc only when the doc or its record supports it, and mark it as an assumption.
 - **Calibrate severity honestly**: not everything is a blocker. Overflagging dilutes signal. Ask: would I refuse to approve this without a fix?
 - **Skip the praise sandwich**: signal, not padding. The "done well" section is genuine recognition, not softening.
-- **Ask, do not assume**: if domain context (industry regulations, internal tooling, prior decisions, organizational norms) is unclear, list it as a question rather than guessing.
+- **Ask, do not assume**: if domain context (industry regulations, internal tooling, prior decisions, organizational norms) is unclear and no record holds it, write it into the doc as an open question rather than guessing.
 - **N/A is acceptable but must be explicit**: if a section does not apply (e.g., no PII for an internal-only tool), mark N/A with a one-line justification rather than silently skipping.
 - **Calibrate scope to doc maturity**: a one-page exploration warrants different scrutiny than a 30-page production design. State the expected maturity level if it is unclear, and weight findings accordingly.
 - **Separate "missing" from "wrong"**: a missing section is a question or non-blocking concern; a wrong claim is a blocker. Do not conflate.

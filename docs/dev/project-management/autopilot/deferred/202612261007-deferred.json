@@ -1,0 +1,12 @@
+{
+  "batch_id": "202612261007",
+  "items": [
+    {
+      "type": "verify",
+      "severity": "LOW",
+      "issue": "On Windows the over-long git_dir test may meet WinError 206 in resolve()",
+      "detail": "Closes when the windows CI job passes test_load_ledgers_rejects_over_long_git_dir_without_a_traceback after the push. If it fails, catch OSError from resolve() in load_ledgers.",
+      "prd": "00217-glean-git-dir-escapes-home-v1.md"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+diff --git a/src/tools/dot/cli.py b/src/tools/dot/cli.py
+index 0c4b737..d38458f 100644
+--- a/src/tools/dot/cli.py
++++ b/src/tools/dot/cli.py
+@@ -51,7 +51,6 @@ def status() -> None:
+     console.report_result(
+         result,
+         on_failure=lambda r: console.failure(r.error or "Failed", details=r.metadata.get("details")),
+-        exit_on_failure=True,
+     )
+ 
+ 

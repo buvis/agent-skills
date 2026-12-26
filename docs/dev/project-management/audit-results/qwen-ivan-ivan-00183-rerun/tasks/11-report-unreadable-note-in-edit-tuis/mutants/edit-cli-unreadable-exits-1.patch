@@ -1,0 +1,12 @@
+diff --git a/src/tools/bim/note_write_cli.py b/src/tools/bim/note_write_cli.py
+index 13438c9..8e90a96 100644
+--- a/src/tools/bim/note_write_cli.py
++++ b/src/tools/bim/note_write_cli.py
+@@ -433,7 +433,6 @@ def edit_note(
+             app = EditNoteApp(path=path)
+         except (OSError, UnicodeError) as exc:  # unreadable file, e.g. not UTF-8
+             console.failure(escape(f"{path.name}: {exc}"))
+-            ctx.exit(1)
+             return
+         app.run()
+         return

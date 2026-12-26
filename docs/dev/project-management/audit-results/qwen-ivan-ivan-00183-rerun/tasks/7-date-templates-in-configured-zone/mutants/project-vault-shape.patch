@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/project.py b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+index 066d9b1..bc974ee 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/project.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+@@ -41,7 +41,7 @@ class ProjectTemplate:
+             data.metadata["tags"] = [t.strip() for t in tags_raw.split(",") if t.strip()]
+         data.sections = [
+             (f"# {title}", ""),
+-            ("## Description", "One paragraph summarizing the problem statement."),
++            ("## Description", "One paragraph summarizing the problem."),
+             (
+                 "## Log",
+                 f"- [ ] {now:%Y-%m-%d %H:%M} - plan the next action to move this project forward"

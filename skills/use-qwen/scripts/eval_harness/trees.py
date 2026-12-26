@@ -24,11 +24,13 @@ from eval_harness.trees_names import _archive_name_escapes, _fold, _names_a_git_
 
 # Identity and branch name on every invocation that writes history: a CI runner
 # carries no global git config, and the harness must not depend on the
-# operator's either.
+# operator's either. Signing is off for the same reason: a throwaway commit must
+# not wait for a locked signing agent, and a signature would change its sha.
 IDENTITY = (
     "-c", "user.name=eval-harness",
     "-c", "user.email=eval-harness@local",
     "-c", "init.defaultBranch=main",
+    "-c", "commit.gpgsign=false",
 )
 
 # The date every sealed template commit carries, so its sha names the tree alone.
@@ -443,7 +445,8 @@ def _seal_template(staging: Path, members: Sequence[tarfile.TarInfo]) -> str:
         _git(staging, *IDENTITY, "commit", "-m", "sealed pre-task tree", env=dated)
         return head_sha(staging)
     except (OSError, subprocess.SubprocessError) as cause:
-        raise TreeError("template seal failed: %s" % cause) from cause
+        detail = (getattr(cause, "stderr", None) or "").strip()
+        raise TreeError("template seal failed: %s" % (detail or cause)) from cause
 
 
 def build_template(repo: Path, first: str, dest: Path) -> str:

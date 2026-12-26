@@ -1,0 +1,59 @@
+diff --git a/skills/run-agoge/scripts/target_snapshot.py b/skills/run-agoge/scripts/target_snapshot.py
+index 2861f46..68bfd92 100644
+--- a/skills/run-agoge/scripts/target_snapshot.py
++++ b/skills/run-agoge/scripts/target_snapshot.py
+@@ -232,6 +232,26 @@ def _sha(data: bytes) -> str:
+     return hashlib.sha256(data).hexdigest()
+ 
+ 
++_ancestor_link_cache: dict[tuple[str, str], bool] = {}
++
++
++def _is_escaping_link(check: str, repo: str) -> bool:
++    """Whether `check` is a symlink resolving outside `repo`; memoized."""
++    key = (check, repo)
++    if key in _ancestor_link_cache:
++        return _ancestor_link_cache[key]
++    try:
++        st = os.lstat(check)
++    except OSError:
++        result = False
++    else:
++        result = stat.S_ISLNK(st.st_mode) and (
++            os.path.commonpath([os.path.realpath(check), repo]) != repo
++        )
++    _ancestor_link_cache[key] = result
++    return result
++
++
+ def _external_symlink_ancestor(repo: str, path: str) -> bool:
+     """True when a directory component of `path` is a symlink escaping `repo`."""
+     check = repo
+@@ -239,10 +259,8 @@ def _external_symlink_ancestor(repo: str, path: str) -> bool:
+         if not part:
+             continue
+         check = os.path.join(check, part)
+-        if os.path.islink(check):
+-            real = os.path.realpath(check)
+-            if os.path.commonpath([real, repo]) != repo:
+-                return True
++        if _is_escaping_link(check, repo):
++            return True
+     return False
+ 
+ 
+@@ -250,12 +268,12 @@ def _fingerprint(repo: str, path: str) -> str:
+     if _external_symlink_ancestor(repo, path):
+         return "external-symlink"
+     full = os.path.join(repo, path)
+-    if os.path.islink(full):
+-        return "link:" + _sha(os.fsencode(os.readlink(full)))
+     try:
+         st = os.lstat(full)
+     except OSError:
+         return "absent"
++    if stat.S_ISLNK(st.st_mode):
++        return "link:" + _sha(os.fsencode(os.readlink(full)))
+     if stat.S_ISDIR(st.st_mode):
+         return "dir"
+     if not stat.S_ISREG(st.st_mode):

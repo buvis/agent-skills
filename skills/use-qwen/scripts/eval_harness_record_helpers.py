@@ -37,6 +37,23 @@ def run_record(**over):
     return base
 
 
+def server_sample_record(**over):
+    """One complete server sample: both probes answered, every field set."""
+    base = {"taken": "2026-09-13T12:00:05Z", "provider_url": "http://127.0.0.1:8080/v1",
+            "props_error": None, "models_error": None, "model_ids": ["qwen3-coder-30b"],
+            "model_alias": "qwen3-coder-30b", "build_info": "b6000", "n_ctx": 131072}
+    base.update(over)
+    return base
+
+
+def server_samples_record(**over):
+    """A before and an after sample of one unchanged server, after taken later."""
+    base = {"before": server_sample_record(),
+            "after": server_sample_record(taken="2026-09-13T12:30:00Z")}
+    base.update(over)
+    return base
+
+
 def pretask_record(**over):
     """The sealed template: one hashed writable path, one absent oracle path."""
     base = {"head_sha": "0123456789abcdef0123456789abcdef01234567",

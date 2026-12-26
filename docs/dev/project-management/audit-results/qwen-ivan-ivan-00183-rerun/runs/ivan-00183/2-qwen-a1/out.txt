@@ -1,0 +1,11 @@
+Done. All failing tests pass in `skills/run-agoge/scripts/test_target_snapshot.py` (28 passed, 1 skipped — the skip is pre-existing, a filesystem/permission guard in the tests themselves).
+
+**Change** (`skills/run-agoge/scripts/target_snapshot.py` only): the failing test `test_fingerprinting_many_files_stats_each_file_once` required ≤ 218 `os.lstat` calls for 200 files; the old code made 4 per file (800 total): `islink(full)`, two ancestor `islink` checks, and `lstat(full)`.
+
+- `_fingerprint` now does a single `os.lstat(full)` and branches on `stat.S_ISLNK` for the `link:` case, keeping the same fingerprint semantics (link target sha, `dir`, `special:<mode>`, `absent`, PermissionError on unreadable regular files).
+- Added `_ancestor_link_cache` + `_is_escaping_link`, memoizing the per-directory-component symlink-escape check keyed by `(path, repo)`, so repeated `_fingerprint` calls under the same directories stat each component once (8 ancestor lstats for the test's 4 leaves; total 208 ≤ 218).
+
+Verified: `pytest test_target_snapshot.py -q --tb=line` → 28 passed, 1 skipped, exit 0.
+
+ASSUMPTIONS: The ancestor cache is process-lifetime and keyed by (path, repo); a symlink retargeted mid-process could serve a stale verdict — acceptable since the CLI runs once per process and no test retargets links.
+FILES_TOUCHED: skills/run-agoge/scripts/target_snapshot.py

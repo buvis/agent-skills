@@ -81,7 +81,8 @@ The script accepts both Markdown and HTML. **Prefer Markdown** - the script
 converts it:
 
 - `**bold**`, `*italic*`, `~~strikethrough~~`, `` `inline code` ``
-- `[text](url)` becomes clickable links
+- `[text](url)` becomes clickable links for `http:`, `https:` and `mailto:`
+  URLs; with any other URL only the text is kept
 - `# Heading` / `## Heading` / `### Heading` become bold text at three distinct
   sizes, so hierarchy survives the paste. A visible gap always follows a
   heading, even with no blank line in the source.
@@ -94,7 +95,11 @@ converts it:
 - `` ```fenced code blocks``` `` become native Teams code blocks with syntax
   colors (see [references/teams-clipboard-notes.md](references/teams-clipboard-notes.md))
 - `![alt](src)` embeds an image - `src` can be a local file path (read and
-  base64-embedded) or a remote `http(s):`/`data:` URI (passed through as-is)
+  base64-embedded) or a remote `http(s):`/`data:` URI (kept as the image source).
+  A local image is embedded only with `-f`, and only when it is an image file in
+  the directory of the input file or below it. Otherwise the output shows
+  `[image not embedded: ...]` and stderr has a warning. Use an absolute path: a
+  relative one resolves against the working directory.
 - `> text` becomes an indented/italicized blockquote
 - `---` on its own line becomes a horizontal rule
 - Pipe tables (`| a | b |` with a `|---|---|` separator row) become a real
@@ -108,7 +113,8 @@ gets wrapped in a link to `<JIRA_BASE_URL>/PROJ-1234`. Do not build these URLs
 by hand. Without the variable, keys stay plain text.
 
 **Format detection is by content, not file extension.** Content with HTML tags
-is treated as HTML, otherwise as Markdown. Raw HTML works when Markdown is not
+is treated as HTML, otherwise as Markdown, where `<`, `>` and `&` are escaped
+and show as typed. Raw HTML works when Markdown is not
 enough (`colspan`, mixed formatting); Jira keys are still auto-linked there.
 
 ### 3. Copy to clipboard
@@ -117,7 +123,8 @@ enough (`colspan`, mixed formatting); Jira keys are still auto-linked there.
 problems (apostrophes, HTML attributes):
 
 1. Create `/tmp/clipboard.md` with the content, using the file-creation tool,
-   not a shell heredoc
+   not a shell heredoc. If it embeds local images, create the file in the
+   directory that holds them instead
 2. Run: `python3 ~/.agents/skills/copy-rich-text/scripts/copy_rich.py -f /tmp/clipboard.md`
 3. Delete the temp file
 
@@ -186,10 +193,12 @@ python3 -m unittest discover -s ~/.agents/skills/copy-rich-text/scripts
 
 `assets/test_payload.md` is an acceptance fixture that exercises every supported
 Markdown feature. Section 10 embeds `/tmp/checker.png`; create any small PNG
-there first. After changing `scripts/copy_rich.py`:
+there first, and copy the fixture to `/tmp` so the image is in its directory.
+After changing `scripts/copy_rich.py`:
 
 ```bash
-python3 ~/.agents/skills/copy-rich-text/scripts/copy_rich.py -f ~/.agents/skills/copy-rich-text/assets/test_payload.md
+cp ~/.agents/skills/copy-rich-text/assets/test_payload.md /tmp/test_payload.md
+python3 ~/.agents/skills/copy-rich-text/scripts/copy_rich.py -f /tmp/test_payload.md
 ```
 
 Paste the result into real Microsoft Teams and compare it to what the fixture

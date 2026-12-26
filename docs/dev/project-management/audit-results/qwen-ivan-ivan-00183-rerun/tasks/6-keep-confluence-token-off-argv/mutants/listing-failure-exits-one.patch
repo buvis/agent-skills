@@ -1,0 +1,13 @@
+diff --git a/skills/publish-confluence-docs/scripts/confluence_attach.py b/skills/publish-confluence-docs/scripts/confluence_attach.py
+index 375a9b5..9254fdc 100644
+--- a/skills/publish-confluence-docs/scripts/confluence_attach.py
++++ b/skills/publish-confluence-docs/scripts/confluence_attach.py
+@@ -79,7 +79,7 @@ def main(argv=None):
+ 
+     try:
+         existing = get_existing_attachments(args.page_id, token)
+-    except OSError as exc:  # URLError and HTTPError are OSError subclasses
++    except ValueError as exc:  # URLError and HTTPError are OSError subclasses
+         print(f"ERROR: could not list attachments: {exc}", file=sys.stderr)
+         return 1
+     failed = [f for f in args.files if not upload(args.page_id, f, token, existing)]

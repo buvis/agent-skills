@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Iterator
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -184,8 +185,9 @@ _MODEL_FOR_TIER = {"cheap": "haiku", "strong": "sonnet"}
 
 def judge(prompt: str, tier: str) -> str:
     """Invoke the `claude` CLI non-interactively with the model resolved
-    from `tier` and return its raw stdout. Raises RuntimeError(stderr) on
-    a non-zero exit."""
+    from `tier` and return its raw stdout. Raises RuntimeError on a non-zero
+    exit, with stderr or, when that is blank, the exit code. Never with stdout:
+    the message reaches a report in a public repository."""
     proc = subprocess.run(
         [
             "claude", "--print", "--no-session-persistence", "--model", _MODEL_FOR_TIER[tier],
@@ -197,7 +199,9 @@ def judge(prompt: str, tier: str) -> str:
         timeout=120,
     )
     if proc.returncode != 0:
-        raise RuntimeError(proc.stderr)
+        raise RuntimeError(
+            proc.stderr if proc.stderr.strip() else f"claude exited {proc.returncode} without an error message"
+        )
     return proc.stdout
 
 
@@ -238,7 +242,27 @@ def triage(
     return survivors, discard_count, unclassified_count
 
 
-def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -> str:
+_TRIAGE_FAILURE_NOTE = (
+    "Triage failed: the judge gave no usable answers, so this report holds no "
+    "judged survivors. Do not promote anything from it. Fix the triage_error "
+    "above and rerun funnel.py."
+)
+
+
+def _format_triage_error(error: str) -> str:
+    """Collapse embedded whitespace to single spaces, redact the operator's
+    home directory, and truncate to 500 characters (497 + "...") so the
+    report's one-line-per-field shape and public-repo safety both hold."""
+    collapsed = re.sub(r"\s+", " ", error).strip()
+    redacted = collapsed.replace(os.path.expanduser("~"), "~")
+    if len(redacted) > 500:
+        return redacted[:497] + "..."
+    return redacted
+
+
+def render_yield(
+    counts: dict[str, object], proposals_dir: Path | None = None, triage_error: str | None = None
+) -> str:
     """Pure string formatting of the pipeline's yield report: no subprocess
     calls, no file I/O, and no mutation of `counts`. `counts` carries
     transcripts_read, slices_matched, slices_kept, survivors (survivors is
@@ -256,6 +280,12 @@ def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -
     hunting it for a name would point the reader at somebody else's. None
     means this run published none, and then the closing paragraph names no
     proposals directory at all.
+
+    `triage_error` is None for every run whose triage answered (or did not
+    run). When given, a `triage_error:` line is added directly after
+    `unclassified` and the closing "How to proceed" paragraph is replaced
+    with a failure note, since a report with no judged survivors has
+    nothing safe to promote.
     """
     def text(key: str) -> str:
         value = counts.get(key)
@@ -268,6 +298,10 @@ def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -
         f"slices_kept: {counts['slices_kept']}",
         f"survivors: {text('survivors')}",
         f"unclassified: {text('unclassified')}",
+    ]
+    if triage_error is not None:
+        lines.append(f"triage_error: {_format_triage_error(triage_error)}")
+    lines += [
         f"proposals: {text('proposals')}",
         f"discards: {text('discards')}",
         f"new_vs_update: {'n/a' if pair is None else f'{pair[0]}/{pair[1]}'}",
@@ -275,11 +309,16 @@ def render_yield(counts: dict[str, object], proposals_dir: Path | None = None) -
         f"dedup_errors: {text('dedup_errors')}",
         f"claude_checkup_version: {counts['claude_checkup_version']}",
         "",
-        "How to proceed: this report was also written to "
-        "docs/dev/project-management/audit-results/. Review the survivors and promote "
-        "durable facts into memory."
-        + (f" This run's proposals are in {proposals_dir}." if proposals_dir is not None else ""),
     ]
+    if triage_error is not None:
+        lines.append(_TRIAGE_FAILURE_NOTE)
+    else:
+        lines.append(
+            "How to proceed: this report was also written to "
+            "docs/dev/project-management/audit-results/. Review the survivors and promote "
+            "durable facts into memory."
+            + (f" This run's proposals are in {proposals_dir}." if proposals_dir is not None else "")
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -437,7 +476,9 @@ def _run_distil(
 
     Returns (proposals, discards, stage_error). A missing `claude` binary fails
     the same way for every call still to come, so it ends the stage with what
-    was already produced rather than burning the cap repeating itself.
+    was already produced rather than burning the cap repeating itself. When every
+    model call failed (an expired login, for one), nothing was judged: that is a
+    stage error too, not a run that found nothing worth keeping.
     """
     # `dedup` and `distil` import `funnel` at module level, so importing either
     # at the top of this file would close that cycle.
@@ -446,6 +487,7 @@ def _run_distil(
 
     proposals: list[proposal.Proposal] = []
     discards: list[_PublishedDiscard] = []
+    failed_calls = 0
     planes: dict[Path, tuple[str, list[str], bool, str | None]] = {}
     for slice_ in survivors:
         memory_dir = slice_.transcript.parent / "memory"
@@ -456,6 +498,7 @@ def _run_distil(
             result = distil.distil(slice_, examples, has_names)
             if isinstance(result, distil.Discard):
                 turned_down = result.slice_
+                failed_calls += result.call_failed
                 discards.append(
                     _PublishedDiscard(turned_down.transcript, turned_down.line_no, result.reason)
                 )
@@ -463,6 +506,8 @@ def _run_distil(
             proposals.append(_type_proposal(result, memory_dir, index_text, pending_error, dedup))
         except FileNotFoundError as exc:
             return proposals, discards, f"the distil stage stopped, no claude CLI: {exc}"
+    if survivors and failed_calls == len(survivors):
+        return proposals, discards, f"the distil stage failed: all {failed_calls} model calls failed"
     return proposals, discards, None
 
 
@@ -531,7 +576,7 @@ def _report_outcome(
     triage or distil error is non-zero even though the report was written.
     """
     triage_error, distil_error, publish_error = errors
-    report = render_yield(counts, proposals_dir)
+    report = render_yield(counts, proposals_dir, triage_error)
     print(report, end="")
 
     for message in errors:
@@ -582,7 +627,7 @@ def main(argv: list[str] | None = None) -> int:
 
     Returns 0 on success. Returns non-zero on a stale or absent parser
     (`StaleParserError`), a triage model-call failure, a distil stage the
-    missing CLI ended, a failed publication, or a report-write failure.
+    missing CLI ended or whose every call failed, a failed publication, or a report-write failure.
     """
     args = _parse_args(argv)
     if args.dry_run and args.distil:

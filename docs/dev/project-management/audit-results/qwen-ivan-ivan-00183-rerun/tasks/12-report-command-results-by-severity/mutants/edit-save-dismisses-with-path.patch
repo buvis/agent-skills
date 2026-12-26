@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/edit_note.py b/src/tools/bim/tui/edit_note.py
+index 42b6d42..77fbdaa 100644
+--- a/src/tools/bim/tui/edit_note.py
++++ b/src/tools/bim/tui/edit_note.py
+@@ -198,7 +198,7 @@ class EditScreen(ModalScreen[dict[str, Any] | None]):
+             params = EditNoteParams(paths=[self._path], changes=changes)
+             result = CommandEditNote(params=params, repo=get_repo()).execute()
+             notify_result(result, self.app.notify)
+-        self.dismiss({"file_path": str(self._path)})
++        self.dismiss({"file_path": self._path.name})
+ 
+     @on(Button.Pressed, "#cancel-btn")
+     def _cancel(self) -> None:

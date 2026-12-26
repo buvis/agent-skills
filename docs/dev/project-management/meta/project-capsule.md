@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-10 (catchup on master for 00183; Key Invariants and Architecture unchanged)
+Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -76,7 +76,63 @@ before using a manual deletion suggestion.
 Observations: Bob (codex) failed twice with "sandbox failed to start" in the
 00223 review; counted as a failed lens.
 
-### Batch 202612102227
+### Batch 202612261007 (worktree `backlog-small`)
+- [x] 00217-glean-git-dir-escapes-home-v1 (1 cycle, fast-track lane).
+  `glean` refuses a `git_dir` that escapes `$HOME`, without a traceback.
+- [x] 00229-check-review-treats-help-directory-v1 (1 cycle, fast-track lane).
+  `check_review.py` answers `-h`/`--help` and refuses a non-directory.
+
+Observations: one LOW deferred - confirm the over-long `git_dir` test in the
+Windows CI job after the push.
+
+### Batch 202612131945
+- [x] 00210-trust-check-passes-empty-directory-v1 (1 cycle, fast-track lane).
+  `review-abap-solution-documentation` trust check now refuses a directory
+  with no documentation files.
+- [x] 00211-abap-checkers-treat-help-directory-v1 (1 cycle, fast-track lane).
+  ABAP checkers answer `-h`/`--help` with usage instead of treating it as a
+  directory.
+- [x] 00213-sweep-out-limit-undocumented-v1 (1 cycle, solo lane). `sweep-fix`
+  now documents that `--out` must stay inside `--cwd`.
+- [x] 00212-rerun-sweep-scans-own-report-v1 (1 cycle, fast-track lane).
+  `sweep-fix` excludes its own report file from the sweep so a rerun does not
+  scan its own prior output.
+- [x] 00214-rich-copy-unescaped-html-files-v1 (1 cycle, fast-track lane).
+  `copy-rich-text` escapes markdown output and contains embedded images.
+- [x] 00215-list-dep-prs-errors-splitting-v1 (1 cycle, fast-track lane).
+  `list-dep-prs.sh` now surfaces gh's own error on `gh pr list` failure and
+  reads repo names one per line, never word-split or glob-expanded.
+- [x] 00216-failed-triage-report-looks-successful-v1 (1 cycle, fast-track
+  lane). `distil-memory`'s funnel report now marks a triage error as failed
+  instead of saving a report that looks successful.
+- [x] 00217-glean-git-dir-escapes-home-v1 (closed in batch 202612261007)
+
+Observations: Carl (gemini via copilot, gemini-3.8-flash) was unavailable
+this cycle after one retry. codex-run.sh is still sandbox-denied on every
+`cat` read in this environment; the general-purpose/Read-tool substitute
+keeps working. PRD 00215's backlog→wip move had been left uncommitted by a
+prior session; committing it before `scripts/gate.py` was required to clear
+a stale tracked-path test failure unrelated to this PRD's own diff.
+
+Observations: 00183-qwen-ivan-capability-eval-v2 stays in `prds/wip/`
+(operator rerun, harness PRD 00230 landed on master) - not an active batch item.
+
+### Batch 202612201200 (worktree `qwen-eval-evidence`)
+- [x] 00230-harden-eval-evidence-v1 (1 cycle, full lane, done). Prerequisite
+  for an 00183 rerun: run.json schema 2 records a credential-free
+  `provider_url`; `server-samples.json` holds `/props` and `/v1/models`
+  samples before dispatch and after the final attempt; report.md shows
+  server continuity; vet refuses uv-project candidates that bypass the
+  project and catches tracked writes from `uv sync`. 00183 stays in `wip/`
+  (batch 202612102227 paused) and must not change.
+
+Observations: codex and gemini wrappers refused nested dispatch (inherited
+`CODEX_SESSION_ID`), so cycle 1 ran Bob as the Claude fallback and Carl was
+unavailable. A supplemental OpenAI review (`reviews/<prd>-supplement.md`)
+drove the follow-up fixes in `eb6a321`; gate PASS 5842 FAIL 0 SKIP 12. Commits
+are local on `bugfix/qwen-eval-evidence`, not pushed.
+
+### Batch 202612102227 (paused at cycle 2 cap)
 - [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
   experiment PRD: twelve sealed tasks, 24 attempts (qwen vs sonnet), blind
   review by a non-Anthropic, non-Qwen reviewer via `codex-run.sh`. Output is
@@ -175,6 +231,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-20, topic "qwen eval evidence Harden evaluation evidence before
+  rerunning 00183": repo hits are weak (0.015-0.016) reviews of 00086 and
+  00051 (the harness core). The direct context is the 00183 review 1 ledger
+  on this branch (R5, R7, R8). Portfolio scope not queried this pass.
 - 2026-12-10, topic "Qwen in the Ivan Role: Larger Sample, Cross-Family
   Review": repo hits are the 00183 PRD itself (0.033, 0.016), PRD 00050
   `done/00050-qwen-ivan-capability-eval-v1.md:9-17` and `:76-85` (0.016,
@@ -191,6 +251,12 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
+- Measured 2026-12-20: 1 open issue (#54 sweep-fix skips hidden files);
+  5 open Renovate PRs (#55, #57-#60), CI failing on all their branches.
+  Master CI failed at `8a38a19` (2026-12-14) only on
+  `test_public_doc_paths` (the 00183 task 11 oracle placeholder home path,
+  fixed locally in `71fcaf4`, not yet on origin). 654 commits since v0.2.0.
+  Re-run the test before exporting the 00183 bundle.
 - Measured 2026-12-10: 0 open issues; 1 open Renovate PR (#44
   debrief-meeting svelte/vite, CI failed 2026-12-08, rerun in progress; #53
   merged). Releases v0.1.0 and v0.2.0 (2026-11-10); 582 commits on master

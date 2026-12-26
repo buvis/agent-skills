@@ -1,0 +1,14 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 34 tests in `skills/sweep-fix/scripts/test_sweep_main.py` pass.
+
+The two failures were self-counting: a second sweep scanned the prior report (which quotes the pattern on every hit line) as new hits. Fix in `skills/sweep-fix/scripts/sweep.py`:
+
+- Added `REPORT_DIR` constant (the default report directory) and `_is_prior_report(hit)`, which matches hits whose file lives under `docs/dev/project-management/audit-results/` (normalizing rg's `./` prefix).
+- `main()` now filters those hits out right after `scan()`, before the all-zero check, so a stale report never inflates hit counts and an all-zero-after-filter sweep still runs `verify_control`.
+- `_resolve_report_path` now builds its default stem from `REPORT_DIR` (same value, no duplication).
+
+Filtering lives in `main()` rather than `scan()`/`_scan_rg` because the spy tests replace `scan` and pin its call shape, and `test_sweep_scan.py` pins scan internals.
+
+ASSUMPTIONS: Prior-report exclusion covers the whole `docs/dev/project-management/audit-results/` directory, not only `sweep-*.md` files; that directory holds generated audit artifacts, so excluding it from hit counts matches the tests' intent.
+
+FILES_TOUCHED: skills/sweep-fix/scripts/sweep.py

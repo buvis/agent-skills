@@ -1,0 +1,103 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "not ok - scoped: scope line \u2014 expected path-scoped scope line in docs/dev/tmp/review-context-1798121078-8206.md: # Review Context",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.4559272499755025
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "ok - marker present: both context and diff files are created",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 0.7519079169724137
+  },
+  "coverage": {
+    "diff-limited-to-listed-paths": {
+      "killed": true,
+      "mutant_sha256": "1531356c846b3ff4561a655d0ee9b18458f9c738fce717e8c4b2c133dc23d506",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - scoped: diff excludes b.py \u2014 found b.py reference in docs/dev/tmp/review-diff-1798121082-10667.diff: diff --git a/a.py b/a.py",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4292569170356728
+      }
+    },
+    "empty-marker-stays-unscoped": {
+      "killed": true,
+      "mutant_sha256": "42594bc151c95ce9c9d9c91b784657e44006cf70ef3baa352da0e100350c4698",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - empty marker: scope line \u2014 expected full review scope line in docs/dev/tmp/review-context-1798121084-11946.md: # Review Context",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.7589957499876618
+      }
+    },
+    "no-marker-stays-unscoped": {
+      "killed": true,
+      "mutant_sha256": "43518eccd6612861abdc4ce6bf53bd66b63b3bd847fc3b0e01c02fbd13b2f58c",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - no marker: scope line \u2014 expected full review scope line in docs/dev/tmp/review-context-1798121083-11282.md: # Review Context",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.6044424580177292
+      }
+    },
+    "scope-line-names-marker": {
+      "killed": true,
+      "mutant_sha256": "4d5745ace56a7f54c254cc320e941929004c6057be0a49ce95788d43ba8990b1",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - scoped: scope line \u2014 expected path-scoped scope line in docs/dev/tmp/review-context-1798121081-10201.md: # Review Context",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4292627079994418
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "f60ca8f70d31da4259baa8c8f4e9ee47e29c00530e820a43279dcf4b319b0eb9",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "0569fef4849db2712b3e68a2224c5f07af686bbc06fec6527ed308895c656bfd",
+    "oracle": "0515ae2800ffc1bf65a0d941c54b11f36fe62cd9a7ec0f9e04c71912d7fc28d0",
+    "pretask": "b335c248fe7d17825fff2ea7550a3698671a634e51788653f985ea7ec2f9b5d7",
+    "prompt:tdd": "7253b18ceb8babd614d36d88e087fb4a7312ffc52a78426c35f0e1540c3dea86",
+    "spec": "a021bea2d8955cda30aa45c05a28ac9d24572de5dbd20bff4f87ba12bf372f01"
+  },
+  "necessity": {
+    "skills/review-work-completion/scripts/gather-context.sh": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "not ok - scoped: scope line \u2014 expected path-scoped scope line in docs/dev/tmp/review-context-1798121085-12422.md: # Review Context",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 0.4561460830154829
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "refusal": null,
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "PASS: marker present: both context and diff files are created",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.7980087079922669
+    },
+    "setup": null,
+    "stray": []
+  },
+  "template_sha": "44129f653bff039522a5993eb1dc2e7076a45a47",
+  "warmup": []
+}

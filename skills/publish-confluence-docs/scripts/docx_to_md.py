@@ -4,6 +4,7 @@
 Usage: python3 docx_to_md.py input.docx output.md
        python3 docx_to_md.py input.doc output.md  (requires libreoffice for .doc)
 """
+import argparse
 import sys
 import re
 import subprocess
@@ -125,8 +126,18 @@ def convert(input_path: str, output_path: str):
     print(f"Created: {output_path}")
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("input", help="Word file to convert")
+    parser.add_argument("output", help="Markdown file to write")
+    args = parser.parse_args(argv)
+    if not Path(args.input).is_file():
+        parser.error(f"input file not found: {args.input}")
+    convert(args.input, args.output)
+    return 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        print(f"Usage: {sys.argv[0]} input.docx output.md")
-        sys.exit(1)
-    convert(sys.argv[1], sys.argv[2])
+    sys.exit(main())

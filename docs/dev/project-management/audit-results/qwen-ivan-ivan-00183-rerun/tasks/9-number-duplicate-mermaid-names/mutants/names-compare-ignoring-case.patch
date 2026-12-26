@@ -1,0 +1,17 @@
+diff --git a/skills/publish-confluence-docs/scripts/mermaid_to_png.py b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+index 5eb45eb..3b4cd6d 100644
+--- a/skills/publish-confluence-docs/scripts/mermaid_to_png.py
++++ b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+@@ -31,10 +31,10 @@ def extract_mermaid_blocks(md_path):
+         # Sanitize name for filename
+         safe = re.sub(r'[^a-zA-Z0-9_-]', '_', name).strip('_')
+         unique, n = safe, 2
+-        while unique.lower() in taken:
++        while unique in taken:
+             unique = f'{safe}_{n}'
+             n += 1
+-        taken.add(unique.lower())
++        taken.add(unique)
+         blocks.append((unique, m.group(1).strip()))
+     return blocks
+ 

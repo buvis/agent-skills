@@ -8,11 +8,14 @@ session.jsonl files - never from a rendered file, never hardcoded from a run
 looked at once. Rounds used: "r1" (description, two engines), "tdd" (tdd, one
 PASS and one FAIL:test-mutation engine), "stray" (single engine).
 """
+import json
 import re
+from pathlib import Path
 
 import pytest
 
 from eval_harness import records, report
+from eval_harness_record_helpers import server_sample_record, server_samples_record
 
 # The last six names are fixtures: pytest resolves them from this module's own
 # namespace, so they have to be imported even though nothing here calls them.
@@ -393,3 +396,315 @@ def test_vetting_lines_render_one_new_line_when_only_one_key_is_set():
     assert "  coverage: 0/0 mutants killed; survived none" in only_coverage
     assert not any("coverage" in line for line in only_side)
     assert "  side_effects (raw): stray none" in only_side
+
+
+@pytest.mark.parametrize("command,stray,refusal,expected", [
+    ("raw", [], "network access denied",
+     "  side_effects (raw): stray none; refused: network access denied"),
+    ("candidate", ["build/out.txt", "data.db"], "writes outside the clone",
+     "  side_effects (candidate): stray build/out.txt, data.db; refused: writes outside the clone"),
+    ("raw", ["README.md"], None, "  side_effects (raw): stray README.md"),
+], ids=["refused-no-stray", "refused-two-stray", "refusal-null"])
+def test_vetting_lines_append_the_side_effects_refusal_only_when_it_is_set(
+    command, stray, refusal, expected,
+):
+    lines = _lines_for(_vetting_with(side_effects={
+        "command": command, "result": _RESULT, "stray": stray, "refusal": refusal}))
+
+    assert lines.count(expected) == 1, lines
+    assert sum(line.lstrip().startswith("side_effects") for line in lines) == 1
+    assert sum("refused:" in line for line in lines) == (0 if refusal is None else 1)
+
+
+# -- report.md: provider_url and the ### Server continuity block -------------------------------
+# Each test rewrites the round's run.json (and server-samples.json beside it), renders, and
+# restores both: the `rounds` bundles are module-scoped and shared.
+
+_SAMPLES = "server-samples.json"
+_QUALIFICATION = "qualification: blocked (server continuity unverified)"
+_LOCAL_URL, _LOCAL_MODEL = "http://127.0.0.1:8080/v1", "qwen3-coder-30b"
+_REMOTE_URL, _REMOTE_MODEL = "https://llm.example.com", "qwen2.5-coder-7b"
+_REMOTE_SAME = {"provider_url": _REMOTE_URL, "model_ids": [_REMOTE_MODEL, "qwen3-embed"],
+                "model_alias": "coder-7b", "build_info": "b7001", "n_ctx": 32768}
+SERVERS = [
+    pytest.param(_LOCAL_URL, _LOCAL_MODEL, server_samples_record(), id="local"),
+    pytest.param(_REMOTE_URL, _REMOTE_MODEL, {
+        "before": server_sample_record(taken="2026-09-13T12:00:01Z", **_REMOTE_SAME),
+        "after": server_sample_record(taken="2026-09-13T13:00:00Z", **_REMOTE_SAME),
+    }, id="remote"),
+]
+
+
+def _qwen_run(round_, url, model) -> dict:
+    """The round's run.json as a schema 2 run that also lists the qwen engine, started
+    before every sample is taken."""
+    run = _run_json(round_)
+    return dict(run, schema_version=2, provider_url=url, started="2026-09-13T12:00:00Z",
+                engines=[*run["engines"], {"id": "qwen", "command": "pi --provider llama"}],
+                config=dict(run["config"], qwen_model=model))
+
+
+def _render_with(round_, run: dict, samples_text=None) -> str:
+    """report.md rendered from `run` and `samples_text` (None: no samples file)."""
+    run_path, samples_path = round_.run / "run.json", round_.run / _SAMPLES
+    original = run_path.read_text(encoding="utf-8")
+    original_samples = samples_path.read_bytes() if samples_path.is_file() else None
+    run_path.write_text(json.dumps(run), encoding="utf-8")
+    if samples_text is None:
+        samples_path.unlink(missing_ok=True)
+    else:
+        samples_path.write_text(samples_text, encoding="utf-8")
+    try:
+        _, report_md, _ = _render(round_)
+    finally:
+        run_path.write_text(original, encoding="utf-8")
+        if original_samples is None:
+            samples_path.unlink(missing_ok=True)
+        else:
+            samples_path.write_bytes(original_samples)
+    return report_md
+
+
+def _server_lines(report_md: str) -> list:
+    lines = report_md.splitlines()
+    start = lines.index("### Server") + 1
+    return lines[start:lines.index("### Server continuity")]
+
+
+def _continuity_block(report_md: str) -> list:
+    """The non-blank lines under ### Server continuity, up to the next heading."""
+    lines = report_md.splitlines()
+    block = []
+    for line in lines[lines.index("### Server continuity") + 1:]:
+        if line.startswith("#"):
+            break
+        if line.strip():
+            block.append(line)
+    return block
+
+
+def _sample_fields(line: str, which: str) -> dict:
+    """`<which>: k=v, ...` parsed by the SERVER_SAMPLE_KEYS order it must follow."""
+    keys = records.SERVER_SAMPLE_KEYS
+    assert line.startswith("%s: %s=" % (which, keys[0])), line
+    rest, fields = line[len(which) + 2:], {}
+    for i, key in enumerate(keys):
+        rest = rest[len(key) + 1:]
+        if i + 1 == len(keys):
+            fields[key] = rest
+            break
+        separator = ", %s=" % keys[i + 1]
+        assert separator in rest, (line, separator)
+        fields[key], remainder = rest.split(separator, 1)
+        rest = keys[i + 1] + "=" + remainder
+    return fields
+
+
+def _assert_sample_line(line: str, which: str, sample: dict) -> None:
+    fields = _sample_fields(line, which)
+    assert list(fields) == list(records.SERVER_SAMPLE_KEYS)
+    for key in ("taken", "provider_url", "model_alias", "build_info", "n_ctx"):
+        assert fields[key] == str(sample[key]), (key, line)
+    for model_id in sample["model_ids"]:
+        assert model_id in fields["model_ids"], line
+
+
+def _scores(report_md: str) -> str:
+    return report_md.split("## Scores", 1)[1].split("## Counts", 1)[0]
+
+
+@pytest.mark.parametrize("url, model, samples", SERVERS)
+def test_matching_samples_render_verified_both_samples_and_no_qualification(
+    rounds, url, model, samples,
+):
+    round_ = rounds("r1")
+
+    report_md = _render_with(round_, _qwen_run(round_, url, model), json.dumps(samples))
+
+    assert _server_lines(report_md)[0] == "provider_url: %s" % url
+    block = _continuity_block(report_md)
+    assert len(block) == 3, block
+    assert block[0] == "status: verified"
+    _assert_sample_line(block[1], "before", samples["before"])
+    _assert_sample_line(block[2], "after", samples["after"])
+    assert not any(line.startswith(("qualification:", "problem:"))
+                   for line in report_md.splitlines())
+
+
+@pytest.mark.parametrize("url, model, samples", SERVERS)
+def test_a_qwen_run_without_its_samples_file_renders_unverified_and_blocked(
+    rounds, url, model, samples,
+):
+    round_ = rounds("r1")
+
+    report_md = _render_with(round_, _qwen_run(round_, url, model))
+
+    assert _server_lines(report_md)[0] == "provider_url: %s" % url
+    assert _continuity_block(report_md) == [
+        "status: unverified", "problem: server-samples.json missing",
+        "before: unavailable", "after: unavailable", _QUALIFICATION,
+    ]
+
+
+@pytest.mark.parametrize("url, model, samples", SERVERS)
+def test_a_null_after_sample_renders_unverified_no_final_sample_and_blocked(
+    rounds, url, model, samples,
+):
+    round_ = rounds("r1")
+    halted = dict(samples, after=None)
+
+    report_md = _render_with(round_, _qwen_run(round_, url, model), json.dumps(halted))
+
+    block = _continuity_block(report_md)
+    assert len(block) == 5, block
+    assert block[:2] == ["status: unverified", "problem: no final server sample"]
+    _assert_sample_line(block[2], "before", samples["before"])
+    assert block[3:] == ["after: unavailable", _QUALIFICATION]
+
+
+def _changed(**sides) -> dict:
+    """server_samples_record() with `sides` = {which: {key: value}} laid over each sample."""
+    base = server_samples_record()
+    return {which: dict(base[which], **sides.get(which, {})) for which in ("before", "after")}
+
+
+_OTHER_MODEL = ["qwen2.5-coder-7b"]
+DISAGREEING = [
+    pytest.param(_changed(after={"build_info": "b6001"}),
+                 "problem: build_info changed: b6000 -> b6001", id="build-info-changed"),
+    pytest.param(_changed(before={"props_error": "connection refused"}),
+                 "problem: before props_error: connection refused", id="before-props-error"),
+    pytest.param(_changed(after={"models_error": "HTTP 503"}),
+                 "problem: after models_error: HTTP 503", id="after-models-error"),
+    pytest.param(_changed(before={"model_ids": _OTHER_MODEL}, after={"model_ids": _OTHER_MODEL}),
+                 "problem: after does not serve %s" % _LOCAL_MODEL, id="model-not-served"),
+]
+
+
+@pytest.mark.parametrize("samples, literal", DISAGREEING)
+def test_valid_samples_that_disagree_render_unverified_their_problems_and_blocked(
+    rounds, samples, literal,
+):
+    round_ = rounds("r1")
+    run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
+    records.validate_record("server_samples", samples)  # each sample is valid on its own
+    status, problems = records.server_continuity(run, samples)
+    assert status == "unverified" and problems
+
+    report_md = _render_with(round_, run, json.dumps(samples))
+
+    block = _continuity_block(report_md)
+    assert len(block) == len(problems) + 4, block
+    assert block[0] == "status: unverified"
+    assert block[1:1 + len(problems)] == ["problem: %s" % text for text in problems]
+    assert literal in block
+    _assert_sample_line(block[-3], "before", samples["before"])
+    _assert_sample_line(block[-2], "after", samples["after"])
+    assert block[-1] == _QUALIFICATION
+    assert "status: verified" not in report_md.splitlines()
+
+
+def test_a_schema_1_qwen_run_renders_provider_url_unavailable_and_unverified(rounds):
+    round_ = rounds("r1")
+    run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
+    run.pop("provider_url")
+    run["schema_version"] = 1
+
+    report_md = _render_with(round_, run)
+
+    assert _server_lines(report_md)[0] == "provider_url: unavailable"
+    block = _continuity_block(report_md)
+    assert block[0] == "status: unverified"
+    assert "problem: run.json predates server samples (schema 1)" in block
+    assert block[-1] == _QUALIFICATION
+
+
+def _as_is(round_) -> tuple:
+    return _run_json(round_), None
+
+
+def _schema_2_no_url(round_) -> tuple:
+    return dict(_run_json(round_), schema_version=2, provider_url=None), None
+
+
+def _near_miss_qwen_id(round_) -> tuple:
+    run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
+    run["engines"] = [*run["engines"][:-1], {"id": "qwen-local", "command": "pi"}]
+    return run, json.dumps(server_samples_record(after=None))
+
+
+def _invalid_samples_file(round_) -> tuple:
+    return _run_json(round_), "{not json"
+
+
+@pytest.mark.parametrize("build", [_as_is, _schema_2_no_url, _near_miss_qwen_id,
+                                   _invalid_samples_file],
+                         ids=["round-as-is", "schema-2-null-url", "near-miss-qwen-id",
+                              "invalid-samples-file"])
+def test_a_run_without_the_qwen_engine_renders_not_applicable_and_no_qualification(
+    rounds, build,
+):
+    round_ = rounds("r1")
+    run, samples_text = build(round_)
+
+    report_md = _render_with(round_, run, samples_text)
+
+    url = run.get("provider_url")
+    expected_url = "unavailable" if url is None else url
+    assert _server_lines(report_md)[0] == "provider_url: %s" % expected_url
+    block = _continuity_block(report_md)
+    assert block[0] == "status: not-applicable"
+    assert not any(line.startswith(("qualification:", "problem:"))
+                   for line in report_md.splitlines())
+
+
+_NO_BUILD_INFO = {k: v for k, v in server_sample_record().items() if k != "build_info"}
+
+
+@pytest.mark.parametrize("samples_text", [
+    "{not json",
+    json.dumps({"before": server_sample_record()}),
+    json.dumps({"before": None, "after": server_sample_record()}),
+    # Shapes only the server_samples record contract rejects:
+    json.dumps({"before": _NO_BUILD_INFO, "after": server_sample_record()}),
+    json.dumps({"before": 5, "after": server_sample_record()}),
+    json.dumps(dict(server_samples_record(), note="extra")),
+    json.dumps(_changed(before={"n_ctx": "131072"})),
+], ids=["not-json", "missing-after-key", "null-before", "before-missing-a-sample-key",
+        "before-is-a-number", "extra-top-level-key", "n-ctx-is-a-string"])
+def test_an_invalid_samples_file_renders_unverified_unavailable_samples_and_still_the_scores(
+    rounds, samples_text,
+):
+    round_ = rounds("r1")
+    run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
+    valid_md = _render_with(round_, run, json.dumps(server_samples_record()))
+
+    report_md = _render_with(round_, run, samples_text)
+
+    block = _continuity_block(report_md)
+    assert len(block) == 5, block
+    assert block[0] == "status: unverified"
+    assert block[1].startswith("problem: server-samples.json invalid: "), block
+    assert block[2:] == ["before: unavailable", "after: unavailable", _QUALIFICATION]
+    assert _scores(report_md) == _scores(valid_md)
+    assert "  cmd1: " in _scores(report_md)
+
+
+def test_an_unreadable_samples_file_renders_unverified_instead_of_a_traceback(
+    rounds, monkeypatch,
+):
+    round_ = rounds("r1")
+    run = _qwen_run(round_, _LOCAL_URL, _LOCAL_MODEL)
+    real_read_text = Path.read_text
+
+    def read_text(self, *args, **kwargs):
+        if self.name == _SAMPLES:
+            raise PermissionError(13, "Permission denied", str(self))
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    report_md = _render_with(round_, run, json.dumps(server_samples_record()))
+
+    block = _continuity_block(report_md)
+    assert block[0] == "status: unverified"
+    assert block[1].startswith("problem: server-samples.json invalid: "), block

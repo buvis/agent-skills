@@ -1,0 +1,15 @@
+Done. All 29 tests in `tests/tools/bim/tui/test_unreadable_note_edit.py` pass. I ran only that file, not the full suite.
+
+- **`note_write_cli.py`:** `edit` now catches `OSError` and `UnicodeDecodeError` when building `EditNoteApp`. On a failure it reports `<name>: <error>` through `console.failure`, escaped so brackets in the message show verbatim, and exits 1.
+- **`tui/query.py`:** In both `QueryTuiApp` and `KanbanTuiApp`, `action_edit` and `_on_edit_done` catch the same two errors. They show an error toast (`severity="error"`, `markup=False`). `action_edit` then opens no screen, and `_on_edit_done` leaves the row or card unchanged.
+
+Decided: catch only `OSError` and `UnicodeDecodeError`. Why: those are the two kinds the tests exercise, and the bad-bytes case passed with both the Rust and Python parsers. Undo: revert the two files.
+
+`uv run pytest` initially failed because the venv had no dev dependencies. I ran `uv sync --all-groups --all-extras`, which only changed `.venv`.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+src/tools/bim/note_write_cli.py
+src/tools/bim/tui/query.py
+
+**Call to action: none**

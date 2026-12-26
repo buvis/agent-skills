@@ -1,0 +1,11 @@
+Done. All 31 tests in the three named files pass (`-q --tb=line`, exit 0). I didn't run the rest of the suite.
+
+- **`set_default_date.py`:** the default date is now the local time with its UTC offset (`datetime.now().astimezone().replace(microsecond=0)`). It was UTC before. I dropped the unused `timezone` import.
+- **`set_default_id.py`:** the ID now comes from the date's own wall clock, with no conversion to UTC. I dropped the `astimezone(timezone.utc)` call and the unused import. Dates that can't be formatted (strings, `None`, ints) still raise `Invalid date format`, and a non-numeric result still raises `Invalid ID format`.
+
+I had to run `uv sync --all-groups --all-extras` first, because the fresh venv had no pytest.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
+src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py
