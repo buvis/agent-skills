@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **review-abap-solution-documentation**: check_review.py answers -h and --help with its usage and exit 0, instead of failing with "not a directory: --help".
 - **glean**: a ledger `git_dir` that leaves `$HOME` through `..` or a symlink is now refused as outside the supported home layout, the same as an absolute path outside `$HOME`.
 - **glean**: when `$HOME` itself is a symlink, a `git_dir` given by its real path inside the home directory is now accepted, and a `git_dir` that is a symlink loop is refused as outside the supported home layout. A `git_dir` with an unknown `~user` exits 1 with a message instead of a traceback.
 - **distil-memory**: a `funnel.py` run whose triage failed now says so in the saved report: a `triage_error:` line names the error, and a failure note replaces "How to proceed", so the file no longer reads like a dry run.

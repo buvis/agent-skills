@@ -13,6 +13,7 @@ Exit 0 only when every check passes.
 """
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 import tempfile
@@ -569,13 +570,20 @@ Checked 6 doc files against 10 research identifiers, 5 snippet files.
 
 
 def main(argv: list[str]) -> int:
-    args = argv[1:]
-    if len(args) != 1:
-        print(__doc__)
-        return 2
-    if args[0] == "--selftest":
+    parser = argparse.ArgumentParser(
+        prog="check_review.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
+    parser.add_argument("output_dir", nargs="?")
+    parser.add_argument("--selftest", action="store_true")
+    args = parser.parse_args(argv[1:])
+    if (args.output_dir is None) != args.selftest:
+        parser.error("give exactly one of <output_dir> or --selftest")
+    if args.selftest:
         return selftest()
-    root = Path(args[0])
+    root = Path(args.output_dir)
     if not root.is_dir():
         print("not a directory: %s" % root)
         return 2
