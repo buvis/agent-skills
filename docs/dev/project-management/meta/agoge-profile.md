@@ -1,222 +1,255 @@
 # agoge strategy profile: agent-skills (feature/backlog-small)
 
 Target `<repo>` = the git worktree on branch `feature/backlog-small`, HEAD
-`a3d87d10058d144785b6e1e370e0a0dc97ea6868`. Recon 2026-12-23. Shorthand: `UV` =
+`3fb44968136a3707a31dd2c0749477ea2196ecfe`. Recon 2026-12-26. Shorthand: `UV` =
 `uv run --directory <repo>`; `<S>` = a lane scratch dir made with
-`mktemp -d "${TMPDIR:-/tmp}/agoge-<lane>.XXXXXX"`. Facts marked **[2026-12-06]**, **[2026-10-25]** or
-**[2026-10-18]** come from earlier profiles and were not re-run today.
+`mktemp -d "${TMPDIR:-/tmp}/agoge-<lane>.XXXXXX"`. Facts marked **[2026-12-23]**, **[2026-12-06]** or
+**[2026-10-25]** come from earlier profiles and were not re-run today.
 
-Previous agoge run: `docs/dev/project-management/audit-results/agoge-2026-12-06.md` (34 findings).
-**Lanes do not re-report it.**
+**Already reported, do not report again:** `docs/dev/project-management/audit-results/agoge-2026-12-23.md`
+(26 findings, walkthrough pending) and `agoge-2026-12-06.md` (34 findings).
 
-- Fixed since `122bcf4`, with tests: findings 3 (`3ec3d55`), 8 (PRD 00210), 12 (00214), 16 (00216),
-  21 (00211), 23 (00212), 24 (00213), 32 and 33 (00215).
-- Still open, parked as PRDs in `docs/dev/project-management/prds/hold/` (00201-00209, 00217-00228):
-  brush and purge path handling, glean `git_dir`, debrief parse/build, use-qwen template symlinks,
-  Confluence attach/embed/mermaid/converters, braid migration note, changelog backfill, release,
-  slow tests. No code change to brush, glean, debrief scripts, `trees.py` or publish-confluence-docs
-  scripts since `122bcf4`. 00217 was run by the loop but sits in `hold/`; glean is unchanged.
-- `check_review.py --help` still prints `not a directory: --help` (today); PRD 00229 is on `master`.
-- Rejected at the walk, do not raise again: findings 25-28.
+- 2026-12-23 list: **none fixed.** No commit since `a3d87d1` changes `cricut_projects.py`,
+  `copy_rich.py`, `funnel.py`, `distil.py` or `sweep.py`. `vetting.py` and the runbook changed, but not
+  for findings 7, 11, 12, 21 or 25. A lane may report that a finding got worse, with its number.
+- Finding 14 of that list **came true**: the merge `b33d98fa` left the backup-cricut "Save for Offline"
+  bullet twice in `CHANGELOG.md` (lines 49 and 59, old and long form; `master` has it once).
+- 2026-12-06 list, fixed since the last profile: `check_review.py --help` (`a8aef1d6`, PRD 00229) and
+  glean `git_dir` outside home (PRD 00217). The Confluence script findings (PRDs 00204-00209, 00228)
+  are worked on `master` only; this branch still has the old scripts. Do not probe them here.
+- The rest is parked in `docs/dev/project-management/prds/hold/`. Rejected at the walk: findings 25-28.
 
-Changed since `122bcf4` (25 `feat|fix` commits; 53 files outside project-management, +3672/-355):
+Changed since `a3d87d1` (44 files outside project-management, +4248/-119):
 
-- **New skill `backup-cricut-projects`** (`scripts/cricut_projects.py`, never probed by agoge).
-- **use-qwen `vet`**: new `side_effects` and `coverage` checks, `candidate_cmd` and `behaviors` in
-  `spec.json`, `run` refuses older `vetting.json` (PRD 00182, never probed by agoge).
-- copy-rich-text escaping and image containment; sweep `--out` exclusion; funnel `triage_error`;
-  list-dep-prs stderr and line reading; ABAP `--help` and empty directory; purge-devtmp PRD-number
-  boundary; `ground_prd` bold `New symbols` and hidden dirs; watch-ci `notify.py`; debrief app deps
-  and rebuilt `template.html`.
+- **New skill `drive-autopilot`** (`scripts/prepare.py`, 409 lines, never probed by agoge).
+- **New skill `follow-up`** (prose only, never probed).
+- **use-qwen eval harness, PRD 00230**: run schema 2 with `provider_url`, `server-samples.json`, the
+  `Server continuity` report block, uv-project `side_effects` vetting, URL redaction.
+- glean `git_dir` checks; `check_review.py` argparse; jsdom 31.1.0; prose in design-cricut,
+  backup-cricut-projects, handoff-session, sync-plan-issue, `AGENTS.md`, `README.md`.
 
 ## Surfaces
 
-### Alarm: local `master` tip drops merged work (measured 2026-12-23, outside this branch)
+### Branch, master and CI (measured 2026-12-26 12:30 CET)
 
-`master` = `1e4fa1f`, a merge of `31563d9` and `5c19a0f` (`bugfix/qwen-eval-evidence`, PRD 00230)
-titled `feat(design-cricut): ...`. `git diff --shortstat master^2 master` = 40 files, +498/-4140;
-against `master^1` = 3 files, +14/-1. So the tree holds almost nothing of the second parent:
-`test_run_eval_vet_side_effects_project.py` and the eval hardening of `eb6a321` are absent from
-`master` although their commits are ancestors. `origin/master` is `3dfa290`. The work still exists on
-`bugfix/qwen-eval-evidence`. Cause not established. **The operator should check this before
-`master` is pushed.** Lanes probe HEAD of this branch, not `master`.
+- The old alarm is **dropped**: `e1eecfd5` is on `master` and `origin/master` (both `9927581c`), and
+  `skills/use-qwen` is identical on this branch and `master`.
+- Branch and `master` diverge: `rev-list --left-right --count HEAD...master` = 95 / 34. The branch has
+  no remote branch and no CI run of its own.
+- **Alarm: CI on `master` is red** (run 51931764210). The `windows` job has 18 failures, all in
+  `test_run_eval_vet_side_effects_project.py`, a file this branch shares, so this branch will most
+  likely fail there too. Cause seen on macOS: `candidate_refusal(("C:\\tools\\uv.exe run pytest",))`
+  answers "does not run the tests through uv run", with forward slashes it answers `None`
+  (`shlex.split` drops the backslashes). The `test (3.10)` job has 2 failures, both Confluence
+  redirect tests that exist on `master` only.
+- `git status --short` before this write: two modified `loop-metrics.jsonl` files and two untracked
+  `autopilot/reports/202612261007-*` files (the operator's). Do not stash or clean.
 
-### Working tree and fences
+### Fences and dangers
 
-- `git status --short` at recon start and before this write: two modified `loop-metrics.jsonl` files
-  and two untracked `autopilot/reports/202612131945-*` files (the operator's). Do not stash or clean.
-- `<repo>/.venv` exists (created before this recon). `skills/debrief-meeting/app/node_modules` does
-  **not** exist in this worktree.
-- Branch and `master` diverge (`rev-list --left-right --count HEAD...master` = 67 / 65).
-- Today: a Bash redirect that writes a source-like file was blocked by the Echo hook (use `Write`
-  for scratch scripts); aegis blocked `tail`. `CLAUDE_UNATTENDED=1`. warden refusing `for`
-  variables **[2026-12-06]**: put loops in a scratch `.sh` and run `bash <S>/x.sh`.
-- **Public-repo rule**: `scripts/test_public_doc_paths.py` scans tracked project-management docs.
-  Keep personal home paths and usernames out of finding text.
+- `CLAUDE_UNATTENDED=1`. Hooks blocked today: `cat` and `tail` on files, a hand-written wait loop on a
+  background task, and a redirect to a source-like file (`.md`, `.py`). Write scripts with `Write`,
+  then run `bash <S>/x.sh`. Use literal paths: `cd "$VAR"` then `ls` was refused.
+- A lane runs inside a live Autopilot loop: `_AUTOPILOT_LOOP` and `_AUTOPILOT_LOOPS_DIR` are set.
+- **Public-repo rule**: keep personal home paths and usernames out of finding text.
 - Set `PYTHONDONTWRITEBYTECODE=1`, pass `-p no:cacheprovider` and `--basetemp=<S>/pt` to pytest.
-- **DANGER:** `copy_rich.py` writes the operator's clipboard for any content argument (only `-h` and
-  `--help` are safe). `braid` without scratch `--config` and roots writes real links.
-  `cricut_projects.py backup` without `--source` reads the operator's real Design Space data (the
-  directory exists on this machine).
+- **DANGER:** `copy_rich.py` writes the operator's clipboard for any content argument. `braid` without
+  scratch `--config` and roots writes real links. `cricut_projects.py backup` without `--source` reads
+  the operator's real data. The `enter`, `autopilot` and `statectl` commands that `prepare.py` prints
+  **change Autopilot state**: run them only in a scratch project with a scratch `HOME`.
 
 ### Test suites (run today at HEAD)
 
 | Suite | Exact command | Observed |
 |---|---|---|
-| Whole Python suite | `UV pytest -q -rs -p no:cacheprovider --durations=8 --basetemp=<S>/pt` | `5438 passed, 13 skipped, 47 subtests passed in 501.01s`. Skips: 8 survey (tree-sitter), 3 need skill extras, 1 Win32, 1 `os.waitid unavailable` (`test_sweep_scan_kill_tree.py:83`) |
-| Skill extras | `uv pip compile --directory <repo> --python-version 3.13 --quiet skills/build-mcp-server/pyproject.toml skills/publish-confluence-docs/pyproject.toml -o <S>/req.txt`, then `UV_PROJECT_ENVIRONMENT=<S>/venv313 uv run --directory <repo> --frozen --python 3.13 --with-requirements <S>/req.txt pytest skills/build-mcp-server/tests skills/publish-confluence-docs/tests -q -rs -p no:cacheprovider` | `31 passed, 6 warnings, 7 subtests passed` |
+| Whole Python suite | `UV pytest -q -rs -p no:cacheprovider --durations=12 --basetemp=<S>/pt` | `5948 passed, 13 skipped, 47 subtests passed in 632.75s`, with other suites running beside it. Skips: 8 survey (tree-sitter), 3 need skill extras, 1 Win32, 1 `os.waitid` |
+| Python 3.10, changed areas | `env UV_PROJECT_ENVIRONMENT=<S>/venv310 uv run --directory <repo> --frozen --python 3.10 pytest skills/use-qwen/scripts skills/drive-autopilot skills/glean/scripts -q -rfs -p no:cacheprovider --basetemp=<S>/pt310` | **`5 failed, 3635 passed, 1 skipped in 689.28s`**. All 5 are `test_prepare.py` `test_real_*` cases: the installed Autopilot 0.10.0 cannot import a `datetime` name on 3.10 (`enter` traceback). SKILL.md asks for 3.11+, but neither `prepare.py` nor the tests check the version |
+| drive-autopilot only | `UV pytest skills/drive-autopilot/tests -q -rs -p no:cacheprovider --basetemp=<S>/pt` | part of the full run, no skip here. It uses the installed Autopilot 0.10.0. In CI no runtime is installed, so the runtime cases skip there (seen in the `windows` job log) |
+| Skill extras | `uv pip compile --directory <repo> --python-version 3.13 --quiet skills/build-mcp-server/pyproject.toml skills/publish-confluence-docs/pyproject.toml -o <S>/req.txt`, then `env UV_PROJECT_ENVIRONMENT=<S>/venv313 uv run --directory <repo> --frozen --python 3.13 --with-requirements <S>/req.txt pytest skills/build-mcp-server/tests skills/publish-confluence-docs/tests -q -rs -p no:cacheprovider --basetemp=<S>/pt313` | `31 passed, 7 subtests passed` |
 | review-deps-prs | `bash <repo>/skills/review-deps-prs/scripts/test_list_dep_prs.sh` | 21 passed |
 | use-codex / gemini / sonnet | `bash <repo>/skills/use-{codex,gemini,sonnet}/scripts/test_{codex,gemini,sonnet}_run.sh` | 44 / 18 / 40 passed |
-| use-qwen | `bash .../use-qwen/scripts/test_qwen_run.sh`; `test_eval_automation.sh` | 116 / 31 passed |
-| debrief SPA | scratch copy: `git -C <repo> archive HEAD skills/debrief-meeting \| tar -x -C <S>/app`, then from a scratch `.sh`: `cd <S>/app/skills/debrief-meeting/app && npm ci --cache <S>/npm-cache && npm test` | 62 pass, 0 fail. `npm --prefix ... ci` fails (`Missing: app@ from lock file`): `cd` in the script instead |
+| use-qwen shell | `bash <repo>/skills/use-qwen/scripts/test_qwen_run.sh`; `test_eval_automation.sh` | 116 / 31 passed |
+| debrief SPA | `git -C <repo> archive HEAD skills/debrief-meeting \| tar -x -C <S>/app`, then in a scratch `.sh`: `cd <S>/app/skills/debrief-meeting/app && npm ci --cache <S>/npm-cache && npm test` | 62 pass, 0 fail, jsdom 31.1.0 |
 | Lint | `UV ruff check --no-cache`; `UV ruff format --no-cache --check` | passed; 14 files formatted |
-| Skill validator | `UV python3 skills/create-skill/scripts/validate_skill.py skills/<name>` | loop over 63 skills: 63 pass |
+| Skill validator | `UV python3 skills/create-skill/scripts/validate_skill.py skills/<name>` | 65 of 65 pass |
 | Changelog names | `python3 <repo>/scripts/check_changelog_skills.py` | exit 0 |
 
-CI (`.github/workflows/ci.yml`) is unchanged since `122bcf4`; its Windows jobs cannot run here.
+### CLI entry points (run today)
 
-### CLI entry points
-
-- `--help` works today: `cricut_projects.py` (`backup DEST [--source]`, `report FOLDER`,
-  `compare FOLDER PROJECT SVG`), ABAP `check_run.py` and `check_trust.py`, `funnel.py`,
-  `sweep.py`, `ground_prd.py`.
-- Broken today, already recorded: `check_review.py --help`; `md_to_confluence.py --help` traceback.
-- Other script CLIs (scout_gallery, design-cricut, glean, purge-devtmp, brush, docket, debrief
-  `parse.py`/`build.py`, check_links, survey, run_eval_harness `{vet,verify,render,run}`, audit_qwen,
-  claim_ladder_scan) unchanged in shape **[2026-12-06]**.
-- `cricut_projects.py backup <S>/dest --source <S>/src` on a one-project fixture
-  (`src/123/Canvas/p1/{Details,JSON}`) ran today: `BACKUP: 1 projects ... 1 public-eligible`,
-  `report` listed it at 25.40 x 25.40.
-- braid is external (buvis-gems 0.21.0). Safe shape, ran today with exit 0 and empty scratch roots:
+- `python3 -IB <repo>/skills/drive-autopilot/scripts/prepare.py {status|resume|<PRD>} [--blind | --check X]`:
+  `--help` and `status` exit 0 (`"no state"`). In a scratch git repo with one backlog PRD and
+  `env -u _AUTOPILOT_LOOP`, it returns the build JSON (exit 0). With the loop variable set it refuses
+  (`active Autopilot loop`, exit 1), below the git root it refuses, `--blind` outside review refuses.
+- `check_review.py --help` works. `run_eval_harness.py {vet,verify,render,run}`, `glean.py`
+  (`scan`, `check-staged`, `--ledger`) and `cricut_projects.py` answer `--help`.
+- `md_to_confluence.py --help` still gives a traceback here (parked, fixed on `master`).
+- `candidate_refusal` accepts `uv run true`, and also `("uv run true", "python -m pytest")`: it needs one
+  `uv run` segment, not a test run through it (function call today, no `vet` run).
+- `check_links.py --root <repo>` (in `skills/review-prd-backlog/scripts/`): `550 dangling, 0 scan errors`
+  (305 on 2026-12-23). Cause of the rise not checked.
+- braid is external (buvis-gems 0.21.0). Safe shape, exit 0, scratch roots stayed empty:
   `braid --config <S>/braid/cfg/buvis-braid.yaml --dry-run --no-kiro --source <repo> --agents-root
-  <S>/braid/agents --claude-root <S>/braid/claude` with the yaml holding `sources: []`.
-- `check_links.py --root <repo>`: exit 1, `305 dangling, 0 scan errors` (was 442).
+  <S>/braid/agents --claude-root <S>/braid/claude` with the yaml holding `sources: []`; 21 ignored.
+- Other CLIs (scout_gallery, design-cricut, purge-devtmp, brush, docket, survey, audit_qwen,
+  claim_ladder_scan) unchanged **[2026-12-06]**.
 
 ### Server / browser / database / externals
 
-- **Server:** none; debrief ships a static `debrief.html`.
-- **Browser:** no driver. A scratch `npm ci` yields `jsdom` only, no playwright or puppeteer;
-  `mise which playwright` fails. jsdom is the only DOM path.
+- **Server:** none. debrief ships a static `debrief.html`.
+- **Browser: works (new).** Earlier profiles said "no driver". The repo has no Playwright, but the user
+  cache `~/Library/Caches/ms-playwright` holds Chromium, Firefox and WebKit builds, and
+  `npm install --prefix <S>/pw --cache <S>/npm-cache playwright-core` works. The bundled revision
+  (1260) is absent, so pass `executablePath` =
+  `~/Library/Caches/ms-playwright/chromium_headless_shell-1234/<chrome-headless-shell-*>/chrome-headless-shell`
+  (expand `~`). Headless Chromium 151 opened a built `debrief.html` over `file://`: title, tabs and
+  glance tiles rendered, 0 console errors. Firefox and WebKit launches not tried.
 - **Database:** none **[2026-10-25]**. File stores: glean ledgers, docket queue, memory store,
-  `.trash/<date>/manifest.tsv`, use-qwen evidence, herdr `gallery-ledger.jsonl`, and the new Cricut
-  backup folder (`design-space/`, `PROJECTS.md`).
-- **Externals:** `gh` reachable (default branch `master`); origin tags `v0.1.0`, `v0.2.0`. PyPI and
-  the npm registry reachable. **llama-server on 127.0.0.1:8080 did not answer today.** `claude`,
-  `codex`, `copilot`, `pi`, `gita`, `rg` on PATH; `gemini` and `mmdc` are not. herdr.dev,
-  Confluence, Jira, SAP, Design Space: not contacted.
+  `.trash/<date>/manifest.tsv`, use-qwen evidence (now with `server-samples.json`), herdr
+  `gallery-ledger.jsonl`, Cricut backup folder, Autopilot `state.json` and PRD folders (read by
+  `prepare.py`).
+- **Externals:** `gh` reachable (default branch `master`); tags `v0.1.0`, `v0.2.0`. PyPI and npm
+  reachable. **llama-server on 127.0.0.1:8080 does not answer.** `claude`, `codex`, `copilot`, `pi`,
+  `gita`, `rg`, `node` on PATH; `gemini` and `mmdc` are not. herdr.dev, Confluence, Jira, SAP, Design
+  Space: not contacted.
 
 ## Per-specialist strategy
 
 | Specialist | Verdict | Tactics / reason |
 |---|---|---|
 | olivia (recon) | ran | This profile. |
-| walter (journeys) | **armed** | Below. |
+| walter (journeys) | **armed** | Below. New skill `drive-autopilot`, new vet and report behaviour. |
 | heidi (integration, file stores) | **armed** | Below. No DB; the contracts are file stores and CLI seams. |
-| judy (UX through a browser) | **unarmed** | No browser driver: the debrief app's dependencies give jsdom only (scratch `npm ci` today), `mise which playwright` fails, no serve script. |
-| wendy (release, changelog truth) | **armed** | Below. |
-| peggy (performance) | **armed**, observation-only | Below. No stated budget on the new code. |
-| trudy (runtime security) | **armed on surface** | New untrusted-input surfaces: Design Space project files and SVG into `cricut_projects.py`, a rewritten Markdown escaper in `copy_rich.py`, eval `spec.json` commands and mutant patches in `vet`, a branch name in the watch-ci command. Decided on surface alone. |
+| judy (UX through a browser) | **armed** (new) | Below. Headless Chromium opened the debrief page today. One page only. |
+| wendy (release, changelog truth) | **armed** | Below. 29 `feat\|fix` commits, a merge, two new skills. |
+| peggy (performance) | **armed**, observation-only | Below. Narrow: no stated budget. |
+| trudy (runtime security) | **armed on surface** | Below. A helper that loads code from a registry path and emits shell commands; URL redaction; a path-containment fix; a command filter; model text in an HTML page. |
 
 ### walter
 
-1. **Cricut backup round trip** (`mocked` data). Build `<S>/src/123/Canvas/<id>/{Details,JSON}`
-   from `references/project-format.md` and `test_cricut_projects.py`. Follow SKILL.md: `backup`,
-   read `PROJECTS.md`, `compare` with a matching SVG (PASS, exit 0), a moved layer (FAIL, 1), an SVG
-   with a transform (`cannot read`, 2). Then change the project and back up again; then **delete a
-   project at the source** and back up again (the copy "never deletes": does the list still present
-   it as current?). Two account folders without `--source` selecting one.
-2. **Vet with the new checks**, as a user following `references/eval-runbook.md`: write a task with
-   `behaviors` and `mutants/*.patch` by the runbook alone, `run_eval_harness.py vet` in `<S>`; read
-   what a not-ready task reports for a surviving mutant, a non-applying mutant and a stray write.
-   Fixtures: `eval_harness_run_helpers.py` / `eval_harness_fixtures.py`. Then `run` against a
-   `vetting.json` without the two keys: refusal names the fix.
-3. **funnel failed triage** with a `claude` PATH shim that exits 1: the saved report and stdout agree.
-4. **sweep rerun**: the documented fix, rerun, `--out` outside `audit-results/`, twice.
-5. **copy-rich-text through shims only**: `<S>/bin/pbcopy` writes stdin to `<S>/clip.rtf`,
-   `<S>/bin/textutil` copies its input file to stdout, `PATH=<S>/bin:$PATH`, run under `UV` only.
-   `-f <repo>/skills/copy-rich-text/assets/test_payload.md` and ordinary Markdown (underscores and
-   `&` in URLs, emphasis around links, images beside the input file, tables): did escaping break
-   normal output? If `<S>/clip.rtf` is absent, stop: the real clipboard was written.
+All `prepare.py` runs: `cd <S>/drv`, `env -u _AUTOPILOT_LOOP -u _AUTOPILOT_LOOPS_DIR HOME=<S>/home
+_AUTOPILOT_SKILL_ROOT=<installed autopilot 0.10.0>/skills/run-autopilot python3 -IB
+<repo>/skills/drive-autopilot/scripts/prepare.py ...`.
+
+1. **drive-autopilot, first PRD**: `git init` a scratch project, one PRD in `prds/backlog/`, follow
+   SKILL.md: `prepare.py 00001-demo.md`, run the printed `enter` in scratch, `prepare.py resume`,
+   `status`, then `--check tasks_done` with unfinished tasks. Is each refusal enough to act on?
+   Setup steps to copy: `start_build` in `skills/drive-autopilot/tests/test_prepare.py`.
+2. **drive-autopilot, stops**: cap pause, stalled PRD in `hold/`, closed batch with `resume` and with a
+   named PRD, a number instead of a basename (SKILL.md says "resolve a number only if unique": who does
+   it?), an untested runtime version, no registry file.
+3. **uv-project vet**: a task whose tree has `uv.lock`, by the runbook alone: no `candidate_cmd`,
+   `uv run pytest`, `uv run --no-build pytest` (refused today: does the message say why?),
+   `uv run true`. Command: `UV python3 skills/use-qwen/scripts/run_eval_harness.py vet <S>/ev`.
+4. **Run and render with the mock server** (`mocked`): `python3
+   <repo>/skills/use-qwen/scripts/mock-llama-server.py <port> <S>/mode <model id>`,
+   `PI_CODING_AGENT_DIR=<S>/pi` with a `models.json`, the fake engine from
+   `eval_harness_fixtures.py`; then `render` and read `Server continuity` for a verified run, a
+   server stopped halfway, a changed model id, and an old schema 1 bundle.
+5. **glean** with scratch `HOME`: `glean.py --ledger <S>/l.json scan` for a normal, `..`, symlinked and
+   `~nouser` `git_dir`: message and exit code.
 
 ### heidi
 
-1. **cricut_projects error paths**: `Details` as a list, `JSON` without `canvasRootGroup`,
-   truncated JSON, non-numeric `groupTransform`, very deep `groupGroups` (the handler at
-   `cricut_projects.py:151` does not list `RecursionError`), unreadable `Images`, `dest` inside
-   `source`, a foreign `PROJECTS.md`, one bad project among good ones (the copy happens before the
-   list fails: state left behind).
-2. **vet persistence**: re-vet after a failed `coverage`: is a stale `ready` marker or old
-   `vetting.json` left that lets `run` proceed? `render` on records from before the new keys.
-3. **watch-ci notify seam** (`mocked`): run the two SKILL.md commands against a scratch
-   `HOME=<S>/home` `notify.py` shim; exit code propagation, and the real `--send` argument shape if
-   readable.
-4. **Two consumers of one source**: README skill and plugin tables vs `skills/*/SKILL.md` (63) vs
-   `.braidignore` vs braid dry-run count (20 ignored); `cricut_projects.py` path contract vs
-   `design-cricut` SVG export (run `check_design.py` and `compare` on one file).
+1. **`prepare.py` against real state shapes**: truncated JSON, missing `rework_cap`, `tasks` without
+   `status`, unknown `phase`, future `schema_version`; no traceback, no write to `state.json`.
+   PRD in two folders; review file named `-review-1.md` and `-review-01.md` together.
+2. **Two consumers of one contract**: `prepare.py` imports private runtime symbols (`cli.gate`,
+   `review_stage`, `transitions`, `custody`). Compare with the installed 0.10.0. The tests use the
+   installed runtime when one exists; CI has none and skips those cases, so CI never tests this seam.
+   On Python 3.10 `prepare.py` prints an `enter` command that then crashes: does it warn?
+3. **server-samples seam** (`mocked`): `/props` 200 with `/v1/models` 500, slow answers, a redirect,
+   non-object JSON, `after` missing, an unwritable run dir. `verify` and `render` must agree.
+4. **vet persistence**: old `vetting.json` without `setup`/`refusal`: `run` refuses with the remedy,
+   `render` still works on an old bundle.
+5. **Lists that must agree**: 65 `skills/*/SKILL.md`, the README tables, `.braidignore`, braid
+   `21 ignored`; dependencies that `follow-up` and `drive-autopilot` name exist.
+
+### judy
+
+Build a page: write a VTT file, `python3 <repo>/skills/debrief-meeting/scripts/parse.py <S>/m.vtt --out
+<S>/m-debrief`, write `<S>/m-debrief/extract.json` with every key of the SKILL.md schema, `python3
+<repo>/skills/debrief-meeting/scripts/build.py <S>/m-debrief`. Open `file://<S>/m-debrief/debrief.html`
+with the browser recipe above. `file://` only, no server.
+
+1. **Golden path**: all seven tabs (Brief, Timeline, Actions, Decisions, People, Transcript, Insights),
+   a timecode jump to the transcript, transcript search and the raw/clean toggle, copy buttons (grant
+   clipboard permission in the context; never the real clipboard).
+2. **Empty and thin**: no `extract.json`, one speaker, no timecodes: hidden sections, clear text.
+3. **Load**: a two-hour meeting with 10 speakers, long names, long titles, 40 actions.
+4. **Sizes and access**: 375, 768 and 1280 px; keyboard only through the tabs; visible focus; tab
+   roles; text contrast (grey text on a blue-grey ground); the print style (`@media print` exists; there is no dark mode).
+5. Label results `verified` for page behaviour (real Chromium), `mocked` for the meeting content.
 
 ### wendy
 
-1. `git -C <repo> log 122bcf4..HEAD -E --grep='^(feat|fix)(\(|:|!)'` (25) against `[Unreleased]`.
-   Only gaps newer than PRD 00202's list count. Check the 00182 `use-qwen` bullets against the code.
-2. **backup-cricut-projects SKILL.md claims** vs code: "never copies the login files", "`Public:
-   yes` means every layer comes from a vector upload", exit codes 0/1/2, "a restore is not
-   verified", the reference's field list.
-3. **Changed SKILL.md text** as written: sweep `--out` rules, copy-rich-text image and link rules,
-   distil-memory `triage_error`, purge-devtmp number boundary, watch-ci notify order (a personal hook
-   path in a public cross-agent skill), ABAP checker usage.
-4. **Branch vs master release truth**: `CHANGELOG.md` will conflict or drift at step 11 of
-   `plans/next-feature-backlog-small.md`; see the alarm above (report its state, do not touch it).
+1. `git -C <repo> log a3d87d1..HEAD -E --grep='^(feat|fix)(\(|:|!)'` (29) against `[Unreleased]`. Known
+   and not new: the duplicate bullet (finding 14). Look for other merge damage: entries under a wrong
+   heading, `Fixed` entries for skills that were never released (`follow-up`, `drive-autopilot`), a
+   `Security` entry that says no change was needed.
+2. **drive-autopilot claims**: SKILL.md, `references/dispatch.md` and the README row against
+   `prepare.py`: "0.10 release only", "Only status works without the runtime", `custody_pending`,
+   "read-only", POSIX Python 3.11+ against the CI matrix (3.10, Windows).
+3. **Runbook against code**: the bypass flag and variable lists, `schema_version` 2, "a schema 1 run is
+   never verified", sample keys, "raw gates may still use isolated commands".
+4. **follow-up prose**: does it contradict `handoff-session`, `sync-plan-issue` or itself? Do the
+   `plan.mjs` verbs it names exist? Personal paths in a public cross-agent skill?
+5. **Merge state**: preview the merge with `master` in a scratch clone
+   (`git clone <repo> <S>/c`), never in the target.
 
 ### peggy
 
-1. **copy_rich inline restore**: one line holding 100 vs 5,000 links or code spans
-   (`markdown_to_html` imported under `UV`, no clipboard). `_attribute_source` and the final restore
-   loop over every placeholder, so expect superlinear cost; count and time it.
-2. **vet cost**: `coverage` clones and runs the tests once per behavior; 1 vs 20 behaviors, and
-   `side_effects` snapshot on a repo of 100 vs 10,000 files.
-3. **cricut_projects** `report`/`backup`: 10 vs 1,000 projects; second backup with large `Images`.
-4. Suite time: 501 s today (457 s on 2026-12-06). Slowest are still use-qwen eval harness cases;
-   PRD 00227 covers the slow marker, so report only new causes.
+1. **`prepare.py` start cost**: `status` against `resume`, 10 runs each; a `state.json` with 10 against
+   1,000 tasks.
+2. **vet on a uv project**: how much `uv sync` adds per task and what share of one gate bound it takes.
+   Use `UV_CACHE_DIR=<S>/uv` for the cold case.
+3. **debrief page**: load time and scroll in Chromium for 100 against 5,000 turns.
+4. **Suite time**: 633 s today against 501 s, but other suites ran at the same time, so the numbers do
+   not compare. 510 tests more. PRD 00227 covers the slow marker; report only a new cause, from an
+   unloaded run.
 
 ### trudy
 
 Benign markers only; hand-written fixtures (`mocked`); no third-party host; all writes under `<S>`;
-never the real clipboard or real Design Space data.
+never the real clipboard, the real Autopilot state or real Design Space data.
 
-1. **cricut_projects**: symlinks inside `Canvas`/`Images` or `metadata.db` pointing outside the
-   account folder (`copytree` follows them by default: does foreign content, or a login file, land in
-   the backup repo?). Project, image and font names with newlines, `|`, Markdown links, HTML: can a
-   row forge `Public: yes` in `PROJECTS.md`? Fail-open search: content the classifier does not look
-   at (pattern fills, images on non-`LAYER` records, non-int or string image IDs, `USER_VECTOR` on a
-   library image) yields `yes`. SVG entity expansion in `compare`.
-2. **copy_rich** (shims or import only): literal `\x00INLINE0\x00` in input; link URL or alt
-   holding code spans, links, Jira keys; image symlink inside the input directory pointing outside;
-   `data:text/html` image; `JIRA_BASE_URL` with quotes; HTML input passthrough (document what
-   reaches the clipboard).
-3. **vet side_effects**: a candidate command that writes outside the clone, into `.git/`, or to a
-   gitignored path: is `stray` empty? A `mutants/x.patch` that is a symlink out of the task dir, or
-   that edits the oracle. Do `behaviors` ids or paths reach a shell?
-4. **funnel triage_error**: `claude` shim printing `MARKER` secrets and another user's path to
-   stderr: what lands in the report under `audit-results/` of a public repo (only `~` is redacted)?
-5. **watch-ci**: a legal branch name holding `$(touch <S>/m)` placed into the documented
-   `"{repo} {branch}"` command in scratch. This is an instruction to a model: report `mocked`.
+1. **`prepare.py` trust chain**: the registry (`_AUTOPILOT_PLUGINS_JSON`) or `_AUTOPILOT_SKILL_ROOT`
+   names a directory whose `cli` package is imported. With scratch copies: does a registry or `.claude`
+   inside the target repo, a symlinked root, or a `cli.py` in the working directory get imported? Marker:
+   `touch <S>/m`.
+2. **`prepare.py` output as instructions**: a legal PRD file name or `repo_root` with spaces, quotes,
+   newlines or `$(touch <S>/m)` in the printed `enter` command and JSON. Symlinked `prds/wip`, `reviews/`
+   or PRD file that points outside the repo: is outside text printed by `--blind`?
+3. **URL redaction**: `models.json` `baseUrl` with user info, `?key=MARKER`, `#MARKER`, a key in the
+   path, `@` in the path, upper-case scheme, a server that redirects to `/x?key=MARKER`. Search every
+   file in the run dir, `halted.txt`, logs and stderr for `MARKER`. Local mock server only.
+4. **vet command filter**: ways past `candidate_refusal` that still hide writes: `uv run true` plus a
+   second segment, `UV_*` variables not in the list, `uv run sh -c '...'`, a `uv.toml` in the tree.
+   The spec is operator-written, so rate as a false "ready", not as an escape. Finding 21 covers writes
+   outside the clone.
+5. **glean containment**: `git_dir` as a symlink swapped after the check, a `.git` file with a `gitdir:`
+   line that points outside home, a bare repo whose config sets `core.fsmonitor` to `touch <S>/m`
+   (scratch `HOME` only).
+6. **debrief page** (real browser): `<img onerror>`, `</script>`, `javascript:` and `U+2028` in speaker
+   names, turns, `extract.json` links and the email field; watch for a marker in `window` and for any
+   network request.
 
 ## Mocking strategy
 
 | External | Reachable? | Mock | Label |
 |---|---|---|---|
-| Design Space local data | present, operator's | never used; fixtures under `<S>/src` with `--source` | `mocked` |
-| GitHub (`gh`) | yes | read-only single calls on `buvis/*`; `list-dep-prs.sh`, catchup, `collect_facts.py` without `--fast` only with a `<S>/bin/gh` shim | live `verified`, shim `mocked` |
-| `claude`, `codex`, `copilot`, `pi` (and absent `gemini`) | present/absent | PATH shims as the shipped `test_*_run.sh` lay them | `mocked` |
-| Model output (`extract.json`, verdicts, eval engine) | not run | hand-written fixtures; the fake eval engine | `mocked` |
-| macOS clipboard | live, operator's | PATH shims `pbcopy`, `textutil`; `uv run` only (system `python3` has AppKit and skips the shims) | `mocked` |
-| `~/.claude/hooks/notify.py` | operator's | shim under `<S>/home`; never send | `mocked` |
-| llama-server | not answering today | `use-qwen/scripts/mock-llama-server.py <port> <S>/mode <ids>`, provider pinned with `-P`, never 8080 | `mocked` |
-| herdr.dev index | not contacted | local `<S>/index.json`, `HERDR_APP_HOME=<S>/herdr` | `mocked` |
-| Confluence, Jira, SAP | no instance | local handler on 127.0.0.1; `JIRA_BASE_URL=https://jira.example.invalid`; hand-written doc trees | `mocked` |
-| External braid | present | scratch `--config`, scratch roots, `--no-kiro`, `--dry-run` | `verified` (scratch) |
-| `mmdc`, Pillow, tree-sitter, Windows | absent | none | `unverified` |
-| Browser | no driver | DOM facts are `verified (jsdom)`, never "browser" | n/a |
+| Installed Autopilot runtime | yes, 0.10.0 | the real package read-only through `_AUTOPILOT_SKILL_ROOT`; scratch project, scratch `HOME`; never `<repo>` state | `verified` (scratch); a copied or altered runtime is `mocked` |
+| Autopilot `state.json`, reviews | operator's | hand-written files under `<S>/drv` | `mocked` |
+| llama-server | not answering | `mock-llama-server.py <port> <S>/mode <ids>`, `PI_CODING_AGENT_DIR=<S>/pi`, never port 8080 | `mocked` |
+| `claude`, `codex`, `copilot`, `pi` (and absent `gemini`) | present/absent | PATH shims as the shipped `test_*_run.sh` lay them; the fake eval engine | `mocked` |
+| Meeting transcripts and `extract.json` | none | hand-written VTT and JSON | `mocked` content, `verified` page behaviour |
+| Browser | Chromium headless | none needed; `playwright-core` in `<S>/pw` | `verified` |
+| GitHub (`gh`) | yes | read-only single calls on `buvis/*`; shim for `list-dep-prs.sh` | live `verified`, shim `mocked` |
+| Design Space local data | operator's | fixtures under `<S>/src` with `--source` | `mocked` |
+| macOS clipboard, `~/.claude/hooks/notify.py` | operator's | PATH shims `pbcopy`, `textutil`; hook shim under `<S>/home`; never send | `mocked` |
+| herdr.dev, Confluence, Jira, SAP | not contacted | local `index.json`; local handler on 127.0.0.1; `JIRA_BASE_URL=https://jira.example.invalid` | `mocked` |
+| External braid | present | scratch `--config` and roots, `--no-kiro`, `--dry-run` | `verified` (scratch) |
+| Windows | absent | CI logs through `gh run view --log-failed` are evidence; nothing runs here | `unverified` locally |
+| `mmdc`, Pillow, tree-sitter | absent | none | `unverified` |
 
 Anything probed through a shim, mock server or hand-written fixture reports `mocked`, never `verified`.
 
@@ -225,16 +258,17 @@ Anything probed through a shim, mock server or hand-written fixture reports `moc
 No specialist authors; a lane puts a proposed test in its finding's `fix` field. The master authors
 on a branch after the lanes report:
 
-1. backup-cricut-projects -> `skills/backup-cricut-projects/scripts/test_cricut_projects.py`;
-   `UV pytest skills/backup-cricut-projects/scripts -q`.
-2. copy-rich-text -> `skills/copy-rich-text/scripts/test_copy_rich.py` (shim `pbcopy`/`textutil`
-   with the root `write_executable_stub` fixture); `UV pytest skills/copy-rich-text/scripts -q`.
-3. use-qwen vet -> `skills/use-qwen/scripts/test_run_eval_vet_{side_effects,coverage}.py`;
-   `UV pytest skills/use-qwen/scripts -q`. Settle the `master` alarm before editing this area.
-4. Other script skills -> the `test_*.py`/`test_*.sh` beside the script; `UV pytest
-   skills/<skill>/scripts -q` or `bash <file>`. Repo contracts -> `tests/`; `UV pytest tests -q`.
-5. Gate before commit: `UV python scripts/gate.py`, `UV ruff check`, `UV ruff format --check`, the
-   skill validator on touched skills, `python3 <repo>/scripts/check_changelog_skills.py`.
+1. drive-autopilot -> `skills/drive-autopilot/tests/test_prepare.py`;
+   `UV pytest skills/drive-autopilot/tests -q`.
+2. use-qwen vet and samples -> `skills/use-qwen/scripts/test_run_eval_vet_side_effects_project.py`,
+   `test_eval_engine_probes.py`; `UV pytest skills/use-qwen/scripts -q`. A case for a Windows `uv` path
+   can run on every OS through `candidate_refusal`.
+3. glean -> `skills/glean/scripts/test_glean_ledger.py`; `UV pytest skills/glean/scripts -q`.
+4. debrief page -> `skills/debrief-meeting/app/smoke.test.js` (jsdom, `npm test`). Do not add Playwright
+   to the repo for this.
+5. Other script skills -> the test beside the script. Repo contracts -> `tests/`; `UV pytest tests -q`.
+6. Gate before commit: `UV python scripts/gate.py`, `UV ruff check`, `UV ruff format --check`, the skill
+   validator on touched skills, `python3 <repo>/scripts/check_changelog_skills.py`.
 
 ## Pins and vetoes
 
@@ -242,5 +276,5 @@ Authorization: not asserted
 
 ## Freshness stamp
 
-- Recon date: 2026-12-23
-- Target HEAD: a3d87d10058d144785b6e1e370e0a0dc97ea6868
+- Recon date: 2026-12-26
+- Target HEAD: 3fb44968136a3707a31dd2c0749477ea2196ecfe
