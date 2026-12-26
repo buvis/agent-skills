@@ -252,6 +252,8 @@ def test_scan_accepts_git_dir_whose_dotdot_stays_inside_home(home):
     r = run_cli(home, ledger, "scan")
     assert r.returncode == 0, r.stderr
     assert "Traceback" not in r.stderr
+    body = json.loads(r.stdout)
+    assert not [c["path"] for c in body["candidates"] if c["path"].startswith(".dots")]
 
 
 def test_load_ledgers_rejects_list_root_in_public_ledger(home):
@@ -361,6 +363,7 @@ def test_load_ledgers_rejects_entry_missing_path_instead_of_crashing(home):
     r = run_cli(home, ledger, "scan")
     assert r.returncode == 1, r.stdout
     assert "Traceback" not in r.stderr
+    assert str(ledger) in r.stderr
 
 
 def test_scan_accepts_git_dir_inside_home_via_symlinked_home(tmp_path, monkeypatch, isolate_home):
@@ -384,6 +387,8 @@ def test_scan_accepts_git_dir_inside_home_via_symlinked_home(tmp_path, monkeypat
     r = run_cli(link, ledger, "scan")
     assert r.returncode == 0, r.stderr
     assert "Traceback" not in r.stderr
+    body = json.loads(r.stdout)
+    assert not [c["path"] for c in body["candidates"] if c["path"].startswith(".dots")]
 
 
 def test_load_ledgers_rejects_git_dir_symlink_loop(home):
