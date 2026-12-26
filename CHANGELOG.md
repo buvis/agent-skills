@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **use-sonnet**: `sonnet-run.sh -d DIR` without `-S` passes the prompt to claude again; it was read as one more directory.
 - **publish-confluence-docs**: `confluence_attach.py` and `confluence_embed_images.py` refuse a redirect to another origin, so the Confluence token is no longer sent to another host, such as an SSO login page.
 - **use-qwen**: keep private provider URLs out of diagnostics and reject project checks that only echo a command or show help.
 - **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
