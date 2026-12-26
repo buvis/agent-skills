@@ -19,14 +19,18 @@ The details of finished steps are in git: this file at commit 7dde32d.
    Push without force. Then delete the local branch support/backlog-brush-pre-merge.
 22. Open a draft pull request to run CI DONE 2026-12-26.
    Mark it ready only after step 25 passes.
->>> 25. Check the Linux and Windows CI jobs on the draft pull request
+25. Check the Linux and Windows CI jobs on the draft pull request DONE 2026-12-26.
    Check on the pull request head (PR 63).
    Run 52017447046 at 3d5a959b: all jobs pass but windows (6 failed: 1 brush bug, 2 test faults, fixed).
+   Run 52021253320 at 8c587658: all 9 jobs pass. Linux 6239 passed, Windows 6187 passed, 96 skipped.
+   Each check below holds. One more Windows skip in that module: a branch name with a pipe.
    Linux: the 00223 case-sensitive e2e test branch runs (it never ran on this macOS volume).
    Windows: test_allowed_outward_roots_expands_a_leading_tilde passes, not skips.
    Windows: the two dangling_outward_link tests pass, not skip.
    Windows: the Git-object test runs, and only the POSIX-only scanner tests skip.
    Both: the PRD 00231 tests ran.
+>>> 27. Mark pull request 63 ready and merge it
+   The last plan commit is local only: a push starts CI again (about 30 minutes). Push it before the merge.
 
 ## Done
 
