@@ -399,6 +399,7 @@ def test_load_ledgers_rejects_over_long_git_dir_without_a_traceback(home):
     assert "Traceback" not in r.stderr
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows expanduser() guesses a home for an unknown user")
 def test_load_ledgers_rejects_git_dir_of_an_unknown_user_naming_the_ledger(home):
     ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "~nosuchuser-glean/x"}, "entries": []})
     r = run_cli(home, ledger, "scan")
