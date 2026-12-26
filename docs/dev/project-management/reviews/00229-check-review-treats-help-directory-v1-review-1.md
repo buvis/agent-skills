@@ -3,7 +3,7 @@ head_sha: a8aef1d67123a206baa0625f174bf2ec2ae752f7
 reviewers: fanout, blake, eve, bob
 ---
 
-## Alice
+## Fanout
 
 **00229-check-review-treats-help-directory-v1-c1**
 [ALICE] ✅ No issues found (review-fanout workflow)
