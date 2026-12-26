@@ -399,6 +399,21 @@ def test_load_ledgers_rejects_over_long_git_dir_without_a_traceback(home):
     assert "Traceback" not in r.stderr
 
 
+def test_load_ledgers_refuses_a_git_dir_that_the_system_cannot_resolve(home, monkeypatch):
+    # Windows raises WinError 206 for an over-long path where POSIX resolves it
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "too-long"}, "entries": []})
+    real_resolve = Path.resolve
+
+    def resolve(self, *args, **kwargs):
+        if self.name == "too-long":
+            raise OSError("The filename or extension is too long")
+        return real_resolve(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    with pytest.raises(SystemExit, match="outside the supported home layout"):
+        glean.load_ledgers(ledger)
+
+
 def test_load_ledgers_rejects_git_dir_of_an_unknown_user_naming_the_ledger(home):
     ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "~nosuchuser-glean/x"}, "entries": []})
     r = run_cli(home, ledger, "scan")

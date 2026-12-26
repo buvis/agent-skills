@@ -37,6 +37,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **copy-rich-text**: Markdown that names an HTML tag in inline code, such as `` `<br>` ``, is converted as Markdown. Before, the whole file was pasted as raw source without escaping.
+- **copy-rich-text**: with `JIRA_BASE_URL` set, an issue key in an image URL, alt text or another HTML attribute stays as it is and no longer breaks the tag.
+- **copy-rich-text**: a link or image address may hold balanced parentheses, such as `.../wiki/Foo_(bar)`.
+- **copy-rich-text**: a `|` in a list item, a heading or plain text stays text. Only a header line with a `|---|` line below it opens a table.
+- **backup-cricut-projects**: one unreadable project no longer leaves an old `PROJECTS.md` beside newer files. `backup` writes the list with that project as `no: the project cannot be read`, names it and exits 2.
+- **backup-cricut-projects**: every run without a result exits 2, so exit 1 from `compare` means only that the project differs from the file. An SVG with a width of zero is refused without a traceback.
+- **backup-cricut-projects**: `compare` and the skill say that shapes are not compared, `PROJECTS.md` names each hidden layer, and `Changed` shows the time, so a second change on the same day is visible.
+- **distil-memory**: a `--distil` run whose every model call failed exits 1 with an error, and a judge that fails without an error message is reported with its exit code.
+- **use-qwen**: the eval harness makes its own commits without the user's commit signing, so `vet` no longer fails when the signing agent is locked, and a failed template seal shows git's own error.
+- **drive-autopilot**: the skill names the command that abandons a PRD at the review cap for good, so that the next PRD can start.
 - **review-abap-solution-documentation**: check_review.py answers -h and --help with its usage and exit 0, instead of failing with "not a directory: --help".
 - **glean**: a ledger `git_dir` that leaves `$HOME` through `..` or a symlink is now refused as outside the supported home layout, the same as an absolute path outside `$HOME`.
 - **glean**: when `$HOME` itself is a symlink, a `git_dir` given by its real path inside the home directory is now accepted, and a `git_dir` that is a symlink loop is refused as outside the supported home layout. A `git_dir` with an unknown `~user` exits 1 with a message instead of a traceback.
@@ -46,8 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **sweep-fix**: keep scanning other repositories when a hit path cannot be resolved and report path errors during the control check.
 - **document-abap-solution**, **review-abap-solution-documentation**: check_run.py and check_trust.py answer -h and --help with their usage and exit 0, instead of failing with "not a directory: --help".
 - **review-abap-solution-documentation**: check_trust.py on a directory with no documentation files prints `no documentation files found in <dir>` and exits 2, instead of reporting "No mechanical findings." and exiting 0.
-- **backup-cricut-projects**: the workflow tells the user to turn "Save for Offline" off and on again for a changed project, because a normal save does not update the offline copy. The `design-cricut` handoff says the same.
-- **use-qwen**: keep private provider URLs out of diagnostics and reject project checks that only echo a command or show help.
+- **use-qwen**: keep private provider URLs out of diagnostics and reject a project check that starts no program through `uv run`, such as `echo uv run pytest` or `uv run --help`.
 - **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
 - **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
 - **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
@@ -137,7 +146,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **run-agoge** (documentation copy): every finding in the JSON sidecar carries `lanes`, the lanes merged into it, and the contract says `agoge-gym`'s scorer matches the finding's `title`. The gym notes point at the arm `bin/arm` prints, outside the gym, and say to copy a run's report out before re-arming. Mirrors the agoge plugin.
 - **run-agoge** (documentation copy): synced to agoge 0.3.1. Runs snapshot the target before and after the lanes and fail on any change, lanes follow a scratch contract, the report and sidecar carry the target's integrity, and emitted PRDs take create-prd's minimal shape.
 - **sweep-fix**: `sweep.py` scans every gita-registered repo in parallel instead of one at a time, bounded by the `--deadline` above (default 300s).
-- **debrief-meeting**: `assets/template.html` is rebuilt with svelte 5.57.3, vite 8.3.5, @sveltejs/vite-plugin-svelte 7.3.1, vite-plugin-singlefile 2.3.4 and jsdom 30.1.3; CI moves to actions/setup-node v7 and astral-sh/setup-uv v10.3.2.
+- **debrief-meeting**: `assets/template.html` is rebuilt with current releases of svelte, vite and their plugins.
 - **debrief-meeting**: speaker matching in `parse.py` compares a new label only with groups that share its initials, so transcripts with thousands of distinct speaker labels no longer take quadratic time; the resulting speaker names and merges are unchanged.
 - **debrief-meeting**: CI now fails when `assets/template.html` differs from a fresh `npm run build`, and Renovate groups the app's dependency bumps into one PR.
 

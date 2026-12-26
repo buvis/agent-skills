@@ -166,6 +166,34 @@ class MarkdownCodeBlockTests(unittest.TestCase):
             linked,
         )
 
+    def test_jira_auto_linker_does_not_rewrite_attributes(self):
+        sources = [
+            "![PROJ-1 shot](https://example.com/PROJ-1/a.png) for PROJ-2",
+            '<img alt="PROJ-1 > x" src="PROJ-1.png"> for PROJ-2',
+        ]
+        for source in sources:
+            with self.subTest(source=source):
+                html = (
+                    source
+                    if copy_rich.is_html(source)
+                    else copy_rich.markdown_to_html(source)
+                )
+                before = _RenderedHtml(html).attrs_of("img")
+                with patch.object(
+                    copy_rich, "JIRA_BASE_URL", "https://jira.example.com/browse"
+                ):
+                    linked = _RenderedHtml(copy_rich.auto_link_jira_keys(html))
+
+                self.assertEqual(linked.attrs_of("img"), before)
+                self.assertEqual(
+                    linked.attrs_of("a"),
+                    [[("href", "https://jira.example.com/browse/PROJ-2")]],
+                )
+
+    def test_html_tag_named_in_inline_code_is_markdown(self):
+        self.assertFalse(copy_rich.is_html("Use `<br>` and `</p>` here"))
+        self.assertTrue(copy_rich.is_html("Use `<br>` <b>here</b>"))
+
     def test_code_block_requires_html_clipboard_support(self):
         rendered = copy_rich.markdown_to_html("```python\nprint('ok')\n```")
 
@@ -257,6 +285,35 @@ class MarkdownEscapingTests(unittest.TestCase):
         self.assertEqual(
             rendered.text.strip(), "site 0 then site 1 then site 2"
         )
+
+    def test_url_keeps_balanced_parentheses(self):
+        url = "https://example.com/wiki/Foo_(bar)"
+        rendered = _RenderedHtml(
+            copy_rich.markdown_to_html(
+                f"([wiki]({url})) ![pic]({url}.png) [odd](https://example.com/a(b)"
+            )
+        )
+
+        self.assertEqual(
+            rendered.attrs_of("a"),
+            [[("href", url)], [("href", "https://example.com/a(b")]],
+        )
+        self.assertEqual(
+            rendered.attrs_of("img"), [[("src", f"{url}.png"), ("alt", "pic")]]
+        )
+        self.assertEqual(rendered.text.split(), ["(wiki)", "odd"])
+
+    def test_pipe_makes_a_table_only_above_a_separator(self):
+        html = copy_rich.markdown_to_html(
+            "## Use a | b\n- run `ps | grep x` now\nyes | no\n\n"
+            "| h | i |\n|---|---|\n| c | d |"
+        )
+
+        self.assertIn("<li>run <code>ps | grep x</code> now", html)
+        self.assertIn(">Use a | b</span></b>", html)
+        self.assertIn("yes | no<br>", html)
+        self.assertEqual(html.count("<table"), 1)
+        self.assertIn("<th>h</th><th>i</th></tr><tr><td>c</td><td>d</td>", html)
 
     def test_raw_html_in_markdown_text_is_escaped(self):
         script = "<script>alert(1)</script>"

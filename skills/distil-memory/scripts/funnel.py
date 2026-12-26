@@ -185,8 +185,9 @@ _MODEL_FOR_TIER = {"cheap": "haiku", "strong": "sonnet"}
 
 def judge(prompt: str, tier: str) -> str:
     """Invoke the `claude` CLI non-interactively with the model resolved
-    from `tier` and return its raw stdout. Raises RuntimeError(stderr) on
-    a non-zero exit."""
+    from `tier` and return its raw stdout. Raises RuntimeError on a non-zero
+    exit, with stderr or, when that is blank, the exit code. Never with stdout:
+    the message reaches a report in a public repository."""
     proc = subprocess.run(
         [
             "claude", "--print", "--no-session-persistence", "--model", _MODEL_FOR_TIER[tier],
@@ -198,7 +199,9 @@ def judge(prompt: str, tier: str) -> str:
         timeout=120,
     )
     if proc.returncode != 0:
-        raise RuntimeError(proc.stderr)
+        raise RuntimeError(
+            proc.stderr if proc.stderr.strip() else f"claude exited {proc.returncode} without an error message"
+        )
     return proc.stdout
 
 
@@ -473,7 +476,9 @@ def _run_distil(
 
     Returns (proposals, discards, stage_error). A missing `claude` binary fails
     the same way for every call still to come, so it ends the stage with what
-    was already produced rather than burning the cap repeating itself.
+    was already produced rather than burning the cap repeating itself. When every
+    model call failed (an expired login, for one), nothing was judged: that is a
+    stage error too, not a run that found nothing worth keeping.
     """
     # `dedup` and `distil` import `funnel` at module level, so importing either
     # at the top of this file would close that cycle.
@@ -482,6 +487,7 @@ def _run_distil(
 
     proposals: list[proposal.Proposal] = []
     discards: list[_PublishedDiscard] = []
+    failed_calls = 0
     planes: dict[Path, tuple[str, list[str], bool, str | None]] = {}
     for slice_ in survivors:
         memory_dir = slice_.transcript.parent / "memory"
@@ -492,6 +498,7 @@ def _run_distil(
             result = distil.distil(slice_, examples, has_names)
             if isinstance(result, distil.Discard):
                 turned_down = result.slice_
+                failed_calls += result.call_failed
                 discards.append(
                     _PublishedDiscard(turned_down.transcript, turned_down.line_no, result.reason)
                 )
@@ -499,6 +506,8 @@ def _run_distil(
             proposals.append(_type_proposal(result, memory_dir, index_text, pending_error, dedup))
         except FileNotFoundError as exc:
             return proposals, discards, f"the distil stage stopped, no claude CLI: {exc}"
+    if survivors and failed_calls == len(survivors):
+        return proposals, discards, f"the distil stage failed: all {failed_calls} model calls failed"
     return proposals, discards, None
 
 
@@ -618,7 +627,7 @@ def main(argv: list[str] | None = None) -> int:
 
     Returns 0 on success. Returns non-zero on a stale or absent parser
     (`StaleParserError`), a triage model-call failure, a distil stage the
-    missing CLI ended, a failed publication, or a report-write failure.
+    missing CLI ended or whose every call failed, a failed publication, or a report-write failure.
     """
     args = _parse_args(argv)
     if args.dry_run and args.distil:

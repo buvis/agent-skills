@@ -115,7 +115,7 @@ def load_ledgers(local_path: Path) -> tuple[dict, list[dict]]:
         resolved = configured.resolve()
         # Python 3.13 resolves a symlink loop without raising, so a link left over is refused too
         supported = resolved.is_relative_to(HOME.resolve()) and not os.path.islink(resolved)
-    except (ValueError, RuntimeError):
+    except (OSError, ValueError, RuntimeError):  # OSError: Windows refuses an over-long path
         supported = False
     if not supported:
         sys.exit(f"glean: git_dir {configured} is outside the supported home layout ({HOME})")

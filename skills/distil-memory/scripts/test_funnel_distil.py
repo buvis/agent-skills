@@ -2,6 +2,7 @@
 what it discards, and what it publishes. The corpus fixtures it shares with its
 two sibling distil test modules live in funnel_test_helpers."""
 
+import json
 import subprocess
 
 import dedup
@@ -279,6 +280,29 @@ def test_main_with_distil_still_distils_and_publishes_when_the_triage_call_answe
         "report-under-audit-results",
     ]
     assert discards == []
+
+
+@pytest.mark.parametrize("failing, expected_exit", [((_SLICE_ONE, _SLICE_TWO), 1), ((_SLICE_ONE,), 0)])
+def test_main_with_distil_fails_only_when_every_distil_call_failed(
+    make_corpus, monkeypatch, capsys, failing, expected_exit
+):
+    """An expired login must not read as "nothing worth keeping"."""
+    make_corpus()
+    answers = FakeClaudeCli({_SLICE_ONE: _DISCARD_ANSWER, _SLICE_TWO: _DISCARD_ANSWER})
+
+    def fake_run(cmd, **kwargs):
+        if kwargs["input"].endswith(tuple(json.dumps(text) for text in failing)) and "sonnet" in cmd:
+            return _fail_with_runtime_error(cmd)
+        return answers(cmd, **kwargs)
+
+    monkeypatch.setattr(funnel.subprocess, "run", fake_run)
+
+    exit_code = funnel.main(["--distil"])
+
+    captured = capsys.readouterr()
+    assert exit_code == expected_exit
+    assert "discards: 2" in captured.out
+    assert ("all 2 model calls failed" in captured.err) == (expected_exit == 1)
 
 
 def test_main_with_distil_reports_zero_rather_than_n_a_when_a_triage_that_answers_keeps_nobody(

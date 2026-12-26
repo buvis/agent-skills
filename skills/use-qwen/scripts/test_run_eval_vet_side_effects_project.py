@@ -8,7 +8,9 @@ the clone. No network and no real uv are needed.
 """
 import json
 import os
+import shlex
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -65,7 +67,7 @@ NOT_A_PROJECT_TOML = (
 PASSING_RUN = "{uv} run python -m pytest"
 
 FAKE_UV = r'''
-import json, os, sys
+import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = ("UV_NO_PROJECT", "UV_ISOLATED", "UV_NO_SYNC", "UV_NO_CONFIG", "UV_PROJECT",
          "UV_WORKING_DIR", "UV_NO_PROJECT_PROBE")
@@ -80,7 +82,7 @@ if args[:1] == ["sync"]:
         with open(sync["touch"], "a", encoding="utf-8") as fh:
             fh.write("# rewritten by uv sync\n")
     if sync["sleep"]:
-        os.execvp("sleep", ["sleep", str(sync["sleep"])])
+        subprocess.run(["sleep", str(sync["sleep"])])
     sys.exit(sync["rc"])
 if args[:1] == ["run"]:
     rest = args[1:]
@@ -89,7 +91,8 @@ if args[:1] == ["run"]:
     if rest and rest[0] == "python":
         rest[0] = sys.executable
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTEST_ADDOPTS="-p no:cacheprovider")
-    os.execvpe(rest[0], rest, env)
+    # not exec: on Windows it ends this process at once, so bash would see exit 0
+    sys.exit(subprocess.run(rest, env=env).returncode)
 sys.exit(2)
 '''
 
@@ -98,10 +101,17 @@ sys.exit(2)
 
 
 def _fake_uv(directory, touch=None, rc=0, sleep=0):
-    """Write the fake `uv` into `directory`; its `sync` appends to `touch`, sleeps, exits `rc`."""
+    """Write the fake `uv` into `directory`; its `sync` appends to `touch`, sleeps, exits `rc`.
+
+    The commands run in bash, which eats the backslashes of a Windows path: name it with
+    `.as_posix()` there. A shell wrapper starts Python, because a shebang cannot hold every path.
+    """
     directory.mkdir()
     uv = directory / "uv"
-    uv.write_text("#!" + sys.executable + "\n" + FAKE_UV, encoding="utf-8")
+    script = directory / "fake_uv.py"
+    script.write_text(FAKE_UV, encoding="utf-8")
+    command = shlex.join([Path(sys.executable).as_posix(), script.as_posix()])
+    uv.write_text(f'#!/bin/sh\nexec {command} "$@"\n', encoding="utf-8", newline="\n")
     uv.chmod(0o755)
     (directory / "sync.json").write_text(
         json.dumps({"touch": touch, "rc": rc, "sleep": sleep}), encoding="utf-8"
@@ -145,7 +155,7 @@ def _vet_uv(scratch, monkeypatch, name, uv, *, pyproject=PROJECT_TOML, bound=180
     """Vet one task with the project setup pointed at the fake `uv`."""
     # raising=False: on code without the attribute the vet still runs, so the test
     # reproduces the hidden write instead of erroring in its own setup.
-    monkeypatch.setattr(vetting, "PROJECT_SETUP", f"{uv} sync", raising=False)
+    monkeypatch.setattr(vetting, "PROJECT_SETUP", f"{uv.as_posix()} sync", raising=False)
     bundle = _new_bundle(scratch, name, {"1-calc": spec_kwargs}, build=_uv_repo(pyproject))
     task = bundle.root / "tasks" / "1-calc"
     rc = attempt.vet(bundle.root, bound)
@@ -293,7 +303,7 @@ def test_vet_refuses_a_candidate_that_bypasses_the_uv_project_and_runs_nothing(
 ):
     name = "uvp-refuse-" + request.node.callspec.id
     uv = _fake_uv(scratch / f"{name}-uv", touch="README.md")
-    command = candidate.format(uv=uv, dir=uv.parent)
+    command = candidate.format(uv=uv.as_posix(), dir=uv.parent.as_posix())
 
     rc, task, record, _repo = _vet_uv(scratch, monkeypatch, name, uv, candidate_cmd=[command])
 
@@ -328,7 +338,7 @@ def test_vet_fails_when_the_project_setup_rewrites_a_tracked_file(
     uv = _fake_uv(scratch / f"{name}-uv", touch=touched)
 
     rc, task, record, repo = _vet_uv(
-        scratch, monkeypatch, name, uv, candidate_cmd=[PASSING_RUN.format(uv=uv)]
+        scratch, monkeypatch, name, uv, candidate_cmd=[PASSING_RUN.format(uv=uv.as_posix())]
     )
 
     _assert_refused(rc, task, record, capsys.readouterr().err, None)
@@ -353,7 +363,7 @@ def test_vet_refuses_a_failed_project_setup_without_running_the_candidate(
     uv = _fake_uv(scratch / f"{name}-uv", rc=setup_rc)
 
     rc, task, record, _repo = _vet_uv(
-        scratch, monkeypatch, name, uv, candidate_cmd=[PASSING_RUN.format(uv=uv)]
+        scratch, monkeypatch, name, uv, candidate_cmd=[PASSING_RUN.format(uv=uv.as_posix())]
     )
 
     refusal = f"project setup `uv sync` failed with rc {setup_rc}"
@@ -369,8 +379,8 @@ def test_successful_setup_with_no_time_left_never_starts_the_candidate(scratch, 
     uv = _fake_uv(scratch / "uvp-no-time")
     ticks = iter([0.0, 10.0])
     monkeypatch.setattr(vetting, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
-    monkeypatch.setattr(vetting, "PROJECT_SETUP", f"{uv} sync")
-    report = vetting._project_run([PASSING_RUN.format(uv=uv)], scratch, 10.0)
+    monkeypatch.setattr(vetting, "PROJECT_SETUP", f"{uv.as_posix()} sync")
+    report = vetting._project_run([PASSING_RUN.format(uv=uv.as_posix())], scratch, 10.0)
     assert report["refusal"] == "project setup used the whole gate bound"
     assert _verbs(uv) == ["sync"]
 
@@ -382,7 +392,7 @@ def test_vet_refuses_a_project_setup_that_uses_the_bound_without_starting_the_ca
 
     rc, task, record, _repo = _vet_uv(
         scratch, monkeypatch, "uvp-setup-slow", uv, bound=3.0,
-        candidate_cmd=[PASSING_RUN.format(uv=uv)],
+        candidate_cmd=[PASSING_RUN.format(uv=uv.as_posix())],
     )
 
     refusal = "project setup `uv sync` timed out"
@@ -400,7 +410,7 @@ def test_vet_refuses_a_candidate_that_exits_nonzero_in_a_uv_project(
     uv = _fake_uv(scratch / f"{name}-uv")
 
     rc, task, record, _repo = _vet_uv(
-        scratch, monkeypatch, name, uv, candidate_cmd=[f"{uv} run sh -c 'exit {code}'"]
+        scratch, monkeypatch, name, uv, candidate_cmd=[f"{uv.as_posix()} run sh -c 'exit {code}'"]
     )
 
     refusal = f"candidate_cmd exited {code} in the uv project"
@@ -420,7 +430,7 @@ def test_vet_fails_when_the_candidate_rewrites_a_tracked_file_in_a_uv_project(
 
     rc, task, record, repo = _vet_uv(
         scratch, monkeypatch, "uvp-candidate-writes", uv,
-        candidate_cmd=[f"{uv} run sh -c 'echo x >> README.md'"],
+        candidate_cmd=[f"{uv.as_posix()} run sh -c 'echo x >> README.md'"],
     )
 
     # stray is measured after the candidate, not only after `uv sync`
@@ -447,7 +457,7 @@ def test_vet_fails_a_uv_project_candidate_that_times_out(
 
     rc, task, record, _repo = _vet_uv(
         scratch, monkeypatch, name, uv, bound=bound,
-        candidate_cmd=[f"{uv} run sleep {candidate_sleep}"],
+        candidate_cmd=[f"{uv.as_posix()} run sleep {candidate_sleep}"],
     )
 
     err = capsys.readouterr().err
@@ -467,7 +477,7 @@ def test_vet_marks_a_clean_uv_project_ready_and_records_the_setup(scratch, monke
     uv = _fake_uv(scratch / "uvp-clean-uv")
 
     rc, task, record, _repo = _vet_uv(
-        scratch, monkeypatch, "uvp-clean", uv, candidate_cmd=[PASSING_RUN.format(uv=uv)]
+        scratch, monkeypatch, "uvp-clean", uv, candidate_cmd=[PASSING_RUN.format(uv=uv.as_posix())]
     )
 
     assert rc == 0, capsys.readouterr().err
@@ -502,7 +512,7 @@ def test_vet_keeps_inherited_uv_bypass_variables_out_of_the_project_segments(
     uv = _fake_uv(scratch / f"{name}-uv")
 
     rc, task, _record, _repo = _vet_uv(
-        scratch, monkeypatch, name, uv, candidate_cmd=[PASSING_RUN.format(uv=uv)]
+        scratch, monkeypatch, name, uv, candidate_cmd=[PASSING_RUN.format(uv=uv.as_posix())]
     )
 
     assert rc == 0, capsys.readouterr().err

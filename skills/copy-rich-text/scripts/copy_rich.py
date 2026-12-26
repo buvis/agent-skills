@@ -63,9 +63,11 @@ JIRA_BASE_URL = os.environ.get("JIRA_BASE_URL", "").rstrip("/")
 # Matches JIRA-style keys: 2+ uppercase letters, dash, 1+ digits
 JIRA_KEY_RE = re.compile(r"\b([A-Z][A-Z0-9]+-\d+)\b")
 
-# Existing links and code must remain byte-for-byte unchanged by auto-linking.
+# Existing links, code and the inside of every tag (a key in an image URL or
+# alt text) must remain byte-for-byte unchanged by auto-linking.
 AUTO_LINK_PROTECTED_RE = re.compile(
-    r"<(?P<tag>a|pre|code)\b[^>]*>.*?</(?P=tag)>",
+    r"<(?P<tag>a|pre|code)\b[^>]*>.*?</(?P=tag)>"
+    r"""|</?[a-z](?:"[^"]*"|'[^']*'|[^'">])*>""",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -130,7 +132,8 @@ def _is_ordered_item(line: str) -> bool:
 
 
 def _is_table_row(line: str) -> bool:
-    """Detect a markdown table row: starts and ends with | (or just has one)."""
+    """Detect a line that can be a table row. Only a table that a separator
+    line opened makes it one: a pipe alone is ordinary text."""
     return "|" in line and not re.match(r"^\s*$", line)
 
 
@@ -159,11 +162,7 @@ def _split_table_row(line: str) -> list:
 
 
 def _render_table(rows: list, image_root=None) -> str:
-    """Render buffered markdown table lines (including the --- separator) as HTML."""
-    if len(rows) < 2 or not _is_table_separator(rows[1]):
-        # Not actually a table (no header separator) - treat as plain lines.
-        return "".join(_inline_markdown(r, image_root) + "<br>" for r in rows)
-
+    """Render buffered markdown table lines (header, --- separator, body) as HTML."""
     header_cells = _split_table_row(rows[0])
     body_rows = [_split_table_row(r) for r in rows[2:]]
 
@@ -420,7 +419,7 @@ def markdown_to_html(text: str, image_root=None) -> str:
             emit(_render_table(list(table_buffer), image_root))
             table_buffer.clear()
 
-    for line in lines:
+    for index, line in enumerate(lines):
         stripped = line.strip()
         indent = len(line) - len(line.lstrip(" "))
 
@@ -431,8 +430,11 @@ def markdown_to_html(text: str, image_root=None) -> str:
             emit(stripped)
             continue
 
-        # Pipe tables: buffer consecutive table rows, render as a block
-        if _is_table_row(stripped):
+        # Pipe tables: a separator below the header opens one; buffer
+        # consecutive table rows, render as a block
+        following = lines[index + 1].strip() if index + 1 < len(lines) else ""
+        opens_table = "|" in following and _is_table_separator(following)
+        if _is_table_row(stripped) and (table_buffer or opens_table):
             close_all_lists()
             table_buffer.append(stripped)
             continue
@@ -504,6 +506,10 @@ def markdown_to_html(text: str, image_root=None) -> str:
 
 # The only URL schemes a Markdown link may carry into an href.
 ALLOWED_LINK_RE = re.compile(r"(https?|mailto):", re.IGNORECASE)
+
+# The (url) part of a link or image. A URL may hold one level of balanced
+# parentheses, as in .../wiki/Foo_(bar); otherwise it ends at the first ")".
+_TARGET = r"\(((?:[^()\s]|\([^()\s]*\))+|[^)]+)\)"
 
 
 def _render_image(alt: str, src: str, image_root=None) -> str:
@@ -588,9 +594,9 @@ def _inline_markdown(text: str, image_root=None) -> str:
     text = re.sub(r"`([^`]+)`", _stash_code, text)
     # Images: ![alt](src) - before the link regex, so the leading "!" isn't
     # left stranded in front of an <a> tag.
-    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _stash_image, text)
+    text = re.sub(r"!\[([^\]]*)\]" + _TARGET, _stash_image, text)
     # Links: [text](url) - before emphasis, so "_" or "*" in a URL is kept.
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _stash_link, text)
+    text = re.sub(r"\[([^\]]+)\]" + _TARGET, _stash_link, text)
     text = html_module.escape(text, quote=False)
     # Strikethrough: ~~text~~ (before bold/italic - no marker overlap with * or _)
     text = re.sub(r"~~(.+?)~~", r"<s>\1</s>", text)
@@ -614,9 +620,13 @@ def _inline_markdown(text: str, image_root=None) -> str:
 
 
 def is_html(text: str) -> bool:
-    """Detect whether content is HTML (has actual tags)."""
+    """Detect whether content is HTML (has actual tags).
+
+    A tag named in inline code, such as `<br>`, is Markdown text about HTML.
+    """
     if FENCE_RE.search(text):
         return False
+    text = re.sub(r"`[^`\n]+`", "", text)
     return bool(re.search(r"<(b|i|s|a|p|ul|ol|li|br|hr|span|code|pre|div|img|"
                           r"blockquote|table|tr|td|th|h[1-6])\b",
                           text, re.IGNORECASE))

@@ -119,6 +119,20 @@ def test_judge_raises_runtime_error_with_stderr_message_on_nonzero_exit(monkeypa
     assert str(exc_info.value) == "claude cli exploded"
 
 
+@pytest.mark.parametrize("stderr", ["", " \n"])
+def test_judge_names_the_exit_code_and_never_stdout_when_the_cli_fails_silently(monkeypatch, stderr):
+    def fake_run(cmd, **kwargs):
+        return subprocess.CompletedProcess(args=cmd, returncode=7, stdout="PRIVATE", stderr=stderr)
+
+    monkeypatch.setattr(funnel.subprocess, "run", fake_run)
+
+    with pytest.raises(RuntimeError) as exc_info:
+        funnel.judge("prompt text", "cheap")
+
+    assert "exited 7" in str(exc_info.value)
+    assert "PRIVATE" not in str(exc_info.value)
+
+
 def test_triage_transient_and_durable_constants_have_expected_string_values():
     assert funnel._TRANSIENT == "transient"
     assert funnel._DURABLE == "durable"
