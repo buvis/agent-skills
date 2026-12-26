@@ -57,7 +57,8 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 ### Batch 202612261007 (worktree `backlog-small`)
 - [x] 00217-glean-git-dir-escapes-home-v1 (1 cycle, fast-track lane).
   `glean` refuses a `git_dir` that escapes `$HOME`, without a traceback.
-- [ ] 00229-check-review-treats-help-directory-v1 (backlog)
+- [x] 00229-check-review-treats-help-directory-v1 (1 cycle, fast-track lane).
+  `check_review.py` answers `-h`/`--help` and refuses a non-directory.
 
 Observations: one LOW deferred - confirm the over-long `git_dir` test in the
 Windows CI job after the push.

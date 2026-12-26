@@ -3774,3 +3774,4 @@
 {"id":"c5123e0e","ended_at":1798281455,"elapsed_s":37,"outcome":"ok","detail":null}
 {"id":"fc6f35fe","ended_at":1798281940,"elapsed_s":699,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798283245,"phase":"done","prd":"00229-check-review-treats-help-directory-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798283266,"phase":"done","prd":"00229-check-review-treats-help-directory-v1.md"}
