@@ -63,14 +63,13 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
    18 went to `backlog/`. 00204 to 00209 and 00228 went to `done/`, because `origin/master` has them there.
    Gate on 28a66740: 5964 passed, 0 failed, 13 skipped.
    Backups: `backup/backlog-small-before-13a` and `backup/backlog-small-13a-first-drop`. Delete both after the push of step 14.
->>> 14. Rebase on master, merge and push (waiting for session t2d3 to check the main checkout)
-   Wait check: `false`
+14. Rebase on master, merge and push DONE 2026-12-26.
    Start only after steps 10 and 11 are done.
-   Rebase `feature/backlog-small` on `master`.
-   Expect rename/rename conflicts when the rebase replays b40a3704: `master` moved 00204 to 00209 and 00228 to `done/`. Keep the `done/` copy of `master`.
-   Resolve a `CHANGELOG.md` conflict by keeping both lines. If both sides hold a form of the same bullet, keep only the longer, newer form.
-   Merge into `master` and push.
-   After the push, read the CI run. The Windows job must pass `test_run_eval_vet_side_effects_project.py` (18 tests failed there in run 51931764210; the fix is proved on macOS only).
-   The job `test (3.10)` fails on `master` in the same run: two Confluence redirect tests expect `redirect to ... refused` for status 308, but Python 3.10 reports `HTTP Error 308`. Tell the session in the main checkout; the code is on `master` only.
-   Check: run `uv run pytest scripts/test_public_doc_paths.py` after the rebase. Master CI has failed this test since 2026-12-14 (run 49331427197): a home-prefix string in a 00183 task-11 oracle file. It passes on this branch now (25 passed, 2026-12-24); the fix on master belongs to the 00183 operator.
+   Decided by session t2d3: merge `origin/master` into this branch, do not rebase the 101 commits.
+   Before the merge, the commit that removed a home path was folded into the commit that added it. The later commits got new hashes: 28a66740 is now 2f7a912d.
+   Merge 5bc865cf: conflicts in `CHANGELOG.md`, four metrics files and 00207 only. Each PRD has one place.
+   Gate on 5bc865cf: 5994 passed, 0 failed, 20 skipped. No unpushed commit added a home path or a known secret format.
+   Pushed to `master` on 2026-12-26 as a fast-forward. The main checkout was fast-forwarded too.
+   CI run 52001980752: the Windows job passed, so the fix of its 18 failures is proved. Only `test (3.10)` failed.
+   1a5d97e4 fixes that: Python 3.10 has no handler for a 308 redirect, so two Confluence tests saw another message. CI run 52004679079 on it passed in every job.
 15. Process 00212 review follow-ups: run /follow-up on docs/dev/project-management/reviews/00212-rerun-sweep-scans-own-report-v1-review-1.md (open MEDIUMs: Windows slash in same-named test, weak Unverified assertion, _scan_repo resolve outside error handler, cap/astgrep tests, verify_control 53 lines, SKILL.md wording 'never') DONE 2026-12-18.
