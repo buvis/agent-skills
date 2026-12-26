@@ -291,7 +291,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
             continue
         try:
             batch_time = time.mktime(time.strptime(batch.name, "%Y-%m-%d"))
-        except ValueError:
+        except (ValueError, OverflowError):  # mktime cannot represent year 1
             continue
         if (now - batch_time) / DAY > days:
             try:

@@ -373,6 +373,26 @@ def test_keep_spares_an_expired_batch(tmp_path):
     assert present(store, names) == {2}
 
 
+def test_a_batch_name_outside_the_clock_range_does_not_stop_the_expiry(tmp_path, monkeypatch):
+    _repo, store = repo_store(tmp_path)
+    now = noon_today()
+    names = seed_trash(store, now, 40)
+    impossible = store / gc.TRASH_DIR / "0001-01-01"
+    impossible.mkdir()
+    real_mktime = time.mktime
+
+    def mktime(value):
+        # Not every platform overflows here, so the test does it.
+        if value[0] == 1:
+            raise OverflowError("mktime argument out of range")
+        return real_mktime(value)
+
+    monkeypatch.setattr(time, "mktime", mktime)
+    assert gc.empty_old_trash(store, now, 30) == 1
+    assert present(store, names) == set()
+    assert impossible.is_dir()
+
+
 def test_empty_trash_window_boundaries(tmp_path):
     _repo, store = repo_store(tmp_path)
     now = noon_today()
