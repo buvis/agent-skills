@@ -7,7 +7,7 @@ The details of finished steps are in git: this file at commit 7dde32d.
 
 ## Open
 
->>> 26. Push the branch after the gitleaks scan
+26. Push the branch after the gitleaks scan DONE 2026-12-26.
    Done 2026-12-26: origin/master 23495072 is merged, and the gate gave PASS 6264 FAIL 0 SKIP 19.
    Done: no commit in origin/master..HEAD adds or removes the home prefix (git log -G).
    Scan 2026-12-27 (gitleaks 8.30.1, whole history, all refs): 52 hits, none in the commits to push.
@@ -17,10 +17,11 @@ The details of finished steps are in git: this file at commit 7dde32d.
    The merge acff48ed only removes conflict markers (git log --remerge-diff).
    If origin/master moved, merge it and run uv run python scripts/gate.py again.
    Push without force. Then delete the local branch support/backlog-brush-pre-merge.
-22. Open a draft pull request to run CI
+22. Open a draft pull request to run CI DONE 2026-12-26.
    Mark it ready only after step 25 passes.
-25. Check the Linux and Windows CI jobs on the draft pull request
-   Check on the pull request head.
+>>> 25. Check the Linux and Windows CI jobs on the draft pull request
+   Check on the pull request head (PR 63).
+   Run 52017447046 at 3d5a959b: all jobs pass but windows (6 failed: 1 brush bug, 2 test faults, fixed).
    Linux: the 00223 case-sensitive e2e test branch runs (it never ran on this macOS volume).
    Windows: test_allowed_outward_roots_expands_a_leading_tilde passes, not skips.
    Windows: the two dangling_outward_link tests pass, not skip.
