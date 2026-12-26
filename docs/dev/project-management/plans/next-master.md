@@ -63,6 +63,7 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
 >>> 12. Run the fresh review of 00183 in a new session
    Why: step 14 needs a converged review, and no step ran one. The batch is `phase: paused` at cycle 2 of cap 2 with 3 recorded findings (`state.json`, 2026-12-25). Step 8 resolved them by hand.
    Do: step 11 is done, so its session starts a fresh session (Herdr tab, `~/bin/run-agent`) and gives it `/autopilot:run-autopilot`. Its Cap-Pause Resume Handler asks for resume or abandon: choose resume with a raised cap. Never run the review in the session of step 11.
+   State 2026-12-26: the batch is resumed with `rework_cap` 3 and is at `phase: review`, cycle 3. The review itself runs in the next fresh session, and its file is `...-review-3.md`.
    Check: the new review file for 00183 records all lenses, and the batch leaves `phase: paused`.
    Order: the review must see the rerun evidence of step 11. Steps 13 and 14 finalize after it.
 13. Fix the stale 'qualified Q6 model' wording in PRD 00183
