@@ -1,6 +1,6 @@
 # Plan for PRD 00183 and the Agoge follow-up
 
-Status checked 2026-12-23 09:11 on `agent-skills` `master` (all six worktrees polled; the lines marked "State 2026-12-23" hold the results).
+Status checked 2026-12-26 on `agent-skills` `master` (the main checkout and the three lane worktrees polled; the lines marked "State 2026-12-26" hold the results).
 
 Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C and the 0.3.0 release, and keep `master` and its worktrees in a state that allows this (decided by the user 2026-12-23).
 
@@ -41,7 +41,7 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Do: in a terminal outside the agent sandbox, run `RUN_AGENT_CLAUDE_LOGIN=1 claude-unbound`, then `/login`, then `/exit`. Then tell the session of step 11.
    Check: that session repeats the Sonnet probe (`sonnet-run.sh` with the arguments of the harness, `-S` included) and gets `OK`.
    Order: a failed login in the run of step 11 spends the 12 Sonnet attempts, because no pair is replayed.
->>> 11. Rerun 00183 in full with the 00230 harness
+11. Rerun 00183 in full with the 00230 harness DONE 2026-12-26.
    Decided by the user 2026-12-23: full rerun, 24 attempts (Qwen and Sonnet), as a new run. Keep the old run intact.
    State 2026-12-24: a fresh rerun was prepared on 2026-12-20 in `~/.local/state/agent-evidence/00183/ivan-rerun` (12 new tasks, own `protocol.md`). Use it. Do not vet the old `ivan-run` again.
    Its formal vet died on 2026-12-21 at task 12 and left a stale `.gate-in-flight` marker. The marker is removed and the vet ran again (`rerun-prep/session-2026-12-24/vet.sh`).
@@ -50,39 +50,38 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Continuity samples before and after `run`: `rerun-prep/session-2026-12-24/sample_server.py` (`lsof` and `psutil` work in the sandbox; `ps` does not, and no warrant is necessary).
    Order: vet, sample, `run` (command in the design, "Harness commands", with the evidence directory `ivan-rerun`), sample, blind review, render, comparison, archive, public bundle.
    Run script: `rerun-prep/session-2026-12-24/run.sh`. It probes both engines, stops before any dispatch when one fails, and takes both samples.
-   State: `run` started 2026-12-25 23:12:53 as run `ivan-00183` in `ivan-rerun/runs/` (harness at `6c5cbe3b`, both probes OK). Do not start it again.
-   Do not change `skills/use-qwen` or `skills/use-sonnet` in the main checkout until the run ends: the run uses these files live.
+   Result: run `ivan-00183` has 24 of 24 attempts `VALID PASS`, continuity `verified`, and 24 of 24 qualifying blind reviews (`gpt-6.3-astra`, effort high).
+   Verdict: inconclusive. Qwen4 has 7 of 12 tasks accepted, Sonnet 5 of 12 (p = 0.625). Qwen4 took 2.99 times as long. The default model does not change.
+   `verify` exits 0 on the evidence directory and on the restored archive copy. Bundle: `audit-results/qwen-ivan-ivan-00183-rerun/`, commit `d2e1208e`. Gate `PASS 5909 FAIL 0 SKIP 19 EXIT 0`.
+   The freeze of `skills/use-qwen` and `skills/use-sonnet` ended with the run. The user can close the terminal of the Qwen server.
    Codex review route: dry run passed 2026-12-25 (model `gpt-6.3-astra`, record `rerun-review/dryrun/dryrun-codex.json`).
    Review scripts: `docs/dev/tmp/00183-rerun/review/` (`dryrun.py`, `build_packets.py`, `run_reviews.py`, `access_scan.py`, `write_audit.py`). Bundle scripts of the first run: `docs/dev/tmp/00183-bundle/`.
    The Copilot monthly quota is used up (2026-12-23), so the review has no Copilot fallback before the reset. A packet that fails twice on the Codex route waits for the reset.
    Copilot route: on 2026-12-20 it could not start Node under the PATH that the design prescribes (private `protocol.md`, "Review"). Repair it and pass its dry run before a packet goes to it, or record the route as unavailable.
    The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Step 12 runs the fresh review.
    Check: `report.md` shows server continuity `verified`, 24 terminal pairs and 24 qualifying blind reviews. `verify` exits 0 on the evidence directory and on a restored archive copy. The public bundle is committed.
-12. Run the fresh review of 00183 in a new session
+>>> 12. Run the fresh review of 00183 in a new session
    Why: step 14 needs a converged review, and no step ran one. The batch is `phase: paused` at cycle 2 of cap 2 with 3 recorded findings (`state.json`, 2026-12-25). Step 8 resolved them by hand.
-   Do: after step 11 commits the new bundle, the session of step 11 starts a fresh session (Herdr tab, `~/bin/run-agent`) and gives it `/autopilot:run-autopilot`. Its Cap-Pause Resume Handler asks for resume or abandon: choose resume with a raised cap. Never run the review in the session of step 11.
+   Do: step 11 is done, so its session starts a fresh session (Herdr tab, `~/bin/run-agent`) and gives it `/autopilot:run-autopilot`. Its Cap-Pause Resume Handler asks for resume or abandon: choose resume with a raised cap. Never run the review in the session of step 11.
    Check: the new review file for 00183 records all lenses, and the batch leaves `phase: paused`.
    Order: the review must see the rerun evidence of step 11. Steps 13 and 14 finalize after it.
 13. Fix the stale 'qualified Q6 model' wording in PRD 00183
    Why: the wording is at PRD line 30, and Qwen4 Q4 at high was run.
-   Do: fix it at 00183 finalize. The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and 22 of 24 blind reviews.
+   Do: fix it at 00183 finalize. The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and the 22 of 24 blind reviews of the first run.
+   It must also name these points of the rerun: `2-qwen-a1` is excluded (`accessed: true`), the archive has no `.venv`, the Rust build output was deleted from 36 clones, and the reviewer judged tasks 1 and 6 inconsistently (`comparison.md`).
    Order: step 14 finalizes 00183 and writes the final report. Moved here from "Later" on 2026-12-24.
 14. Finish the batch after the review converges (done gate)
-   Then push local `master` if it is ahead of `origin`. State 2026-12-24: `master` is in sync with `origin`.
-   PRD 00183 remains in `wip`. The design invalidates the 12 Qwen attempts because continuity is unverified. Blind review covered 22 of 24 attempts. Before closeout, obtain qualifying evidence or an explicit operator disposition for the unmet criteria, then complete a fresh review.
-   State 2026-12-23: batch `202612102227` is still `phase: paused`, cycle 2. No review ran after 2026-12-16.
-   PRD 00230 (harden evaluation evidence before the 00183 rerun) is done and on `master`. It records the provider URL and the server samples, and it vets uv projects. A 00183 rerun with it can give the qualifying evidence.
-   Merge `1e4fa1f` named the 00230 branch as a parent but left its changes out of the tree. `e1eecfd` restores them (gate `PASS 5842 FAIL 0 SKIP 12 EXIT 0`).
-   `master` was pushed on 2026-12-23 (user decision): merge `c58ae67` brought in `origin/master` (PR #61 `drive-autopilot`), gate `PASS 5879 FAIL 0 SKIP 12 EXIT 0`. The push no longer waits for 00183.
+   Why: PRD 00183 is still in `wip/`, and batch `202612102227` is `phase: paused` at cycle 2 (checked 2026-12-26).
+   The rerun of step 11 replaces the 12 Qwen attempts that the first run lost to unverified continuity. No operator disposition is necessary for them.
+   Check: the PRD is in `prds/done/`, and `master` is pushed.
    For later pushes, do not use `pull --rebase`: local `master` holds merge commits. Each lane must rebase or merge on the new `master`.
-   The worktree `qwen-eval-evidence` and its branch `bugfix/qwen-eval-evidence` were removed on 2026-12-23 (step 2 below "Later").
 
 ## Agoge walk (done 2026-12-13)
 
 - [x] **All 34 findings walked.** 30 accepted, 4 rejected, finding 3 fixed before the walk. PRDs 00201-00228 are in `prds/backlog/` (00228: sibling defects in `confluence_embed_images.py`). The report is tracked: `docs/dev/project-management/audit-results/agoge-2026-12-06.md`.
 - [x] **Finding 7 option C filed** as buvis/agent-plugins#34.
-- [ ] Check the git-ferry copy of `list-dep-prs.sh` for the loop from finding 33
-  Unchecked in the walk. The copy is in the agent-plugins repo, and no issue exists for it.
+- [x] Check the git-ferry copy of `list-dep-prs.sh` for the loop from finding 33
+  Done 2026-12-26: the copy is in `claude-git-ferry`, not in agent-plugins. It reads the names with `while IFS= read -r`, so it does not have the defect.
 
 ## Backlog lanes (beside 00183)
 
@@ -90,34 +89,41 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 
 - [ ] **Lane A, `feature/backlog-small`:** run 00210 to 00217
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-small`. PRDs: 00210, 00211, 00212, 00213, 00214, 00215, 00216, 00217.
-  State 2026-12-23 09:11: 00210 to 00216 are in `prds/done/` on the branch. 00217 is in `prds/hold/` (stalled; its work is on branch `fast-track/00217-glean-git-dir-escapes-home-v1-c1`, 3 commits, not in the lane).
-  The lane plan adds 00229 (step 10, not run; the PRD is on `master` only). A session rebased the lane at 09:08 to return the held PRDs. The branch is clean, not pushed, 69 ahead of `master` and 66 behind.
-  State 2026-12-25 02:20: the lane is still on its step 9 (00217 in `prds/hold/`), and 00229 has not run. Its plan has a new step 11b (walk the agoge QA packets, waiting for the user). The branch is 70 ahead of `master` and 83 behind.
-- [ ] **Lane B, `feature/backlog-confluence`:** run 00204 to 00209, then 00228
+  State 2026-12-26 10:21: 00210 to 00216 are in `prds/done/` on the branch. `autoclaude` runs there now (batch `202612261007`): 00217 is in build, 00229 is next in `backlog/`.
+  After the loop: the user walks the agoge QA packets (lane step 13). Then the lane drops its two hold commits (step 13a), rebases and pushes (step 14).
+  The branch is not pushed, 81 ahead of `master` and 28 behind. Do not commit or merge there while the loop runs.
+- [x] **Lane B, `feature/backlog-confluence`:** run 00204 to 00209, then 00228
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-confluence`. 00207 needs 00205 and 00206 done first.
-  State 2026-12-23 09:11: 00204 to 00209 are in `prds/done/` on the branch (one combined commit, `348fd75`). 00228 is built and reviewed; only the finalize session is left (lane step 9).
-  Lane steps 10 to 17 are open (follow-up PRDs, CI checks, one operator check). The branch is clean, not pushed, 8 ahead of `master` and 32 behind. Keep `refs/private/backlog-confluence/02e2099` private.
-  State 2026-12-25 20:37: the lane is on `origin/master` (`4066436`, 21 commits, with PRD 00235). Local `master` of the main checkout does not have it yet.
+  Done 2026-12-25: 00204 to 00209, 00228 and 00235 (redirect fix) are in `prds/done/` on `master` (merge `f52f191a`). Keep `refs/private/backlog-confluence/02e2099` private.
+  State 2026-12-26: the worktree stays for its follow-up PRDs 00233 (current lane step) and 00234, and for the operator checks. Its own plan holds them.
 - [ ] **Lane C, `feature/backlog-brush`:** run 00223 to 00226, then 00200
-  Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-brush`. Export `DEVTMP_OUTWARD_STORES` before 00225 runs, or linked stores stop being purged.
-  State 2026-12-23 09:11: 00223 to 00226 and 00200 are in `prds/done/` on the branch. The lane added PRD 00231 (devtmp store containment): built and reviewed, finalize session left (lane step 22f).
-  Open before the draft pull request (lane step 22): 22a (test follow-ups), 22d (decide on 4 critical Codex findings), 22e (00231 review residuals). Then the Linux and Windows CI checks.
-  The branch is clean and on `origin` (3 commits not pushed), 63 ahead of `master` and 41 behind.
+  Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-brush`.
+  State 2026-12-26: 00223 to 00226, 00200 and 00231 are in `prds/done/` on the branch, all finalized. The 4 critical Codex findings are fixed (`3a5e04fa`).
+  Open in the lane, in this order: 22e (00231 review residuals, current), 22a (split the test files), 26 (merge `master`, gate, push), 22 (draft pull request), 25 (Linux and Windows CI).
+  The branch is clean, 10 commits not pushed, 68 ahead of `master` and 90 behind.
 
-- [ ] **Merge the lanes one at a time: A, then B, then C.**
-  Rebase each on `master` first. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines.
-  State 2026-12-23: the `feature/follow-up-skill` worktree is gone (merged, see "Later"). Each lane also conflicts in both `dispatch-metrics.jsonl` files: keep the rows of both sides.
-  The lane plans disagree on the method: lane A merges into `master` and pushes, lane C opens a draft pull request for CI. Lane A is not ready while 00217 is on hold and 00229 has not run.
+- [ ] Make the CI on master pass again
+  Why: every completed CI run on `master` failed since 2026-12-23 09:59. No PRD or intake covers it. Evidence: run 51855996862 (`d1334a9c`), 20 failures in 2 jobs.
+  Job `windows`: 18 tests of `skills/use-qwen/scripts/test_run_eval_vet_side_effects_project.py` (PRD 00230). `candidate_refusal` in `eval_harness/vetting.py` does not see `uv run`. Probable cause, not proven: `shlex.split` drops the backslashes of a Windows path.
+  Job `test (3.10)`: 2 subtests of `test_token_never_follows_a_redirect_to_another_origin` (PRD 00235), status 308 only. `urllib` of Python 3.10 has no 308 handler, so the error text differs. The token does not leave the host.
+  Do: fix both in a worktree of its own (`bugfix/<slug>`), because the review of step 12 uses the main checkout. Tell the session of lane B first: its PRD 00233 edits the same Confluence scripts.
+  Check: a CI run on `master` completes with all jobs green.
+  Order: before the lanes merge, so that a new failure of a lane shows. Lane C needs the Windows job for its step 25.
+- [ ] **Merge lane A, then lane C**
+  Lane B is on `master` since 2026-12-25. Every PRD adds a `CHANGELOG.md` line under `[Unreleased]`, so resolve conflicts by keeping both lines.
+  State 2026-12-26 (`git merge-tree` against `master`): both lanes conflict in `CHANGELOG.md` and the autopilot metrics files: keep the rows of both sides.
+  Lane A also conflicts in 7 Confluence PRDs, because its hold commits moved PRDs that lane B finished. Lane step 13a drops these commits first.
+  Lane C also conflicts in `attempts.jsonl` and `project-capsule.md`.
+  Method: lane A merges into `master` and pushes. Lane C opens a draft pull request for CI.
 
-- [ ] **Check the AppArmor step of 00204 and the new env var names of 00201**
-  The AppArmor step of 00204 was written without a test on a real AppArmor host. Confirm the step in the review.
-  The same applies to the new env var names in 00201 (release group): check them when 00201 runs.
-  State 2026-12-23: 00204 is done in lane B. Lane B step 13 checks the `mermaid` CI job after the branch reaches `master`. The 00201 part stays open.
+- [ ] **Check the new env var names of 00201 when it runs**
+  The names were written without a test (release group).
+  The AppArmor part is done: the `mermaid` CI job runs the 00204 step on Ubuntu and passes (run 51855996862, 2026-12-25).
 
 ## HOLD: release group (do not start)
 
 - [ ] Run 00201, 00202, then 00203 (the 0.3.0 release)
-  Hold until lanes A to C have merged, so the changelog backfill (00202) sees every fix.
+  Hold until lanes A and C have merged and CI on `master` passes, so the changelog backfill (00202) sees every fix. Lane B has merged.
   00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
 
 ## Later
@@ -136,7 +142,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] Run the debrief-meeting PRDs 00218, 00219, 00220
   State 2026-12-23: the debrief audit worktree merged (step 4). These PRDs can run now. No lane holds them.
 - [ ] Qualify Qwen4-35B with its own eval
-  Its registry line has no eval behind it. PRD 00183 is the first evidence.
+  Its registry line has no qualifying eval behind it. The 00183 rerun is the first evidence, and it is inconclusive (7 of 12 against 5 of 12).
 - [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch
 - [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
 - [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
