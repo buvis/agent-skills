@@ -3,7 +3,7 @@ name = "build-mcp-server-examples"
 version = "0.0.0"
 requires-python = ">=3.11"
 dependencies = [
-    "mcp==2.3.0",
+    "mcp==2.4.1",
     "httpx2==2.18.1",
 ]
 

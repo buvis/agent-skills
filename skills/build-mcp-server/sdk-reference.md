@@ -9,7 +9,7 @@ uv add "mcp[cli]"
 # or: pip install "mcp[cli]"
 ```
 
-Requires Python 3.10+ for `mcp` itself; the `httpx2` HTTP client needs 3.11+. Verified against `mcp==2.3.0`.
+Requires Python 3.10+ for `mcp` itself; the `httpx2` HTTP client needs 3.11+. Verified against `mcp==2.4.1`.
 
 ## Server Class
 
