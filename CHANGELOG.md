@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
+- **purge-devtmp**, **brush**: a `.trash` that links elsewhere in its store, or a trash path that is a broken link or the wrong type, is refused as `refused-unusable-trash`; before, `--apply` crashed, `--all` skipped every later store, and a `.trash` linked to `.` let purge-devtmp delete live scratch directories named like an old date.
+- **purge-devtmp**: control characters in a link target or file name are escaped in the output, so a cloned repo cannot forge report lines.
+- **brush**: a refused store reports the path that caused it.
 - **brush**: judges a branch on `origin` as merged against `origin/<default>`, not the `origin/HEAD` target, and ignores `origin/HEAD` without a configured `origin`.
 - **brush**: report commands name the full ref, so deleting a branch cannot delete a tag of the same spelling.
 - **brush**: reads worktree branch names that contain Unicode line separators in full.

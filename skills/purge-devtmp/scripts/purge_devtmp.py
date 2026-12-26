@@ -42,14 +42,32 @@ def store_refusal(store: Path, repo_root: Path) -> str | None:
     return "refused-outward-store"
 
 
-def outward_trash_path(store: Path, batch: str) -> str | None:
-    """Real path of the first trash entry that resolves outside the store, else None."""
+def trash_refusal(store: Path, batch: str) -> tuple[str, str] | None:
+    """Refusal token and path of the first trash entry that is not safe to use, else None."""
+    real_store = Path(os.path.realpath(store))
     trash = store / TRASH_DIR
-    for entry in (trash, trash / batch, trash / "manifest.tsv", trash / "manifest.tsv.tmp"):
+    entries = (
+        (trash, os.path.isdir),
+        (trash / batch, os.path.isdir),
+        (trash / "manifest.tsv", os.path.isfile),
+        (trash / "manifest.tsv.tmp", os.path.isfile),
+    )
+    for entry, _usable in entries:
         real = os.path.realpath(entry)
-        if not Path(real).is_relative_to(os.path.realpath(store)):
-            return real
+        if not Path(real).is_relative_to(real_store):
+            return "refused-outward-trash", real
+    # A .trash that leads elsewhere in the store would expire live scratch directories by name.
+    if Path(os.path.realpath(trash)) != real_store / TRASH_DIR:
+        return "refused-unusable-trash", str(trash)
+    for entry, usable in entries:
+        if os.path.lexists(entry) and not usable(entry):
+            return "refused-unusable-trash", str(entry)
     return None
+
+
+def printable(text: str) -> str:
+    """Escape what a cloned repo could use to forge output lines or drive the terminal."""
+    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode("ascii") for c in text)
 
 
 def find_stores(home: Path) -> dict[str, tuple[Path, Path]]:
@@ -337,9 +355,9 @@ def process_store(label: str, store: Path, args, now: float, repo_root: Path | N
     )
     if args.verbose:
         for rel in candidates:
-            print(f"  stale-temp: {rel.as_posix()}")
+            print(f"  stale-temp: {printable(rel.as_posix())}")
         for rel, reason in refused:
-            print(f"  refused-unsafe-path: {rel.as_posix()} ({reason})")
+            print(f"  refused-unsafe-path: {printable(rel.as_posix())} ({reason})")
     return counts
 
 
@@ -375,11 +393,12 @@ def main(argv=None) -> int:
     for label, (store, repo_root) in stores.items():
         refusal = store_refusal(store, repo_root)
         if refusal:
-            print(f"{label}: {refusal} {os.path.realpath(store)}")
+            print(f"{label}: {refusal} {printable(os.path.realpath(store))}")
             continue
-        outward_trash = outward_trash_path(store, batch)
-        if outward_trash:
-            print(f"{label}: refused-outward-trash {outward_trash}")
+        bad_trash = trash_refusal(store, batch)
+        if bad_trash:
+            token, path = bad_trash
+            print(f"{label}: {token} {printable(path)}")
             continue
         total.update(process_store(label, store, args, now, repo_root=repo_root))
     mode = "APPLIED" if args.apply else "DRY-RUN (use --apply)"

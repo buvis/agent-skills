@@ -64,7 +64,9 @@ cleanup for a missing skill (especially purge-devtmp).
    `python3 ~/.agents/skills/brush/scripts/trash_untracked.py --repo <root> --apply <paths>`
    (it re-vetoes protected paths itself). A `refused-outward-store` refusal
    (`docs/dev/tmp` links out of the repo) goes in the report; only the user
-   sets `DEVTMP_OUTWARD_STORES`, never this skill. For `docs/dev/tmp/`, invoke the
+   sets `DEVTMP_OUTWARD_STORES`, never this skill. A `refused-repo-root-store`,
+   `refused-outward-trash` or `refused-unusable-trash` refusal goes in the report
+   with its path; never remove or repair the link. For `docs/dev/tmp/`, invoke the
    `purge-devtmp` skill scoped to this repo: dry-run, sanity-check, apply.
    Commit tracked fixes as
    `chore(hygiene): ...`.

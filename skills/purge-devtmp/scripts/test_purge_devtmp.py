@@ -27,6 +27,18 @@ def repo_store(tmp_path: Path) -> tuple[Path, Path]:
     return repo, store
 
 
+@pytest.fixture(autouse=True)
+def frozen_clock(monkeypatch):
+    """One `now` per test, so a run that crosses midnight cannot change the batch name."""
+    now = time.time()
+    monkeypatch.setattr(time, "time", lambda: now)
+
+
+def today() -> str:
+    """Name of the batch that a run started now writes to."""
+    return time.strftime("%Y-%m-%d", time.localtime(time.time()))
+
+
 def age(path: Path, days: int) -> None:
     when = time.time() - days * gc.DAY
     os.utime(path, (when, when))
@@ -315,7 +327,7 @@ def test_zero_day_retention_never_deletes_what_this_run_just_trashed(tmp_path, c
 
 def noon_today() -> float:
     """Local noon keeps every batch half a day clear of the day boundary."""
-    return time.mktime(time.localtime()[:3] + (12, 0, 0, 0, 0, -1))
+    return time.mktime(time.localtime(time.time())[:3] + (12, 0, 0, 0, 0, -1))
 
 
 def seed_trash(store, now: float, *ages: int) -> dict[int, str]:
@@ -623,7 +635,7 @@ def test_apply_keeps_live_linked_note_but_trashes_ordinary_stale_file(tmp_path, 
     assert note.is_file()
     assert note.read_text() == "linked"
     assert not stale.exists()
-    batch = time.strftime("%Y-%m-%d", time.localtime())
+    batch = today()
     assert (store / gc.TRASH_DIR / batch / "unrelated-old.txt").is_file()
 
 
@@ -757,7 +769,7 @@ def test_allowlisted_outward_store_is_purged(tmp_path, monkeypatch, capsys):
     assert "refused-outward-store" not in out
     assert "stale-temp=1" in out
     assert not stale.exists()
-    batch = time.strftime("%Y-%m-%d", time.localtime())
+    batch = today()
     assert (store / gc.TRASH_DIR / batch / "unrelated-old.txt").read_text() == "stale"
 
 
@@ -775,7 +787,7 @@ def test_store_linked_inside_the_repo_needs_no_allowlist(tmp_path, monkeypatch, 
     out = capsys.readouterr().out
     assert "refused-outward-store" not in out
     assert not stale.exists()
-    batch = time.strftime("%Y-%m-%d", time.localtime())
+    batch = today()
     assert (scratch / gc.TRASH_DIR / batch / "unrelated-old.txt").read_text() == "stale"
 
 
@@ -814,10 +826,14 @@ EXPIRED_ROW = "2000-01-01\tstale-temp\tdocs/dev/tmp/old.txt\t.trash/2000-01-01/o
 MODES = pytest.mark.parametrize("apply", [[], ["--apply"]], ids=["dry-run", "apply"])
 
 
+def fail_walk(error: OSError) -> None:
+    raise error
+
+
 def snapshot(root: Path) -> dict[str, object]:
     """Every entry below root: link target, file bytes, or None for a directory."""
     entries: dict[str, object] = {}
-    for base, dirs, files in os.walk(root, followlinks=False):
+    for base, dirs, files in os.walk(root, onerror=fail_walk, followlinks=False):
         for name in dirs + files:
             path = Path(base) / name
             if path.is_symlink():
@@ -837,7 +853,7 @@ def old_file(path: Path, text: str) -> Path:
 
 def link_trash_entry(store: Path, entry: str, target: Path) -> Path:
     """Replace one trash path with a link to target; the trash holds an expired batch."""
-    link = store / entry.replace(TODAY, time.strftime("%Y-%m-%d"))
+    link = store / entry.replace(TODAY, today())
     trash = target if entry == ".trash" else store / ".trash"
     old_file(trash / "2000-01-01" / "old.txt", "old")
     (trash / "manifest.tsv").write_text(EXPIRED_ROW)
@@ -876,7 +892,7 @@ def test_refuses_a_trash_path_linked_out_of_the_store(tmp_path, monkeypatch, cap
 def test_refuses_a_dangling_trash_link_without_creating_its_target(tmp_path, capsys, entry):
     repo, store = repo_store(tmp_path)
     old_file(store / "one.txt", "one")
-    link = store / entry.replace(TODAY, time.strftime("%Y-%m-%d"))
+    link = store / entry.replace(TODAY, today())
     link.parent.mkdir(exist_ok=True)
     link.symlink_to(tmp_path / "missing")
     before = snapshot(tmp_path)
@@ -902,7 +918,7 @@ def test_batch_linked_inside_the_store_is_not_refused(tmp_path, capsys):
     stale = old_file(store / "one.txt", "one")
     shared = store / ".trash" / "shared"
     shared.mkdir(parents=True)
-    (store / ".trash" / time.strftime("%Y-%m-%d")).symlink_to(shared, target_is_directory=True)
+    (store / ".trash" / today()).symlink_to(shared, target_is_directory=True)
     assert gc.main(["--repo", str(repo), "--apply"]) == 0
     assert "refused-" not in capsys.readouterr().out.replace("refused-unsafe-path=0", "")
     assert not stale.exists()
@@ -923,6 +939,24 @@ def test_refuses_a_store_that_holds_the_repo_or_sits_in_git(tmp_path, monkeypatc
     out = capsys.readouterr().out
     assert f"{repo}: refused-repo-root-store {os.path.realpath(tmp_path / target)}" in out.splitlines()
     assert "refused-outward-store" not in out
+    assert f"{repo}: trash=" not in out
+    assert snapshot(tmp_path) == before
+
+
+@MODES
+@pytest.mark.parametrize("alias", ["REPO", "repo/.GIT/hooks"])
+def test_refuses_a_store_that_spells_the_repo_or_git_in_another_case(tmp_path, monkeypatch, capsys, alias, apply):
+    monkeypatch.setenv("DEVTMP_OUTWARD_STORES", str(tmp_path))
+    repo = tmp_path / "repo"
+    old_file(repo / ".git" / "hooks" / "pre-commit", "hook")
+    old_file(repo / "src.py", "source")
+    if not (tmp_path / alias).exists():
+        pytest.skip("case-sensitive disk: the alias names nothing")
+    link_store(repo, tmp_path / alias)
+    before = snapshot(tmp_path)
+    assert gc.main(["--repo", str(repo), *apply]) == 0
+    out = capsys.readouterr().out
+    assert f"{repo}: refused-repo-root-store " in out
     assert f"{repo}: trash=" not in out
     assert snapshot(tmp_path) == before
 
@@ -958,7 +992,7 @@ def test_contained_store_is_purged_on_the_first_and_later_runs(tmp_path, monkeyp
         lines = capsys.readouterr().out.splitlines()
         assert sum(line.startswith(f"{repo}: trash=1 ") for line in lines) == 2
         assert not stale.exists()
-        assert (store / ".trash" / time.strftime("%Y-%m-%d") / name).read_text() == name
+        assert (store / ".trash" / today() / name).read_text() == name
 
 
 def test_all_skips_only_the_uncontained_stores(tmp_path, monkeypatch, capsys):
@@ -978,3 +1012,85 @@ def test_all_skips_only_the_uncontained_stores(tmp_path, monkeypatch, capsys):
     assert source.read_text() == "source"
     assert kept.read_text() == "kept"
     assert not stale.exists()
+
+
+BROKEN_TRASH = {
+    "dangling-trash": (".trash", "missing"),
+    "self-loop-trash": (".trash", ".trash"),
+    "trash-is-the-store": (".trash", "."),
+    "trash-is-a-live-directory": (".trash", "nested"),
+    "dangling-batch": (f".trash/{TODAY}", "missing"),
+    "batch-is-a-file": (f".trash/{TODAY}", "../one.txt"),
+    "self-loop-manifest": (".trash/manifest.tsv", "manifest.tsv"),
+    "manifest-is-a-directory": (".trash/manifest.tsv", "../nested"),
+    "dangling-manifest-rewrite": (".trash/manifest.tsv.tmp", "missing"),
+}
+
+
+@MODES
+@pytest.mark.parametrize("entry,target", BROKEN_TRASH.values(), ids=BROKEN_TRASH.keys())
+def test_refuses_an_unusable_trash_path_inside_the_store(tmp_path, capsys, entry, target, apply):
+    repo, store = repo_store(tmp_path)
+    old_file(store / "one.txt", "one")
+    old_file(store / "2000-01-01" / "live.txt", "live")
+    old_file(store / "nested" / "2000-01-01" / "live.txt", "live")
+    link = store / entry.replace(TODAY, today())
+    link.parent.mkdir(exist_ok=True)
+    link.symlink_to(target)
+    before = snapshot(tmp_path)
+    assert gc.main(["--repo", str(repo), *apply]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert f"{repo}: refused-unusable-trash {Path(os.path.realpath(store)) / link.relative_to(store)}" in lines
+    assert not any(line.startswith(f"{repo}: trash=") for line in lines)
+    assert snapshot(tmp_path) == before
+
+
+def test_refuses_a_plain_file_named_trash(tmp_path, capsys):
+    repo, store = repo_store(tmp_path)
+    old_file(store / "one.txt", "one")
+    old_file(store / ".trash", "not a directory")
+    before = snapshot(tmp_path)
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    assert f"{repo}: refused-unusable-trash " in capsys.readouterr().out
+    assert snapshot(tmp_path) == before
+
+
+def test_all_purges_the_stores_after_one_with_a_broken_trash_link(tmp_path, monkeypatch, capsys):
+    org = tmp_path / "home" / "git" / "src" / "github.com" / "an-org"
+    kept = old_file(org / "a-broken" / "docs" / "dev" / "tmp" / "kept.txt", "kept")
+    (kept.parent / ".trash").symlink_to("missing")
+    stale = old_file(org / "b-plain" / "docs" / "dev" / "tmp" / "stale.txt", "stale")
+    monkeypatch.setattr(gc.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    assert gc.main(["--all", "--apply"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert any(line.startswith("an-org/a-broken: refused-unusable-trash ") for line in lines)
+    assert any(line.startswith("an-org/b-plain: trash=1 ") for line in lines)
+    assert kept.read_text() == "kept"
+    assert not stale.exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows disallows control characters in names")
+def test_refusal_lines_escape_control_characters_in_a_link_target(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    evil = "evil\n\x1b[2Jforged: trash=0"
+    escaped = "evil\\n\\x1b[2Jforged: trash=0"
+    repo, store = repo_store(tmp_path)
+    (store / ".trash").symlink_to(tmp_path / evil)
+    linked = tmp_path / "linked"
+    link_store(linked, tmp_path / evil)
+    assert gc.main(["--repo", str(repo), "--repo", str(linked)]) == 0
+    base = os.path.realpath(tmp_path)
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == f"{repo}: refused-outward-trash {base}/{escaped}"
+    assert lines[1] == f"{linked}: refused-outward-store {base}/{escaped}"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows disallows control characters in names")
+def test_verbose_lines_escape_control_characters_in_names(tmp_path, capsys):
+    repo, store = repo_store(tmp_path)
+    old_file(store / "a\x1b[2J.txt", "x")
+    old_file(store / "b\nforged.txt", "x")
+    assert gc.main(["--repo", str(repo), "-v"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "  stale-temp: a\\x1b[2J.txt" in lines
+    assert any(line.startswith("  refused-unsafe-path: b\\nforged.txt (") for line in lines)

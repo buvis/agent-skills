@@ -39,6 +39,8 @@ REPO_ROOT_REASON = ("refused-repo-root-store (docs/dev/tmp resolves to a "
                     "directory that holds the repo, or into its .git)")
 OUTWARD_TRASH_REASON = ("refused-outward-trash (a docs/dev/tmp/.trash path "
                         "resolves outside docs/dev/tmp)")
+UNUSABLE_TRASH_REASON = ("refused-unusable-trash (docs/dev/tmp/.trash or a path "
+                         "in it is a link or a file where it must not be)")
 
 
 def allowed_outward_roots() -> list[Path]:
@@ -48,8 +50,11 @@ def allowed_outward_roots() -> list[Path]:
     return [Path(os.path.realpath(e)) for e in entries if os.path.isabs(e)]
 
 
-def store_refusal(root: Path, date: str) -> str | None:
-    """Why no path may be trashed into root/docs/dev/tmp, else None."""
+def _store_refusal(root: Path, date: str) -> str | None:
+    """Why no path may be trashed into root/docs/dev/tmp, else None.
+
+    The reason ends with the path that caused it.
+    """
     store = Path(os.path.realpath(root / "docs/dev/tmp"))
     root = Path(os.path.realpath(root))
     git = root / ".git"
@@ -60,15 +65,25 @@ def store_refusal(root: Path, date: str) -> str | None:
     in_git = git.exists() and any(
         p.exists() and p.samefile(git) for p in (store, *store.parents))
     if holds_repo or in_git:
-        return REPO_ROOT_REASON
+        return f"{REPO_ROOT_REASON}: {store}"
     if not any(store.is_relative_to(r)
                for r in (root, *allowed_outward_roots())):
-        return OUTWARD_REASON
+        return f"{OUTWARD_REASON}: {store}"
     trash = store / ".trash"
-    for entry in (trash, trash / date, trash / "manifest.tsv",
-                  trash / "manifest.tsv.tmp"):
-        if not Path(os.path.realpath(entry)).is_relative_to(store):
-            return OUTWARD_TRASH_REASON
+    entries = ((trash, os.path.isdir), (trash / date, os.path.isdir),
+               (trash / "manifest.tsv", os.path.isfile),
+               (trash / "manifest.tsv.tmp", os.path.isfile))
+    for entry, _usable in entries:
+        real = os.path.realpath(entry)
+        if not Path(real).is_relative_to(store):
+            return f"{OUTWARD_TRASH_REASON}: {real}"
+    # A .trash that leads elsewhere in the store would let purge-devtmp expire
+    # live scratch directories by name.
+    if Path(os.path.realpath(trash)) != trash:
+        return f"{UNUSABLE_TRASH_REASON}: {trash}"
+    for entry, usable in entries:
+        if os.path.lexists(entry) and not usable(entry):
+            return f"{UNUSABLE_TRASH_REASON}: {entry}"
     return None
 
 
@@ -241,7 +256,7 @@ def main() -> int:
     tracked_paths = tracked_veto_paths(load_tracked(root))
     date = datetime.date.today().isoformat()
     moved, refused = [], []
-    refusal = store_refusal(root, date)
+    refusal = _store_refusal(root, date)
     for raw in args.paths:
         if refusal:
             refused.append({"path": raw, "reason": refusal})

@@ -8,8 +8,12 @@ compatibility: "Portable; requires Python 3.10+. The cleanup script is stdlib-on
 
 `docs/dev/tmp/` is globally gitignored and contains temporary development
 assets only. Durable PRDs, plans, reviews, decisions, discovery, audits, and
-automation state belong in tracked `docs/dev/project-management/` and are
-never touched by this skill.
+automation state belong in tracked `docs/dev/project-management/`, which this
+skill does not touch as long as `docs/dev/tmp` is a directory of its own. The
+script follows a `docs/dev/tmp` link that stays inside the repo and treats
+everything in the target as temporary, tracked files included. Never link
+`docs/dev/tmp` to `docs/` or to a source directory. In a cloned repo, check
+where such a link leads before you apply.
 
 ## Run
 
@@ -32,20 +36,26 @@ directories in `DEVTMP_OUTWARD_STORES`, separated by `:` (`;` on Windows). A
 parent directory widens what any clone may link into:
 
 ```bash
-export DEVTMP_OUTWARD_STORES="$HOME/scratch-stores"
+export DEVTMP_OUTWARD_STORES="$HOME/scratch-stores/my-repo"
 ```
 
 Only the user sets this variable. An agent that gets `refused-outward-store`
 reports it and does not set the variable.
 
 The store, its trash directories and its manifest must stay inside the store.
-Two more refusals skip the whole store. `DEVTMP_OUTWARD_STORES` does not lift
+Three more refusals skip the whole store. `DEVTMP_OUTWARD_STORES` does not lift
 them, and brush applies them too:
 
 - `refused-repo-root-store`: `docs/dev/tmp` resolves to the repo root, to a
   directory that holds the repo, or into the repo's `.git`.
 - `refused-outward-trash`: `.trash`, today's batch directory, `manifest.tsv`,
   or `manifest.tsv.tmp` resolves outside the store.
+- `refused-unusable-trash`: `.trash` is a link to another place in the store, or
+  one of those four paths is a broken link or has the wrong type (a file where a
+  directory belongs, or the reverse).
+
+An agent that gets one of these reports it with the path. It does not remove,
+repair or replace the link: the user decides what the link was for.
 
 Review the candidates, then apply:
 
