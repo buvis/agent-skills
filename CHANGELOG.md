@@ -38,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **glean**: a ledger `git_dir` that leaves `$HOME` through `..` or a symlink is now refused as outside the supported home layout, the same as an absolute path outside `$HOME`.
-- **glean**: when `$HOME` itself is a symlink, a `git_dir` given by its real path inside the home directory is now accepted, and a `git_dir` that is a symlink loop is refused as outside the supported home layout.
+- **glean**: when `$HOME` itself is a symlink, a `git_dir` given by its real path inside the home directory is now accepted, and a `git_dir` that is a symlink loop is refused as outside the supported home layout. A `git_dir` with an unknown `~user` exits 1 with a message instead of a traceback.
 - **distil-memory**: a `funnel.py` run whose triage failed now says so in the saved report: a `triage_error:` line names the error, and a failure note replaces "How to proceed", so the file no longer reads like a dry run.
 - **review-deps-prs**: when one repo's `gh pr list` fails, `list-dep-prs.sh` prints gh's own error on the line after "gh pr list failed for <repo>", and it reads repo names one per line, so a name is never split on spaces or expanded as a glob.
 - **sweep-fix**: a rerun with `--out` outside `audit-results/` no longer counts its previous report as hits, and no longer aborts as a broken pattern when only that report holds the control term.

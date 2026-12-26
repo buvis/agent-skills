@@ -15,6 +15,7 @@ import argparse
 import fnmatch
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -107,12 +108,17 @@ def load_ledgers(local_path: Path) -> tuple[dict, list[dict]]:
         if not isinstance(r, str):
             sys.exit(f"glean: {local_path} has a non-string 'link_roots' element: {r!r}")
     try:
-        resolved = git_dir(cfg).resolve()
-        resolved.relative_to(HOME.resolve())
-        if resolved.is_symlink():  # Python 3.13 resolves a symlink loop without raising
-            raise RuntimeError("symlink loop")
+        configured = git_dir(cfg)
+    except RuntimeError:  # expanduser(): no such user
+        sys.exit(f"glean: {local_path} has a 'git_dir' with an unknown user: {cfg['git_dir']!r}")
+    try:
+        resolved = configured.resolve()
+        # Python 3.13 resolves a symlink loop without raising, so a link left over is refused too
+        supported = resolved.is_relative_to(HOME.resolve()) and not os.path.islink(resolved)
     except (ValueError, RuntimeError):
-        sys.exit(f"glean: git_dir {git_dir(cfg)} is outside the supported home layout ({HOME})")
+        supported = False
+    if not supported:
+        sys.exit(f"glean: git_dir {configured} is outside the supported home layout ({HOME})")
     entries = BUILTIN + validate_entries(local, local_path)
     if cfg.get("public_ledger"):
         public_path = Path(cfg["public_ledger"]).expanduser()

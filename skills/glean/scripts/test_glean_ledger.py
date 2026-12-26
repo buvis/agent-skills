@@ -225,6 +225,7 @@ def test_load_ledgers_rejects_git_dir_climbing_out_of_home_with_dotdot(home):
     })
     r = run_cli(home, ledger, "scan")
     assert r.returncode == 1, r.stdout
+    assert r.stdout == ""
     assert "outside the supported home layout" in r.stderr
     assert "Traceback" not in r.stderr
 
@@ -240,6 +241,7 @@ def test_load_ledgers_rejects_git_dir_symlink_resolving_outside_home(home):
     })
     r = run_cli(home, ledger, "scan")
     assert r.returncode == 1, r.stdout
+    assert r.stdout == ""
     assert "outside the supported home layout" in r.stderr
     assert "Traceback" not in r.stderr
 
@@ -366,23 +368,11 @@ def test_load_ledgers_rejects_entry_missing_path_instead_of_crashing(home):
     assert str(ledger) in r.stderr
 
 
-def test_scan_accepts_git_dir_inside_home_via_symlinked_home(tmp_path, monkeypatch, isolate_home):
-    real = tmp_path / "real"
-    real.mkdir()
-    link = tmp_path / "link"
-    link.symlink_to(real)
+def test_scan_accepts_git_dir_inside_home_via_symlinked_home(home, isolate_home):
+    link = home.parent / f"{home.name}-link"
+    link.symlink_to(home)
     isolate_home(link)
-    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
-    git_dir = real / ".dots"
-    subprocess.run(["git", "init", "-q", "--bare", str(git_dir)], check=True)
-    base = ["git", f"--git-dir={git_dir}", f"--work-tree={real}"]
-    subprocess.run([*base, "config", "user.email", "t@example.com"], check=True)
-    subprocess.run([*base, "config", "user.name", "t"], check=True)
-    subprocess.run([*base, "config", "status.showUntrackedFiles", "no"], check=True)
-    (real / ".config").mkdir()
-    (real / ".config" / "tracked.conf").write_text("x\n")
-    subprocess.run([*base, "add", ".config/tracked.conf"], check=True)
-    subprocess.run([*base, "commit", "-qm", "init"], check=True)
+    git_dir = home / ".dots"
     ledger = write_raw(link / "ledger.json", {"config": {"git_dir": str(git_dir)}, "entries": []})
     r = run_cli(link, ledger, "scan")
     assert r.returncode == 0, r.stderr
@@ -400,3 +390,28 @@ def test_load_ledgers_rejects_git_dir_symlink_loop(home):
     assert "outside the supported home layout" in r.stderr
     assert str(loop) in r.stderr
     assert "Traceback" not in r.stderr
+
+
+def test_load_ledgers_rejects_over_long_git_dir_without_a_traceback(home):
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "a" * 300}, "entries": []})
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "Traceback" not in r.stderr
+
+
+def test_load_ledgers_rejects_git_dir_of_an_unknown_user_naming_the_ledger(home):
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "~nosuchuser-glean/x"}, "entries": []})
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "Traceback" not in r.stderr
+    assert str(ledger) in r.stderr
+    assert "~nosuchuser-glean/x" in r.stderr
+
+
+def test_scan_accepts_git_dir_symlink_resolving_inside_home(home):
+    (home / ".linked.git").symlink_to(home / ".dots")
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": ".linked.git"}, "entries": []})
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 0, r.stderr
+    body = json.loads(r.stdout)
+    assert not [c["path"] for c in body["candidates"] if c["path"].startswith(".dots")]
