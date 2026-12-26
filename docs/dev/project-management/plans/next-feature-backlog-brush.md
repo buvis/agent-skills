@@ -29,8 +29,8 @@ The details of finished steps are in git: this file at commit 7dde32d.
    Windows: the two dangling_outward_link tests pass, not skip.
    Windows: the Git-object test runs, and only the POSIX-only scanner tests skip.
    Both: the PRD 00231 tests ran.
->>> 27. Mark pull request 63 ready and merge it
-   The last plan commit is local only: a push starts CI again (about 30 minutes). Push it before the merge.
+27. Mark pull request 63 ready and merge it DONE 2026-12-26.
+   Merged 2026-12-27 as 9bc934b0. The plan commits go to master as a fast-forward.
 
 ## Done
 
