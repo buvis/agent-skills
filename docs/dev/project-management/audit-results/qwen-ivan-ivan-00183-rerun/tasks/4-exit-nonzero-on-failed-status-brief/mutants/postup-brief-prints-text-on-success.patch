@@ -1,0 +1,13 @@
+diff --git a/src/tools/postup/adapters/cli.py b/src/tools/postup/adapters/cli.py
+index 1c645c0..6c380e2 100644
+--- a/src/tools/postup/adapters/cli.py
++++ b/src/tools/postup/adapters/cli.py
+@@ -32,7 +32,7 @@ def cli(ctx: click.Context) -> None:
+         settings = get_settings(ctx, PostupSettings)
+         result = CommandBrief(settings).execute()
+         if result.success and result.metadata.get("text"):
+-            console.print(str(result.metadata["text"]), mode="raw")
++            pass
+         console.report_result(result, exit_on_failure=True)
+ 
+ 

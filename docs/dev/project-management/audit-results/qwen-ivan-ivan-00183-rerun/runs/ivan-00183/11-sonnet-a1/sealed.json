@@ -1,0 +1,10 @@
+{
+  "head_sha": "305e08a13ea90aad04569f4d22b8f17bfe20e806",
+  "oracle": {
+    "tests/tools/bim/tui/test_unreadable_note_edit.py": "a8b88872d15ac27fe3fbc3dd906d4bab0d5d9c163c42eb8a1498f06e877e11bf"
+  },
+  "writable": {
+    "src/tools/bim/note_write_cli.py": "0b0f7d66a0b2cb0dbef5c4f50b7efe6ca32e42cf5bf7c172696e7ce6a2087151",
+    "src/tools/bim/tui/query.py": "11aa5914525e8d6375223ff3c7c8931a6a44f8f0f14b91a7c5bd8d2e0942a69b"
+  }
+}

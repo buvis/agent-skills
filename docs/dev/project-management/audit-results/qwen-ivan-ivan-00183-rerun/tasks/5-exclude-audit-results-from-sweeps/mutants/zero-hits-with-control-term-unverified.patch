@@ -1,0 +1,13 @@
+diff --git a/skills/sweep-fix/scripts/sweep.py b/skills/sweep-fix/scripts/sweep.py
+index dc3a6d7..8c13798 100644
+--- a/skills/sweep-fix/scripts/sweep.py
++++ b/skills/sweep-fix/scripts/sweep.py
+@@ -430,7 +430,7 @@ def verify_control(pattern, kind, control_repo, control_term):
+         raise RuntimeError(
+             f'sweep unverified: could not search control term "{control_term}" in {control_repo}: {reason}'
+         ) from exc
+-    if result.returncode == 1:
++    if result.returncode in (0, 1):
+         return None
+ 
+     message = (

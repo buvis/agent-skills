@@ -1,0 +1,9 @@
+{
+  "head_sha": "93d45b85e90339c8c75403e67b070ddb98661a08",
+  "oracle": {
+    "skills/review-work-completion/scripts/test_gather_context_paths.sh": "a156c32fcdc4082118ca855339c430a29ddf8d796ac09f689fca49763f93ff20"
+  },
+  "writable": {
+    "skills/review-work-completion/scripts/gather-context.sh": "d8bdc3410ed3fb1e4c7d10bcc6bc8fd5871c8de6fc8eee831d61011697865c37"
+  }
+}

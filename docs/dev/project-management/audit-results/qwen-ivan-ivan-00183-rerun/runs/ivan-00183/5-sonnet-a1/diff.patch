@@ -1,0 +1,18 @@
+diff --git a/skills/sweep-fix/scripts/sweep.py b/skills/sweep-fix/scripts/sweep.py
+index a3db201..3010a5d 100644
+--- a/skills/sweep-fix/scripts/sweep.py
++++ b/skills/sweep-fix/scripts/sweep.py
+@@ -237,7 +237,12 @@ def _repo_cwd_and_targets(repo):
+ def _scan_rg(pattern, cwd, targets, timeout=DEFAULT_SCAN_TIMEOUT):
+     if not targets:
+         return []
+-    result = _run_rg(["--json", "--", pattern, *targets], cwd, timeout=timeout)
++    # Prior sweep reports quote the pattern; never count them as hits.
++    result = _run_rg(
++        ["--json", "--glob", "!**/audit-results/sweep-*.md", "--", pattern, *targets],
++        cwd,
++        timeout=timeout,
++    )
+     hits = []
+     for line in result.stdout.splitlines():
+         event = json.loads(line)

@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+index 4c3562b..7f6c4d0 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+@@ -43,7 +43,7 @@ class MeetingMinutesTemplate:
+         data.metadata["title"] = title
+         data.metadata["date"] = now
+         data.metadata["location"] = answers.get("location", "")
+-        data.metadata["start"] = "hh:mm"
++        data.metadata["start"] = ""
+         data.metadata["end"] = "hh:mm"
+         data.metadata["organizer"] = answers.get("organizer", "")
+         data.metadata["attendees"] = [""]

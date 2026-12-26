@@ -1,0 +1,347 @@
+diff --git a/skills/run-agoge/scripts/target_snapshot.py b/skills/run-agoge/scripts/target_snapshot.py
+index 2861f46..2ee85e3 100644
+--- a/skills/run-agoge/scripts/target_snapshot.py
++++ b/skills/run-agoge/scripts/target_snapshot.py
+@@ -54,23 +54,48 @@ import sys
+ 
+ VERSION = 4
+ 
+-GITDIR_UNCHECKED = frozenset({
+-    "HEAD", "config", "index", "packed-refs",
+-    "COMMIT_EDITMSG", "FETCH_HEAD", "ORIG_HEAD", "MERGE_HEAD", "MERGE_MSG",
+-    "MERGE_MODE", "SQUASH_MSG", "BISECT_LOG", "shallow", "gc.log",
+-    "objects", "refs", "logs", "worktrees",
+-    "description", "branches", "modules",
+-})
++GITDIR_UNCHECKED = frozenset(
++    {
++        "HEAD",
++        "config",
++        "index",
++        "packed-refs",
++        "COMMIT_EDITMSG",
++        "FETCH_HEAD",
++        "ORIG_HEAD",
++        "MERGE_HEAD",
++        "MERGE_MSG",
++        "MERGE_MODE",
++        "SQUASH_MSG",
++        "BISECT_LOG",
++        "shallow",
++        "gc.log",
++        "objects",
++        "refs",
++        "logs",
++        "worktrees",
++        "description",
++        "branches",
++        "modules",
++    }
++)
+ 
+ 
+ class Fail(Exception):
+     """The check cannot run; exits 2 with a one-line reason."""
+ 
+ 
+-_GIT_REPO_VARS = frozenset({
+-    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+-    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_NAMESPACE",
+-})
++_GIT_REPO_VARS = frozenset(
++    {
++        "GIT_DIR",
++        "GIT_WORK_TREE",
++        "GIT_INDEX_FILE",
++        "GIT_OBJECT_DIRECTORY",
++        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
++        "GIT_COMMON_DIR",
++        "GIT_NAMESPACE",
++    }
++)
+ 
+ _GIT_CONFIG_COUNT_VARS = frozenset({"GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS"})
+ 
+@@ -78,9 +103,7 @@ _GIT_CONFIG_REDIRECT_VARS = frozenset({"GIT_CONFIG"})
+ 
+ _GIT_CONFIG_INDEXED_PREFIXES = ("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")
+ 
+-_STATIC_OVERRIDES: tuple[tuple[str, str], ...] = (
+-    ("core.fsmonitor", "false"),
+-)
++_STATIC_OVERRIDES: tuple[tuple[str, str], ...] = (("core.fsmonitor", "false"),)
+ 
+ _FILTER_KEY_REGEX = r"^filter\..*\.(clean|process|required)$"
+ 
+@@ -191,7 +214,14 @@ def _filter_overrides(repo: str) -> tuple[tuple[str, str], ...]:
+         return _filter_override_cache[cache_key]
+     found = _run_git(
+         repo,
+-        ("config", "--includes", "--null", "--name-only", "--get-regexp", _FILTER_KEY_REGEX),
++        (
++            "config",
++            "--includes",
++            "--null",
++            "--name-only",
++            "--get-regexp",
++            _FILTER_KEY_REGEX,
++        ),
+         _STATIC_OVERRIDES,
+         True,
+     )
+@@ -200,7 +230,7 @@ def _filter_overrides(repo: str) -> tuple[tuple[str, str], ...]:
+         detail = reason[0] if reason else f"exit {found.returncode}"
+         raise Fail(f"git config filter discovery failed: {detail}")
+     names = {
+-        os.fsdecode(name)[len("filter."):].rsplit(".", 1)[0]
++        os.fsdecode(name)[len("filter.") :].rsplit(".", 1)[0]
+         for name in found.stdout.split(b"\0")
+         if name
+     }
+@@ -220,7 +250,9 @@ def _filter_overrides(repo: str) -> tuple[tuple[str, str], ...]:
+     return result
+ 
+ 
+-def _git(repo: str, *args: str, allow_fail: bool = False) -> subprocess.CompletedProcess:
++def _git(
++    repo: str, *args: str, allow_fail: bool = False
++) -> subprocess.CompletedProcess:
+     return _run_git(repo, args, _STATIC_OVERRIDES + _filter_overrides(repo), allow_fail)
+ 
+ 
+@@ -232,30 +264,38 @@ def _sha(data: bytes) -> str:
+     return hashlib.sha256(data).hexdigest()
+ 
+ 
+-def _external_symlink_ancestor(repo: str, path: str) -> bool:
+-    """True when a directory component of `path` is a symlink escaping `repo`."""
+-    check = repo
+-    for part in os.path.dirname(path).split(os.sep):
+-        if not part:
+-            continue
+-        check = os.path.join(check, part)
++_external_dir_cache: dict[tuple[str, str], bool] = {}
++
++
++def _external_symlink_dir(repo: str, rel: str) -> bool:
++    """True when `rel` or an ancestor directory is a symlink escaping `repo`.
++
++    Memoized per (repo, rel); `take_snapshot` clears the cache.
++    """
++    if not rel:
++        return False
++    key = (repo, rel)
++    if key not in _external_dir_cache:
++        check = os.path.join(repo, rel)
++        escapes = False
+         if os.path.islink(check):
+-            real = os.path.realpath(check)
+-            if os.path.commonpath([real, repo]) != repo:
+-                return True
+-    return False
++            escapes = os.path.commonpath([os.path.realpath(check), repo]) != repo
++        _external_dir_cache[key] = escapes or _external_symlink_dir(
++            repo, os.path.dirname(rel)
++        )
++    return _external_dir_cache[key]
+ 
+ 
+ def _fingerprint(repo: str, path: str) -> str:
+-    if _external_symlink_ancestor(repo, path):
++    if _external_symlink_dir(repo, os.path.dirname(path)):
+         return "external-symlink"
+     full = os.path.join(repo, path)
+-    if os.path.islink(full):
+-        return "link:" + _sha(os.fsencode(os.readlink(full)))
+     try:
+         st = os.lstat(full)
+     except OSError:
+         return "absent"
++    if stat.S_ISLNK(st.st_mode):
++        return "link:" + _sha(os.fsencode(os.readlink(full)))
+     if stat.S_ISDIR(st.st_mode):
+         return "dir"
+     if not stat.S_ISREG(st.st_mode):
+@@ -301,7 +341,9 @@ def _dirty(repo: str) -> dict[str, str]:
+ 
+ 
+ def _gitdir_files(repo: str) -> dict[str, str]:
+-    git_dir = _text(_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir"))
++    git_dir = _text(
++        _git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
++    )
+     files: dict[str, str] = {}
+     for root, _dirs, names in os.walk(git_dir):
+         for name in names:
+@@ -316,6 +358,7 @@ def _gitdir_files(repo: str) -> dict[str, str]:
+ 
+ 
+ def take_snapshot(repo: str) -> dict:
++    _external_dir_cache.clear()
+     ref = _git(repo, "symbolic-ref", "-q", "HEAD", allow_fail=True)
+     if ref.returncode not in (0, 1):
+         raise Fail("git symbolic-ref failed")
+@@ -323,32 +366,45 @@ def take_snapshot(repo: str) -> dict:
+     if head.returncode != 0:
+         raise Fail("HEAD has no commit")
+     refs = {}
+-    for line in _text(_git(repo, "for-each-ref", "--format=%(refname)%00%(objectname)")).splitlines():
++    for line in _text(
++        _git(repo, "for-each-ref", "--format=%(refname)%00%(objectname)")
++    ).splitlines():
+         name, oid = line.split("\0")
+         refs[name] = oid
+     worktrees: list[str] = []
+     worktree_heads: dict[str, str] = {}
+     for line in _git(repo, "worktree", "list", "--porcelain").stdout.splitlines():
+         if line.startswith(b"worktree "):
+-            worktrees.append(os.fsdecode(line[len(b"worktree "):]))
+-        elif line.startswith((b"HEAD ", b"branch ", b"detached")) and len(worktrees) > 1:
+-            worktree_heads[worktrees[-1]] = worktree_heads.get(worktrees[-1], "") + os.fsdecode(line) + "\n"
++            worktrees.append(os.fsdecode(line[len(b"worktree ") :]))
++        elif (
++            line.startswith((b"HEAD ", b"branch ", b"detached")) and len(worktrees) > 1
++        ):
++            worktree_heads[worktrees[-1]] = (
++                worktree_heads.get(worktrees[-1], "") + os.fsdecode(line) + "\n"
++            )
+     submodules = {}
+     for entry in _git(repo, "ls-files", "--stage", "-z").stdout.split(b"\0"):
+         if entry.startswith(b"160000 "):
+             path = os.fsdecode(entry.split(b"\t", 1)[1])
+             if os.path.exists(os.path.join(repo, path, ".git")):
+                 submodules[path] = take_snapshot(os.path.join(repo, path))
+-    untracked_out = _git(repo, "ls-files", "--others", "--exclude-standard", "-z").stdout
++    untracked_out = _git(
++        repo, "ls-files", "--others", "--exclude-standard", "-z"
++    ).stdout
+     untracked = sorted(os.fsdecode(p) for p in untracked_out.split(b"\0") if p)
+     ignored: set[str] = set()
+     for extra in ([], ["--directory"]):
+-        out = _git(repo, "ls-files", "-o", "-i", "--exclude-standard", *extra, "-z").stdout
++        out = _git(
++            repo, "ls-files", "-o", "-i", "--exclude-standard", *extra, "-z"
++        ).stdout
+         ignored.update(os.fsdecode(p) for p in out.split(b"\0") if p)
+     return {
+         "version": VERSION,
+         "repo": repo,
+-        "head": {"ref": _text(ref) if ref.returncode == 0 else None, "commit": _text(head)},
++        "head": {
++            "ref": _text(ref) if ref.returncode == 0 else None,
++            "commit": _text(head),
++        },
+         "refs": refs,
+         "config": _sha(_git(repo, "config", "--local", "--list", "-z").stdout),
+         "worktrees": worktrees,
+@@ -357,7 +413,9 @@ def take_snapshot(repo: str) -> dict:
+         "index": _sha(_git(repo, "ls-files", "--stage", "-z").stdout),
+         "dirty": _dirty(repo),
+         "untracked": untracked,
+-        "untracked_fingerprints": {path: _fingerprint(repo, path) for path in untracked},
++        "untracked_fingerprints": {
++            path: _fingerprint(repo, path) for path in untracked
++        },
+         "ignored": sorted(ignored),
+         "gitdir": _gitdir_files(repo),
+     }
+@@ -380,14 +438,24 @@ def _ref_violation(repo: str, name: str, before: str | None, after: str | None)
+     violation: dict = {"kind": "ref", "ref": name, "before": before, "after": after}
+     reflog = None
+     if after is not None:
+-        peeled = _git(repo, "rev-parse", "--verify", "-q", f"{after}^{{commit}}", allow_fail=True)
++        peeled = _git(
++            repo, "rev-parse", "--verify", "-q", f"{after}^{{commit}}", allow_fail=True
++        )
+         if peeled.returncode == 0:
+             fmt = "--format=%an <%ae>%x00%cn <%ce>%x00%cI%x00%s"
+-            author, committer, date, subject = _text(_git(repo, "log", "-1", fmt, after)).split("\0")
++            author, committer, date, subject = _text(
++                _git(repo, "log", "-1", fmt, after)
++            ).split("\0")
+             violation["commit"] = {
+-                "author": author, "committer": committer, "date": date, "subject": subject,
++                "author": author,
++                "committer": committer,
++                "date": date,
++                "subject": subject,
+             }
+-        reflog = _text(_git(repo, "reflog", "show", "-n1", "--format=%gn <%ge> | %gs", name)) or None
++        reflog = (
++            _text(_git(repo, "reflog", "show", "-n1", "--format=%gn <%ge> | %gs", name))
++            or None
++        )
+     violation["reflog"] = reflog
+     if before is None:
+         args = ["update-ref", "-d", name, after]
+@@ -413,12 +481,18 @@ def compare(repo: str, before: dict, allow: set[str]) -> dict:
+         violations.append({"kind": "config"})
+     if before["worktrees"] != after["worktrees"]:
+         violations.append(
+-            {"kind": "worktrees", "before": before["worktrees"], "after": after["worktrees"]}
++            {
++                "kind": "worktrees",
++                "before": before["worktrees"],
++                "after": after["worktrees"],
++            },
+         )
+     for path in sorted(set(before["worktree_heads"]) & set(after["worktree_heads"])):
+         old, new = before["worktree_heads"][path], after["worktree_heads"][path]
+         if old != new:
+-            violations.append({"kind": "worktree-head", "path": path, "before": old, "after": new})
++            violations.append(
++                {"kind": "worktree-head", "path": path, "before": old, "after": new}
++            )
+     for path in sorted(set(before["submodules"]) | set(after["submodules"])):
+         if before["submodules"].get(path) != after["submodules"].get(path):
+             violations.append({"kind": "submodule", "path": path})
+@@ -427,16 +501,23 @@ def compare(repo: str, before: dict, allow: set[str]) -> dict:
+     for path in sorted(set(before["gitdir"]) | set(after["gitdir"])):
+         old, new = before["gitdir"].get(path), after["gitdir"].get(path)
+         if old != new:
+-            violations.append({"kind": "gitdir", "path": path, "before": old, "after": new})
++            violations.append(
++                {"kind": "gitdir", "path": path, "before": old, "after": new}
++            )
+     for path in sorted(set(before["dirty"]) | set(after["dirty"])):
+         old, new = before["dirty"].get(path), after["dirty"].get(path)
+         if old != new and path not in allow:
+-            violations.append({"kind": "tracked", "path": path, "before": old, "after": new})
++            violations.append(
++                {"kind": "tracked", "path": path, "before": old, "after": new}
++            )
+     current = set(after["untracked"])
+     for path in sorted(set(before["untracked"]) - current - allow):
+         violations.append({"kind": "untracked-removed", "path": path})
+     for path in sorted(set(before["untracked"]) & current - allow):
+-        if before["untracked_fingerprints"][path] != after["untracked_fingerprints"][path]:
++        if (
++            before["untracked_fingerprints"][path]
++            != after["untracked_fingerprints"][path]
++        ):
+             violations.append({"kind": "untracked-modified", "path": path})
+     for path in sorted(set(before["ignored"]) - set(after["ignored"]) - allow):
+         violations.append({"kind": "ignored-removed", "path": path})
+@@ -456,7 +537,9 @@ def _load(path: str, repo: str) -> dict:
+     if os.path.realpath(str(data.get("repo"))) != repo:
+         raise Fail(f"snapshot {path} belongs to another repo")
+     for name, oid in data.get("refs", {}).items():
+-        if not name.startswith("refs/") or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid):
++        if not name.startswith("refs/") or not re.fullmatch(
++            r"[0-9a-f]{40}|[0-9a-f]{64}", oid
++        ):
+             raise Fail(f"snapshot {path} has a malformed ref")
+     return data
+ 
+@@ -496,7 +579,10 @@ def main(argv: list[str]) -> int:
+         print(f"target_snapshot: {exc}", file=sys.stderr)
+         return 2
+     except Exception as exc:
+-        print(f"target_snapshot: unexpected {type(exc).__name__}: {str(exc)!r}", file=sys.stderr)
++        print(
++            f"target_snapshot: unexpected {type(exc).__name__}: {str(exc)!r}",
++            file=sys.stderr,
++        )
+         return 2
+ 
+ 

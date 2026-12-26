@@ -1,0 +1,29 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/5-qwen-a1/baseline-clone
+      Built agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/5-qwen-a1/baseline-clone
+Installed 8 packages in 7ms
+.............FF...................                                       [100%]
+=================================== FAILURES ===================================
+_____ test_a_second_run_with_default_out_counts_the_same_hits_as_the_first _____
+skills/sweep-fix/scripts/test_sweep_main.py:491: in test_a_second_run_with_default_out_counts_the_same_hits_as_the_first
+    assert len(second_hits) == first_hit_count
+E   AssertionError: assert 8 == 3
+E    +  where 8 = len(['- /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1316/test_a_second_run_with_default0...T/pytest-of-you/pytest-1316/test_a_second_run_with_default0/org/repo-c ./match_000.txt:1: SELFCOUNTMARKER line 0', ...])
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1316/test_a_second_run_with_default0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-selfcountmarker-2026-12-25.md
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1316/test_a_second_run_with_default0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-selfcountmarker-2026-12-25-2.md
+_ test_a_run_after_removing_the_planted_match_reaches_zero_hits_despite_stale_report _
+skills/sweep-fix/scripts/test_sweep_main.py:532: in test_a_run_after_removing_the_planted_match_reaches_zero_hits_despite_stale_report
+    assert hit_lines == []
+E   AssertionError: assert ['- /private/...ARKER line 0'] == []
+E     
+E     Left contains 5 more items, first extra item: '- /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1316/test_a_run_after_removing_the_0/...ect-management/audit-results/sweep-regression-test-for-zeroafterfixmarker-2026-12-25.md:2: Pattern: ZEROAFTERFIXMARKER'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1316/test_a_run_after_removing_the_0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-zeroafterfixmarker-2026-12-25.md
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1316/test_a_run_after_removing_the_0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-zeroafterfixmarker-2026-12-25-2.md
+=========================== short test summary info ============================
+FAILED skills/sweep-fix/scripts/test_sweep_main.py::test_a_second_run_with_default_out_counts_the_same_hits_as_the_first
+FAILED skills/sweep-fix/scripts/test_sweep_main.py::test_a_run_after_removing_the_planted_match_reaches_zero_hits_despite_stale_report
+2 failed, 32 passed in 0.49s

@@ -1,0 +1,36 @@
+diff --git a/src/tools/bim/commands/archive_note/archive_note.py b/src/tools/bim/commands/archive_note/archive_note.py
+index 5ce48490..3c97e593 100644
+--- a/src/tools/bim/commands/archive_note/archive_note.py
++++ b/src/tools/bim/commands/archive_note/archive_note.py
+@@ -51,8 +51,13 @@ class CommandArchiveNote:
+             source = data.file_path
+             data.file_path = str(dest)
+ 
+-            update_use_case.execute(zettel, changes)
+-            data.file_path = source
++            try:
++                update_use_case.execute(zettel, changes)
++            except ValueError as exc:
++                warnings.append(f"{path.name}: {exc}")
++                continue
++            finally:
++                data.file_path = source
+             delete_use_case.execute(zettel)
+ 
+             action = "Archived" if archive else "Unarchived"
+diff --git a/src/tools/bim/commands/show_note/show_note.py b/src/tools/bim/commands/show_note/show_note.py
+index 646ff15b..92fb0465 100644
+--- a/src/tools/bim/commands/show_note/show_note.py
++++ b/src/tools/bim/commands/show_note/show_note.py
+@@ -34,7 +34,10 @@ class CommandShowNote:
+                 continue
+ 
+             zettel = self.repo.find_by_location(str(path))
+-            results.append(use_case.execute(zettel.get_data()))
++            try:
++                results.append(use_case.execute(zettel.get_data()))
++            except ValueError as exc:
++                warnings.append(f"{path.name}: {exc}")
+ 
+         if not results:
+             return CommandResult(success=False, error="\n".join(warnings), warnings=warnings)

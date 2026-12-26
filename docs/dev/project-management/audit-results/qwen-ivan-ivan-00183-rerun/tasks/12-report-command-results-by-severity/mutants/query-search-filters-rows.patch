@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..4b2b610 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -88,7 +88,7 @@ class QueryTuiApp(App[None]):
+         self._visible_rows = rows
+ 
+     def on_input_changed(self, event: Input.Changed) -> None:
+-        term = event.value.lower()
++        term = event.value
+         if not term:
+             self._populate(self._rows)
+             return

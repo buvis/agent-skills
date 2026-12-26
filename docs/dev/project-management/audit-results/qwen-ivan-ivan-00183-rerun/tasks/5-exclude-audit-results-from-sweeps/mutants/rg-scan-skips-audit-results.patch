@@ -1,0 +1,13 @@
+diff --git a/skills/sweep-fix/scripts/sweep.py b/skills/sweep-fix/scripts/sweep.py
+index dc3a6d7..de1984e 100644
+--- a/skills/sweep-fix/scripts/sweep.py
++++ b/skills/sweep-fix/scripts/sweep.py
+@@ -241,7 +241,7 @@ def _scan_rg(pattern, cwd, targets, timeout=DEFAULT_SCAN_TIMEOUT):
+     if not targets:
+         return []
+     result = _run_rg(
+-        ["--json", "--glob", AUDIT_RESULTS_GLOB, "--", pattern, *targets],
++        ["--json", "--", pattern, *targets],
+         cwd,
+         timeout=timeout,
+     )

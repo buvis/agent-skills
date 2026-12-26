@@ -1,0 +1,8 @@
+Done. All tests in `skills/publish-confluence-docs/tests/test_confluence_exit_codes.py` pass: 26 passed, 22 subtests passed, exit 0.
+
+The fix: `extract_mermaid_blocks` in `skills/publish-confluence-docs/scripts/mermaid_to_png.py` now deduplicates block names case-insensitively. A name already used gets `_2`, `_3`, ... appended until unique (e.g. `Flow`/`Flow`/`Flow 2` → `Flow`, `Flow_2`, `Flow_2_2`; `Flow`/`Flow 2`/`FLOW` → `Flow`, `Flow_2`, `FLOW_3`). The `diagram_<k>` fallback and exit-code behavior were already correct and untouched.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+- skills/publish-confluence-docs/scripts/mermaid_to_png.py

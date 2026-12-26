@@ -1,0 +1,14 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..bbd3149 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -433,7 +433,8 @@ class KanbanTuiApp(App[None]):
+             repo=get_repo(),
+         )
+         result = cmd.execute()
+-        notify_result(result, self.notify)
++        if not result.success:
++            notify_result(result, self.notify)
+         if result.success:
+             self._rows = [r for r in self._rows if r.get("file_path") != fp]
+             self._rebuild_lanes(self._rows)

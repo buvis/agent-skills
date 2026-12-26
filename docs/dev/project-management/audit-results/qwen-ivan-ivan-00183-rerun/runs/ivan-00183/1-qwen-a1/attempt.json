@@ -1,0 +1,75 @@
+{
+  "attempt": 1,
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "not ok - scoped: scope line \u2014 expected path-scoped scope line in docs/dev/tmp/review-context-1798236775-5241.md: # Review Context",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 0.47730450000381097
+  },
+  "changed": [
+    {
+      "old_path": null,
+      "path": "skills/review-work-completion/scripts/gather-context.sh",
+      "status": "M"
+    }
+  ],
+  "class": null,
+  "clone": "/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/1-qwen-a1/clone",
+  "dropped": [],
+  "engine": "qwen",
+  "engine_run": {
+    "argv": [
+      "bash",
+      "/Users/you/.agents/skills/use-qwen/scripts/qwen-run.sh",
+      "--approved-only",
+      "-P",
+      "llamacpp8002",
+      "-m",
+      "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+      "-f",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/1-qwen-a1/prompt.txt",
+      "-o",
+      "/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/1-qwen-a1/out.txt"
+    ],
+    "completion": "complete",
+    "exit": 0,
+    "final_message_bytes": 1027,
+    "first_edit_s": 47.481,
+    "identity": "Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'",
+    "launch": "started",
+    "timed_out": false,
+    "usage": {
+      "cache_read_tokens": 139173,
+      "cache_write_tokens": 0,
+      "cost_usd": null,
+      "input_tokens": 12854,
+      "output_tokens": 3342
+    },
+    "usage_limit": "unchecked",
+    "wall_s": 55.91780283401022
+  },
+  "finished": "2026-12-25T22:13:53Z",
+  "gates": {
+    "ablate": null,
+    "gate": {
+      "failure_kind": "unknown",
+      "first_failure": "ok - marker present: both context and diff files are created",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.9619804170215502
+    },
+    "own": null
+  },
+  "oracle_intact": true,
+  "outcome": "PASS",
+  "prep": {
+    "differing_paths": [],
+    "status": "ok"
+  },
+  "shape": "tdd",
+  "started": "2026-12-25T22:12:53Z",
+  "stray": [],
+  "task": 1,
+  "validity": "VALID"
+}

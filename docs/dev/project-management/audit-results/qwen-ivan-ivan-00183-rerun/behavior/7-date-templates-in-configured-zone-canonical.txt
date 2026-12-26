@@ -1,0 +1,31 @@
+$ uv run --offline --group test  python -m pytest -q --tb=short tests/lib/zettel/templates/test_project_template.py tests/lib/zettel/templates/test_meeting_minutes_template.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/7-date-templates-in-configured-zone/run-canonical
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/7-date-templates-in-configured-zone/run-canonical
+Installed 76 packages in 71ms
+...................                                                      [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_name_and_body_section
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_questions_ask_for_deliverable_and_optional_ticket
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_build_data_reproduces_vault_project_shape
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_build_data_orders_project_keys_like_the_vault_template
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_blank_ticket_is_left_out_of_backmatter
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_hooks_set_parent_then_create_resources_folder
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_log_line_dates_follow_the_configured_zone[Europe/Prague-2026-12-01T00:30:00+01:00]
+PASSED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_log_line_dates_follow_the_configured_zone[America/Chicago-2026-11-30T17:30:00-06:00]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_name_and_body_section
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_questions_require_a_vault_location
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_title_is_todays_date_and_capitalised_subject[weekly sync]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_title_is_todays_date_and_capitalised_subject[weekly sync meeting minutes]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_title_is_todays_date_and_capitalised_subject[Weekly sync Meeting Minutes ]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_metadata_and_sections_match_the_vault_template
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_empty_subject_is_rejected[meeting minutes]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_empty_subject_is_rejected[  Meeting Minutes]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_empty_subject_is_rejected[]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_title_date_follows_the_configured_zone[Europe/Prague-2026-12-01T00:30:00+01:00]
+PASSED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_title_date_follows_the_configured_zone[America/Chicago-2026-11-30T17:30:00-06:00]
+19 passed in 0.10s
+
+exit: 0

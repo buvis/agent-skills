@@ -1,0 +1,17 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 19ms
+......FF.......                                                          [100%]
+=================================== FAILURES ===================================
+__________ AttachTests.test_upload_file_named_dash_never_reads_stdin ___________
+skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:127: in test_upload_file_named_dash_never_reads_stdin
+    self.assertIn(os.path.abspath("-"), value)
+E   AssertionError: '/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/6-qwen-a1/baseline-clone/-' not found in 'file=@-'
+______________ AttachTests.test_upload_keeps_token_off_curl_argv _______________
+skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:113: in test_upload_keeps_token_off_curl_argv
+    self.assertNotIn("tok-marker", element)
+E   AssertionError: 'tok-marker' unexpectedly found in 'Authorization: Bearer tok-marker'
+=========================== short test summary info ============================
+FAILED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_file_named_dash_never_reads_stdin
+FAILED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_keeps_token_off_curl_argv
+2 failed, 13 passed in 0.58s

@@ -1,0 +1,455 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/3-qwen-a1/baseline-clone
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/3-qwen-a1/baseline-clone
+Installed 82 packages in 120ms
+....FF.FFFFF........FF.FFFF....                                          [100%]
+=================================== FAILURES ===================================
+_ TestArchiveNoteDateRange.test_archive_date_range_keeps_note_and_returns_failed_result _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_archive_note.py:153: in test_archive_date_range_keeps_note_and_returns_failed_result
+    result = _archive(tmp_path, [late])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_archive_note.py:36: in _archive
+    ).execute()
+      ^^^^^^^^^
+src/tools/bim/commands/archive_note/archive_note.py:54: in execute
+    update_use_case.execute(zettel, changes)
+src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py:40: in execute
+    self.writer.save(zettel)
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:65: in save
+    formatted = MarkdownZettelFormatter.format(data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_ TestArchiveNoteDateRange.test_archive_date_range_skips_failing_path_and_archives_the_rest _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_archive_note.py:168: in test_archive_date_range_skips_failing_path_and_archives_the_rest
+    result = _archive(tmp_path, [late, edge])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_archive_note.py:36: in _archive
+    ).execute()
+      ^^^^^^^^^
+src/tools/bim/commands/archive_note/archive_note.py:54: in execute
+    update_use_case.execute(zettel, changes)
+src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py:40: in execute
+    self.writer.save(zettel)
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:65: in save
+    formatted = MarkdownZettelFormatter.format(data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+__ TestArchiveNoteDateRange.test_archive_date_range_error_joins_every_failure __
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_archive_note.py:200: in test_archive_date_range_error_joins_every_failure
+    result = _archive(tmp_path, [missing, prague, late])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_archive_note.py:36: in _archive
+    ).execute()
+      ^^^^^^^^^
+src/tools/bim/commands/archive_note/archive_note.py:54: in execute
+    update_use_case.execute(zettel, changes)
+src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py:40: in execute
+    self.writer.save(zettel)
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:65: in save
+    formatted = MarkdownZettelFormatter.format(data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_ TestArchiveNoteDateRange.test_archive_date_range_undo_keeps_note_in_archive_and_returns_failed_result _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_archive_note.py:228: in test_archive_date_range_undo_keeps_note_in_archive_and_returns_failed_result
+    ).execute()
+      ^^^^^^^^^
+src/tools/bim/commands/archive_note/archive_note.py:54: in execute
+    update_use_case.execute(zettel, changes)
+src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py:40: in execute
+    self.writer.save(zettel)
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:65: in save
+    formatted = MarkdownZettelFormatter.format(data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_ TestArchiveNoteDateRange.test_archive_date_range_follows_configured_zone[prague-upper] _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_archive_note.py:252: in test_archive_date_range_follows_configured_zone
+    result = _archive(tmp_path, [out, edge])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_archive_note.py:36: in _archive
+    ).execute()
+      ^^^^^^^^^
+src/tools/bim/commands/archive_note/archive_note.py:54: in execute
+    update_use_case.execute(zettel, changes)
+src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py:40: in execute
+    self.writer.save(zettel)
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:65: in save
+    formatted = MarkdownZettelFormatter.format(data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_ TestArchiveNoteDateRange.test_archive_date_range_follows_configured_zone[chicago-lower] _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_archive_note.py:252: in test_archive_date_range_follows_configured_zone
+    result = _archive(tmp_path, [out, edge])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_archive_note.py:36: in _archive
+    ).execute()
+      ^^^^^^^^^
+src/tools/bim/commands/archive_note/archive_note.py:54: in execute
+    update_use_case.execute(zettel, changes)
+src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py:40: in execute
+    self.writer.save(zettel)
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:65: in save
+    formatted = MarkdownZettelFormatter.format(data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 0001-01-01T00:00:00+00:00 is outside the calendar range of time zone America/Chicago
+_ TestArchiveNoteDateRange.test_archive_date_range_follows_configured_zone[tokyo-upper] _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_archive_note.py:252: in test_archive_date_range_follows_configured_zone
+    result = _archive(tmp_path, [out, edge])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_archive_note.py:36: in _archive
+    ).execute()
+      ^^^^^^^^^
+src/tools/bim/commands/archive_note/archive_note.py:54: in execute
+    update_use_case.execute(zettel, changes)
+src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py:40: in execute
+    self.writer.save(zettel)
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:65: in save
+    formatted = MarkdownZettelFormatter.format(data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:30:00+00:00 is outside the calendar range of time zone Asia/Tokyo
+_ TestShowNoteDateRange.test_show_date_range_returns_failed_result_with_the_error _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_show_note.py:108: in test_show_date_range_returns_failed_result_with_the_error
+    result = _show([late])
+             ^^^^^^^^^^^^^
+tests/tools/bim/test_show_note.py:33: in _show
+    return CommandShowNote(params=params, repo=MarkdownZettelRepository(), formatter=get_formatter()).execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/commands/show_note/show_note.py:37: in execute
+    results.append(use_case.execute(zettel.get_data()))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/application/use_cases/print_zettel_use_case.py:41: in execute
+    return self.formatter.format(zettel_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_ TestShowNoteDateRange.test_show_date_range_skips_failing_path_and_shows_the_rest _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_show_note.py:119: in test_show_date_range_skips_failing_path_and_shows_the_rest
+    result = _show([late, edge])
+             ^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_show_note.py:33: in _show
+    return CommandShowNote(params=params, repo=MarkdownZettelRepository(), formatter=get_formatter()).execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/commands/show_note/show_note.py:37: in execute
+    results.append(use_case.execute(zettel.get_data()))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/application/use_cases/print_zettel_use_case.py:41: in execute
+    return self.formatter.format(zettel_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_____ TestShowNoteDateRange.test_show_date_range_error_joins_every_failure _____
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_show_note.py:143: in test_show_date_range_error_joins_every_failure
+    result = _show([missing, prague, late])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_show_note.py:33: in _show
+    return CommandShowNote(params=params, repo=MarkdownZettelRepository(), formatter=get_formatter()).execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/commands/show_note/show_note.py:37: in execute
+    results.append(use_case.execute(zettel.get_data()))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/application/use_cases/print_zettel_use_case.py:41: in execute
+    return self.formatter.format(zettel_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_ TestShowNoteDateRange.test_show_date_range_follows_configured_zone[prague-upper] _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_show_note.py:168: in test_show_date_range_follows_configured_zone
+    result = _show([out, edge])
+             ^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_show_note.py:33: in _show
+    return CommandShowNote(params=params, repo=MarkdownZettelRepository(), formatter=get_formatter()).execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/commands/show_note/show_note.py:37: in execute
+    results.append(use_case.execute(zettel.get_data()))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/application/use_cases/print_zettel_use_case.py:41: in execute
+    return self.formatter.format(zettel_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:59:59+00:00 is outside the calendar range of time zone Europe/Prague
+_ TestShowNoteDateRange.test_show_date_range_follows_configured_zone[chicago-lower] _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_show_note.py:168: in test_show_date_range_follows_configured_zone
+    result = _show([out, edge])
+             ^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_show_note.py:33: in _show
+    return CommandShowNote(params=params, repo=MarkdownZettelRepository(), formatter=get_formatter()).execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/commands/show_note/show_note.py:37: in execute
+    results.append(use_case.execute(zettel.get_data()))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/application/use_cases/print_zettel_use_case.py:41: in execute
+    return self.formatter.format(zettel_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 0001-01-01T00:00:00+00:00 is outside the calendar range of time zone America/Chicago
+_ TestShowNoteDateRange.test_show_date_range_follows_configured_zone[tokyo-upper] _
+src/lib/buvis/pybase/zettel/naive_timezone.py:95: in to_naive_timezone
+    return localize(value).astimezone(timezone.utc).astimezone(zone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: date value out of range
+
+The above exception was the direct cause of the following exception:
+tests/tools/bim/test_show_note.py:168: in test_show_date_range_follows_configured_zone
+    result = _show([out, edge])
+             ^^^^^^^^^^^^^^^^^^
+tests/tools/bim/test_show_note.py:33: in _show
+    return CommandShowNote(params=params, repo=MarkdownZettelRepository(), formatter=get_formatter()).execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/commands/show_note/show_note.py:37: in execute
+    results.append(use_case.execute(zettel.get_data()))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/application/use_cases/print_zettel_use_case.py:41: in execute
+    return self.formatter.format(zettel_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/markdown_zettel_formatter.py:47: in format
+    metadata_str: str = format_metadata(
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:159: in format_metadata
+    datetime_keys = convert_datetimes(full_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:54: in convert_datetimes
+    full_metadata[key] = _datetime_text(value)
+                         ^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/formatting/markdown_zettel_formatter/helpers.py:62: in _datetime_text
+    local = to_naive_timezone(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/naive_timezone.py:98: in to_naive_timezone
+    raise ValueError(msg) from exc
+E   ValueError: date 9999-12-31T23:30:00+00:00 is outside the calendar range of time zone Asia/Tokyo
+=========================== short test summary info ============================
+FAILED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_keeps_note_and_returns_failed_result
+FAILED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_skips_failing_path_and_archives_the_rest
+FAILED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_error_joins_every_failure
+FAILED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_undo_keeps_note_in_archive_and_returns_failed_result
+FAILED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_follows_configured_zone[prague-upper]
+FAILED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_follows_configured_zone[chicago-lower]
+FAILED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_follows_configured_zone[tokyo-upper]
+FAILED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_returns_failed_result_with_the_error
+FAILED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_skips_failing_path_and_shows_the_rest
+FAILED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_error_joins_every_failure
+FAILED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_follows_configured_zone[prague-upper]
+FAILED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_follows_configured_zone[chicago-lower]
+FAILED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_follows_configured_zone[tokyo-upper]
+13 failed, 18 passed in 1.14s

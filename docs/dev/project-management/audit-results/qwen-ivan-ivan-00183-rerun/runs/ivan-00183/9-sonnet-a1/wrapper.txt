@@ -1,0 +1,16 @@
+Tests are green; I'm wrapping up with the report.
+
+Done. `mermaid_to_png.py` now numbers duplicate diagram names. `skills/publish-confluence-docs/tests/test_confluence_exit_codes.py` passes: 26 passed, 22 subtests, 0 failures. I ran only that file, not the full suite or `braid --check`.
+
+Changes in `extract_mermaid_blocks`:
+- It now keeps a set of lowercased names already used. A repeat gets `_2`, `_3` and so on, taking the first unused suffix. The check ignores case, so `flow` after `Flow` becomes `flow_2`.
+- I removed the `.strip('_')` after sanitizing. Your invariant says a heading becomes a name by replacing every other character with `_`, and the strip broke that for headings ending in punctuation. The tests don't cover it.
+
+ASSUMPTIONS:
+- A case-insensitive match is a duplicate. The suffix counts up until the name is free, so `Flow`, `Flow 2`, `FLOW` gives `FLOW_3`.
+- Removing `.strip('_')` follows the stated invariant.
+
+FILES_TOUCHED:
+skills/publish-confluence-docs/scripts/mermaid_to_png.py
+
+Call to action: none

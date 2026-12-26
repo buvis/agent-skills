@@ -1,0 +1,12 @@
+{
+  "head_sha": "3bd4373fecd6453bc573f6655695c06930a8dcab",
+  "oracle": {
+    "tests/tools/bim/tui/test_edit_note.py": "9df65db85f28ac8ce7c9c625cbfcbba8cad14c6060e9dbce352bf206b616aea7",
+    "tests/tools/bim/tui/test_kanban.py": "b07611d6802bafacd7602ee89b07ed71e55ee75c0d0f1e48ae39439c008e41b6",
+    "tests/tools/bim/tui/test_query.py": "5b7bcf798405e1b0220561848ab467a2fea8c9c45ce547fd3b3a0c72d231d489"
+  },
+  "writable": {
+    "src/tools/bim/tui/edit_note.py": "7bb3ca8c24244d7fc27d9dc357a0bc535f13e8e14f23089a44562819d1957059",
+    "src/tools/bim/tui/query.py": "702556d0b019a4d778f65c1517bb352a906f38ad3a1051641e7049e7b34b73a6"
+  }
+}

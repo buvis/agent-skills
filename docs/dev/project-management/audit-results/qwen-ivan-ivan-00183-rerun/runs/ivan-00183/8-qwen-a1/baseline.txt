@@ -1,0 +1,98 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/8-qwen-a1/baseline-clone
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/8-qwen-a1/baseline-clone
+Installed 82 packages in 77ms
+FFFF.....F.FFF......F..........                                          [100%]
+=================================== FAILURES ===================================
+_ TestSetDefaultDate.test_sets_local_date_without_microseconds[east-of-utc-metadata0] _
+tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py:45: in test_sets_local_date_without_microseconds
+    assert actual.isoformat() == moment.replace(microsecond=0).isoformat()
+E   AssertionError: assert '2023-12-31T22:15:09+00:00' == '2024-01-01T00:15:09+02:00'
+E     
+E     - 2024-01-01T00:15:09+02:00
+E     ?    ^ -  ^  ^^        ^
+E     + 2023-12-31T22:15:09+00:00
+E     ?    ^  + ^  ^^        ^
+_ TestSetDefaultDate.test_sets_local_date_without_microseconds[east-of-utc-metadata1] _
+tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py:45: in test_sets_local_date_without_microseconds
+    assert actual.isoformat() == moment.replace(microsecond=0).isoformat()
+E   AssertionError: assert '2023-12-31T22:15:09+00:00' == '2024-01-01T00:15:09+02:00'
+E     
+E     - 2024-01-01T00:15:09+02:00
+E     ?    ^ -  ^  ^^        ^
+E     + 2023-12-31T22:15:09+00:00
+E     ?    ^  + ^  ^^        ^
+_ TestSetDefaultDate.test_sets_local_date_without_microseconds[west-of-utc-metadata0] _
+tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py:45: in test_sets_local_date_without_microseconds
+    assert actual.isoformat() == moment.replace(microsecond=0).isoformat()
+E   AssertionError: assert '2025-07-01T04:45:07+00:00' == '2025-06-30T23:45:07-05:00'
+E     
+E     - 2025-06-30T23:45:07-05:00
+E     ?       ^ -  ^^      ^ ^
+E     + 2025-07-01T04:45:07+00:00
+E     ?       ^  + ^^      ^ ^
+_ TestSetDefaultDate.test_sets_local_date_without_microseconds[west-of-utc-metadata1] _
+tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py:45: in test_sets_local_date_without_microseconds
+    assert actual.isoformat() == moment.replace(microsecond=0).isoformat()
+E   AssertionError: assert '2025-07-01T04:45:07+00:00' == '2025-06-30T23:45:07-05:00'
+E     
+E     - 2025-06-30T23:45:07-05:00
+E     ?       ^ -  ^^      ^ ^
+E     + 2025-07-01T04:45:07+00:00
+E     ?       ^  + ^^      ^ ^
+____ TestSetDefaultId.test_sets_id_from_dates_own_wall_clock[local-offset] _____
+tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py:28: in test_sets_id_from_dates_own_wall_clock
+    assert zettel_data.metadata == {"date": date, "id": expected_id, "title": "Keep title"}
+E   AssertionError: assert {'date': date...0240913100000} == {'date': date... 'Keep title'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'id': 20240913100000} != {'id': 20240913120000}
+E     Use -v to get more diff
+_ TestSetDefaultId.test_sets_id_from_dates_own_wall_clock[positive-offset-midnight] _
+tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py:28: in test_sets_id_from_dates_own_wall_clock
+    assert zettel_data.metadata == {"date": date, "id": expected_id, "title": "Keep title"}
+E   AssertionError: assert {'date': date...0241231184509} == {'date': date... 'Keep title'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'id': 20241231184509} != {'id': 20250101001509}
+E     Use -v to get more diff
+_ TestSetDefaultId.test_sets_id_from_dates_own_wall_clock[negative-offset-midnight] _
+tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py:28: in test_sets_id_from_dates_own_wall_clock
+    assert zettel_data.metadata == {"date": date, "id": expected_id, "title": "Keep title"}
+E   AssertionError: assert {'date': date...0240101044507} == {'date': date... 'Keep title'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'id': 20240101044507} != {'id': 20231231234507}
+E     Use -v to get more diff
+________ TestSetDefaultId.test_sets_id_from_dates_own_wall_clock[naive] ________
+tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py:28: in test_sets_id_from_dates_own_wall_clock
+    assert zettel_data.metadata == {"date": date, "id": expected_id, "title": "Keep title"}
+E   AssertionError: assert {'date': date...0220304040607} == {'date': date... 'Keep title'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'id': 20220304040607} != {'id': 20220304050607}
+E     Use -v to get more diff
+____________ TestZettelConsistencyService.test_set_missing_defaults ____________
+tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py:36: in test_set_missing_defaults
+    assert zettel_data.metadata["date"].utcoffset() == before.utcoffset()
+E   AssertionError: assert datetime.timedelta(0) == datetime.timedelta(seconds=3600)
+E    +  where datetime.timedelta(0) = <built-in method utcoffset of datetime.datetime object at 0x109fda940>()
+E    +    where <built-in method utcoffset of datetime.datetime object at 0x109fda940> = datetime.datetime(2026, 12, 25, 22, 33, 43, tzinfo=datetime.timezone.utc).utcoffset
+E    +  and   datetime.timedelta(seconds=3600) = <built-in method utcoffset of datetime.datetime object at 0x109fdae80>()
+E    +    where <built-in method utcoffset of datetime.datetime object at 0x109fdae80> = datetime.datetime(2026, 12, 25, 23, 33, 43, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600), 'CET')).utcoffset
+=========================== short test summary info ============================
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[east-of-utc-metadata0]
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[east-of-utc-metadata1]
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[west-of-utc-metadata0]
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[west-of-utc-metadata1]
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[local-offset]
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[positive-offset-midnight]
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[negative-offset-midnight]
+FAILED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[naive]
+FAILED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults
+9 failed, 22 passed in 0.06s

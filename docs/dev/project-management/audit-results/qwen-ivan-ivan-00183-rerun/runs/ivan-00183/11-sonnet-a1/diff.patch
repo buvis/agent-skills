@@ -1,0 +1,84 @@
+diff --git a/src/tools/bim/note_write_cli.py b/src/tools/bim/note_write_cli.py
+index 87bdae9..ae335c2 100644
+--- a/src/tools/bim/note_write_cli.py
++++ b/src/tools/bim/note_write_cli.py
+@@ -428,7 +428,14 @@ def edit_note(
+             return
+         from bim.tui.edit_note import EditNoteApp
+ 
+-        app = EditNoteApp(path=path)
++        try:
++            app = EditNoteApp(path=path)
++        except (OSError, UnicodeDecodeError) as exc:
++            from rich.markup import escape
++
++            console.failure(escape(f"{path.name}: {exc}"))
++            ctx.exit(1)
++            return
+         app.run()
+         return
+ 
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..e673a24 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -242,10 +242,12 @@ class QueryTuiApp(App[None]):
+             return
+         from bim.tui.edit_note import EditScreen
+ 
+-        self.push_screen(
+-            EditScreen(Path(fp)),
+-            callback=self._on_edit_done,
+-        )
++        try:
++            screen = EditScreen(Path(fp))
++        except (OSError, UnicodeDecodeError) as exc:
++            self.notify(f"{Path(fp).name}: {exc}", severity="error", markup=False)
++            return
++        self.push_screen(screen, callback=self._on_edit_done)
+ 
+     def _on_edit_done(self, result: dict[str, Any] | None) -> None:
+         if result is None:
+@@ -255,7 +257,11 @@ class QueryTuiApp(App[None]):
+             return
+         # Re-read zettel from disk and update row columns that exist
+         repo = get_repo()
+-        meta = repo.find_by_location(fp).get_data().metadata
++        try:
++            meta = repo.find_by_location(fp).get_data().metadata
++        except (OSError, UnicodeDecodeError) as exc:
++            self.notify(f"{Path(fp).name}: {exc}", severity="error", markup=False)
++            return
+         for row in self._rows:
+             if str(row.get("file_path")) == fp:
+                 for key in row:
+@@ -512,10 +518,12 @@ class KanbanTuiApp(App[None]):
+             return
+         from bim.tui.edit_note import EditScreen
+ 
+-        self.push_screen(
+-            EditScreen(Path(fp)),
+-            callback=self._on_edit_done,
+-        )
++        try:
++            screen = EditScreen(Path(fp))
++        except (OSError, UnicodeDecodeError) as exc:
++            self.notify(f"{Path(fp).name}: {exc}", severity="error", markup=False)
++            return
++        self.push_screen(screen, callback=self._on_edit_done)
+ 
+     def _on_edit_done(self, result: dict[str, Any] | None) -> None:
+         if result is None:
+@@ -524,7 +532,11 @@ class KanbanTuiApp(App[None]):
+         if not fp:
+             return
+         repo = get_repo()
+-        meta = repo.find_by_location(fp).get_data().metadata
++        try:
++            meta = repo.find_by_location(fp).get_data().metadata
++        except (OSError, UnicodeDecodeError) as exc:
++            self.notify(f"{Path(fp).name}: {exc}", severity="error", markup=False)
++            return
+         for row in self._rows:
+             if str(row.get("file_path")) == fp:
+                 for key in row:

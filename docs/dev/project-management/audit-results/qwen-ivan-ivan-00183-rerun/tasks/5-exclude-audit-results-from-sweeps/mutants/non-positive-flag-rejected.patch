@@ -1,0 +1,13 @@
+diff --git a/skills/sweep-fix/scripts/sweep.py b/skills/sweep-fix/scripts/sweep.py
+index dc3a6d7..83b0ada 100644
+--- a/skills/sweep-fix/scripts/sweep.py
++++ b/skills/sweep-fix/scripts/sweep.py
+@@ -578,7 +578,7 @@ def _positive_int(flag_name):
+             parsed = int(value)
+         except ValueError:
+             parsed = 0
+-        if parsed <= 0:
++        if parsed < 0:
+             raise argparse.ArgumentTypeError(f"{flag_name} must be a positive integer")
+         return parsed
+     return _parse

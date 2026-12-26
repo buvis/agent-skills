@@ -1,0 +1,9 @@
+{
+  "head_sha": "a29f736d50c4e8f2a786ba8be469f5b0d6851c2b",
+  "oracle": {
+    "skills/sweep-fix/scripts/test_sweep_main.py": "011b5f47167c7a33987fe2ec0c0da6597f7a5365ad978b14a2b001065f323831"
+  },
+  "writable": {
+    "skills/sweep-fix/scripts/sweep.py": "f0ac24631dfa1243c35996b18d310680c948aaa79d8daff1a0a99f6a36c1d5f1"
+  }
+}

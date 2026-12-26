@@ -1,0 +1,13 @@
+diff --git a/src/tools/dot/cli.py b/src/tools/dot/cli.py
+index 0c4b737..bfd4d5a 100644
+--- a/src/tools/dot/cli.py
++++ b/src/tools/dot/cli.py
+@@ -53,6 +53,8 @@ def status() -> None:
+         on_failure=lambda r: console.failure(r.error or "Failed", details=r.metadata.get("details")),
+         exit_on_failure=True,
+     )
++    if result.error:
++        raise SystemExit(1)
+ 
+ 
+ @cli.command("materialize", help="Link host-specific config listed in host-links")

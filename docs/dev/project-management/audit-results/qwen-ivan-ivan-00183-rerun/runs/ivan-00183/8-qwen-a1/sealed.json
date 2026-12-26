@@ -1,0 +1,12 @@
+{
+  "head_sha": "b8190044378ce3e9045ac00ea3de363db692ff47",
+  "oracle": {
+    "tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py": "d2c6f89e59a44e2b5395bf6ab1cba344e95680a94061b4112f62331fbd95b3e8",
+    "tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py": "8c8fe30864126f32987f7b61dc0fe040e174277dfe8a8ce1bf6bad782593dcd0",
+    "tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py": "c24ae06a6be082be40727022a9b37367027864bb1e5510df7fe12678eaaf141d"
+  },
+  "writable": {
+    "src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py": "2468bedfb4fa82eab0207a0de25d94698a916572ce2a7a1db20b2437fd02dec9",
+    "src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py": "70d8e337920e0f3b4fe9ac420507b2b9cdfed73d3d22ee054bedf33947df2b33"
+  }
+}

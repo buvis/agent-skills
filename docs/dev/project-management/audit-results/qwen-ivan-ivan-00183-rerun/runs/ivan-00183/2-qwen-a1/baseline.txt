@@ -1,0 +1,11 @@
+.....................s....F..                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_fingerprinting_many_files_stats_each_file_once ______________
+skills/run-agoge/scripts/test_target_snapshot.py:610: in test_fingerprinting_many_files_stats_each_file_once
+    assert len(calls) <= 200 + 2 * 4 + 10, len(calls)
+E   AssertionError: 800
+E   assert 800 <= ((200 + (2 * 4)) + 10)
+E    +  where 800 = len(['/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1298/test_fingerprinting_many_files0/t.../m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1298/test_fingerprinting_many_files0/target/top0/leaf0', ...])
+=========================== short test summary info ============================
+FAILED skills/run-agoge/scripts/test_target_snapshot.py::test_fingerprinting_many_files_stats_each_file_once
+1 failed, 27 passed, 1 skipped in 10.91s

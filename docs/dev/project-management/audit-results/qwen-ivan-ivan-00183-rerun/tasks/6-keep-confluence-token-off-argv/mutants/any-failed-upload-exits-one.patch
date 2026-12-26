@@ -1,0 +1,13 @@
+diff --git a/skills/publish-confluence-docs/scripts/confluence_attach.py b/skills/publish-confluence-docs/scripts/confluence_attach.py
+index 375a9b5..769690b 100644
+--- a/skills/publish-confluence-docs/scripts/confluence_attach.py
++++ b/skills/publish-confluence-docs/scripts/confluence_attach.py
+@@ -83,7 +83,7 @@ def main(argv=None):
+         print(f"ERROR: could not list attachments: {exc}", file=sys.stderr)
+         return 1
+     failed = [f for f in args.files if not upload(args.page_id, f, token, existing)]
+-    if failed:
++    if failed == args.files:
+         print(f"ERROR: {len(failed)} of {len(args.files)} attachment(s) failed: "
+               + ", ".join(failed), file=sys.stderr)
+         return 1

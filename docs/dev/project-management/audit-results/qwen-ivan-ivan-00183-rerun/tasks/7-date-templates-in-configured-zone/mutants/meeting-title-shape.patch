@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+index 4c3562b..2f0b7f8 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+@@ -37,7 +37,7 @@ class MeetingMinutesTemplate:
+         subject = re.sub(r"\s*meeting minutes$", "", str(answers.get("title", "")).strip(), flags=re.IGNORECASE)
+         if not subject:
+             raise ValueError("meeting title needs a subject, not just 'meeting minutes'")
+-        title = f"{now:%Y-%m-%d} | {subject[0].upper() + subject[1:]} meeting minutes"
++        title = f"{now:%Y-%m-%d} | {subject} meeting minutes"
+         data = ZettelData()
+         data.metadata["type"] = "meeting-minutes"
+         data.metadata["title"] = title

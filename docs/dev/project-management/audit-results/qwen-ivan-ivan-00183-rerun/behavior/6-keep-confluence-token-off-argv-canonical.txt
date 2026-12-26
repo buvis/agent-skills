@@ -1,0 +1,25 @@
+$ uv run --offline --with pytest python -m pytest -q --tb=short skills/publish-confluence-docs/tests/test_confluence_exit_codes.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 45ms
+...............                                                          [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_exit_nonzero_when_any_upload_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_exit_nonzero_when_listing_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_exit_zero_when_every_upload_succeeds
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_listing_follows_pagination
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_real_curl_reads_authorization_from_stdin
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_transfer_failure_with_success_status_is_failure
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_file_named_dash_never_reads_stdin
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_keeps_token_off_curl_argv
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_exit_nonzero_when_a_render_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_exit_zero_when_all_render
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_exit_nonzero_when_update_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_exit_zero_when_update_succeeds
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_image_filename_is_xml_escaped
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_nested_notes_are_preserved_when_appending_an_image
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_replacement_preserves_prior_notes_and_intervening_content
+15 passed in 0.59s
+
+exit: 0

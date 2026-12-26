@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 86cf69f..2b6b434 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -520,7 +520,7 @@ class KanbanTuiApp(App[None]):
+ 
+         try:
+             screen = EditScreen(Path(fp))
+-        except (OSError, UnicodeError) as exc:  # unreadable file, e.g. not UTF-8
++        except KeyError as exc:  # unreadable file, e.g. not UTF-8
+             self.notify(f"{Path(fp).name}: {exc}", severity="error", markup=False)
+             return
+         self.push_screen(screen, callback=self._on_edit_done)

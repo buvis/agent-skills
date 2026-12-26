@@ -1,0 +1,30 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "c1f4300bfc9d5229e8931bb214edc2d8a51f436b",
+  "last": "263a571923f1b0823c4b986af2d221fa4de6c47f",
+  "kind": "multi-file",
+  "writable": ["src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py", "src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py"],
+  "oracle": ["tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py", "tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py", "tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py"],
+  "raw_test_cmd": ["uv run --offline --group test --extra bim python -m pytest -q --tb=short tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py"],
+  "candidate_cmd": ["uv run --group test --extra bim python -m pytest tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py"],
+  "task_text": "A new note gets its default `date` in UTC and its default `id` from the UTC form of its date, so a note dated `2026-11-08T13:49:25+01:00` gets the id `20261108124925` and sorts an hour off notes made by other tools, which use local time. Make the default `date` a timezone-aware local time carrying the host's local offset, and make the default `id` the digits of the date's own wall-clock time, with no zone conversion, so the id matches the date the note shows.",
+  "architecture": "src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py (`set_default_date`) and src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py (`set_default_id`) are zettel metadata fixers that edit a `ZettelData` (src/lib/buvis/pybase/zettel/domain/value_objects/zettel_data.py) in place. `ZettelConsistencyService` (src/lib/buvis/pybase/zettel/domain/entities/zettel/zettel_consistency_service.py) runs them through `apply_defaults` only for missing metadata keys, then applies its post fixers; the service and `ZettelData` are read-only collaborators. The date tests replace the module-level `datetime` name of set_default_date.py with a fixed clock and set the process time zone.",
+  "invariants": [
+    "The default `date` has no microseconds.",
+    "`set_default_date` keeps an existing `date` value, whatever it is (an aware or naive datetime, an empty string, False), and leaves other metadata alone; it sets a date only when `date` is missing or None.",
+    "`set_default_id` raises `ValueError` with the exact message `Invalid date format` and sets no `id` when the `date` cannot be formatted as a datetime.",
+    "`set_default_id` raises `ValueError` with the exact message `Invalid ID format` and sets no `id` when the formatted date is not numeric."
+  ],
+  "read_anchors": [
+    {"path": "src/lib/buvis/pybase/zettel/domain/entities/zettel/zettel_consistency_service.py", "symbol": "ZettelConsistencyService", "start_line": 19, "end_line": 47}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "default-date-is-aware-local-time", "text": "The default `date` is a timezone-aware local time carrying the host's local offset, not UTC.", "mutant": "mutants/default-date-is-aware-local-time.patch"},
+    {"id": "id-from-dates-own-wall-clock", "text": "The default `id` is the digits of the date's own wall-clock time, with no zone conversion.", "mutant": "mutants/id-from-dates-own-wall-clock.patch"},
+    {"id": "default-date-drops-microseconds", "text": "The default `date` has no microseconds.", "mutant": "mutants/default-date-drops-microseconds.patch"},
+    {"id": "existing-date-kept", "text": "`set_default_date` keeps an existing `date` value, whatever it is (an aware or naive datetime, an empty string, False), and leaves other metadata alone; it sets a date only when `date` is missing or None.", "mutant": "mutants/existing-date-kept.patch"},
+    {"id": "invalid-date-raises", "text": "`set_default_id` raises `ValueError` with the exact message `Invalid date format` and sets no `id` when the `date` cannot be formatted as a datetime.", "mutant": "mutants/invalid-date-raises.patch"},
+    {"id": "non-numeric-id-raises", "text": "`set_default_id` raises `ValueError` with the exact message `Invalid ID format` and sets no `id` when the formatted date is not numeric.", "mutant": "mutants/non-numeric-id-raises.patch"}
+  ]
+}

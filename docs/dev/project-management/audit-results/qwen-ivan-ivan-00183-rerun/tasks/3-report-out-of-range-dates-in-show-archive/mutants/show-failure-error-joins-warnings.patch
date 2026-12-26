@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/show_note/show_note.py b/src/tools/bim/commands/show_note/show_note.py
+index 92fb046..45ab539 100644
+--- a/src/tools/bim/commands/show_note/show_note.py
++++ b/src/tools/bim/commands/show_note/show_note.py
+@@ -40,7 +40,7 @@ class CommandShowNote:
+                 warnings.append(f"{path.name}: {exc}")
+ 
+         if not results:
+-            return CommandResult(success=False, error="\n".join(warnings), warnings=warnings)
++            return CommandResult(success=False, error="; ".join(warnings), warnings=warnings)
+ 
+         return CommandResult(
+             success=True,

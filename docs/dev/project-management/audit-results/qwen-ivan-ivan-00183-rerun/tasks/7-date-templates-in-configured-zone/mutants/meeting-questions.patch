@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+index 4c3562b..077bee3 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+@@ -29,7 +29,7 @@ class MeetingMinutesTemplate:
+                 choices=["webex", "teams", "phone", "face to face"],
+                 required=True,
+             ),
+-            Question(key="organizer", prompt="Organizer", default=""),
++            Question(key="organizer", prompt="Organizer"),
+         ]
+ 
+     def build_data(self, answers: dict[str, Any]) -> ZettelData:

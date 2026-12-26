@@ -1,0 +1,13 @@
+Done. All tests in `test_target_snapshot.py` now pass: 28 passed, 1 skipped. The skipped test needs a non-root user to check unreadable files, so I didn't count it. I ran only this test file, using `uv run --with pytest`, because plain `python3` has no pytest.
+
+The failing test was `test_fingerprinting_many_files_stats_each_file_once`. `_fingerprint` made about 4 `lstat` calls per file, 800 for 200 files, and the test allows at most 218.
+
+The changes are in `skills/run-agoge/scripts/target_snapshot.py`:
+- **Ancestor check:** I replaced `_external_symlink_ancestor` with `_external_symlink_dir`. It caches its answer per directory, so each directory is checked once. `take_snapshot` clears the cache on entry, so a second snapshot in the same process doesn't see stale answers.
+- **One `lstat` per file:** `_fingerprint` now calls `lstat` once and branches on the result. It does this for symlinks (`link:<sha>`), directories, special files and absent paths.
+- **Unchanged behavior:** `PermissionError` on an unreadable regular file still propagates, because the `open` call is the same. The `external-symlink` rule and the `link:` format are unchanged.
+
+Pyright flags `_dirs` at line 312 as unused. That is existing code I didn't touch.
+
+ASSUMPTIONS: the cache can be module-level and cleared at each `take_snapshot` start. Direct `_fingerprint` callers, such as the tests, get no clearing between calls.
+FILES_TOUCHED: skills/run-agoge/scripts/target_snapshot.py

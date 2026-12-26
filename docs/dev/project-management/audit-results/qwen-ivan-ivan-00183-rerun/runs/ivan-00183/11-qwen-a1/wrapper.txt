@@ -1,0 +1,15 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 29 tests in `tests/tools/bim/tui/test_unreadable_note_edit.py` pass (29 passed, exit 0).
+
+Changes:
+
+- `src/tools/bim/note_write_cli.py`: the TUI branch of `edit` now wraps `EditNoteApp(path=path)` in `try/except (OSError, UnicodeError)`. On failure it prints `console.failure(escape(f"{path.name}: {exc}"))` (escaped, matching the `import_helpers.py` pattern) and exits 1, so the app never runs for an unreadable note.
+- `src/tools/bim/tui/query.py`: in both `QueryTuiApp` and `KanbanTuiApp`, `action_edit` constructs `EditScreen` inside `try/except (OSError, UnicodeError)`; on failure it shows `self.notify(f"{Path(fp).name}: {exc}", severity="error", markup=False)` and does not push the screen. Both `_on_edit_done` handlers wrap the `find_by_location` re-read the same way and return early on failure, leaving the row/card untouched. A `None` result still returns silently.
+
+Verification: one run of the named test file, `-q --tb=line`: 29 passed in 4.69s. No other tests run; the orchestrator runs the full suite.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+src/tools/bim/note_write_cli.py
+src/tools/bim/tui/query.py

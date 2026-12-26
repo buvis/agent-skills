@@ -1,0 +1,399 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/11-sonnet-a1/baseline-clone
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/11-sonnet-a1/baseline-clone
+Installed 82 packages in 81ms
+FFFFF.FF.FFFFFFFF.FF.FFFFFFFF                                            [100%]
+=================================== FAILURES ===================================
+_ TestEditCliUnreadableNote.test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback[rust] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:96: in test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback
+    assert "b.md:" in result.output
+E   AssertionError: assert 'b.md:' in ''
+E    +  where '' = <Result OSError('Failed to read /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1335/test_edit_bad_bytes_note_exits0/b.md: stream did not contain valid UTF-8')>.output
+_ TestEditCliUnreadableNote.test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback[python] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:96: in test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback
+    assert "b.md:" in result.output
+E   AssertionError: assert 'b.md:' in ''
+E    +  where '' = <Result UnicodeDecodeError('utf-8', b'---\nid: 1\n---\n\xff\xfe bad\n', 14, 15, 'invalid start byte')>.output
+_ TestEditCliUnreadableNote.test_edit_good_note_with_failing_read_exits_1_with_failure[oserror] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:109: in test_edit_good_note_with_failing_read_exits_1_with_failure
+    assert "c.md:" in result.output
+E   AssertionError: assert 'c.md:' in ''
+E    +  where '' = <Result OSError('denied')>.output
+_ TestEditCliUnreadableNote.test_edit_good_note_with_failing_read_exits_1_with_failure[unicode] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:109: in test_edit_good_note_with_failing_read_exits_1_with_failure
+    assert "c.md:" in result.output
+E   AssertionError: assert 'c.md:' in ''
+E    +  where '' = <Result UnicodeDecodeError('utf-8', b'\xff', 0, 1, 'invalid start byte')>.output
+_ TestEditCliUnreadableNote.test_edit_failure_text_with_markup_brackets_reaches_console_verbatim _
+tests/tools/bim/tui/test_unreadable_note_edit.py:122: in test_edit_failure_text_with_markup_brackets_reaches_console_verbatim
+    assert "c.md: [bad] denied" in result.output
+E   AssertionError: assert 'c.md: [bad] denied' in ''
+E    +  where '' = <Result OSError('[bad] denied')>.output
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-rust] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:146: in test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen
+    app.action_edit()
+src/tools/bim/tui/query.py:246: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:82: in find_by_location
+    raw = parse_file(repository_location)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: Failed to read /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1335/test_query_tui_edit_on_unreada0/b.md: stream did not contain valid UTF-8
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-python] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:146: in test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen
+    app.action_edit()
+src/tools/bim/tui/query.py:246: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:91: in find_by_location
+    zettel_data = ZettelFileParser.from_file(Path(repository_location))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/file_parsers/zettel_file_parser.py:43: in from_file
+    content = file.read()
+              ^^^^^^^^^^^
+<frozen codecs>:325: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 14: invalid start byte
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_surfaces_each_read_error_kind[asyncio-oserror] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:176: in test_query_tui_edit_surfaces_each_read_error_kind
+    app.action_edit()
+src/tools/bim/tui/query.py:246: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: denied
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_surfaces_each_read_error_kind[asyncio-unicode] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:176: in test_query_tui_edit_surfaces_each_read_error_kind
+    app.action_edit()
+src/tools/bim/tui/query.py:246: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:189: in test_query_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify
+    app.action_edit()
+src/tools/bim/tui/query.py:246: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: [bad] denied
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row[asyncio-rust] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:203: in test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row
+    app._on_edit_done({"file_path": str(b)})
+src/tools/bim/tui/query.py:258: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:82: in find_by_location
+    raw = parse_file(repository_location)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: Failed to read /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1335/test_query_tui_edit_done_on_un0/b.md: stream did not contain valid UTF-8
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row[asyncio-python] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:203: in test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row
+    app._on_edit_done({"file_path": str(b)})
+src/tools/bim/tui/query.py:258: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:91: in find_by_location
+    zettel_data = ZettelFileParser.from_file(Path(repository_location))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/file_parsers/zettel_file_parser.py:43: in from_file
+    content = file.read()
+              ^^^^^^^^^^^
+<frozen codecs>:325: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 14: invalid start byte
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_done_surfaces_each_read_error_kind[asyncio-oserror] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:221: in test_query_tui_edit_done_surfaces_each_read_error_kind
+    app._on_edit_done({"file_path": str(a)})
+src/tools/bim/tui/query.py:258: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: denied
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_done_surfaces_each_read_error_kind[asyncio-unicode] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:221: in test_query_tui_edit_done_surfaces_each_read_error_kind
+    app._on_edit_done({"file_path": str(a)})
+src/tools/bim/tui/query.py:258: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+_ TestQueryTuiEditUnreadableNote.test_query_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:235: in test_query_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify
+    app._on_edit_done({"file_path": str(a)})
+src/tools/bim/tui/query.py:258: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: [bad] denied
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-rust] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:262: in test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen
+    app.action_edit()
+src/tools/bim/tui/query.py:516: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:82: in find_by_location
+    raw = parse_file(repository_location)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: Failed to read /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1335/test_kanban_tui_edit_on_unread0/b.md: stream did not contain valid UTF-8
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-python] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:262: in test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen
+    app.action_edit()
+src/tools/bim/tui/query.py:516: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:91: in find_by_location
+    zettel_data = ZettelFileParser.from_file(Path(repository_location))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/file_parsers/zettel_file_parser.py:43: in from_file
+    content = file.read()
+              ^^^^^^^^^^^
+<frozen codecs>:325: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 14: invalid start byte
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_surfaces_each_read_error_kind[asyncio-oserror] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:292: in test_kanban_tui_edit_surfaces_each_read_error_kind
+    app.action_edit()
+src/tools/bim/tui/query.py:516: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: denied
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_surfaces_each_read_error_kind[asyncio-unicode] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:292: in test_kanban_tui_edit_surfaces_each_read_error_kind
+    app.action_edit()
+src/tools/bim/tui/query.py:516: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:305: in test_kanban_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify
+    app.action_edit()
+src/tools/bim/tui/query.py:516: in action_edit
+    EditScreen(Path(fp)),
+    ^^^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:163: in __init__
+    self._zettel_data = _load_zettel(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/tools/bim/tui/edit_note.py:20: in _load_zettel
+    zettel = repo.find_by_location(str(path))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: [bad] denied
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card[asyncio-rust] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:319: in test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card
+    app._on_edit_done({"file_path": str(b)})
+src/tools/bim/tui/query.py:527: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:82: in find_by_location
+    raw = parse_file(repository_location)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   OSError: Failed to read /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-1335/test_kanban_tui_edit_done_on_u0/b.md: stream did not contain valid UTF-8
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card[asyncio-python] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:319: in test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card
+    app._on_edit_done({"file_path": str(b)})
+src/tools/bim/tui/query.py:527: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/markdown_zettel_repository/markdown_zettel_repository.py:91: in find_by_location
+    zettel_data = ZettelFileParser.from_file(Path(repository_location))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/lib/buvis/pybase/zettel/infrastructure/persistence/file_parsers/zettel_file_parser.py:43: in from_file
+    content = file.read()
+              ^^^^^^^^^^^
+<frozen codecs>:325: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 14: invalid start byte
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_done_surfaces_each_read_error_kind[asyncio-oserror] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:337: in test_kanban_tui_edit_done_surfaces_each_read_error_kind
+    app._on_edit_done({"file_path": str(a)})
+src/tools/bim/tui/query.py:527: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: denied
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_done_surfaces_each_read_error_kind[asyncio-unicode] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:337: in test_kanban_tui_edit_done_surfaces_each_read_error_kind
+    app._on_edit_done({"file_path": str(a)})
+src/tools/bim/tui/query.py:527: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+_ TestKanbanTuiEditUnreadableNote.test_kanban_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio] _
+tests/tools/bim/tui/test_unreadable_note_edit.py:351: in test_kanban_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify
+    app._on_edit_done({"file_path": str(a)})
+src/tools/bim/tui/query.py:527: in _on_edit_done
+    meta = repo.find_by_location(fp).get_data().metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1176: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1180: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1241: in _execute_mock_call
+    raise effect
+E   OSError: [bad] denied
+=========================== short test summary info ============================
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback[rust]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback[python]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_good_note_with_failing_read_exits_1_with_failure[oserror]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_good_note_with_failing_read_exits_1_with_failure[unicode]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_failure_text_with_markup_brackets_reaches_console_verbatim
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-rust]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-python]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_surfaces_each_read_error_kind[asyncio-oserror]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_surfaces_each_read_error_kind[asyncio-unicode]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row[asyncio-rust]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row[asyncio-python]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_surfaces_each_read_error_kind[asyncio-oserror]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_surfaces_each_read_error_kind[asyncio-unicode]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-rust]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-python]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_surfaces_each_read_error_kind[asyncio-oserror]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_surfaces_each_read_error_kind[asyncio-unicode]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card[asyncio-rust]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card[asyncio-python]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_surfaces_each_read_error_kind[asyncio-oserror]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_surfaces_each_read_error_kind[asyncio-unicode]
+FAILED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+25 failed, 4 passed in 4.58s

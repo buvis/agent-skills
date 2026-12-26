@@ -1,0 +1,43 @@
+$ uv run --offline --group test --extra bim python -m pytest -q --tb=short tests/tools/bim/test_archive_note.py tests/tools/bim/test_show_note.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/3-report-out-of-range-dates-in-show-archive/run-canonical
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/3-report-out-of-range-dates-in-show-archive/run-canonical
+Installed 82 packages in 72ms
+...............................                                          [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tools/bim/test_archive_note.py::TestCommandArchiveNote::test_archives_note
+PASSED tests/tools/bim/test_archive_note.py::TestCommandArchiveNote::test_unarchives_project
+PASSED tests/tools/bim/test_archive_note.py::TestCommandArchiveNote::test_missing_note_is_a_failed_result_not_an_exception
+PASSED tests/tools/bim/test_archive_note.py::TestCommandArchiveNote::test_missing_note_beside_a_real_one_is_a_warning
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_keeps_note_and_returns_failed_result
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_skips_failing_path_and_archives_the_rest
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_near_miss_is_archived_without_warning
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_error_joins_every_failure
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_undo_keeps_note_in_archive_and_returns_failed_result
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_follows_configured_zone[prague-upper]
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_follows_configured_zone[chicago-lower]
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_follows_configured_zone[tokyo-upper]
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_handling_lets_load_and_other_save_errors_escape[save-os-error]
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_handling_lets_load_and_other_save_errors_escape[save-keyboard-interrupt]
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_handling_lets_load_and_other_save_errors_escape[save-runtime-error]
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_handling_lets_load_and_other_save_errors_escape[load-value-error]
+PASSED tests/tools/bim/test_archive_note.py::TestArchiveNoteDateRange::test_archive_date_range_handling_lets_delete_value_error_escape
+PASSED tests/tools/bim/test_show_note.py::TestCommandShowNote::test_execute_returns_formatted_content
+PASSED tests/tools/bim/test_show_note.py::TestCommandShowNote::test_execute_missing_path_returns_failure
+PASSED tests/tools/bim/test_show_note.py::TestCommandShowNote::test_execute_mixed_paths_returns_warning
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_returns_failed_result_with_the_error
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_skips_failing_path_and_shows_the_rest
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_near_miss_is_shown_without_warning
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_error_joins_every_failure
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_follows_configured_zone[prague-upper]
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_follows_configured_zone[chicago-lower]
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_follows_configured_zone[tokyo-upper]
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_handling_lets_other_format_errors_escape[os-error]
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_handling_lets_other_format_errors_escape[keyboard-interrupt]
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_handling_lets_other_format_errors_escape[runtime-error]
+PASSED tests/tools/bim/test_show_note.py::TestShowNoteDateRange::test_show_date_range_handling_lets_load_value_error_escape
+31 passed in 0.53s
+
+exit: 0

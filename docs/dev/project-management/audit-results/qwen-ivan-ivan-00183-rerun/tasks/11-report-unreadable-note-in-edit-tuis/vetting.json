@@ -1,0 +1,174 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 36.58419358404353
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "Using CPython 3.15.2",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 23.282254332967568
+  },
+  "coverage": {
+    "edit-cli-failure-text-verbatim": {
+      "killed": true,
+      "mutant_sha256": "625708bfb60f52979454e2fbfbb400168b50ea97f0035ab2bb109ecb48cc23e9",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 25.44429516704986
+      }
+    },
+    "edit-cli-unreadable-exits-1": {
+      "killed": true,
+      "mutant_sha256": "30845284d633d54968d6e8bb2b2d322affed5f229a2eefc8dacd6639d18b2509",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 24.25593220803421
+      }
+    },
+    "kanban-edit-done-unreadable-keeps-card": {
+      "killed": true,
+      "mutant_sha256": "de5b6e7e35bdf6de7737c29c3fa50826e4bb20abfba2931aeb5b8df40d7457c4",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 28.607819541997742
+      }
+    },
+    "kanban-edit-unreadable-toast-no-screen": {
+      "killed": true,
+      "mutant_sha256": "22db1b3e20e9144775c9b3574b81fd0cdad3830c279d2b511fb3135313f693c7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 28.862960875034332
+      }
+    },
+    "kanban-readable-edit-opens-screen": {
+      "killed": true,
+      "mutant_sha256": "7fed89ba51b70a3b7715eb031283aa8c8fc29edce17619b97b8ec71a4c8b62f8",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 28.724824041011743
+      }
+    },
+    "query-edit-done-none-silent": {
+      "killed": true,
+      "mutant_sha256": "ef802bebf4be0c83218235a13f198b2f4651da495c04c56cd045919ba244035b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 30.598032791982405
+      }
+    },
+    "query-edit-done-unreadable-keeps-row": {
+      "killed": true,
+      "mutant_sha256": "ea110c87babc8cd4e18737057a92c1c45465f64592f23be47cf74e00ded48cac",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 26.644641750026494
+      }
+    },
+    "query-edit-unreadable-toast-no-screen": {
+      "killed": true,
+      "mutant_sha256": "aec86ec8e0e2429818586818c868d19351d6b5f4caee2a165551540531786c77",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 25.690604667004663
+      }
+    },
+    "query-readable-edit-opens-screen": {
+      "killed": true,
+      "mutant_sha256": "52d22d596ee2ca4f01f7dffb2ce9454a3a081bc6bf00d1535587e61386f33343",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 26.190890625002794
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "6d92c27bebf0b810018782ae6ef07fb8e13595894dc9a059099b8ba8577b8e4e",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "4215cfbf2709949f5135290236df5ed7e2bb4d3b583b00f377e8588cd6a3d80a",
+    "oracle": "107bfcc9b4a6f14501259a75de8ae61614b7ab8b11033e04a5d8e5e6cd21baa8",
+    "pretask": "a771404c35bffbe561b5758d4eedf1f0a06b10a757e045090c69dbd8c6954d53",
+    "prompt:tdd": "3fc2029374fe38187466d2caf6222bc24f6e86774917bc22c34f8112a6cc2b4d",
+    "spec": "da263faa9905d5580a95ee73d9f484a3b9ff516b08d9861958c840e29a68c808"
+  },
+  "necessity": {
+    "src/tools/bim/note_write_cli.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 27.39763716701418
+      }
+    },
+    "src/tools/bim/tui/query.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 26.384422083036043
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "refusal": null,
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "Installed 33 packages in 47ms",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 6.551620249985717
+    },
+    "setup": {
+      "failure_kind": "unknown",
+      "first_failure": " + defusedxml==0.7.1",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 17.285122417029925
+    },
+    "stray": []
+  },
+  "template_sha": "531e8be29f6d2741875c9ef22071dbe940456452",
+  "warmup": []
+}

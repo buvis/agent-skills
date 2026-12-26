@@ -1,0 +1,15 @@
+All 32 tests in the three named files now pass (`.venv` run with `--all-groups --all-extras`). I didn't run the rest of the suite.
+
+- **Edit screen** (`src/tools/bim/tui/edit_note.py`): Save now reports the command result through `notify_result(result, self.app.notify)`. It still dismisses with `{"file_path": ...}` whatever the result.
+- **Query and kanban archive** (`src/tools/bim/tui/query.py`): archive uses `notify_result`, so output shows as information, warnings as warning and failures as error. A failed archive leaves the row or card in place.
+- **Query and kanban delete and format** (`src/tools/bim/tui/query.py`): warnings use `severity="warning"` and failures use `severity="error"`. The success toasts `Deleted <name>` and `Formatted <name>` still have no severity.
+
+The Pyright diagnostics on both files are unresolved-import and call-signature noise from the IDE environment, and the tests run clean.
+
+ASSUMPTIONS:
+- Delete and format keep explicit notify calls rather than `notify_result`, because it would add an information toast for any `output` and the success toasts must not carry a severity.
+- `EditNoteApp._save` (the standalone app) is unchanged, since no failing test covers it.
+
+FILES_TOUCHED:
+src/tools/bim/tui/edit_note.py
+src/tools/bim/tui/query.py

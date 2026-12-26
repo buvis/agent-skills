@@ -1,0 +1,11 @@
+Done. All 34 tests in `test_sweep_main.py` pass. Only two were failing.
+
+**Fix:** in `skills/sweep-fix/scripts/sweep.py`, `_scan_rg` now passes `--glob '!**/audit-results/sweep-*.md'` to rg. A report left on disk from an earlier run quotes the pattern, so the next sweep counted it as new hits. The two failures were `test_a_second_run_with_default_out_counts_the_same_hits_as_the_first` and `test_a_run_after_removing_the_planted_match_reaches_zero_hits_despite_stale_report`.
+
+**Not checked:**
+- I ran only `test_sweep_main.py`, not the full suite, `validate_skill.py` or `braid --check`.
+- The exclusion applies to the rg kind only. A prior report is a `.md` file, so ast-grep wouldn't scan it anyway.
+- Pyright flags `sweep.py:174` (a dict appended to a list of `Path`) and `sweep.py:415` (unused `_suppressed`). Both were already in the file and I left them alone.
+
+ASSUMPTIONS: stale reports are recognised by the `audit-results/sweep-*.md` path, which is the default report location.
+FILES_TOUCHED: skills/sweep-fix/scripts/sweep.py

@@ -1,0 +1,14 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 9 tests pass (5 previously failing, 4 already passing).
+
+The fix: both CLI paths reported results without exiting on failure. Added `exit_on_failure=True` to the `report_result` calls:
+- `src/tools/dot/cli.py` — `status` command (its `on_failure` callback already prints `error` + `details`, so no other change needed).
+- `src/tools/postup/adapters/cli.py` — bare-`postup` group callback only; the `brief` subcommand was left alone since no test covers it.
+
+Exit keys off `result.success` via `report_result`'s existing `exit_on_failure` flag, so success with a truthy `error` still exits 0, and failure with an empty `error` still exits 1.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+src/tools/dot/cli.py
+src/tools/postup/adapters/cli.py

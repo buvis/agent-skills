@@ -1,0 +1,13 @@
+diff --git a/skills/run-agoge/scripts/target_snapshot.py b/skills/run-agoge/scripts/target_snapshot.py
+index 4a83639..14dea12 100644
+--- a/skills/run-agoge/scripts/target_snapshot.py
++++ b/skills/run-agoge/scripts/target_snapshot.py
+@@ -248,7 +248,7 @@ def _external_symlink_dir(repo: str, rel_dir: str) -> bool:
+     check = os.path.join(repo, rel_dir)
+     if os.path.islink(check):
+         real = os.path.realpath(check)
+-        return os.path.commonpath([real, repo]) != repo
++        return False
+     return False
+ 
+ 

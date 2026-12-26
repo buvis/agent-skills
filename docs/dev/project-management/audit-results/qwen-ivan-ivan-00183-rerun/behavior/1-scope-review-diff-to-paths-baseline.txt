@@ -1,0 +1,29 @@
+$ set -o pipefail; bash skills/review-work-completion/scripts/test_gather_context_paths.sh 2>&1 | sed -e 's/^FAIL: /not ok - /' -e 's/^PASS: /ok - /' 
+ok - marker present: both context and diff files are created
+not ok - scoped: scope line — expected path-scoped scope line in docs/dev/tmp/review-context-1797799611-51505.md: # Review Context
+
+## Completed Tasks
+
+_No tasks provided_
+
+## Code Changes
+
+### Changed Files
+_Diff scope: full review (vs master)_
+
+```
+ a.py | 1 +
+ b.py | 1 +
+ 2 files changed, 2 insertions(+)
+```
+
+### Diff Content
+Full diff available at: /var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/tmp.lLXSnK2iAv/scoped/docs/dev/tmp/review-diff-1797799611-51505.diff
+
+(14 lines)
+
+## PRD Requirements
+
+_No PRD summary provided_
+
+exit: 1

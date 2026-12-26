@@ -1,0 +1,12 @@
+diff --git a/src/tools/bim/commands/archive_note/archive_note.py b/src/tools/bim/commands/archive_note/archive_note.py
+index 3c97e59..fb6de00 100644
+--- a/src/tools/bim/commands/archive_note/archive_note.py
++++ b/src/tools/bim/commands/archive_note/archive_note.py
+@@ -55,6 +55,7 @@ class CommandArchiveNote:
+                 update_use_case.execute(zettel, changes)
+             except ValueError as exc:
+                 warnings.append(f"{path.name}: {exc}")
++                messages.append(path.name)
+                 continue
+             finally:
+                 data.file_path = source

@@ -1,0 +1,13 @@
+diff --git a/skills/run-agoge/scripts/target_snapshot.py b/skills/run-agoge/scripts/target_snapshot.py
+index 4a83639..6b8c3fd 100644
+--- a/skills/run-agoge/scripts/target_snapshot.py
++++ b/skills/run-agoge/scripts/target_snapshot.py
+@@ -261,7 +261,7 @@ def _fingerprint(repo: str, path: str) -> str:
+     except OSError:
+         return "absent"
+     if stat.S_ISLNK(st.st_mode):
+-        return "link:" + _sha(os.fsencode(os.readlink(full)))
++        return "link:" + _sha(os.fsencode(os.path.realpath(full)))
+     if stat.S_ISDIR(st.st_mode):
+         return "dir"
+     if not stat.S_ISREG(st.st_mode):

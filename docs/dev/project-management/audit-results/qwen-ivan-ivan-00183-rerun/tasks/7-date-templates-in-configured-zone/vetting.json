@@ -1,0 +1,218 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 15.17341754102381
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "Using CPython 3.15.2",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 13.94100591703318
+  },
+  "coverage": {
+    "meeting-dates-in-configured-zone": {
+      "killed": true,
+      "mutant_sha256": "c53b40e4d4ce00837a2fef03baf735258e520fd1d1ee5be5665dfbdd1d75ce2e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 15.103347500029486
+      }
+    },
+    "meeting-empty-subject-rejected": {
+      "killed": true,
+      "mutant_sha256": "434f07ca0c58be16aee923a9033ef94f00a2e31496c8ae442ddcff85a81725c7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 15.689815749996342
+      }
+    },
+    "meeting-name-body-section-no-hooks": {
+      "killed": true,
+      "mutant_sha256": "87bd3df5e82a313726d65fb956a93fb1547b3d8a7a55af0ba58abc65957c5c4d",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 14.561139083001763
+      }
+    },
+    "meeting-questions": {
+      "killed": true,
+      "mutant_sha256": "e8588d5dadee005fc43cb280f7db2cc6f35411100805606e64f79d7af22d69ed",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 14.779022375005297
+      }
+    },
+    "meeting-title-shape": {
+      "killed": true,
+      "mutant_sha256": "6965def81ba804f964e1fd5df6a6f439ead2a13e53702552acebc42753970c67",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 15.04320687497966
+      }
+    },
+    "meeting-vault-metadata-and-sections": {
+      "killed": true,
+      "mutant_sha256": "5f190b7851081ca0595dedff21722e0871f3b5e259df56bb0e8fa1e8e2274706",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 15.120238167000934
+      }
+    },
+    "project-blank-ticket-left-out": {
+      "killed": true,
+      "mutant_sha256": "2f2745be2aae67e2b8e44b07e446ce59a6703f56d7ddf304ee34cf6d58d1183b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.655531583004631
+      }
+    },
+    "project-dates-in-configured-zone": {
+      "killed": true,
+      "mutant_sha256": "d53350b0229b576f25b3f5f4e3493eadb16e265eb21b04a8148a5d30a114fbdb",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 14.055588208022527
+      }
+    },
+    "project-hook-order": {
+      "killed": true,
+      "mutant_sha256": "480724a90e961cc1cda57546f35e964ed543cfd765a465a074de0eb40978f29e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 14.384409625025
+      }
+    },
+    "project-key-order": {
+      "killed": true,
+      "mutant_sha256": "af75e9989a57f4beb9381b8ba06cb85469d3f46335772a8baea3a1b8c71b5765",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.960799957974814
+      }
+    },
+    "project-name-and-body-section": {
+      "killed": true,
+      "mutant_sha256": "24b04f808a3f0812b2fee40b4cbc27e98a7cae03b83231c87b02c759aa50e6c6",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.157922374957707
+      }
+    },
+    "project-questions": {
+      "killed": true,
+      "mutant_sha256": "108fb85329a417a1ed0c9854794bee8ad3e9167f73376a67d5a26a01c51324b6",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 14.150193791952915
+      }
+    },
+    "project-vault-shape": {
+      "killed": true,
+      "mutant_sha256": "6535a2dd9efd003cef7e45ce3a82e0e1d471ca4463bb01905561149b703dbe9a",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.98537358402973
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "1237262c8431f4f395e7b956fbe40c270f05f8209903ddd376381f568d3a91c1",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "048c9b17b7944bcbd421c9584f4097ea4568e371b4f281ac006f48a8ee6513b0",
+    "oracle": "311aac319368ffcab8ca1ea47dae124eadc73bc0bc1394e5ff871aef26874e5a",
+    "pretask": "1596dfee5da1874c233407d8b5efaac807c3b8abf9607e24f27992b6c2b3427a",
+    "prompt:tdd": "d381effb58126f7350b30c1251aef9054dffe3bdf8180df9fac6028e70ae3ff3",
+    "spec": "12e770ced512687120b84022056da9f8bb2ae15070e18b50332994fb8f0a4382"
+  },
+  "necessity": {
+    "src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 15.022295125003438
+      }
+    },
+    "src/lib/buvis/pybase/zettel/domain/templates/project.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 15.464417250012048
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "refusal": null,
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "Installed 27 packages in 33ms",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.5972315410035662
+    },
+    "setup": {
+      "failure_kind": "unknown",
+      "first_failure": " + defusedxml==0.7.1",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 12.824506415985525
+    },
+    "stray": []
+  },
+  "template_sha": "82b661a8c3d7d425aa5ef6d69d0d90705099255c",
+  "warmup": []
+}

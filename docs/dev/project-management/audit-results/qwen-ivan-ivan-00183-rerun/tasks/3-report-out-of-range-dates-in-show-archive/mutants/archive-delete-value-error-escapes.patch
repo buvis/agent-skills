@@ -1,0 +1,16 @@
+diff --git a/src/tools/bim/commands/archive_note/archive_note.py b/src/tools/bim/commands/archive_note/archive_note.py
+index 3c97e59..811245a 100644
+--- a/src/tools/bim/commands/archive_note/archive_note.py
++++ b/src/tools/bim/commands/archive_note/archive_note.py
+@@ -58,7 +58,10 @@ class CommandArchiveNote:
+                 continue
+             finally:
+                 data.file_path = source
+-            delete_use_case.execute(zettel)
++            try:
++                delete_use_case.execute(zettel)
++            except ValueError:
++                pass
+ 
+             action = "Archived" if archive else "Unarchived"
+             messages.append(f"{action} {path.name}")

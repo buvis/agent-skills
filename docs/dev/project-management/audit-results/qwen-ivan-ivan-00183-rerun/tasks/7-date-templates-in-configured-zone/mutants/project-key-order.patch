@@ -1,0 +1,14 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/project.py b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+index 066d9b1..580c0f0 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/project.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+@@ -34,8 +34,8 @@ class ProjectTemplate:
+         data.metadata["date"] = now
+         data.metadata["completed"] = False
+         # Slot kept in the vault template's order; the create_project_dir hook fills it.
+-        data.metadata["resources"] = ""
+         data.metadata["deliverable"] = answers.get("deliverable", "")
++        data.metadata["resources"] = ""
+         tags_raw = answers.get("tags", "")
+         if tags_raw:
+             data.metadata["tags"] = [t.strip() for t in tags_raw.split(",") if t.strip()]

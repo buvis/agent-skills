@@ -1,0 +1,13 @@
+diff --git a/skills/publish-confluence-docs/scripts/confluence_attach.py b/skills/publish-confluence-docs/scripts/confluence_attach.py
+index 375a9b5..4977b1f 100644
+--- a/skills/publish-confluence-docs/scripts/confluence_attach.py
++++ b/skills/publish-confluence-docs/scripts/confluence_attach.py
+@@ -35,7 +35,7 @@ def get_existing_attachments(page_id, token):
+             data = json.load(resp)
+         results = data.get("results", [])
+         existing.update({a["title"]: a["id"] for a in results})
+-        if not results or "next" not in data.get("_links", {}):
++        if not results or "next" in data.get("_links", {}):
+             return existing
+         start += len(results)
+ 

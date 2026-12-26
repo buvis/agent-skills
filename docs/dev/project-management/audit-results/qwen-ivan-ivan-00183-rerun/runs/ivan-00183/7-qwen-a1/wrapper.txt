@@ -1,0 +1,16 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 19 tests pass in the two named test files.
+
+The 4 failures were the zone-following tests: both templates built `now` with `datetime.now().astimezone()`, which uses the host zone (UTC under the `utc_host` fixture) instead of the configured naive zone. Fix in both files:
+
+```python
+now = to_naive_timezone(datetime.now(timezone.utc)).replace(microsecond=0)
+```
+
+with `timezone` added to the `datetime` import and `to_naive_timezone` imported from `buvis.pybase.zettel.naive_timezone`. The frozen clock's `now(tz)` returns an aware instant, which `to_naive_timezone` renders in the configured zone, so the date and log-line stamps follow `Europe/Prague` / `America/Chicago` as the tests require.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+src/lib/buvis/pybase/zettel/domain/templates/project.py

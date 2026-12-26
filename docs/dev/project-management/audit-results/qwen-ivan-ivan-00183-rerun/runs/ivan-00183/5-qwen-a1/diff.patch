@@ -1,0 +1,48 @@
+diff --git a/skills/sweep-fix/scripts/sweep.py b/skills/sweep-fix/scripts/sweep.py
+index a3db201..abc7282 100644
+--- a/skills/sweep-fix/scripts/sweep.py
++++ b/skills/sweep-fix/scripts/sweep.py
+@@ -93,6 +93,8 @@ DEADLINE_REASON = "sweep deadline expired"
+ 
+ PORTFOLIO_ROOT = Path.home() / "git" / "src" / "github.com"
+ 
++REPORT_DIR = "docs/dev/project-management/audit-results"
++
+ GITA_CSV = Path.home() / ".config" / "gita" / "repos.csv"
+ 
+ BUVIS_BARE = {
+@@ -600,7 +602,7 @@ def _resolve_report_path(cwd_path, out, reason):
+     explicit `--out` is never suffixed."""
+     if not out:
+         slug = re.sub(r"[^a-z0-9]+", "-", reason[:40].lower()).strip("-")
+-        stem = f"docs/dev/project-management/audit-results/sweep-{slug}-{date.today().isoformat()}"
++        stem = f"{REPORT_DIR}/sweep-{slug}-{date.today().isoformat()}"
+         out = f"{stem}.md"
+         n = 2
+         while (cwd_path / out).exists():
+@@ -619,6 +621,17 @@ def _resolve_report_path(cwd_path, out, reason):
+     return out_path
+ 
+ 
++def _is_prior_report(hit):
++    """True when a hit's file is a previous sweep report under the report
++    directory. Those reports quote the pattern on every hit line, so a sweep
++    that counts them would inflate its own hit count; they are artifacts, not
++    matches."""
++    path = hit["file"].replace("\\", "/")
++    if path.startswith("./"):
++        path = path[2:]
++    return path.startswith(REPORT_DIR + "/")
++
++
+ def main(argv=None):
+     """CLI entry point: wire enumerate_repos, scan and render_report
+     together, then write the rendered report to `--out`.
+@@ -643,6 +656,7 @@ def main(argv=None):
+         resolve_rg() if args.kind == "rg" else resolve_ast_grep()
+         repos, gaps = enumerate_repos(args.registry, args.cwd)
+         hits, suppressed, failed = scan(args.pattern, args.kind, repos, cap=args.cap, deadline=args.deadline)
++        hits = [hit for hit in hits if not _is_prior_report(hit)]
+         if not hits:
+             verify_control(args.pattern, args.kind, Path(args.control_repo), args.control_term)
+     except RuntimeError as exc:

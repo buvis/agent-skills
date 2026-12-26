@@ -1,0 +1,120 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 1.3200643750024028
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "Using CPython 3.15.2",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 1.169154457980767
+  },
+  "coverage": {
+    "missing-registry-names-path": {
+      "killed": true,
+      "mutant_sha256": "280cb8aaec1710a7cd5ce5af044fc44229e5cc059bff740711bf5ac01fd32376",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.2655594579991885
+      }
+    },
+    "non-positive-flag-rejected": {
+      "killed": true,
+      "mutant_sha256": "3dde98270169679c16b693618243f6e572e45b50b923865196af11ae195f79ff",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.2972325829905458
+      }
+    },
+    "out-outside-cwd-repo-refused": {
+      "killed": true,
+      "mutant_sha256": "11bc12c3cb6f902037e3d784a009562421db9ed32fe625b9cfb391b6bb437961",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3455368329887278
+      }
+    },
+    "rg-scan-skips-audit-results": {
+      "killed": true,
+      "mutant_sha256": "d4640d7d676a335b0b28c196bc83a47f4ab2e45f2ab8ce2297834ea03a3d3dff",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.3326391250011511
+      }
+    },
+    "zero-hits-with-control-term-unverified": {
+      "killed": true,
+      "mutant_sha256": "ff1a26b43313c18b5ff1f878e5c1721de22bc66e4881e9f02ac98afb0cf0ab16",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.292072875017766
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "fca2018bb58cbb57989d51a8dd11a38deed6510e31b894b8d90d52959edf51e4",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "85eebea99227c9f269db50a1ad2da58ba6199e371f6bf08dd6b51682ae3c85d4",
+    "oracle": "2bcd2be6200a3c0681ee59c80528d97355d5d2ee0a6530b8da4aeff5ab50df38",
+    "pretask": "11c4662f75cdfa2fc64c7012b58d44b68f45369f2d8bdf229220ac467fab8be8",
+    "prompt:tdd": "9764572457058bf8eb0faa368c3e462e5f0874a8fe62c2394dc1777a29f60534",
+    "spec": "b76a52bdf696cacc3f0162aff8a414bb1ad2642a336b15785d01770d397c418e"
+  },
+  "necessity": {
+    "skills/sweep-fix/scripts/sweep.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.2814568330068141
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "refusal": null,
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.119858791003935
+    },
+    "setup": {
+      "failure_kind": "unknown",
+      "first_failure": "Using CPython 3.15.2",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.5515313329524361
+    },
+    "stray": []
+  },
+  "template_sha": "a29f736d50c4e8f2a786ba8be469f5b0d6851c2b",
+  "warmup": []
+}

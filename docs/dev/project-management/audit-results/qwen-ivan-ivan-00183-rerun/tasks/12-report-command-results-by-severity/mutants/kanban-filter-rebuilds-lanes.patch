@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..5035565 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -370,7 +370,7 @@ class KanbanTuiApp(App[None]):
+             board.mount(KanbanLane(group_name, group_rows, self._display_cols))
+ 
+     def on_input_changed(self, event: Input.Changed) -> None:
+-        self._filter = event.value.lower()
++        self._filter = ""
+         if not self._filter:
+             self._rebuild_lanes(self._rows)
+             return

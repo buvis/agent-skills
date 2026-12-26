@@ -1,0 +1,15 @@
+diff --git a/skills/review-abap-solution-documentation/scripts/check_trust.py b/skills/review-abap-solution-documentation/scripts/check_trust.py
+index 7bf2c52..8b9961f 100644
+--- a/skills/review-abap-solution-documentation/scripts/check_trust.py
++++ b/skills/review-abap-solution-documentation/scripts/check_trust.py
+@@ -37,8 +37,8 @@ def _load_shared_idents():
+             from abap_idents import custom_idents
+             return custom_idents
+     raise SystemExit(
+-        "check_trust.py needs the document-abap-solution skill "
+-        "(~/.agents/skills/document-abap-solution/scripts/abap_idents.py); "
++        "check_trust.py needs the shared identifier skill "
++        "(abap_idents.py); "
+         "install it and re-run -- the identifier checks cannot be skipped")
+ 
+ 

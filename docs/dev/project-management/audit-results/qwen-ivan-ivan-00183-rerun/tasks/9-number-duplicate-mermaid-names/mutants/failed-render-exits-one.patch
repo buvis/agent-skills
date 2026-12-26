@@ -1,0 +1,13 @@
+diff --git a/skills/publish-confluence-docs/scripts/mermaid_to_png.py b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+index 5eb45eb..d3fdd85 100644
+--- a/skills/publish-confluence-docs/scripts/mermaid_to_png.py
++++ b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+@@ -71,7 +71,7 @@ def main(argv=None):
+     if len(results) != len(blocks):
+         print(f"ERROR: {len(blocks) - len(results)} of {len(blocks)} diagram(s) failed to render",
+               file=sys.stderr)
+-        return 1
++        return 0
+     return 0
+ 
+ if __name__ == '__main__':

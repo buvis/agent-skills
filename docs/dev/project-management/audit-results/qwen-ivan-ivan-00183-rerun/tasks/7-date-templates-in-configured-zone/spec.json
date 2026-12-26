@@ -1,0 +1,44 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "f11afc569423601395eb2773151faa66888b9965",
+  "last": "946c2d0b8db9d1362fd1edebc01ecc2f56369810",
+  "kind": "multi-file",
+  "writable": ["src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py", "src/lib/buvis/pybase/zettel/domain/templates/project.py"],
+  "oracle": ["tests/lib/zettel/templates/test_meeting_minutes_template.py", "tests/lib/zettel/templates/test_project_template.py"],
+  "raw_test_cmd": ["uv run --offline --group test  python -m pytest -q --tb=short tests/lib/zettel/templates/test_project_template.py tests/lib/zettel/templates/test_meeting_minutes_template.py"],
+  "candidate_cmd": ["uv run --group test python -m pytest tests/lib/zettel/templates/test_project_template.py tests/lib/zettel/templates/test_meeting_minutes_template.py"],
+  "task_text": "The meeting-minutes and project note templates stamp the current time in the host's own time zone. The rest of the zettel layer dates notes in the configured naive-date zone (`set_naive_timezone`). Make both templates take the current moment in that configured zone, so the meeting-minutes `date` and title date, and the project `date` and its log-line date and time, follow the configured zone whatever the host zone is.",
+  "architecture": "src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py (`MeetingMinutesTemplate`) and src/lib/buvis/pybase/zettel/domain/templates/project.py (`ProjectTemplate`) are bim note templates; each `build_data(answers)` returns a `ZettelData` (src/lib/buvis/pybase/zettel/domain/value_objects/zettel_data.py) with metadata, sections and, for projects, back-matter references. The configured zone lives in src/lib/buvis/pybase/zettel/naive_timezone.py (`set_naive_timezone`, `get_naive_timezone`, `to_naive_timezone`), a read-only collaborator, as are `Hook`, `Question` and `ZettelData`. The tests replace the module-level `datetime` name of each template module with a frozen clock and run on a UTC host.",
+  "invariants": [
+    "The project template is named `project` and its body section is `## Solution`.",
+    "The project template asks for a required `deliverable` with choices fix, enhancement and support and no default, then an optional `ticket`.",
+    "Project `build_data` reproduces the vault project shape: an aware `date` without microseconds, `type` project, the title, `completed` False, the deliverable, comma-split tags, the five sections `# <title>`, `## Description`, `## Log`, `## Plan`, `## Solution` with their fixed texts, and back-matter `parent`, `ticket`, `us`, `psd` in that order.",
+    "Project metadata keeps `completed`, `resources` and `deliverable` in that order.",
+    "A blank or whitespace-only project ticket is left out of the back-matter.",
+    "The project hooks are `set_parent_reference` then `create_project_dir`.",
+    "The meeting-minutes template is named `meeting-minutes`, its body section is `## Log`, and it has no hooks.",
+    "The meeting-minutes template asks for a required `location` with choices webex, teams, phone and face to face and no default, then an `organizer` defaulting to the empty string.",
+    "The meeting-minutes title is `<date> | <Subject> meeting minutes`: a trailing `meeting minutes` (any case) is stripped from the answer and the subject's first letter is capitalised; the first section heading repeats the title.",
+    "Meeting-minutes metadata and sections match the vault template: `type`, `location`, `start` and `end` `hh:mm`, `organizer`, `attendees` `[\"\"]`, empty `summary`, comma-split tags, a `date` without microseconds, and the sections title, `## Agenda`, `## Log` (empty) and `## Post-processing` with the GTD text.",
+    "A meeting-minutes title with no subject raises `ValueError` with the message `meeting title needs a subject, not just 'meeting minutes'`."
+  ],
+  "read_anchors": [
+    {"path": "src/lib/buvis/pybase/zettel/naive_timezone.py", "symbol": "to_naive_timezone", "start_line": 47, "end_line": 96}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "project-dates-in-configured-zone", "text": "The project `date` and its log-line date and time follow the configured zone, not the host zone.", "mutant": "mutants/project-dates-in-configured-zone.patch"},
+    {"id": "meeting-dates-in-configured-zone", "text": "The meeting-minutes `date` and title date follow the configured zone, not the host zone.", "mutant": "mutants/meeting-dates-in-configured-zone.patch"},
+    {"id": "project-name-and-body-section", "text": "The project template is named `project` and its body section is `## Solution`.", "mutant": "mutants/project-name-and-body-section.patch"},
+    {"id": "project-questions", "text": "The project template asks for a required `deliverable` with choices fix, enhancement and support and no default, then an optional `ticket`.", "mutant": "mutants/project-questions.patch"},
+    {"id": "project-vault-shape", "text": "Project `build_data` reproduces the vault project shape: an aware `date` without microseconds, `type` project, the title, `completed` False, the deliverable, comma-split tags, the five sections `# <title>`, `## Description`, `## Log`, `## Plan`, `## Solution` with their fixed texts, and back-matter `parent`, `ticket`, `us`, `psd` in that order.", "mutant": "mutants/project-vault-shape.patch"},
+    {"id": "project-key-order", "text": "Project metadata keeps `completed`, `resources` and `deliverable` in that order.", "mutant": "mutants/project-key-order.patch"},
+    {"id": "project-blank-ticket-left-out", "text": "A blank or whitespace-only project ticket is left out of the back-matter.", "mutant": "mutants/project-blank-ticket-left-out.patch"},
+    {"id": "project-hook-order", "text": "The project hooks are `set_parent_reference` then `create_project_dir`.", "mutant": "mutants/project-hook-order.patch"},
+    {"id": "meeting-name-body-section-no-hooks", "text": "The meeting-minutes template is named `meeting-minutes`, its body section is `## Log`, and it has no hooks.", "mutant": "mutants/meeting-name-body-section-no-hooks.patch"},
+    {"id": "meeting-questions", "text": "The meeting-minutes template asks for a required `location` with choices webex, teams, phone and face to face and no default, then an `organizer` defaulting to the empty string.", "mutant": "mutants/meeting-questions.patch"},
+    {"id": "meeting-title-shape", "text": "The meeting-minutes title is `<date> | <Subject> meeting minutes`: a trailing `meeting minutes` (any case) is stripped from the answer and the subject's first letter is capitalised; the first section heading repeats the title.", "mutant": "mutants/meeting-title-shape.patch"},
+    {"id": "meeting-vault-metadata-and-sections", "text": "Meeting-minutes metadata and sections match the vault template: `type`, `location`, `start` and `end` `hh:mm`, `organizer`, `attendees` `[\"\"]`, empty `summary`, comma-split tags, a `date` without microseconds, and the sections title, `## Agenda`, `## Log` (empty) and `## Post-processing` with the GTD text.", "mutant": "mutants/meeting-vault-metadata-and-sections.patch"},
+    {"id": "meeting-empty-subject-rejected", "text": "A meeting-minutes title with no subject raises `ValueError` with the message `meeting title needs a subject, not just 'meeting minutes'`.", "mutant": "mutants/meeting-empty-subject-rejected.patch"}
+  ]
+}

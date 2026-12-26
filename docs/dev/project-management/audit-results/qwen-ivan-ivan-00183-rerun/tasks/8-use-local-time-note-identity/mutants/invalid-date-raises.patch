@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py
+index 3f3047c..5dbf4cf 100644
+--- a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py
++++ b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py
+@@ -20,7 +20,7 @@ def set_default_id(zettel_data: ZettelData) -> None:
+     try:
+         id_str: str = zettel_data.metadata["date"].strftime("%Y%m%d%H%M%S")
+     except AttributeError as err:
+-        raise ValueError("Invalid date format") from err
++        raise ValueError("Invalid date") from err
+ 
+     try:
+         zettel_data.metadata["id"] = int(id_str)

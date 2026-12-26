@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/project.py b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+index 066d9b1..ab2e405 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/project.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+@@ -22,7 +22,7 @@ class ProjectTemplate:
+                 choices=["fix", "enhancement", "support"],
+                 required=True,
+             ),
+-            Question(key="ticket", prompt="Ticket"),
++            Question(key="ticket", prompt="Ticket", required=True),
+         ]
+ 
+     def build_data(self, answers: dict[str, Any]) -> ZettelData:

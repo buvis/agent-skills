@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..29029af 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -359,7 +359,7 @@ class KanbanTuiApp(App[None]):
+     def _group_rows(self, rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+         groups: dict[str, list[dict[str, Any]]] = {}
+         for row in rows:
+-            key = str(row.get(self._group_by) or "Ungrouped") or "Ungrouped"
++            key = "Ungrouped"
+             groups.setdefault(key, []).append(row)
+         return groups
+ 

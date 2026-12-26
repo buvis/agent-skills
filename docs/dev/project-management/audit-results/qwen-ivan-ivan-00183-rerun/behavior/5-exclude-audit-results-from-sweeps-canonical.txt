@@ -1,0 +1,98 @@
+$ uv run --offline --with pytest python -m pytest -q --tb=short skills/sweep-fix/scripts/test_sweep_main.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/5-exclude-audit-results-from-sweeps/run-canonical
+      Built agent-skills-braid @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/5-exclude-audit-results-from-sweeps/run-canonical
+Installed 8 packages in 15ms
+..................................                                       [100%]
+==================================== PASSES ====================================
+___ test_main_wires_pipeline_and_writes_report_with_one_row_per_planted_bug ____
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_wires_pipeline_and_w0/org/repo-a/report.md
+__ test_sweep_is_read_only_and_leaves_non_current_repos_status_byte_identical __
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_sweep_is_read_only_and_le0/org/repo-a/report.md
+____ test_main_survives_broken_buvis_bare_git_call_and_reports_it_as_failed ____
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_survives_broken_buvi0/fixture_home/report.md
+___ test_main_default_out_lands_under_cwd_repo_when_process_cwd_is_elsewhere ___
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_default_out_lands_un0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-defaultoutrootmarker-2026-12-20.md
+______ test_two_runs_over_the_same_registry_write_byte_identical_reports _______
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_two_runs_over_the_same_re0/org/repo-a/first-report.md
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_two_runs_over_the_same_re0/org/repo-a/second-report.md
+_______ test_main_accepts_out_nested_several_directories_inside_cwd_repo _______
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_accepts_out_nested_s0/org/repo-a/docs/dev/project-management/audit-results/nested-report.md
+_____________ test_a_refused_out_path_creates_no_report_directory ______________
+----------------------------- Captured stderr call -----------------------------
+sweep: --out '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_refused_out_path_create0/outside/report.md' resolves to /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_refused_out_path_create0/outside/report.md, which is outside the --cwd repo /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_refused_out_path_create0/org/repo-a
+_ test_main_completes_and_reports_hits_when_pattern_absent_from_control_repo_but_present_elsewhere _
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_completes_and_report0/org/repo-a/report.md
+_____ test_a_second_run_with_default_out_counts_the_same_hits_as_the_first _____
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_second_run_with_default0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-selfcountmarker-2026-12-20.md
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_second_run_with_default0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-selfcountmarker-2026-12-20-2.md
+_ test_a_run_after_removing_the_planted_match_reaches_zero_hits_despite_stale_report _
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_run_after_removing_the_0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-zeroafterfixmarker-2026-12-20.md
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_run_after_removing_the_0/org/repo-a/docs/dev/project-management/audit-results/sweep-regression-test-for-zeroafterfixmarker-2026-12-20-2.md
+__________________ test_main_passes_deadline_through_to_scan ___________________
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_passes_deadline_thro0/with-flag/org/repo-a/report.md
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_passes_deadline_thro0/without-flag/org/repo-a/report.md
+_____________ test_main_never_passes_deadline_into_verify_control ______________
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_never_passes_deadlin0/org/repo-a/report.md
+_____________ test_main_accepts_cap_of_one_as_smallest_legal_value _____________
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_main_accepts_cap_of_one_a0/org/repo-a/report.md
+_ test_an_out_path_outside_the_cwd_repo_is_refused_before_any_repo_is_scanned __
+----------------------------- Captured stderr call -----------------------------
+sweep: --out '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_an_out_path_outside_the_c0/outside/report.md' resolves to /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_an_out_path_outside_the_c0/outside/report.md, which is outside the --cwd repo /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_an_out_path_outside_the_c0/org/repo-a
+_ test_a_sweep_does_not_need_the_scan_tool_of_the_other_kind[rg-resolve_ast_grep] _
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_sweep_does_not_need_the0/org/repo-a/report.md
+_ test_a_sweep_does_not_need_the_scan_tool_of_the_other_kind[astgrep-resolve_rg] _
+----------------------------- Captured stdout call -----------------------------
+/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3604/test_a_sweep_does_not_need_the1/org/repo-a/report.md
+=========================== short test summary info ============================
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_wires_pipeline_and_writes_report_with_one_row_per_planted_bug
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_sweep_is_read_only_and_leaves_non_current_repos_status_byte_identical
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_survives_broken_buvis_bare_git_call_and_reports_it_as_failed
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_default_out_lands_under_cwd_repo_when_process_cwd_is_elsewhere
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_two_runs_over_the_same_registry_write_byte_identical_reports
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_refuses_relative_out_that_escapes_cwd_repo_via_dotdot
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_refuses_absolute_out_outside_cwd_repo
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_accepts_out_nested_several_directories_inside_cwd_repo
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_refused_out_path_creates_no_report_directory
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_completes_and_reports_hits_when_pattern_absent_from_control_repo_but_present_elsewhere
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_still_aborts_as_unverified_when_all_zero_sweep_and_control_term_present
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_prints_resolved_report_path_to_stdout_on_success_with_explicit_relative_out
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_prints_resolved_report_path_to_stdout_on_success_with_default_out
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_second_run_with_default_out_counts_the_same_hits_as_the_first
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_run_after_removing_the_planted_match_reaches_zero_hits_despite_stale_report
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_rejects_a_non_positive_or_non_integer_flag_value[--cap-0]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_rejects_a_non_positive_or_non_integer_flag_value[--cap--1]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_rejects_a_non_positive_or_non_integer_flag_value[--cap-abc]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_rejects_a_non_positive_or_non_integer_flag_value[--deadline-0]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_rejects_a_non_positive_or_non_integer_flag_value[--deadline--1]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_rejects_a_non_positive_or_non_integer_flag_value[--deadline-abc]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_passes_deadline_through_to_scan
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_never_passes_deadline_into_verify_control
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_main_accepts_cap_of_one_as_smallest_legal_value
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_an_out_path_outside_the_cwd_repo_is_refused_before_any_repo_is_scanned
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_an_unresolvable_scan_tool_exits_one_and_writes_no_report[rg-resolve_rg-rg]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_an_unresolvable_scan_tool_exits_one_and_writes_no_report[astgrep-resolve_ast_grep-ast-grep]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_sweep_does_not_need_the_scan_tool_of_the_other_kind[rg-resolve_ast_grep]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_sweep_does_not_need_the_scan_tool_of_the_other_kind[astgrep-resolve_rg]
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_an_invalid_out_is_refused_before_the_scan_tool_is_resolved
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_failed_control_search_exits_one
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_control_repo_whose_pattern_scan_fails_exits_one_with_one_stderr_line
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_an_unscannable_control_repo_exits_one_and_writes_no_report
+PASSED skills/sweep-fix/scripts/test_sweep_main.py::test_a_missing_registry_exits_one_naming_the_path
+34 passed in 0.88s
+
+exit: 0

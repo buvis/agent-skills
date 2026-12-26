@@ -1,0 +1,14 @@
+diff --git a/src/tools/bim/commands/show_note/show_note.py b/src/tools/bim/commands/show_note/show_note.py
+index 92fb046..44756b4 100644
+--- a/src/tools/bim/commands/show_note/show_note.py
++++ b/src/tools/bim/commands/show_note/show_note.py
+@@ -33,8 +33,8 @@ class CommandShowNote:
+                 warnings.append(f"{path} doesn't exist")
+                 continue
+ 
+-            zettel = self.repo.find_by_location(str(path))
+             try:
++                zettel = self.repo.find_by_location(str(path))
+                 results.append(use_case.execute(zettel.get_data()))
+             except ValueError as exc:
+                 warnings.append(f"{path.name}: {exc}")

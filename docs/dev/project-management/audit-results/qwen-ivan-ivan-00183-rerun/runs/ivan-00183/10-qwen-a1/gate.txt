@@ -1,0 +1,5 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 22ms
+......                                                                   [100%]
+6 passed in 0.18s

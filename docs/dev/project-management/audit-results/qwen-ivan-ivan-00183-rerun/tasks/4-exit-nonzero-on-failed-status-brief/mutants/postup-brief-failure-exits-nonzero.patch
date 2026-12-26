@@ -1,0 +1,13 @@
+diff --git a/src/tools/postup/adapters/cli.py b/src/tools/postup/adapters/cli.py
+index 1c645c0..3549ca5 100644
+--- a/src/tools/postup/adapters/cli.py
++++ b/src/tools/postup/adapters/cli.py
+@@ -33,7 +33,7 @@ def cli(ctx: click.Context) -> None:
+         result = CommandBrief(settings).execute()
+         if result.success and result.metadata.get("text"):
+             console.print(str(result.metadata["text"]), mode="raw")
+-        console.report_result(result, exit_on_failure=True)
++        console.report_result(result)
+ 
+ 
+ @cli.command("collect", help="Collect portfolio state into the versioned file contracts.")

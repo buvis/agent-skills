@@ -1,0 +1,63 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 40ms
+....................F.....                         [100%]
+=================================== FAILURES ===================================
+_ MermaidTests.test_case_variant_names_count_as_duplicates (headings=['## Flow\n', '## flow\n']) _
+skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:335: in assert_names
+    self.assertEqual(names, expected)
+E   AssertionError: Lists differ: ['Flow', 'flow'] != ['Flow', 'flow_2']
+E   
+E   First differing element 1:
+E   'flow'
+E   'flow_2'
+E   
+E   - ['Flow', 'flow']
+E   + ['Flow', 'flow_2']
+E   ?               ++
+_ MermaidTests.test_case_variant_names_count_as_duplicates (headings=['## Flow\n', '## Flow 2\n', '## FLOW\n']) _
+skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:335: in assert_names
+    self.assertEqual(names, expected)
+E   AssertionError: Lists differ: ['Flow', 'Flow_2', 'FLOW'] != ['Flow', 'Flow_2', 'FLOW_3']
+E   
+E   First differing element 2:
+E   'FLOW'
+E   'FLOW_3'
+E   
+E   - ['Flow', 'Flow_2', 'FLOW']
+E   + ['Flow', 'Flow_2', 'FLOW_3']
+E   ?                         ++
+_ MermaidTests.test_duplicate_names_get_numbered_suffixes (headings=['## Flow\n', '', '']) _
+skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:335: in assert_names
+    self.assertEqual(names, expected)
+E   AssertionError: Lists differ: ['Flow', 'Flow', 'Flow'] != ['Flow', 'Flow_2', 'Flow_3']
+E   
+E   First differing element 1:
+E   'Flow'
+E   'Flow_2'
+E   
+E   - ['Flow', 'Flow', 'Flow']
+E   + ['Flow', 'Flow_2', 'Flow_3']
+E   ?               ++        ++
+_ MermaidTests.test_duplicate_names_get_numbered_suffixes (headings=['## Flow\n', '## Flow\n', '## Flow 2\n']) _
+skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:335: in assert_names
+    self.assertEqual(names, expected)
+E   AssertionError: Lists differ: ['Flow', 'Flow', 'Flow_2'] != ['Flow', 'Flow_2', 'Flow_2_2']
+E   
+E   First differing element 1:
+E   'Flow'
+E   'Flow_2'
+E   
+E   - ['Flow', 'Flow', 'Flow_2']
+E   + ['Flow', 'Flow_2', 'Flow_2_2']
+_______ MermaidTests.test_two_blocks_under_one_heading_render_two_files ________
+skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:324: in test_two_blocks_under_one_heading_render_two_files
+    self.assertTrue((out / "Flow_2.png").is_file())
+E   AssertionError: False is not true
+=========================== short test summary info ============================
+SUBFAILED(headings=['## Flow\n', '## flow\n']) skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_case_variant_names_count_as_duplicates
+SUBFAILED(headings=['## Flow\n', '## Flow 2\n', '## FLOW\n']) skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_case_variant_names_count_as_duplicates
+SUBFAILED(headings=['## Flow\n', '', '']) skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_duplicate_names_get_numbered_suffixes
+SUBFAILED(headings=['## Flow\n', '## Flow\n', '## Flow 2\n']) skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_duplicate_names_get_numbered_suffixes
+FAILED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_two_blocks_under_one_heading_render_two_files
+5 failed, 25 passed, 18 subtests passed in 3.20s

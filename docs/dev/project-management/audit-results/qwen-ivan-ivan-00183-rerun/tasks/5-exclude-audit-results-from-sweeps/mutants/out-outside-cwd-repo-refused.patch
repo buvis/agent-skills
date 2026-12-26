@@ -1,0 +1,13 @@
+diff --git a/skills/sweep-fix/scripts/sweep.py b/skills/sweep-fix/scripts/sweep.py
+index dc3a6d7..da8555b 100644
+--- a/skills/sweep-fix/scripts/sweep.py
++++ b/skills/sweep-fix/scripts/sweep.py
+@@ -615,7 +615,7 @@ def _resolve_report_path(cwd_path, out, reason):
+             n += 1
+ 
+     out_path = (cwd_path / out).resolve()
+-    if not out_path.is_relative_to(cwd_path):
++    if False:
+         print(
+             f"sweep: --out {out!r} resolves to {out_path}, which is outside "
+             f"the --cwd repo {cwd_path}",

@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/project.py b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+index 066d9b1..41ab005 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/project.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+@@ -51,7 +51,7 @@ class ProjectTemplate:
+             ("## Solution", "Describe what was done to get project closure acceptance."),
+         ]
+         data.reference["parent"] = ""
+-        ticket = str(answers.get("ticket") or "").strip()
++        ticket = str(answers.get("ticket") or "")
+         if ticket:
+             data.reference["ticket"] = ticket
+         data.reference["us"] = ""

@@ -1,0 +1,229 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 14.026614749978762
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "Using CPython 3.15.2",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 12.901142792019527
+  },
+  "coverage": {
+    "archive-delete-value-error-escapes": {
+      "killed": true,
+      "mutant_sha256": "c5dbc1e12c7396423f19fc5aaf5e1ccb0cc31dd02ba53920608f1483376cb6c5",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.322236749983858
+      }
+    },
+    "archive-deletes-source-after-save": {
+      "killed": true,
+      "mutant_sha256": "8aff5ef612d7ec868f48e197f5d41be890d27697ef18939ecf3d1b304b096e2b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.644216542015783
+      }
+    },
+    "archive-failed-note-stays-unmoved": {
+      "killed": true,
+      "mutant_sha256": "95f99499a5c57322e4d43613ec9af3bb02888c4581ef2163ca648f3da9615ecf",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.65530529199168
+      }
+    },
+    "archive-failure-error-joins-warnings": {
+      "killed": true,
+      "mutant_sha256": "9e7170cb1a5e1fcacbb92fee15c9163dcee8685dc9683bb18cd398763ea874c9",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.545318750024308
+      }
+    },
+    "archive-load-value-error-escapes": {
+      "killed": true,
+      "mutant_sha256": "6d50ac2bfb7180d7e7034bf51a5f42f0c9540de4d308caa63507280b36f3a33a",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.355552666995209
+      }
+    },
+    "archive-missing-path-warning": {
+      "killed": true,
+      "mutant_sha256": "a7e7474f9e93f951156d25ee2abb7d17cd35d54fa9b067278b570eab16883579",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.82009900000412
+      }
+    },
+    "archive-other-save-errors-escape": {
+      "killed": true,
+      "mutant_sha256": "9764fcacf5dc428741f90a75e4bb12df2ba293fcb045833b7a14edb7449872b8",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 14.475982500007376
+      }
+    },
+    "archive-range-error-becomes-warning": {
+      "killed": true,
+      "mutant_sha256": "26f506afc859bd34f74ca2d37d8698dc56fa17912c8993b6ae1d616c55271649",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.338589875027537
+      }
+    },
+    "show-failure-error-joins-warnings": {
+      "killed": true,
+      "mutant_sha256": "1346251115cceeb292f0ffbc0968a7b02363fe9989c9f4741fa064e0095d555f",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.551770874997601
+      }
+    },
+    "show-load-value-error-escapes": {
+      "killed": true,
+      "mutant_sha256": "d1d17c61a7f91f756fc9c30ae8f5d12107ac648f18533a1bbb4fb7e7020f5ee9",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 14.058948791993316
+      }
+    },
+    "show-missing-path-warning": {
+      "killed": true,
+      "mutant_sha256": "3d97bd0e414d3ec91ac70a791c7fbe540b87ae4a7247540921b3531b25298947",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.352823666995391
+      }
+    },
+    "show-other-format-errors-escape": {
+      "killed": true,
+      "mutant_sha256": "1e108a6627f2a6ea5d3b74ed2ca61266c30c4d9ef9f561642eb100af984d399f",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.527786708029453
+      }
+    },
+    "show-range-error-becomes-warning": {
+      "killed": true,
+      "mutant_sha256": "3727e4fa654172b31ce9928bff5f59c5c1991a27687343b443d2d4a98177760d",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.726868958037812
+      }
+    },
+    "unarchive-clears-processed-and-completed": {
+      "killed": true,
+      "mutant_sha256": "fc35828f473a35de1db92c64eb7108346fb35f9e87da7230eed6ea514814b950",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.518521750054788
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "c0a44436f205f52d80e6389374b1670f56a751e8df4c92dd323737a558e82198",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "4ca28c5b9dfc696ddd633005d2584ccced4eb99d2773efaa46c33d8ef3da16aa",
+    "oracle": "5ffa0c2cdd29a11a08efb85852f060e0a9135c879df203f569c3b865cb271e9a",
+    "pretask": "c3b59d550275245bb857383f83cd5a71b37d252a7ac456e3c3e633ed306b9b68",
+    "prompt:tdd": "bb53b8ff7b774cf4f876973018e76de5280b4bd6894ab659c53b6f4993a97c3f",
+    "spec": "f5533660a482ce384595117b24c028d6a829b413e34ef922a3a8f79bc5e4c8b4"
+  },
+  "necessity": {
+    "src/tools/bim/commands/archive_note/archive_note.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 12.610974041977897
+      }
+    },
+    "src/tools/bim/commands/show_note/show_note.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 13.333892249967903
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "refusal": null,
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "Installed 33 packages in 40ms",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.838298415997997
+    },
+    "setup": {
+      "failure_kind": "unknown",
+      "first_failure": " + defusedxml==0.7.1",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 12.301563957997132
+    },
+    "stray": []
+  },
+  "template_sha": "624fc51f751723401187c0e353cc001de8921762",
+  "warmup": []
+}

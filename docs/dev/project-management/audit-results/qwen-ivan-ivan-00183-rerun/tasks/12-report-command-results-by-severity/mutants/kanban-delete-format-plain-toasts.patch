@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 2840816..7e9a110 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -501,7 +501,7 @@ class KanbanTuiApp(App[None]):
+         notify_result(result, self.notify)
+         if not result.success:
+             return
+-        self.notify(f"Formatted {Path(fp).name}")
++        self.notify(f"Formatted {Path(fp).name}", severity="information")
+ 
+     def action_edit(self) -> None:
+         row = self._focused_row()

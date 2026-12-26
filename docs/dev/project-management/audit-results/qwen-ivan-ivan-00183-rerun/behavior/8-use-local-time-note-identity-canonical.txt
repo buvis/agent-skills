@@ -1,0 +1,43 @@
+$ uv run --offline --group test --extra bim python -m pytest -q --tb=short tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/8-use-local-time-note-identity/run-canonical
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/8-use-local-time-note-identity/run-canonical
+Installed 82 packages in 131ms
+...............................                                          [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[east-of-utc-metadata0]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[east-of-utc-metadata1]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[west-of-utc-metadata0]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_sets_local_date_without_microseconds[west-of-utc-metadata1]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_does_not_override_existing_date[existing0]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_does_not_override_existing_date[existing1]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_does_not_override_existing_date[existing2]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_does_not_override_existing_date[]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py::TestSetDefaultDate::test_does_not_override_existing_date[False]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[local-offset]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[same-instant-utc]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[positive-offset-midnight]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[negative-offset-midnight]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_sets_id_from_dates_own_wall_clock[naive]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_raises_on_invalid_date[invalid-date]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_raises_on_invalid_date[2024-09-13T12:00:00+02:00]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_raises_on_invalid_date[]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_raises_on_invalid_date[None]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_raises_on_invalid_date[20240913120000]
+PASSED tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py::TestSetDefaultId::test_raises_when_formatted_date_is_not_numeric
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_ensure_consistency
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults_with_existing_metadata[metadata0]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults_with_existing_metadata[metadata1]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults_with_existing_metadata[metadata2]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults_with_existing_metadata[metadata3]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults_with_existing_metadata[metadata4]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults_with_existing_metadata[metadata5]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_set_missing_defaults_with_existing_metadata[metadata6]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_consistency_preserves_existing_utc_derived_id_with_non_utc_date[utc-derived-id]
+PASSED tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py::TestZettelConsistencyService::test_consistency_preserves_existing_utc_derived_id_with_non_utc_date[utc-derived-id-previous-day]
+31 passed in 0.02s
+
+exit: 0

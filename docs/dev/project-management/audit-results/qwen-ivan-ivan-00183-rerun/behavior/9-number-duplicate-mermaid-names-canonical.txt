@@ -1,0 +1,57 @@
+$ uv run --offline --with pytest python -m pytest -q --tb=short skills/publish-confluence-docs/tests/test_confluence_exit_codes.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 36ms
+..........................                         [100%]
+==================================== PASSES ====================================
+___________ AttachTests.test_listing_wrong_json_shape_is_clean_error ___________
+----------------------------- Captured stdout call -----------------------------
+uu
+________________ AttachTests.test_page_id_must_be_ascii_digits _________________
+----------------------------- Captured stdout call -----------------------------
+uuuuuu
+_____ AttachTests.test_real_curl_uploads_from_delimited_working_directory ______
+----------------------------- Captured stdout call -----------------------------
+uu
+___________ AttachTests.test_real_curl_uploads_special_names_intact ____________
+----------------------------- Captured stdout call -----------------------------
+uuu
+___________________ AttachTests.test_upload_quotes_form_path ___________________
+----------------------------- Captured stdout call -----------------------------
+uuu
+___________ MermaidTests.test_case_variant_names_count_as_duplicates ___________
+----------------------------- Captured stdout call -----------------------------
+uu
+___________ MermaidTests.test_duplicate_names_get_numbered_suffixes ____________
+----------------------------- Captured stdout call -----------------------------
+uuuu
+=========================== short test summary info ============================
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_exit_nonzero_when_any_upload_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_exit_nonzero_when_listing_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_exit_zero_when_every_upload_succeeds
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_listing_follows_pagination
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_listing_html_page_is_clean_error
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_listing_without_results_key_means_no_attachments
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_listing_wrong_json_shape_is_clean_error
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_page_id_must_be_ascii_digits
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_real_curl_reads_authorization_from_stdin
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_real_curl_uploads_from_delimited_working_directory
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_real_curl_uploads_special_names_intact
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_transfer_failure_with_success_status_is_failure
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_file_named_dash_never_reads_stdin
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_keeps_token_off_curl_argv
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_preserves_parent_path_component
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::AttachTests::test_upload_quotes_form_path
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_case_variant_names_count_as_duplicates
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_duplicate_names_get_numbered_suffixes
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_exit_nonzero_when_a_render_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_exit_zero_when_all_render
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::MermaidTests::test_two_blocks_under_one_heading_render_two_files
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_exit_nonzero_when_update_fails
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_exit_zero_when_update_succeeds
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_image_filename_is_xml_escaped
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_nested_notes_are_preserved_when_appending_an_image
+PASSED skills/publish-confluence-docs/tests/test_confluence_exit_codes.py::EmbedTests::test_replacement_preserves_prior_notes_and_intervening_content
+26 passed, 22 subtests passed in 3.16s
+
+exit: 0

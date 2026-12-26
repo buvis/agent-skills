@@ -1,0 +1,47 @@
+$ uv run --offline --group test --extra dot python -m pytest -q --tb=short tests/tools/dot/test_status_exit_code.py tests/tools/postup/adapters/test_cli_brief_exit_code.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/4-exit-nonzero-on-failed-status-brief/run-baseline
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/4-exit-nonzero-on-failed-status-brief/run-baseline
+Installed 76 packages in 62ms
+F.F.FF.F.                                                                [100%]
+=================================== FAILURES ===================================
+___________ TestStatusExitCode.test_exits_nonzero_when_result_fails ____________
+tests/tools/dot/test_status_exit_code.py:23: in test_exits_nonzero_when_result_fails
+    assert result.exit_code != 0
+E   assert 0 != 0
+E    +  where 0 = <Result okay>.exit_code
+________ TestStatusExitCode.test_exits_nonzero_with_falsy_error_message ________
+tests/tools/dot/test_status_exit_code.py:49: in test_exits_nonzero_with_falsy_error_message
+    assert result.exit_code != 0
+E   assert 0 != 0
+E    +  where 0 = <Result okay>.exit_code
+____ TestStatusExitCode.test_failure_output_includes_details_from_metadata _____
+tests/tools/dot/test_status_exit_code.py:78: in test_failure_output_includes_details_from_metadata
+    assert result.exit_code != 0
+E   assert 0 != 0
+E    +  where 0 = <Result okay>.exit_code
+______ TestBarePostupExitCode.test_exits_nonzero_when_brief_result_fails _______
+tests/tools/postup/adapters/test_cli_brief_exit_code.py:24: in test_exits_nonzero_when_brief_result_fails
+    assert result.exit_code != 0
+E   assert 0 != 0
+E    +  where 0 = <Result okay>.exit_code
+______ TestBarePostupExitCode.test_exits_nonzero_with_falsy_error_message ______
+tests/tools/postup/adapters/test_cli_brief_exit_code.py:56: in test_exits_nonzero_with_falsy_error_message
+    assert result.exit_code != 0
+E   assert 0 != 0
+E    +  where 0 = <Result okay>.exit_code
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_zero_when_result_succeeds
+PASSED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_zero_despite_truthy_error_field_when_result_succeeds
+PASSED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_zero_when_brief_result_succeeds
+PASSED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_zero_despite_truthy_error_field_when_result_succeeds
+FAILED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_nonzero_when_result_fails
+FAILED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_nonzero_with_falsy_error_message
+FAILED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_failure_output_includes_details_from_metadata
+FAILED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_nonzero_when_brief_result_fails
+FAILED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_nonzero_with_falsy_error_message
+5 failed, 4 passed in 0.43s
+
+exit: 1

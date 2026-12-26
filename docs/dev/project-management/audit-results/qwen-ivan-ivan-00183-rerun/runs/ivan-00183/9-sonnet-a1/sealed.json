@@ -1,0 +1,9 @@
+{
+  "head_sha": "a6ef42eb176ce57885ff8036e7e6bdba2a7cc9fd",
+  "oracle": {
+    "skills/publish-confluence-docs/tests/test_confluence_exit_codes.py": "46986c2b4f21ba6eaee0af8b7df4d4591c779ff0cd87239d3de181efda773a4c"
+  },
+  "writable": {
+    "skills/publish-confluence-docs/scripts/mermaid_to_png.py": "8105f74f2e9be81a0397e86509c45cd178eb2e66263efbc471ad8148f374f565"
+  }
+}

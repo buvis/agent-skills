@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/project.py b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+index 066d9b1..1266ac9 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/project.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+@@ -26,7 +26,7 @@ class ProjectTemplate:
+         ]
+ 
+     def build_data(self, answers: dict[str, Any]) -> ZettelData:
+-        now = to_naive_timezone(datetime.now(timezone.utc)).replace(microsecond=0)
++        now = datetime.now().astimezone().replace(microsecond=0)
+         title = answers.get("title", "")
+         data = ZettelData()
+         data.metadata["type"] = "project"

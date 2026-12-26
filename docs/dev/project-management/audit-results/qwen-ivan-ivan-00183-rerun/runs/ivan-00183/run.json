@@ -1,0 +1,225 @@
+{
+  "config": {
+    "alternate": true,
+    "bound": 1200.0,
+    "engines": [
+      "qwen",
+      "sonnet"
+    ],
+    "gate_bound": 1800.0,
+    "qwen_model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+    "qwen_provider": "llamacpp8002",
+    "retry_discarded": "harness-only",
+    "run_id": "ivan-00183",
+    "server_reasoning_effort": "high",
+    "shape": "tdd",
+    "sonnet_model": "claude-sonnet-5-5",
+    "usage_limit_cmd": null
+  },
+  "engines": [
+    {
+      "command": "qwen",
+      "id": "qwen"
+    },
+    {
+      "command": "sonnet",
+      "id": "sonnet"
+    }
+  ],
+  "provider_url": "http://127.0.0.1:8002/v1",
+  "run_id": "ivan-00183",
+  "schema_version": 2,
+  "server": {
+    "build_info": "b12977-1579b0254",
+    "declared_effort": "high",
+    "metadata_error": null,
+    "model_alias": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+    "n_ctx": 131072,
+    "sampling": {
+      "min_p": 0.0,
+      "temperature": 0.6000000238418579,
+      "top_k": 20,
+      "top_p": 0.949999988079071
+    },
+    "supports_reasoning_effort": true
+  },
+  "started": "2026-12-25T22:12:53Z",
+  "tasks": [
+    {
+      "id": 1,
+      "kind": "single-file",
+      "oracle": [
+        "skills/review-work-completion/scripts/test_gather_context_paths.sh"
+      ],
+      "prompt_sha256": "7253b18ceb8babd614d36d88e087fb4a7312ffc52a78426c35f0e1540c3dea86",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+      "slug": "scope-review-diff-to-paths",
+      "writable": [
+        "skills/review-work-completion/scripts/gather-context.sh"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "single-file",
+      "oracle": [
+        "skills/run-agoge/scripts/test_target_snapshot.py"
+      ],
+      "prompt_sha256": "e78fe70023a889a5140498dfb22b1d3e0425c36b3087171ebc4e69d68a94f974",
+      "repo": "/Users/you/git/src/github.com/buvis/claude-agoge",
+      "slug": "memoize-symlink-ancestor-checks",
+      "writable": [
+        "skills/run-agoge/scripts/target_snapshot.py"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/bim/date_range_cases.py",
+        "tests/tools/bim/test_archive_note.py",
+        "tests/tools/bim/test_show_note.py"
+      ],
+      "prompt_sha256": "bb53b8ff7b774cf4f876973018e76de5280b4bd6894ab659c53b6f4993a97c3f",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "report-out-of-range-dates-in-show-archive",
+      "writable": [
+        "src/tools/bim/commands/archive_note/archive_note.py",
+        "src/tools/bim/commands/show_note/show_note.py"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/dot/test_status_exit_code.py",
+        "tests/tools/postup/adapters/test_cli_brief_exit_code.py"
+      ],
+      "prompt_sha256": "9591ee7c2f14f44023ca2847820c4b87cbb8e4dc02a0b804542ea161ae04ecfe",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "exit-nonzero-on-failed-status-brief",
+      "writable": [
+        "src/tools/dot/cli.py",
+        "src/tools/postup/adapters/cli.py"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "single-file",
+      "oracle": [
+        "skills/sweep-fix/scripts/test_sweep_main.py"
+      ],
+      "prompt_sha256": "9764572457058bf8eb0faa368c3e462e5f0874a8fe62c2394dc1777a29f60534",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "exclude-audit-results-from-sweeps",
+      "writable": [
+        "skills/sweep-fix/scripts/sweep.py"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "single-file",
+      "oracle": [
+        "skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"
+      ],
+      "prompt_sha256": "ba8d2a299148c17292c3687be5508d52bb9fb602886bae1ab0240a32d09d1d15",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "keep-confluence-token-off-argv",
+      "writable": [
+        "skills/publish-confluence-docs/scripts/confluence_attach.py"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/lib/zettel/templates/test_meeting_minutes_template.py",
+        "tests/lib/zettel/templates/test_project_template.py"
+      ],
+      "prompt_sha256": "d381effb58126f7350b30c1251aef9054dffe3bdf8180df9fac6028e70ae3ff3",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "date-templates-in-configured-zone",
+      "writable": [
+        "src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py",
+        "src/lib/buvis/pybase/zettel/domain/templates/project.py"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py",
+        "tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py",
+        "tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py"
+      ],
+      "prompt_sha256": "d944661dfd6302176b3cbb523c1ff6e4bd11a10662b0eeac12c849495b5ae298",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "use-local-time-note-identity",
+      "writable": [
+        "src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py",
+        "src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py"
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "single-file",
+      "oracle": [
+        "skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"
+      ],
+      "prompt_sha256": "99292771622c49bb56eca65929d84960fa55e98cfdb9deba8e52cc9704e9e2ef",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "number-duplicate-mermaid-names",
+      "writable": [
+        "skills/publish-confluence-docs/scripts/mermaid_to_png.py"
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "single-file",
+      "oracle": [
+        "skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py"
+      ],
+      "prompt_sha256": "57f75102df67f9410c9f35fde56addd3fd986651595e4b9decf1379781df0339",
+      "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+      "slug": "refuse-trust-check-without-docs",
+      "writable": [
+        "skills/review-abap-solution-documentation/scripts/check_trust.py"
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/bim/tui/test_unreadable_note_edit.py"
+      ],
+      "prompt_sha256": "3fc2029374fe38187466d2caf6222bc24f6e86774917bc22c34f8112a6cc2b4d",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "report-unreadable-note-in-edit-tuis",
+      "writable": [
+        "src/tools/bim/note_write_cli.py",
+        "src/tools/bim/tui/query.py"
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "multi-file",
+      "oracle": [
+        "tests/tools/bim/tui/test_edit_note.py",
+        "tests/tools/bim/tui/test_kanban.py",
+        "tests/tools/bim/tui/test_query.py"
+      ],
+      "prompt_sha256": "aa45570306b7b6e895d898707e52c84f1687709be4eeb3c22b67e284d0b1405c",
+      "repo": "/Users/you/git/src/github.com/buvis/gems",
+      "slug": "report-command-results-by-severity",
+      "writable": [
+        "src/tools/bim/tui/edit_note.py",
+        "src/tools/bim/tui/query.py"
+      ]
+    }
+  ],
+  "versions": {
+    "claude": "2.1.358 (Claude Code)",
+    "ivan": "0.10.0",
+    "pi": "1.10.0",
+    "subagent-dispatch": "0.10.0"
+  }
+}

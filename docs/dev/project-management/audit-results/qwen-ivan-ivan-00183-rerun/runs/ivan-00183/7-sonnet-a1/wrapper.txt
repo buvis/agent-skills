@@ -1,0 +1,12 @@
+Done. All 19 tests in both files pass (`uv run --all-groups --all-extras python -m pytest … -q --tb=line`, exit 0).
+
+Both templates computed `now` from the host zone with `datetime.now().astimezone()`. They now use `to_naive_timezone(datetime.now(timezone.utc)).replace(microsecond=0)`, so `date`, the title date and the log-line dates follow the zone set with `set_naive_timezone`. I changed only that line and the matching imports in `meeting_minutes.py` and `project.py`.
+
+Plain `uv run pytest` fails here: mise resolves a Python without pytest. Running through `python -m pytest` with `--all-groups --all-extras` avoids that.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+src/lib/buvis/pybase/zettel/domain/templates/project.py
+
+Call to action: none
