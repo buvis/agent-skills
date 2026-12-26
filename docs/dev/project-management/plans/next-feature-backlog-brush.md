@@ -7,12 +7,14 @@ The details of finished steps are in git: this file at commit 7dde32d.
 
 ## Open
 
->>> 26. Push the branch after the gitleaks scan (waiting for the user: approve the gitleaks scan)
-   Wait check: `~/bin/warrant wait cc8a4f8bbde9587a4776f721b7adde9a --timeout 2`
+>>> 26. Push the branch after the gitleaks scan
    Done 2026-12-26: origin/master 23495072 is merged, and the gate gave PASS 6264 FAIL 0 SKIP 19.
    Done: no commit in origin/master..HEAD adds or removes the home prefix (git log -G).
-   Before the push: the scan finds nothing. It has no range, so it reads the whole history.
-   The request expires about 23:18 on 2026-12-27. Session t2d3 watches it; do not submit a second one.
+   Scan 2026-12-27 (gitleaks 8.30.1, whole history, all refs): 52 hits, none in the commits to push.
+   Triage by session t2d3: 47 apiCallId values in custody/00135-raw-reviewer-evidence (never push it),
+   4 expired bim serve tokens in 52b342a1 (already public), 1 line of prose in 5576a092.
+   Scan again before a push: gitleaks git --redact --log-opts 'HEAD --not --remotes=origin' .
+   The merge acff48ed only removes conflict markers (git log --remerge-diff).
    If origin/master moved, merge it and run uv run python scripts/gate.py again.
    Push without force. Then delete the local branch support/backlog-brush-pre-merge.
 22. Open a draft pull request to run CI
