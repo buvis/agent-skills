@@ -63,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-qwen**: keep private provider URLs out of diagnostics and reject a project check that starts no program through `uv run`, such as `echo uv run pytest` or `uv run --help`.
 - **use-sonnet**: `sonnet-run.sh -d DIR` without `-S` passes the prompt to claude again; it was read as one more directory.
 - **publish-confluence-docs**: `confluence_attach.py` and `confluence_embed_images.py` refuse a redirect to another origin, so the Confluence token is no longer sent to another host, such as an SSO login page.
+- **publish-confluence-docs**: on Python 3.10, a 308 redirect to another origin is refused with the message that names the target, not with a bare `HTTP Error 308`.
 - **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
 - **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
 - **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
