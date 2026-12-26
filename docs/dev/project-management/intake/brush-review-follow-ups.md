@@ -41,6 +41,11 @@ in `docs/dev/tmp/`. What its review left is in
   POSIX-only scanner skips. Check the case-sensitive Brush test on Linux.
   The existing worktree plan tracks these checks in steps 22, 24 and 25.
 
+Done 2026-12-26: the first two items. The Brush suite is five modules, the
+purge-devtmp suite three, and every 00200 path in the list has a test that a
+broken copy of `collect_facts.py` fails. Only the CI checks are open (plan
+step 25).
+
 ## Dispositions
 
 | PRD | Result |

@@ -7,13 +7,13 @@ The details of finished steps are in git: this file at commit 7dde32d.
 
 ## Open
 
->>> 22e. Fix the 00231 review residuals in intake/devtmp-containment-review-residuals.md
+22e. Fix the 00231 review residuals in intake/devtmp-containment-review-residuals.md DONE 2026-12-26.
    Small fixes first. Decide the four gaps the PRD does not cover: fix here or new PRD.
-22a. Do the Brush test work in intake/brush-review-follow-ups.md
+22a. Do the Brush test work in intake/brush-review-follow-ups.md DONE 2026-12-26.
    Only "Brush tests and CI" is left. 00231 covers the containment section.
    Split test_purge_devtmp.py too: step 22d confirmed that finding (980 lines).
    It comes after 22d and 22e, because they add tests to the files that get split.
-26. Merge origin/master, run the full gate, then push the branch
+>>> 26. Merge origin/master, run the full gate, then push the branch
    Why: origin/master conflicts (checked 2026-12-25, 1cb9d4b).
    Do: keep both sides in CHANGELOG.md, the metrics and attempts logs and project-capsule.md.
    Check: uv run python scripts/gate.py passes, then push.

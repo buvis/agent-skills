@@ -24,6 +24,31 @@ Source: fast-track review of 018674b..7b844b7, 2026-12-22. No CRITICAL or HIGH. 
 - A `docs/dev/tmp` linked to `docs/` or a source directory is inward and is purged; the "never touched" claim in SKILL.md is too wide.
 - With `.git` as a file (worktree, submodule) the `.git` half of `refused-repo-root-store` never fires.
 
+## Dispositions (2026-12-26, plan step 22e)
+
+Each item was checked against the code at 3a5e04fa. A reviewer with a fresh context read the fixes
+twice and ran hostile fixtures.
+
+- Fixed: the `DEVTMP_OUTWARD_STORES` example, the agent instructions, the upper-case tests, the
+  escaped output, the single store resolution, the fixed test clock, the raising snapshot helpers,
+  `all()`, the private brush guard, and the path in the brush reason.
+- Fixed: gaps 1 and 2. The new token `refused-unusable-trash` covers every link at `.trash`, today's
+  batch, `manifest.tsv` and `manifest.tsv.tmp`, also a link inside the store. This is stricter than
+  PRD 00231, which accepted links inside the store. The reviewer showed that such a link made purge
+  delete files in the run that trashed them.
+- Fixed, found by the reviewer: a store that fails no longer stops `--all`; a manifest or file name
+  that is not UTF-8, an over-long link target and a batch named `0001-01-01` no longer crash.
+- Fixed in the text only: gap 3. SKILL.md now says that a `docs/dev/tmp` link inside the repo is
+  followed and its target is treated as temporary.
+- Rejected: "make the success tests fail against the old code". They guard against refusing too
+  much, so they pass on the old code by design.
+- Dropped: gap 4. A real git directory behind a `.git` file lies outside the worktree, so
+  `refused-outward-store` already refuses it (tested in a worktree). One function for token and path:
+  style only.
+- Dropped, all LOW and without data loss: brush previews a move into a store that is a file or a
+  broken link inside the repo; `.TRASH` on a case-insensitive disk counts as content; the purge total
+  omits files moved before a store failed (the manifest has their rows).
+
 ## Not verified
 
 - Linux and Windows CI jobs on 7b844b7.
