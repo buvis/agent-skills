@@ -1,0 +1,33 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "a44383b5dca551fdfdcd360e8be149c5147c5a24",
+  "last": "47f225c8d007f7a41647f33f1450c3ece6d7e96d",
+  "kind": "multi-file",
+  "writable": ["src/tools/bim/note_write_cli.py", "src/tools/bim/tui/query.py"],
+  "raw_test_cmd": ["uv run --offline --group test --extra bim python -m pytest -q --tb=short tests/tools/bim/tui/test_unreadable_note_edit.py"],
+  "candidate_cmd": ["uv run --group test --extra bim python -m pytest tests/tools/bim/tui/test_unreadable_note_edit.py"],
+  "task_text": "Report an unreadable note instead of crashing at the remaining interactive read sites of `bim`. A note is unreadable when reading it raises `OSError` or `UnicodeError` (for example a file that is not valid UTF-8, or a denied read).\n\n1. `bim edit <path>` with no change flags opens the edit TUI. When building that app fails because the note is unreadable, print the failure `<file name>: <error message>` through the console failure output, exit with code 1, and do not run the app. Print the failure text verbatim: square brackets in the error message must not be read as console markup.\n2. In the query TUI, the edit action on a row whose note is unreadable shows an error toast `<file name>: <error message>` (severity `error`, markup off) and opens no edit screen.\n3. In the query TUI, when an edit finishes and re-reading the edited note fails that way, show the same error toast and leave the row unchanged.\n4. In the kanban TUI, the edit action on a card whose note is unreadable shows the same error toast and opens no edit screen.\n5. In the kanban TUI, when an edit finishes and re-reading the edited note fails that way, show the same error toast and leave the card unchanged.",
+  "architecture": "`bim` is a Click CLI in `src/tools/bim/`. `note_write_cli.py` holds the `edit` command; with no change flags it builds `bim.tui.edit_note.EditNoteApp(path=path)` and runs it, and the app's constructor reads the note through `_load_zettel`, which calls the zettel repository's `find_by_location`. User-facing failures go through `buvis.pybase.adapters.console.failure`, which renders Rich markup. `src/tools/bim/tui/query.py` holds two Textual apps, `QueryTuiApp` (a data table) and `KanbanTuiApp` (cards in lanes); in each, `action_edit` builds `bim.tui.edit_note.EditScreen(Path(fp))` (whose constructor reads the note the same way) and pushes it with `_on_edit_done` as callback, and `_on_edit_done` re-reads the note with `get_repo().find_by_location(fp)` to refresh the row or card. Textual's `App.notify` shows toasts and accepts `severity` and `markup`. `edit_note.py`, the repository and the console adapter are read-only.",
+  "invariants": [
+    "In the query TUI, the edit action on a readable note opens the edit screen and shows no toast.",
+    "In the kanban TUI, the edit action on a readable note opens the edit screen and shows no toast.",
+    "In the query TUI, an edit that finishes with no result (`None`) shows no toast."
+  ],
+  "read_anchors": [
+    {"path": "src/tools/bim/tui/edit_note.py", "symbol": "_load_zettel", "start_line": 17, "end_line": 24},
+    {"path": "src/tools/bim/tui/edit_note.py", "symbol": "EditNoteApp.__init__", "start_line": 92, "end_line": 97},
+    {"path": "src/tools/bim/tui/edit_note.py", "symbol": "EditScreen.__init__", "start_line": 160, "end_line": 165}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "edit-cli-unreadable-exits-1", "text": "`bim edit <path>` with no change flags: when building the edit app fails because the note is unreadable, print the failure `<file name>: <error message>`, exit with code 1, and do not run the app.", "mutant": "mutants/edit-cli-unreadable-exits-1.patch"},
+    {"id": "edit-cli-failure-text-verbatim", "text": "`bim edit`: print that failure text verbatim; square brackets in the error message are not read as console markup.", "mutant": "mutants/edit-cli-failure-text-verbatim.patch"},
+    {"id": "query-edit-unreadable-toast-no-screen", "text": "Query TUI: the edit action on a row whose note is unreadable shows an error toast `<file name>: <error message>` (severity `error`, markup off) and opens no edit screen.", "mutant": "mutants/query-edit-unreadable-toast-no-screen.patch"},
+    {"id": "query-edit-done-unreadable-keeps-row", "text": "Query TUI: when an edit finishes and re-reading the edited note fails that way, show the same error toast and leave the row unchanged.", "mutant": "mutants/query-edit-done-unreadable-keeps-row.patch"},
+    {"id": "kanban-edit-unreadable-toast-no-screen", "text": "Kanban TUI: the edit action on a card whose note is unreadable shows the same error toast and opens no edit screen.", "mutant": "mutants/kanban-edit-unreadable-toast-no-screen.patch"},
+    {"id": "kanban-edit-done-unreadable-keeps-card", "text": "Kanban TUI: when an edit finishes and re-reading the edited note fails that way, show the same error toast and leave the card unchanged.", "mutant": "mutants/kanban-edit-done-unreadable-keeps-card.patch"},
+    {"id": "query-readable-edit-opens-screen", "text": "In the query TUI, the edit action on a readable note opens the edit screen and shows no toast.", "mutant": "mutants/query-readable-edit-opens-screen.patch"},
+    {"id": "kanban-readable-edit-opens-screen", "text": "In the kanban TUI, the edit action on a readable note opens the edit screen and shows no toast.", "mutant": "mutants/kanban-readable-edit-opens-screen.patch"},
+    {"id": "query-edit-done-none-silent", "text": "In the query TUI, an edit that finishes with no result (`None`) shows no toast.", "mutant": "mutants/query-edit-done-none-silent.patch"}
+  ]
+}

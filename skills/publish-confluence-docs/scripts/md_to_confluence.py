@@ -6,6 +6,7 @@ Usage: python3 md_to_confluence.py input.md [--output file.html]
 Without --output, prints the Confluence storage markup to stdout
 (ready to paste into create_page / update_page tools).
 """
+import argparse
 import sys
 import re
 import yaml
@@ -216,13 +217,20 @@ def convert(input_path: str, output_path: str | None = None):
     return result
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", help="Markdown file to convert")
+    parser.add_argument(
+        "--output",
+        default=None,
+        help="Write the storage markup to this file instead of stdout",
+    )
+    args = parser.parse_args(argv)
+    if not Path(args.input).is_file():
+        parser.error(f"input file not found: {args.input}")
+    convert(args.input, args.output)
+    return 0
+
+
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if not args:
-        print(f"Usage: {sys.argv[0]} input.md [--output file.html]")
-        sys.exit(1)
-    inp = args[0]
-    out = None
-    if "--output" in args:
-        out = args[args.index("--output") + 1]
-    convert(inp, out)
+    sys.exit(main())

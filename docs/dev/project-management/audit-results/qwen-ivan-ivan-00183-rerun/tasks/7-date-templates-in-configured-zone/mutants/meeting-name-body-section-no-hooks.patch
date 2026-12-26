@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+index 4c3562b..95c9a98 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py
+@@ -19,7 +19,7 @@ class MeetingMinutesTemplate:
+     """Dated minutes with the GTD block; the vault's ``page.convert-to-meeting-minutes.tpl``."""
+ 
+     name = "meeting-minutes"
+-    body_section = "## Log"
++    body_section = "## Agenda"
+ 
+     def questions(self) -> list[Question]:
+         return [

@@ -1,0 +1,45 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/7-sonnet-a1/baseline-clone
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/7-sonnet-a1/baseline-clone
+Installed 76 packages in 75ms
+......FF.........FF                                                      [100%]
+=================================== FAILURES ===================================
+_ TestProjectTemplate.test_log_line_dates_follow_the_configured_zone[Europe/Prague-2026-12-01T00:30:00+01:00] _
+tests/lib/zettel/templates/test_project_template.py:79: in test_log_line_dates_follow_the_configured_zone
+    assert data.metadata["date"].isoformat() == stamp
+E   AssertionError: assert '2026-11-30T23:30:00+00:00' == '2026-12-01T00:30:00+01:00'
+E     
+E     - 2026-12-01T00:30:00+01:00
+E     + 2026-11-30T23:30:00+00:00
+_ TestProjectTemplate.test_log_line_dates_follow_the_configured_zone[America/Chicago-2026-11-30T17:30:00-06:00] _
+tests/lib/zettel/templates/test_project_template.py:79: in test_log_line_dates_follow_the_configured_zone
+    assert data.metadata["date"].isoformat() == stamp
+E   AssertionError: assert '2026-11-30T23:30:00+00:00' == '2026-11-30T17:30:00-06:00'
+E     
+E     - 2026-11-30T17:30:00-06:00
+E     ?            ^^      ^ ^
+E     + 2026-11-30T23:30:00+00:00
+E     ?            ^^      ^ ^
+_ TestMeetingMinutesTemplate.test_title_date_follows_the_configured_zone[Europe/Prague-2026-12-01T00:30:00+01:00] _
+tests/lib/zettel/templates/test_meeting_minutes_template.py:79: in test_title_date_follows_the_configured_zone
+    assert data.metadata["date"].isoformat() == stamp
+E   AssertionError: assert '2026-11-30T23:30:00+00:00' == '2026-12-01T00:30:00+01:00'
+E     
+E     - 2026-12-01T00:30:00+01:00
+E     + 2026-11-30T23:30:00+00:00
+_ TestMeetingMinutesTemplate.test_title_date_follows_the_configured_zone[America/Chicago-2026-11-30T17:30:00-06:00] _
+tests/lib/zettel/templates/test_meeting_minutes_template.py:79: in test_title_date_follows_the_configured_zone
+    assert data.metadata["date"].isoformat() == stamp
+E   AssertionError: assert '2026-11-30T23:30:00+00:00' == '2026-11-30T17:30:00-06:00'
+E     
+E     - 2026-11-30T17:30:00-06:00
+E     ?            ^^      ^ ^
+E     + 2026-11-30T23:30:00+00:00
+E     ?            ^^      ^ ^
+=========================== short test summary info ============================
+FAILED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_log_line_dates_follow_the_configured_zone[Europe/Prague-2026-12-01T00:30:00+01:00]
+FAILED tests/lib/zettel/templates/test_project_template.py::TestProjectTemplate::test_log_line_dates_follow_the_configured_zone[America/Chicago-2026-11-30T17:30:00-06:00]
+FAILED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_title_date_follows_the_configured_zone[Europe/Prague-2026-12-01T00:30:00+01:00]
+FAILED tests/lib/zettel/templates/test_meeting_minutes_template.py::TestMeetingMinutesTemplate::test_title_date_follows_the_configured_zone[America/Chicago-2026-11-30T17:30:00-06:00]
+4 failed, 15 passed in 0.13s

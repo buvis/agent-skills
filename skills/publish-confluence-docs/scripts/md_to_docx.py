@@ -3,6 +3,7 @@
 
 Usage: python3 md_to_docx.py input.md output.docx
 """
+import argparse
 import sys
 import re
 import yaml
@@ -311,8 +312,16 @@ def convert(input_path: str, output_path: str):
     print(f"Created: {output_path}")
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", help="Markdown file to convert")
+    parser.add_argument("output", help="Word file to write")
+    args = parser.parse_args(argv)
+    if not Path(args.input).is_file():
+        parser.error(f"input file not found: {args.input}")
+    convert(args.input, args.output)
+    return 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        print(f"Usage: {sys.argv[0]} input.md output.docx")
-        sys.exit(1)
-    convert(sys.argv[1], sys.argv[2])
+    sys.exit(main())

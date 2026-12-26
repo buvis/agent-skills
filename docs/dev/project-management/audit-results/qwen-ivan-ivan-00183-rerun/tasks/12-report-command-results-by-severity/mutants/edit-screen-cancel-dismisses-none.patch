@@ -1,0 +1,10 @@
+diff --git a/src/tools/bim/tui/edit_note.py b/src/tools/bim/tui/edit_note.py
+index 42b6d42..54d739a 100644
+--- a/src/tools/bim/tui/edit_note.py
++++ b/src/tools/bim/tui/edit_note.py
+@@ -202,4 +202,4 @@ class EditScreen(ModalScreen[dict[str, Any] | None]):
+ 
+     @on(Button.Pressed, "#cancel-btn")
+     def _cancel(self) -> None:
+-        self.dismiss(None)
++        self.dismiss({})

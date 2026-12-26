@@ -1,0 +1,10 @@
+Done. All 6 tests in the selftest file pass.
+
+`main()` in `check_trust.py` now checks `doc_files_checked` right after `run_audit`. If it is 0, `main()` prints `no documentation files found in <root>` to stderr and returns 2. It prints no report to stdout. Files under `research/` already didn't count as documentation files, so the research-notes-only case needed no other change.
+
+The Pyright diagnostics are in code I didn't touch:
+- `abap_idents` import (line 36): this is the dynamic load of the sibling `document-abap-solution` helper.
+- Unused `json` import and unused variables: pre-existing, left alone.
+
+ASSUMPTIONS: none
+FILES_TOUCHED: skills/review-abap-solution-documentation/scripts/check_trust.py

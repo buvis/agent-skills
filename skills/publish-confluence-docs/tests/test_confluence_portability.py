@@ -6,6 +6,7 @@ Network calls are never permitted here.
 import contextlib
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import runpy
@@ -23,7 +24,8 @@ HAS_DOCX_PDF = all(
 NEEDS_DEPS = unittest.skipUnless(
     HAS_DOCX_PDF,
     "SKIPPED, NOT PASSED: needs python-docx, pymupdf, pyyaml "
-    "(run: uv run --project skills/publish-confluence-docs pytest skills/publish-confluence-docs/tests)",
+    "(run: uv run --project skills/publish-confluence-docs --python 3.12 --with pytest "
+    "pytest skills/publish-confluence-docs/tests -rs)",
 )
 PUBLISHERS = ("confluence_attach.py", "confluence_embed_images.py")
 
@@ -33,6 +35,16 @@ def load_script(name):
 
 
 class PortabilityTests(unittest.TestCase):
+    def test_mermaid_cli_is_pinned_to_an_exact_12_release(self):
+        package = json.loads((SCRIPTS.parent / "package.json").read_text(encoding="utf-8"))
+        pinned = package["dependencies"]["@mermaid-js/mermaid-cli"]
+        self.assertRegex(
+            pinned,
+            r"\A12\.\d+\.\d+\Z",
+            "mermaid_to_png.py passes --size, which only mermaid-cli 12 accepts; "
+            "re-check the flags before moving off an exact 12.x pin",
+        )
+
     def test_publishers_require_an_explicit_instance(self):
         with tempfile.TemporaryDirectory() as home:
             for name in PUBLISHERS:
@@ -153,6 +165,164 @@ class PortabilityTests(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertIn('classification: "Unclassified"', target.read_text())
+
+
+class ConverterCliTests(unittest.TestCase):
+    def run_converter(self, name, *args, stdin=None):
+        return subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / name), *map(str, args)],
+            env={**os.environ, "PYTHON_COLORS": "0"},
+            input=stdin, capture_output=True, text=True, check=False,
+        )
+
+    def assert_cli_error(self, result, name, source=None):
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("usage:", result.stderr)
+        self.assertIn(f"{name}: error:", result.stderr)
+        if source is not None:
+            expected = f"{name}: error: input file not found: {source}"
+            self.assertIn(expected, result.stderr.splitlines())
+        else:
+            self.assertNotIn("input file not found", result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn("Traceback", result.stderr)
+
+    def assert_cli_help(self, name, output_help, input_help="Markdown file to convert"):
+        result = self.run_converter(name, "--help")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        help_text = " ".join(result.stdout.split())
+        self.assertIn("usage:", help_text)
+        self.assertIn(input_help, help_text)
+        self.assertIn(output_help, help_text)
+        self.assertNotIn("Traceback", result.stderr)
+        return result.stdout
+
+    def check_importer(self, name, input_help):
+        with self.subTest(script=name, option="--help"):
+            help_text = self.assert_cli_help(name, "Markdown file to write", input_help)
+            self.assertIn("\nUsage: python3", help_text)
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "output.md"
+            for source in (Path(directory) / "missing", Path(directory)):
+                with self.subTest(script=name, source=source):
+                    self.assert_cli_error(self.run_converter(name, source, target), name, source)
+                    self.assertFalse(target.exists())
+            with self.subTest(script=name, args=()):
+                self.assert_cli_error(self.run_converter(name), name)
+
+    def test_confluence_importer_help_and_input_errors(self):
+        self.check_importer("confluence_to_md.py", "Confluence HTML file or - for stdin")
+
+    @NEEDS_DEPS
+    def test_word_importer_help_and_input_errors(self):
+        self.check_importer("docx_to_md.py", "Word file to convert")
+
+    @NEEDS_DEPS
+    def test_pdf_importer_help_and_input_errors(self):
+        self.check_importer("pdf_to_md.py", "PDF file to convert")
+
+    def test_confluence_importer_reads_stdin_and_requires_a_value_for_title(self):
+        name = "confluence_to_md.py"
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "page.md"
+            result = self.run_converter(name, "-", target, "--title", stdin="")
+            self.assert_cli_error(result, name)
+            self.assertFalse(target.exists())
+            result = self.run_converter(name, "-", target, "--title", "My page", stdin="<p>Body</p>")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = target.read_text(encoding="utf-8")
+            self.assertIn('title: "My page"', text)
+            self.assertIn("Body", text)
+            result = self.run_converter(name, "-", target, "--title=-x", stdin="<p>Body</p>")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('title: "-x"', target.read_text(encoding="utf-8"))
+
+    @NEEDS_DEPS
+    def test_pdf_importer_uses_parsed_filename_in_metadata(self):
+        import pymupdf
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "report.pdf"
+            target = Path(directory) / "report.md"
+            with pymupdf.open() as document:
+                document.new_page()
+                document.save(source)
+            result = self.run_converter("pdf_to_md.py", "--", source, target)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = target.read_text(encoding="utf-8")
+            self.assertIn('title: "report"', text)
+            self.assertIn('source_file: "report.pdf"', text)
+
+    def test_md_to_confluence_help_prints_usage(self):
+        self.assert_cli_help(
+            "md_to_confluence.py", "Write the storage markup to this file instead of stdout",
+        )
+
+    def test_md_to_confluence_missing_input_is_clean_error(self):
+        name = "md_to_confluence.py"
+        with tempfile.TemporaryDirectory() as directory:
+            for source in (Path(directory) / "missing.md", Path(directory)):
+                with self.subTest(source=source):
+                    result = self.run_converter(name, source)
+                    self.assert_cli_error(result, name, source)
+
+    def test_md_to_confluence_rejects_missing_arguments(self):
+        name = "md_to_confluence.py"
+        for args in ((), ("input.md", "--output")):
+            with self.subTest(args=args):
+                self.assert_cli_error(self.run_converter(name, *args), name)
+
+    def test_md_to_confluence_cli_writes_output_file(self):
+        name = "md_to_confluence.py"
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.md"
+            target = Path(directory) / "output.html"
+            source.write_text("# Report\n", encoding="utf-8")
+            result = self.run_converter(name, source, "--output", target)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(target.is_file())
+            html = target.read_text(encoding="utf-8")
+            self.assertIn("<h1", html)
+            self.assertIn("Report</h1>", html)
+
+            result = self.run_converter(name, source)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, html + "\n")
+
+    @NEEDS_DEPS
+    def test_md_to_docx_help_prints_usage(self):
+        self.assert_cli_help("md_to_docx.py", "Word file to write")
+
+    @NEEDS_DEPS
+    def test_md_to_docx_missing_input_is_clean_error(self):
+        name = "md_to_docx.py"
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "output.docx"
+            for source in (Path(directory) / "missing.md", Path(directory)):
+                with self.subTest(source=source):
+                    result = self.run_converter(name, source, target)
+                    self.assert_cli_error(result, name, source)
+
+    @NEEDS_DEPS
+    def test_md_to_docx_rejects_wrong_argument_count(self):
+        name = "md_to_docx.py"
+        for args in ((), ("input.md",), ("input.md", "output.docx", "extra")):
+            with self.subTest(args=args):
+                self.assert_cli_error(self.run_converter(name, *args), name)
+
+    @NEEDS_DEPS
+    def test_md_to_docx_cli_writes_output_file(self):
+        from docx import Document
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.md"
+            target = Path(directory) / "output.docx"
+            source.write_text("# Report\n", encoding="utf-8")
+            result = self.run_converter("md_to_docx.py", source, target)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(target.is_file())
+            document = Document(target)
+            self.assertIn("Report", [paragraph.text for paragraph in document.paragraphs])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Sample session: review-discovery-doc
 
-A standard-depth discovery doc walked end to end. This anchors the output format: the finding card, the three-sentence body, the impact line, the ordered options, the `AskUserQuestion` mapping, and the end-of-session decision summary plus batch apply. It is illustrative, not a transcript to copy verbatim.
+A standard-depth discovery doc reviewed end to end. This anchors the output format: the finding card, the three-sentence body, the impact line, the ordered options, who resolves each finding, the `AskUserQuestion` mapping for the one finding that goes to the user, and the end-of-session decision summary plus batch apply. It is illustrative, not a transcript to copy verbatim.
 
 ## The doc under review
 
@@ -25,7 +25,7 @@ notifications entirely and then miss the ones that matter.
 ### Nice to have
 - Per-project frequency overrides.
 ### Out of scope
-- (none listed)
+- SMS and push digests.
 
 ## Success Criteria
 - Digest emails are well received by users.
@@ -43,9 +43,11 @@ notifications entirely and then miss the ones that matter.
 
 Declared depth is **standard**, so all five lenses run as full passes.
 
-## Findings, presented one at a time
+## Findings, resolved in severity order
 
 Severity order: Blocking, then Non-blocking, then Question. Top-to-bottom by doc location within each severity. Choices are recorded, not applied yet.
+
+The reviewer builds a card for each finding, because the options are how it compares the edits. It prints a card only for a finding that goes to the user. All three cards are shown here to anchor the format.
 
 ---
 
@@ -75,9 +77,9 @@ Options:
    provider? Decide in design."
 ```
 
-`AskUserQuestion`: option 1 `State the need (Recommended)`, option 2 `Demote to Constraint`, option 3 `Defer`. ("Other" = dispute or custom.)
+**Who resolves:** the reviewer. All three options keep the need "deliver the digest by email", so none changes what gets built, and the Discovery Log does not name SendGrid, so no answer of the user is dropped. No card is printed and nothing is asked.
 
-**Recorded:** option 1.
+**Recorded:** option 1 (reviewer).
 
 ---
 
@@ -100,45 +102,48 @@ Options:
    rate drops by at least 30% within 60 days of launch."
 2. Use an engagement metric - Edit: replace with "Digest open rate is at
    least 40%."
-3. Open question - Edit: replace with an Open Questions entry "What is the
-   target mute-rate reduction? Set the number before PRD."
+3. Open question - Edit: replace with "Global mute rate drops by a target
+   that is not set yet."; add under Open Questions "What is the target
+   mute-rate reduction? Set the number before PRD."
 ```
 
-`AskUserQuestion`: option 1 `Tie to Problem metric (Recommended)`, option 2 `Engagement metric`, option 3 `Open question`.
+**Who resolves:** the user. The options set the target of a Success Criterion, and the Discovery Log holds no number. The card is printed with the line "This is the only question of this review."
 
-**Recorded:** option 3 (user wants to set the number during create-prd).
+`AskUserQuestion`: option 1 `Tie to Problem metric (Recommended)`, option 2 `Engagement metric`, option 3 `Open question`. ("Other" = dispute or custom.)
+
+**Recorded:** option 3 (user: wants to set the number during create-prd).
 
 ---
 
 ```
-Finding 3 of 3: Frequency is a closed list
+Finding 3 of 3: Frequency leaves no room for the named override
 Dimension: Evolvability
 Severity: Non-blocking
 Location: Requirements > Must have, bullet 3
 
-Frequency is fixed to exactly hourly, daily, or weekly, yet the Nice-to-have
-"per-project frequency overrides" signals that frequency will get more
-flexible, not less. A hardcoded three-value enum has no seam for custom
-schedules, so adding one later means reworking the data model rather than
-extending it. This is an evidence-backed lock-in (the Nice-to-have is the
-named, foreseeable evolution), not speculation.
+Frequency is stated as one setting per user, yet the Nice-to-have
+"per-project frequency overrides" names the next step: a frequency per
+project. A requirement that reads as one value per user invites a data model
+with no place for that override, so adding it later means a migration rather
+than an extension. This is an evidence-backed lock-in (the Nice-to-have is
+the named, foreseeable evolution), not speculation.
 
 Impact if unresolved: the override feature later forces a migration of every
 stored frequency value, turning an additive change into a redesign.
 
 Options:
-1. (Recommended) Model as an open schedule - Edit: replace with "Let users
-   set digest frequency from an extensible schedule (presets hourly, daily,
-   weekly to start)."
-2. Default plus path - Edit: append to the bullet "; store frequency as a
-   value that can later accept custom schedules."
+1. (Recommended) Word it as a default - Edit: replace with "Let users pick a
+   default digest frequency: hourly, daily, or weekly."
+2. Model as an open schedule - Edit: replace with "Let users set digest
+   frequency from an extensible schedule (presets hourly, daily, weekly to
+   start)."
 3. Force the seam in design - Edit: add under Open Questions "Will frequency
-   need custom schedules? If so, design must avoid a fixed enum."
+   vary per project? If so, design must not store one value per user."
 ```
 
-`AskUserQuestion`: option 1 `Open schedule (Recommended)`, option 2 `Default plus path`, option 3 `Force seam in design`.
+**Who resolves:** the reviewer. The Must-have stays "let users pick the frequency"; only its wording changes. Option 1 is the smallest edit that keeps room for the override that the doc names. Option 2 adds a seam for custom schedules, a case that nobody named, so it cannot stand first.
 
-**Recorded:** option 1.
+**Recorded:** option 1 (reviewer).
 
 ## End of session: decision summary, then batch apply
 
@@ -146,20 +151,32 @@ Per batch mode, the summary is printed to chat first (the recovery record), then
 
 ```
 Decision summary (3 findings):
-1. Vendor named as a requirement (Integrity, Blocking) -> option 1: state the need
-2. Success criterion not measurable (Integrity, Blocking) -> option 3: open question
-3. Frequency is a closed list (Evolvability, Non-blocking) -> option 1: open schedule
+1. Vendor named as a requirement (Integrity, Blocking) -> option 1: state the need (reviewer)
+2. Success criterion not measurable (Integrity, Blocking) -> option 3: open question (user)
+3. Frequency leaves no room for the named override (Evolvability, Non-blocking) -> option 1: word it as a default (reviewer)
 Disputed/skipped: none.
 ```
 
 Then the Edit tool applies each accepted resolution, matching exact text:
 
 - Bullet 2 of Must-have -> "Deliver the digest by email."
-- Success Criteria bullet 1 -> removed; Open Questions gains "What is the target mute-rate reduction? Set the number before PRD."
-- Bullet 3 of Must-have -> "Let users set digest frequency from an extensible schedule (presets hourly, daily, weekly to start)."
+- Success Criteria bullet 1 -> "Global mute rate drops by a target that is not set yet."; Open Questions gains "What is the target mute-rate reduction? Set the number before PRD."
+- Bullet 3 of Must-have -> "Let users pick a default digest frequency: hourly, daily, or weekly."
 
 Two of these touch the Must-have list but different bullets, so no reconciliation is needed. If two accepted resolutions had edited the same bullet, they would be merged into one coherent edit before applying.
 
+Last, the choices go into the doc, one line for each finding, where the user can reverse a choice of the reviewer before `create-prd`:
+
+```markdown
+## Discovery Log
+### Q1: How do users control volume today?
+**Answer**: Only an all-or-nothing global mute.
+### Review 2026-06-29
+- Vendor named as a requirement: stated the need. Decided by the reviewer. Why: SendGrid is a HOW, and the choice belongs to design. Other options: demote to Constraint; defer.
+- Success criterion is not measurable: open question. Decided by the user.
+- Frequency leaves no room for the named override: worded as a default. Decided by the reviewer. Why: the Nice-to-have names per-project overrides, not custom schedules. Other options: open schedule; force the seam in design.
+```
+
 ## Recap
 
-3 findings raised (2 Blocking, 1 Non-blocking), all resolved by edit, none disputed. One Open Question added for create-prd (the mute-rate target). Surprise test met: the vendor-as-requirement lock-in was not on the author's radar. Empty Out-of-scope was noted but judged Non-blocking at standard depth and left for a later pass.
+3 findings raised (2 Blocking, 1 Non-blocking): 2 resolved by the reviewer, 1 asked, none disputed. One Open Question added for create-prd (the mute-rate target), so one Blocking finding stays open until the number is set. The choices are in the Discovery Log under "Review 2026-06-29". Surprise test met: the vendor-as-requirement lock-in is not in the Discovery Log.

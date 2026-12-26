@@ -1,0 +1,48 @@
+{
+  "fingerprint": "22a342e17840a2e02cc5a731a1dfaa582cffc71d7cf3464224c224b6fb0ddd79",
+  "snapshot": {
+    "prd": "00208-two-mermaid-diagrams-lose-first-v1.md",
+    "cycle": 1,
+    "work_start_sha": "547e314bd3564d80d049c4dd59e14b3c18ecbaba",
+    "tasks": [
+      {
+        "id": "1",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "claude-sonnet-5.5",
+            "actual_provider": "anthropic",
+            "implementor": "claude",
+            "outcome": "completed"
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "claude-sonnet-5.5",
+      "path": "docs/dev/project-management/autopilot/reports/00208-two-mermaid-diagrams-lose-first-v1-implementation-evidence.jsonl",
+      "line": 1,
+      "sha256": "aee5aef72cc2472e4c42fc7cfc77c35503f84fa62960890dfbf1eadda8a812b5"
+    },
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "claude-sonnet-5.5",
+      "path": "docs/dev/project-management/autopilot/reports/00208-two-mermaid-diagrams-lose-first-v1-implementation-evidence.jsonl",
+      "line": 2,
+      "sha256": "3f9657f52c4e825f52d9531268484fb11b7e871678203afd871e03980da3be74"
+    },
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "gpt-6.3-astra",
+      "path": "docs/dev/project-management/autopilot/reports/00208-two-mermaid-diagrams-lose-first-v1-implementation-evidence.jsonl",
+      "line": 3,
+      "sha256": "62d4be1963578be13ef9a7d29a1603324215977b359224f9b9e15723930e2153"
+    }
+  ]
+}

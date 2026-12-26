@@ -1,0 +1,19 @@
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+Installed 9 packages in 26ms
+..FF..                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_check_trust_rejects_a_directory_without_documentation_files[empty] ____
+skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py:30: in test_check_trust_rejects_a_directory_without_documentation_files
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/10-qwen-a1/baseline-cl...chanical findings.** All identifiers trace to research, counts are consistent, no fabrication signals.\n\n', stderr='').returncode
+_ test_check_trust_rejects_a_directory_without_documentation_files[research_notes_only] _
+skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py:30: in test_check_trust_rejects_a_directory_without_documentation_files
+    assert result.returncode == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['/Users/you/.local/state/agent-evidence/00183/ivan-rerun/runs/ivan-00183/10-qwen-a1/baseline-cl...chanical findings.** All identifiers trace to research, counts are consistent, no fabrication signals.\n\n', stderr='').returncode
+=========================== short test summary info ============================
+FAILED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_check_trust_rejects_a_directory_without_documentation_files[empty]
+FAILED skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py::test_check_trust_rejects_a_directory_without_documentation_files[research_notes_only]
+2 failed, 4 passed in 0.18s

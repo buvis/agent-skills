@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/archive_note/archive_note.py b/src/tools/bim/commands/archive_note/archive_note.py
+index 3c97e59..0d197db 100644
+--- a/src/tools/bim/commands/archive_note/archive_note.py
++++ b/src/tools/bim/commands/archive_note/archive_note.py
+@@ -43,7 +43,7 @@ class CommandArchiveNote:
+ 
+             changes: dict[str, object] = {"processed": archive}
+             if data.metadata.get("type") == "project":
+-                changes["completed"] = archive
++                changes["completed"] = True
+ 
+             if archive:
+                 destination.mkdir(parents=True, exist_ok=True)

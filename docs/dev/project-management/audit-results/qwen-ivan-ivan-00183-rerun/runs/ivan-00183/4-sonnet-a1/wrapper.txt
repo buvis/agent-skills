@@ -1,0 +1,16 @@
+Done. All 9 target tests pass. I ran only the two named test files, not the full suite.
+
+Each fix passes `exit_on_failure=True` to the existing `console.report_result` call, so a failed result exits 1 and a successful one exits 0:
+- `src/tools/dot/cli.py`: the `status` command.
+- `src/tools/postup/adapters/cli.py`: the bare-`postup` group callback.
+
+The details-in-output tests already passed, because the existing failure callback prints `details`.
+
+Pyright flagged `report_result` as unknown on `ConsoleAdapter` at many lines, including calls I didn't touch. I didn't investigate; the method exists in `console.py` and the tests exercise it.
+
+`uv run pytest` first failed because the venv lacked test dependencies. I ran `uv sync --all-groups --all-extras` to fix that. It doesn't touch tracked files.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+src/tools/dot/cli.py
+src/tools/postup/adapters/cli.py

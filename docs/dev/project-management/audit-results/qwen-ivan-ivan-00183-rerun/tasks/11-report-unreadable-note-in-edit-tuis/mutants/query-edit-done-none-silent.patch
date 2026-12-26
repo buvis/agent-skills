@@ -1,0 +1,12 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 86cf69f..3953334 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -251,6 +251,7 @@ class QueryTuiApp(App[None]):
+ 
+     def _on_edit_done(self, result: dict[str, Any] | None) -> None:
+         if result is None:
++            self.notify("edit cancelled")
+             return
+         fp = result.get("file_path")
+         if not fp:

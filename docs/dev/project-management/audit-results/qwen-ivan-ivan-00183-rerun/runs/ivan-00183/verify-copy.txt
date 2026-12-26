@@ -1,0 +1,39 @@
+$ python3 ~/.agents/skills/use-qwen/scripts/run_eval_harness.py verify docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun
+exit 1
+tasks/1-scope-review-diff-to-paths/template: missing
+tasks/1-scope-review-diff-to-paths/vetting.json: mismatch manifest
+tasks/10-refuse-trust-check-without-docs/template: missing
+tasks/10-refuse-trust-check-without-docs/vetting.json: mismatch spec
+tasks/11-report-unreadable-note-in-edit-tuis/template: missing
+tasks/11-report-unreadable-note-in-edit-tuis/vetting.json: mismatch manifest
+tasks/12-report-command-results-by-severity/template: missing
+tasks/12-report-command-results-by-severity/vetting.json: mismatch spec
+tasks/2-memoize-symlink-ancestor-checks/template: missing
+tasks/2-memoize-symlink-ancestor-checks/vetting.json: mismatch spec
+tasks/3-report-out-of-range-dates-in-show-archive/template: missing
+tasks/3-report-out-of-range-dates-in-show-archive/vetting.json: mismatch manifest
+tasks/4-exit-nonzero-on-failed-status-brief/template: missing
+tasks/4-exit-nonzero-on-failed-status-brief/vetting.json: mismatch manifest
+tasks/5-exclude-audit-results-from-sweeps/template: missing
+tasks/5-exclude-audit-results-from-sweeps/vetting.json: mismatch spec
+tasks/6-keep-confluence-token-off-argv/template: missing
+tasks/6-keep-confluence-token-off-argv/vetting.json: mismatch spec
+tasks/7-date-templates-in-configured-zone/template: missing
+tasks/7-date-templates-in-configured-zone/vetting.json: mismatch manifest
+tasks/8-use-local-time-note-identity/template: missing
+tasks/8-use-local-time-note-identity/vetting.json: mismatch manifest
+tasks/9-number-duplicate-mermaid-names/template: missing
+tasks/9-number-duplicate-mermaid-names/vetting.json: mismatch spec
+runs/ivan-00183/sealed-inputs.json: mismatch 1-scope-review-diff-to-paths manifest
+runs/ivan-00183/sealed-inputs.json: mismatch 10-refuse-trust-check-without-docs spec
+runs/ivan-00183/sealed-inputs.json: mismatch 11-report-unreadable-note-in-edit-tuis manifest
+runs/ivan-00183/sealed-inputs.json: mismatch 12-report-command-results-by-severity spec
+runs/ivan-00183/sealed-inputs.json: mismatch 2-memoize-symlink-ancestor-checks spec
+runs/ivan-00183/sealed-inputs.json: mismatch 3-report-out-of-range-dates-in-show-archive manifest
+runs/ivan-00183/sealed-inputs.json: mismatch 4-exit-nonzero-on-failed-status-brief manifest
+runs/ivan-00183/sealed-inputs.json: mismatch 5-exclude-audit-results-from-sweeps spec
+runs/ivan-00183/sealed-inputs.json: mismatch 6-keep-confluence-token-off-argv spec
+runs/ivan-00183/sealed-inputs.json: mismatch 7-date-templates-in-configured-zone manifest
+runs/ivan-00183/sealed-inputs.json: mismatch 8-use-local-time-note-identity manifest
+runs/ivan-00183/sealed-inputs.json: mismatch 9-number-duplicate-mermaid-names spec
+run: 2026-12-26, on the public copy after the privacy rewrite. Findings are expected: templates are not exported, and the rewrite changed digested files.

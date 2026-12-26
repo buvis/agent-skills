@@ -1,0 +1,13 @@
+diff --git a/skills/sweep-fix/scripts/sweep.py b/skills/sweep-fix/scripts/sweep.py
+index dc3a6d7..f077bad 100644
+--- a/skills/sweep-fix/scripts/sweep.py
++++ b/skills/sweep-fix/scripts/sweep.py
+@@ -159,7 +159,7 @@ def enumerate_repos(registry, cwd):
+     registry = Path(registry)
+     cwd = _git_root(Path(os.path.abspath(cwd)))
+     if not registry.is_file():
+-        raise RuntimeError(f"registry not found: {registry}")
++        raise RuntimeError("registry not found")
+ 
+     try:
+         with registry.open() as fh:

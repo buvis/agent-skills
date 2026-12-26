@@ -1,0 +1,372 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 22.59723620803561
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "Using CPython 3.15.2",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 21.609854083042592
+  },
+  "coverage": {
+    "edit-form-shows-note-fields": {
+      "killed": true,
+      "mutant_sha256": "f84fa11aa422f34c5a00eb9de849d620f60b0e57e6e9c1c04aadff28648361c3",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.711028457968496
+      }
+    },
+    "edit-gather-changes-only-changed": {
+      "killed": true,
+      "mutant_sha256": "d9c3e69da87371af0c48cfbaec75902a0d57a39f04ff4e63d76c902f38a722cd",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 20.20808124996256
+      }
+    },
+    "edit-save-dismisses-with-path": {
+      "killed": true,
+      "mutant_sha256": "870eca9130fc41e371f1c8814997ef2b87503760e57603b1431013b0d4dd5161",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.802601584000513
+      }
+    },
+    "edit-save-failure-error-toast": {
+      "killed": true,
+      "mutant_sha256": "ca7cfcb015fa845e6710d50b5b6fb91421c0d2dcfb88af327c50dd0c62a5c564",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.155231457960326
+      }
+    },
+    "edit-save-success-severity-toasts": {
+      "killed": true,
+      "mutant_sha256": "4d7d526115a64053aa3293c908c4bb0757b348ba8fb27ba86d780e4f40e4581f",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.392063207982574
+      }
+    },
+    "edit-screen-cancel-dismisses-none": {
+      "killed": true,
+      "mutant_sha256": "26d1ee81e38f1afc8ee79d1fd027e895ecfe71a927521642cddc9aa7a14656ad",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.69887954101432
+      }
+    },
+    "kanban-archive-failure-error-toast": {
+      "killed": true,
+      "mutant_sha256": "e79ea08a16b36e6acc964af2561741bae3ff34b9acc500757f1432b2f7e93f90",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.26947250001831
+      }
+    },
+    "kanban-archive-success-severity-toasts": {
+      "killed": true,
+      "mutant_sha256": "c2146913878bccfc177fb450d32182019043d11073e5706bdbb37d43a4c95f3e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.790641083964147
+      }
+    },
+    "kanban-card-removed-only-on-success": {
+      "killed": true,
+      "mutant_sha256": "21a36925b55896024fb3018d72a1b2325c5328e49fca5cfd5eaca604d1e8be00",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.56059266597731
+      }
+    },
+    "kanban-delete-failure-error-toast": {
+      "killed": true,
+      "mutant_sha256": "1175e36609780bb1b230227c63aa6446809d08a629f7667615e51ab0a970628e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.87429137498839
+      }
+    },
+    "kanban-delete-format-plain-toasts": {
+      "killed": true,
+      "mutant_sha256": "0ad0253eea7b8d9f83573417676807910c4cf79f8c72dc5e9cc302291fd77ef4",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.79459737497382
+      }
+    },
+    "kanban-delete-success-warning-toasts": {
+      "killed": true,
+      "mutant_sha256": "df10da379d3b6ea8092c6a5a6964b56609f2df5036f75cc506aa3157f6505d2a",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.118084458983503
+      }
+    },
+    "kanban-filter-rebuilds-lanes": {
+      "killed": true,
+      "mutant_sha256": "c95f23a8428d9f02025a97b765f83d5f5c5802ae2a23bd11d6859e70f4bcc2e7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 19.594659249996766
+      }
+    },
+    "kanban-format-failure-error-toast": {
+      "killed": true,
+      "mutant_sha256": "b2b6ef30d96a2220f7dee5ebdf856916d79d175f3c18d5ebd7a9ecaa87361661",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.570725291967392
+      }
+    },
+    "kanban-format-success-warning-toasts": {
+      "killed": true,
+      "mutant_sha256": "c38aafe1b319a15a4dd08ae2aa6ef2d0da9c20bb0bfc15b350b89ebbb6d5163b",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 23.54008291696664
+      }
+    },
+    "kanban-lanes-group-rows": {
+      "killed": true,
+      "mutant_sha256": "3e9bf466d4d192efa32344123be0b9a245e770b3b5eb0c7373772d7f9c4b4e55",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 20.480492417002097
+      }
+    },
+    "query-archive-failure-error-toast": {
+      "killed": true,
+      "mutant_sha256": "a1352cbb3e50cf6d4e186098f0d5abf578e6a21bbe4d2d101d3b158da8fbe969",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.648025374975987
+      }
+    },
+    "query-archive-needs-archive-dir": {
+      "killed": true,
+      "mutant_sha256": "1c5d0ba5c355c058eda1595d60052415abae30e1ef722bec3694d8fc378cce3d",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.85627654095879
+      }
+    },
+    "query-archive-success-severity-toasts": {
+      "killed": true,
+      "mutant_sha256": "ce572e71be75e0a87a2ae92e60bcbcd35e3e10de1892feed0810580727fc7988",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.4960492500104
+      }
+    },
+    "query-delete-failure-error-toast": {
+      "killed": true,
+      "mutant_sha256": "874f20f0e584de53e44a5206ee82aa80f9f8b54e894ad7905ce88fc4a5e5b7d8",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.103068875032477
+      }
+    },
+    "query-delete-format-plain-toasts": {
+      "killed": true,
+      "mutant_sha256": "e82961d9d21576979e1806e5e863cd7ceb2283c4cfd86d392670642d3f1294f3",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.947150417021476
+      }
+    },
+    "query-delete-success-warning-toasts": {
+      "killed": true,
+      "mutant_sha256": "9a23b4b6a1fcea657b4ae90575c97c28da09adcbac88168f17ed47a387e0b6f6",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 23.269608208036516
+      }
+    },
+    "query-format-failure-error-toast": {
+      "killed": true,
+      "mutant_sha256": "bfe5aeea76bed38d14b8dd5961baa50e0c26209b15f974e42b5366628390ab25",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 23.068609624984674
+      }
+    },
+    "query-format-success-warning-toasts": {
+      "killed": true,
+      "mutant_sha256": "3b83e5fa5ab6996b9b56416be943acc52eaf9f61aaf7111140832c134d4463e7",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 21.970032459008507
+      }
+    },
+    "query-row-removed-only-on-success": {
+      "killed": true,
+      "mutant_sha256": "10274ceeb42c8c355c82f1778bd7f5576f73e3bfeb3b9609375f2fe6b8e07870",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 22.82725587504683
+      }
+    },
+    "query-search-filters-rows": {
+      "killed": true,
+      "mutant_sha256": "bc64fb22ff59d590c809f1263c2bfe160d8284155ebbf0e5906172afbb416291",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 20.96088641701499
+      }
+    },
+    "query-table-hides-file-path": {
+      "killed": true,
+      "mutant_sha256": "cc25f212d64ca4f91b12bec4f4cfe26a5ff2052baff365e5769de52f077e875c",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 20.529038416978437
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "99f214f0b7b2f4d8c39f9cef8f6de726d8ef772bcbdabfe94b21936678012295",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "53c4c45cc0fcbec2d04604e4c462610d0ec3e5f026d04cf4aa87dda5041579ee",
+    "oracle": "bc74a020fbafa30d9a447e6464ea94e6632890ab59e26569a0c623cd4123cf44",
+    "pretask": "e2705d977631bc97c4b73ee47a4fd72b64f8012d581069b0f8e7303cbc31afe1",
+    "prompt:tdd": "aa45570306b7b6e895d898707e52c84f1687709be4eeb3c22b67e284d0b1405c",
+    "spec": "e5380b729740dea67ef38626cc9a65e556a61f3cfc2dfdfda92fc06d27e0695a"
+  },
+  "necessity": {
+    "src/tools/bim/tui/edit_note.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 19.561243458010722
+      }
+    },
+    "src/tools/bim/tui/query.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 25.27681179199135
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "refusal": null,
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "Installed 29 packages in 47ms",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 8.133684750006068
+    },
+    "setup": {
+      "failure_kind": "unknown",
+      "first_failure": " + filelock==3.32.3",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 14.291062958014663
+    },
+    "stray": []
+  },
+  "template_sha": "3bd4373fecd6453bc573f6655695c06930a8dcab",
+  "warmup": []
+}

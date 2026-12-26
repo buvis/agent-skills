@@ -1,0 +1,54 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
+index 6ceed114..97a5e774 100644
+--- a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
++++ b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
+@@ -1,18 +1,18 @@
+ """
+ This module sets default dates for ZettelData objects using the datetime module.
+ 
+-- datetime: For fetching the current date and time in UTC.
++- datetime: For fetching the current local date and time.
+ - ZettelData: A domain value object from the zettel.domain.value_objects package."""
+ 
+ from __future__ import annotations
+ 
+-from datetime import datetime, timezone
++from datetime import datetime
+ 
+ from buvis.pybase.zettel.domain.value_objects.zettel_data import ZettelData
+ 
+ 
+ def set_default_date(zettel_data: ZettelData) -> None:
+-    """Set the default date in the metadata of a ZettelData object to the current UTC time.
++    """Set the default date in the metadata of a ZettelData object to the current local time.
+ 
+     Args:
+         zettel_data: The ZettelData object to modify
+@@ -21,4 +21,4 @@ def set_default_date(zettel_data: ZettelData) -> None:
+         None. The function modifies the `zettel_data` in place.
+     """
+     if zettel_data.metadata.get("date") is None:
+-        zettel_data.metadata["date"] = datetime.now(timezone.utc).replace(microsecond=0)
++        zettel_data.metadata["date"] = datetime.now().astimezone().replace(microsecond=0)
+diff --git a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py
+index a4c74ea5..3f3047c3 100644
+--- a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py
++++ b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py
+@@ -2,8 +2,6 @@
+ 
+ from __future__ import annotations
+ 
+-from datetime import timezone
+-
+ from buvis.pybase.zettel.domain.value_objects.zettel_data import ZettelData
+ 
+ 
+@@ -20,7 +18,7 @@ def set_default_id(zettel_data: ZettelData) -> None:
+         ValueError: If the ID conversion fails or if the date isn't a date.
+     """
+     try:
+-        id_str: str = zettel_data.metadata["date"].astimezone(timezone.utc).strftime("%Y%m%d%H%M%S")
++        id_str: str = zettel_data.metadata["date"].strftime("%Y%m%d%H%M%S")
+     except AttributeError as err:
+         raise ValueError("Invalid date format") from err
+ 

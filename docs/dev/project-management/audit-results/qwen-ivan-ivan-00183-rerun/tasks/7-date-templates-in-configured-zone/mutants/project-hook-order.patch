@@ -1,0 +1,10 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/project.py b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+index 066d9b1..a5cae60 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/project.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+@@ -59,4 +59,4 @@ class ProjectTemplate:
+         return data
+ 
+     def hooks(self) -> list[Hook]:
+-        return [Hook(name="set_parent_reference"), Hook(name="create_project_dir")]
++        return [Hook(name="create_project_dir"), Hook(name="set_parent_reference")]

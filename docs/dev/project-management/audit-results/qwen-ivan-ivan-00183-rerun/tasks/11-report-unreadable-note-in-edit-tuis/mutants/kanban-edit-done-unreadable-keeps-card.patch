@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/query.py b/src/tools/bim/tui/query.py
+index 86cf69f..148ca5c 100644
+--- a/src/tools/bim/tui/query.py
++++ b/src/tools/bim/tui/query.py
+@@ -534,7 +534,7 @@ class KanbanTuiApp(App[None]):
+         repo = get_repo()
+         try:
+             meta = repo.find_by_location(fp).get_data().metadata
+-        except (OSError, UnicodeError) as exc:  # unreadable file, e.g. not UTF-8
++        except KeyError as exc:  # unreadable file, e.g. not UTF-8
+             self.notify(f"{Path(fp).name}: {exc}", severity="error", markup=False)
+             return
+         for row in self._rows:

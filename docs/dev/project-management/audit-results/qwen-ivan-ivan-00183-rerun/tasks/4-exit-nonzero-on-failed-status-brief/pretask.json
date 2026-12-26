@@ -1,0 +1,11 @@
+{
+  "head_sha": "783dd7898486b28554aa30af10da43b9902a92cc",
+  "oracle": {
+    "tests/tools/dot/test_status_exit_code.py": "absent",
+    "tests/tools/postup/adapters/test_cli_brief_exit_code.py": "absent"
+  },
+  "writable": {
+    "src/tools/dot/cli.py": "0567a9e28f18806f84aa24fab015100fc2c259c20fde6cdf695c80e7b0456743",
+    "src/tools/postup/adapters/cli.py": "337258c2e95e49db722a1b0900e913e34d7b61f7a757fd9bc563a81554f0ae73"
+  }
+}

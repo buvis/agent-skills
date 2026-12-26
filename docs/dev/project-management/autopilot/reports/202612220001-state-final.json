@@ -1,0 +1,43 @@
+{
+  "phase": "build",
+  "next_phase": "build",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612220001",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00228-embed-images-crashes-and-unvalidated-page-id-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 0,
+        "escalated_decisions": 0,
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "lane": "fast-track",
+        "lane_reason": "card_sized",
+        "lane_effective": "fast-track",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "parks_consecutive": 0
+  },
+  "prd": "00228-embed-images-crashes-and-unvalidated-page-id-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "fast-track",
+  "lane_reason": "card_sized",
+  "lane_effective": "fast-track",
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "phases_completed": [],
+  "cycle": 1,
+  "replan_count": 0,
+  "contract_card": "step: 00228 done and in prds/done | invariants: do not push; 00183 stays in wip/ for another batch | next: user picks the next PRD by filename"
+}

@@ -1,0 +1,10 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
+index 97a5e77..c9a7e78 100644
+--- a/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
++++ b/src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
+@@ -21,4 +21,4 @@ def set_default_date(zettel_data: ZettelData) -> None:
+         None. The function modifies the `zettel_data` in place.
+     """
+     if zettel_data.metadata.get("date") is None:
+-        zettel_data.metadata["date"] = datetime.now().astimezone().replace(microsecond=0)
++        zettel_data.metadata["date"] = datetime.now().astimezone()

@@ -1,0 +1,27 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-autopilot",
+  "first": "7d104b9e48d253f29637d6d7813b3a02b00853a1",
+  "last": "88bb7a7955b01c89521cc0f0a324a9a2c26594f8",
+  "kind": "single-file",
+  "writable": ["skills/review-work-completion/scripts/gather-context.sh"],
+  "oracle": ["skills/review-work-completion/scripts/test_gather_context_paths.sh"],
+  "raw_test_cmd": ["set -o pipefail; bash skills/review-work-completion/scripts/test_gather_context_paths.sh 2>&1 | sed -e 's/^FAIL: /not ok - /' -e 's/^PASS: /ok - /' "],
+  "candidate_cmd": ["bash skills/review-work-completion/scripts/test_gather_context_paths.sh"],
+  "task_text": "gather-context.sh writes a review context file and a diff file for the current branch. The assembly review of a wave writes a list of paths, one per line, to docs/dev/project-management/autopilot/review-paths in the project root, and the review should look only at those paths. When that file exists and lists at least one path, set the diff scope line of the context file to `path-scoped review (<count> paths from docs/dev/project-management/autopilot/review-paths)`, and limit the diff file to the changes of the listed paths.",
+  "architecture": "skills/review-work-completion/scripts/gather-context.sh is a bash script run from a git repository. It finds the project root and a diff base, prints the context file and diff file paths under docs/dev/tmp, and writes a `_Diff scope: <scope>_` line before the stat listing. The review-paths file is written by skills/run-autopilot/cli/wave_review.py (`review_paths`, `review`) inside the assembly worktree; that module is read-only here.",
+  "invariants": [
+    "When docs/dev/project-management/autopilot/review-paths does not exist, the scope line and the diff file stay as before: a full review against the diff base, covering every changed path.",
+    "When docs/dev/project-management/autopilot/review-paths exists but is empty, the script behaves exactly as if the file were absent: full review scope line and a whole-repository diff."
+  ],
+  "read_anchors": [
+    {"path": "skills/run-autopilot/cli/wave_review.py", "symbol": "review_paths", "start_line": 24, "end_line": 32},
+    {"path": "skills/run-autopilot/cli/wave_review.py", "symbol": "review", "start_line": 230, "end_line": 232}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "scope-line-names-marker", "text": "When the review-paths file lists at least one path, the scope line reads `path-scoped review (<count> paths from docs/dev/project-management/autopilot/review-paths)`.", "mutant": "mutants/scope-line-names-marker.patch"},
+    {"id": "diff-limited-to-listed-paths", "text": "When the review-paths file lists at least one path, the diff file holds only the changes of the listed paths.", "mutant": "mutants/diff-limited-to-listed-paths.patch"},
+    {"id": "no-marker-stays-unscoped", "text": "When the review-paths file does not exist, the scope line and the diff file stay a full, whole-repository review.", "mutant": "mutants/no-marker-stays-unscoped.patch"},
+    {"id": "empty-marker-stays-unscoped", "text": "When the review-paths file exists but is empty, the script behaves exactly as if the file were absent.", "mutant": "mutants/empty-marker-stays-unscoped.patch"}
+  ]
+}

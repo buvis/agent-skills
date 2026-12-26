@@ -1,0 +1,28 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/claude-agoge",
+  "first": "d527d81a973e8c4047dd923af04193bba3b76a23",
+  "last": "8e136c517d3c9d6d5f546ff05440330453da6b78",
+  "kind": "single-file",
+  "writable": ["skills/run-agoge/scripts/target_snapshot.py"],
+  "oracle": ["skills/run-agoge/scripts/test_target_snapshot.py"],
+  "raw_test_cmd": ["uv run --offline --no-project --with pytest python -m pytest -q --tb=short skills/run-agoge/scripts/test_target_snapshot.py"],
+  "candidate_cmd": ["uv run --with pytest python -m pytest skills/run-agoge/scripts/test_target_snapshot.py"],
+  "task_text": "target_snapshot.py fingerprints every untracked and dirty path of a target repository. For each path it checks every directory component for a symlink that escapes the repository, so a tree with many files under shared directories stats the same ancestors again and again and the snapshot gets slow. Make fingerprinting many files under shared directories cost about one stat per file: check each directory for an escaping symlink once per process and reuse the answer for every file below it, and do not stat a file more than once to fingerprint it.",
+  "architecture": "skills/run-agoge/scripts/target_snapshot.py is a standalone Python CLI (`snapshot`, `compare`) used by the run-agoge skill (skills/run-agoge/SKILL.md) to detect writes to a target repository. `_fingerprint(repo, path)` returns one string per path: a sha256 of the bytes for a regular file, `link:<sha256 of the link target text>` for a symlink, `dir`, `absent`, `special:<mode>` for other file types, and `external-symlink` when a directory component of the path is a symlink that resolves outside the repository. skills/run-agoge/scripts/snapshot_fixtures.py and the other test modules call the script and are read-only here.",
+  "invariants": [
+    "A path below a directory symlink that resolves outside the repository fingerprints as `external-symlink`.",
+    "A symlink path fingerprints as `link:` followed by the sha256 of its target text, whether the target is inside or outside the repository.",
+    "Fingerprinting a regular file the process cannot read raises PermissionError; it never returns a fingerprint."
+  ],
+  "read_anchors": [
+    {"path": "skills/run-agoge/SKILL.md", "symbol": "target_snapshot.py", "start_line": 28, "end_line": 30},
+    {"path": "skills/run-agoge/scripts/snapshot_fixtures.py", "symbol": "SCRIPT", "start_line": 8, "end_line": 8}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "ancestor-checks-cached-per-directory", "text": "Fingerprinting many files under shared directories costs about one stat per file: each directory is checked for an escaping symlink once per process.", "mutant": "mutants/ancestor-checks-cached-per-directory.patch"},
+    {"id": "external-symlink-ancestor-detected", "text": "A path below a directory symlink that resolves outside the repository fingerprints as `external-symlink`.", "mutant": "mutants/external-symlink-ancestor-detected.patch"},
+    {"id": "symlink-fingerprints-target-text", "text": "A symlink path fingerprints as `link:` followed by the sha256 of its target text.", "mutant": "mutants/symlink-fingerprints-target-text.patch"},
+    {"id": "unreadable-file-raises", "text": "Fingerprinting a regular file the process cannot read raises PermissionError.", "mutant": "mutants/unreadable-file-raises.patch"}
+  ]
+}

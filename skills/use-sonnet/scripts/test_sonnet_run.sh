@@ -250,6 +250,23 @@ else
          "argv: $(tr '\n' ' ' < "$CLAUDE_ARGV_FILE" 2>/dev/null || echo '<no claude invocation>')"
 fi
 
+# 6b. claude's --add-dir takes every value up to the next option. A prompt right
+# behind the directory is read as one more directory, and claude exits with "no
+# prompt" (2026-12-23). The token after the directory must be an option.
+assert_dir_list_ends() {
+    if awk -v dir="$ADD_DIR" 'prev == dir { ok = /^--/ } { prev = $0 } END { exit !ok }' "$CLAUDE_ARGV_FILE" 2>/dev/null \
+       && grep -qxF -- "$PROMPT_TEXT" "$CLAUDE_ARGV_FILE"; then
+        PASS "$1: an option separates the directory from the prompt"
+    else
+        FAIL "$1: an option separates the directory from the prompt" \
+             "argv: $(tr '\n' ' ' < "$CLAUDE_ARGV_FILE" 2>/dev/null || echo '<no claude invocation>')"
+    fi
+}
+assert_dir_list_ends "-d DIR without -S"
+make_prompt t4i
+run_sonnet t4i -i -d "$ADD_DIR" -f "$PROMPT_F"
+assert_dir_list_ends "-i -d DIR"
+
 # ══ T5: -o tees output to the file ════════════════════════════════════════════
 T5_OUT="$WORK/t5.out"
 make_prompt t5

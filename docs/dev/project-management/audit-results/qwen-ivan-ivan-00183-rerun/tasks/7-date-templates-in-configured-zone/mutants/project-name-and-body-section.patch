@@ -1,0 +1,13 @@
+diff --git a/src/lib/buvis/pybase/zettel/domain/templates/project.py b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+index 066d9b1..c54c7b5 100644
+--- a/src/lib/buvis/pybase/zettel/domain/templates/project.py
++++ b/src/lib/buvis/pybase/zettel/domain/templates/project.py
+@@ -12,7 +12,7 @@ class ProjectTemplate:
+     """Project loop file; the vault's ``page.create-project.tpl``."""
+ 
+     name = "project"
+-    body_section = "## Solution"
++    body_section = "## Plan"
+ 
+     def questions(self) -> list[Question]:
+         return [

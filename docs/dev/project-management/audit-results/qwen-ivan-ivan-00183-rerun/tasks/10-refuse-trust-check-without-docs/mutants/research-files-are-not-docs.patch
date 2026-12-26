@@ -1,0 +1,13 @@
+diff --git a/skills/review-abap-solution-documentation/scripts/check_trust.py b/skills/review-abap-solution-documentation/scripts/check_trust.py
+index 7bf2c52..230e2f6 100644
+--- a/skills/review-abap-solution-documentation/scripts/check_trust.py
++++ b/skills/review-abap-solution-documentation/scripts/check_trust.py
+@@ -433,7 +433,7 @@ def run_audit(root: Path) -> tuple[list[Finding], dict]:
+         if path.is_file():
+             docs[rel] = read(path)
+     # Also check optional docs
+-    for p in root.glob("*-guide.md"):
++    for p in root.rglob("*.md"):
+         docs[p.name] = read(p)
+     if (root / "operations.md").is_file():
+         docs["operations.md"] = read(root / "operations.md")

@@ -1,0 +1,13 @@
+diff --git a/skills/publish-confluence-docs/scripts/mermaid_to_png.py b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+index 5eb45eb..10e472e 100644
+--- a/skills/publish-confluence-docs/scripts/mermaid_to_png.py
++++ b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+@@ -35,7 +35,7 @@ def extract_mermaid_blocks(md_path):
+             unique = f'{safe}_{n}'
+             n += 1
+         taken.add(unique.lower())
+-        blocks.append((unique, m.group(1).strip()))
++        blocks.append((unique, m.group(1)))
+     return blocks
+ 
+ def render(blocks, output_dir, width, scale):

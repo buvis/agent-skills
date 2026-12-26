@@ -4,6 +4,7 @@
 Usage: python3 confluence_to_md.py input.html output.md
        echo '<html>...</html>' | python3 confluence_to_md.py - output.md
 """
+import argparse
 import sys
 import re
 from pathlib import Path
@@ -222,17 +223,27 @@ def convert(input_text: str, output_path: str, title: str = ""):
     print(f"Created: {output_path}")
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        print(f"Usage: {sys.argv[0]} <input.html | -> output.md [--title 'Page Title']")
-        sys.exit(1)
-    inp = sys.argv[1]
-    out = sys.argv[2]
-    title = ""
-    if "--title" in sys.argv:
-        title = sys.argv[sys.argv.index("--title") + 1]
-    if inp == "-":
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("input", help="Confluence HTML file or - for stdin")
+    parser.add_argument("output", help="Markdown file to write")
+    parser.add_argument(
+        "--title", default="",
+        help="Page title for the Markdown front matter. Use --title=-x for a title starting with -.",
+    )
+    args = parser.parse_args(argv)
+    if args.input == "-":
         text = sys.stdin.read()
     else:
-        text = Path(inp).read_text(encoding="utf-8")
-    convert(text, out, title)
+        source = Path(args.input)
+        if not source.is_file():
+            parser.error(f"input file not found: {args.input}")
+        text = source.read_text(encoding="utf-8")
+    convert(text, args.output, args.title)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

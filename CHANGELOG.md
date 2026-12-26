@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **follow-up**: new skill. Processes the follow-up items of a final report: it does what can be done now, asks each decision one at a time with options and a recommendation, writes a backlog PRD with a `Scope:` line for the rest, and records every open item in the worktree plan, so that no item is lost or duplicated.
 - **follow-up**: the labels of the worktree plan read in order (1, 2, 3); the skill never writes or leaves a suffixed label such as `4a`.
 - **follow-up**: each run re-assesses the whole worktree plan against what the session found. It finishes the steps that are done or obsolete, corrects stale details and notes, moves a step that stands in the wrong place, and reports each change with its reason.
+- **follow-up**: a plan step that waits says what it waits for and holds a `Wait check:` command that tells if the wait is over. The skill writes the two parts together, and each run runs the checks: it ends a wait that is over, corrects the rest, and reports what each check says.
+- **handoff-session**: the hand-off revises the waits of the worktree plan and puts each wait that still holds in the prompt, with its check.
+- **sync-plan-issue**: a waiting step of the worktree plan keeps its `(waiting for ...)` words in the issue.
 - **backup-cricut-projects**: new skill. Copies the Cricut Design Space projects that are saved for offline use to a private repository and lists them. It marks a project as public-eligible only when every layer comes from the user's own uploads and it has no text. Its `compare` command checks a saved project against its SVG source: layer names, operations, hidden layers, Attach, mirror, the place and size of each layer, and the total size.
 - **design-cricut**: a design with pen or score layers always comes with the Design Space steps to set each layer's operation and pen, and a list of what each layer draws.
 - **design-cricut**: every design gets an instructions file in its output folder with a table of layers, operations and colours, and the reply repeats the layer colours after each layer change. The steps are written for a beginner and include Attach and the mat check.
@@ -34,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-qwen**: `run` refuses a task vetted before the `side_effects` and `coverage` checks (re-vet it), and the report shows a `side_effects` and a `coverage` line per task.
 - **use-qwen**: `vetting.json` records gain `side_effects` and `coverage` keys; a record vetted before them still validates.
 - **design-cricut**: create and check true-size Maker 5 cut, pen, and score designs, measure exported SVG geometry, and generate a cardstock test coupon.
+- **lazy**: new skill. Three gates stand before a question, a hand-off and a follow-up item. The user decides only what is irreversible or changes direction, gets a step only when the agent cannot do it, and an item gets work only when it is real and its harm is larger than the work. `/lazy` sweeps the open questions, steps and follow-ups of a session, decides and does what it can, and reports the short list that is left.
 
 ### Fixed
 
@@ -57,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **document-abap-solution**, **review-abap-solution-documentation**: check_run.py and check_trust.py answer -h and --help with their usage and exit 0, instead of failing with "not a directory: --help".
 - **review-abap-solution-documentation**: check_trust.py on a directory with no documentation files prints `no documentation files found in <dir>` and exits 2, instead of reporting "No mechanical findings." and exiting 0.
 - **use-qwen**: keep private provider URLs out of diagnostics and reject a project check that starts no program through `uv run`, such as `echo uv run pytest` or `uv run --help`.
+- **use-sonnet**: `sonnet-run.sh -d DIR` without `-S` passes the prompt to claude again; it was read as one more directory.
+- **publish-confluence-docs**: `confluence_attach.py` and `confluence_embed_images.py` refuse a redirect to another origin, so the Confluence token is no longer sent to another host, such as an SSO login page.
 - **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
 - **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
 - **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
@@ -149,6 +155,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **debrief-meeting**: `assets/template.html` is rebuilt with current releases of svelte, vite and their plugins.
 - **debrief-meeting**: speaker matching in `parse.py` compares a new label only with groups that share its initials, so transcripts with thousands of distinct speaker labels no longer take quadratic time; the resulting speaker names and merges are unchanged.
 - **debrief-meeting**: CI now fails when `assets/template.html` differs from a fresh `npm run build`, and Renovate groups the app's dependency bumps into one PR.
+- **follow-up**: an item must be worth work before it gets a step or a PRD. A failure that nobody saw, a cosmetic point and a low finding are dropped with the reason `not worth the work`; an offer is tested like an item. A decision goes to the user only when it is irreversible or changes direction: the skill makes all other choices, also on the `Decide:` and waiting steps that the plan already has, and reports each with how to undo it. A step waits for the user only after the skill tried it, and the report then names it as a required action of the user. A plan without a `Scope:` line gets one from the purpose of its branch, without a question.
+- **review-discovery-doc**, **review-design-doc**, **review-prd-backlog**: the reviewer resolves a finding itself with the recommended option and records the choice in the document or the report. It asks the user only about a finding that changes direction: what gets built, a number that the user owns, a one-way door, a waived blocker. A review no longer raises a "what if one day" point, and it prefers the smallest edit that removes the defect. In an unattended session it asks nothing and writes each finding of the user into the document or the report. `walk` in the arguments brings back the question for every finding.
+- **handoff-session**: the prompt goes to the clipboard without a question. "Needs the user" holds only what no agent can decide or do: the session makes a reversible decision itself and records it.
+- **create-prd**: a source that states the problem, the scope and the check needs no discovery document and no "skip" from the user. When a part is missing, the skill asks for it or runs `elicit-requirements` itself. A point that the evidence settles is resolved without a question, and the guess-density gate chooses its route (read, spike or ask) without a question.
+- **use-herdr**: when the work of an agent reaches a step of the plan or of a workflow that needs a fresh session, the agent starts that one session in a tab, with the launcher of the user.
 
 ### Removed
 

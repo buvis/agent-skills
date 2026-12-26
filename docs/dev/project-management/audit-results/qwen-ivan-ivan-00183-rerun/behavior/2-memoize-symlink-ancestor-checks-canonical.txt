@@ -1,0 +1,36 @@
+$ uv run --offline --no-project --with pytest python -m pytest -q --tb=short skills/run-agoge/scripts/test_target_snapshot.py -rA
+.....................s.......                                            [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_untouched_target_compares_unchanged
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_snapshot_and_compare_write_nothing_in_target
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_new_commit_on_current_branch_is_one_ref_violation_with_commit
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_new_tag_is_ref_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_moved_remote_tracking_ref_is_ref_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_branch_switch_is_head_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_moved_detached_head_is_head_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_deleted_ref_is_ref_violation_with_recreating_restore
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_staged_change_is_index_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_editing_already_modified_file_is_tracked_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_reverting_modified_file_is_tracked_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_removed_untracked_file_is_untracked_removed_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_new_untracked_file_is_touched_and_exits_zero
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_allowed_path_is_not_tracked_removed_or_touched
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_restore_commands_put_refs_back
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_tracked_dir_replaced_by_external_symlink_does_not_follow_traversal
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_unusable_inputs_exit_2_with_prefixed_stderr
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_previous_version_snapshot_exits_2_with_one_line
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_text_keeps_filesystem_bytes_and_trailing_space
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_repo_dir_with_trailing_space_round_trips
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_non_utf8_refs_round_trip_through_snapshot
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_unreadable_dirty_file_exits_2_with_one_line
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_unreadable_untracked_file_exits_2_with_one_line
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_fifo_in_place_of_tracked_file_does_not_hang
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_fifo_replaced_by_file_is_tracked_violation
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_fingerprinting_many_files_stats_each_file_once
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_fingerprints_unchanged_by_symlink_cache
+PASSED skills/run-agoge/scripts/test_target_snapshot.py::test_fingerprint_of_unreadable_file_raises
+SKIPPED [1] skills/run-agoge/scripts/test_target_snapshot.py:502: filesystem rejects non-UTF-8 names: [Errno 92] Illegal byte sequence: '/private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/pytest-of-you/pytest-3565/test_non_utf8_paths_round_trip0/target-\udcff'
+28 passed, 1 skipped in 12.04s
+
+exit: 0

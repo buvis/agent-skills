@@ -1,0 +1,21 @@
+$ uv run --offline --group test --extra dot python -m pytest -q --tb=short tests/tools/dot/test_status_exit_code.py tests/tools/postup/adapters/test_cli_brief_exit_code.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/4-exit-nonzero-on-failed-status-brief/run-canonical
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/4-exit-nonzero-on-failed-status-brief/run-canonical
+Installed 76 packages in 64ms
+.........                                                                [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_nonzero_when_result_fails
+PASSED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_zero_when_result_succeeds
+PASSED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_nonzero_with_falsy_error_message
+PASSED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_exits_zero_despite_truthy_error_field_when_result_succeeds
+PASSED tests/tools/dot/test_status_exit_code.py::TestStatusExitCode::test_failure_output_includes_details_from_metadata
+PASSED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_nonzero_when_brief_result_fails
+PASSED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_zero_when_brief_result_succeeds
+PASSED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_nonzero_with_falsy_error_message
+PASSED tests/tools/postup/adapters/test_cli_brief_exit_code.py::TestBarePostupExitCode::test_exits_zero_despite_truthy_error_field_when_result_succeeds
+9 passed in 0.37s
+
+exit: 0
