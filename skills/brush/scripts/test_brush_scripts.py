@@ -1766,6 +1766,11 @@ BROKEN_TRASH = {
     "self-loop-manifest": (".trash/manifest.tsv", "manifest.tsv"),
     "manifest-is-a-directory": (".trash/manifest.tsv", "../nested"),
     "dangling-manifest-rewrite": (".trash/manifest.tsv.tmp", "missing"),
+    "batch-is-the-trash": (f".trash/{FROZEN_DATE}", "."),
+    "batch-is-a-live-directory": (f".trash/{FROZEN_DATE}", "../nested"),
+    "manifest-is-a-live-file": (".trash/manifest.tsv", "../one.txt"),
+    "manifest-rewrite-is-a-live-file": (".trash/manifest.tsv.tmp",
+                                        "../one.txt"),
 }
 
 
@@ -1861,18 +1866,61 @@ def test_main_trashes_into_a_contained_store_on_first_and_later_runs(
         assert (store / ".trash" / FROZEN_DATE / name).read_text() == name
 
 
-def test_main_trashes_into_a_batch_linked_inside_the_store(
+def test_main_refuses_a_batch_linked_to_an_expired_batch(
         repo: Path, monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str]) -> None:
-    shared = repo / "docs/dev/tmp/.trash/shared"
-    shared.mkdir(parents=True)
-    (shared.parent / FROZEN_DATE).symlink_to(shared, target_is_directory=True)
+    """The next purge would delete that batch with the files just moved."""
+    trash = repo / "docs/dev/tmp/.trash"
+    _old_file(repo, "docs/dev/tmp/.trash/2000-01-01/old.txt")
+    (trash / FROZEN_DATE).symlink_to("2000-01-01", target_is_directory=True)
+
+    _assert_all_refused(repo, monkeypatch, capsys, True,
+                        "refused-unusable-trash",
+                        trash.resolve() / FROZEN_DATE)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows refuses to create such a link")
+def test_main_refuses_a_store_link_with_an_over_long_target(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.delenv("DEVTMP_OUTWARD_STORES", raising=False)
+    (repo / "docs/dev").mkdir(parents=True)
+    target = repo.parent / ("x" * 300)
+    (repo / "docs/dev/tmp").symlink_to(target)
+
+    _assert_all_refused(repo, monkeypatch, capsys, True,
+                        "refused-outward-store",
+                        Path(os.path.realpath(repo.parent)) / target.name)
+
+
+def test_apply_keeps_manifest_bytes_that_are_not_utf8(
+        repo: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    manifest = _old_file(repo, "docs/dev/tmp/.trash/manifest.tsv")
+    manifest.write_bytes(b"\xff\xfe\n")
     _old_file(repo, "junk.bin")
 
-    out, _ = _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+    _run_main(repo, monkeypatch, capsys, "--apply", "junk.bin")
+    tu.note_manifest(repo, FROZEN_DATE, "brush-junk", "bad\udcff.bin", "x")
 
-    assert out["refused"] == []
-    assert (shared / "junk.bin").read_text() == "j"
+    rows = manifest.read_bytes().split(b"\n")
+    assert rows[0] == b"\xff\xfe"
+    assert rows[1].endswith(b"/junk.bin")
+    assert b"\tbad\xff.bin\t" in rows[2]
+
+
+def test_load_tracked_decodes_git_output_as_utf8_on_every_host(
+        repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The locale codec would misspell the name and lose its protection."""
+    real = subprocess.run
+
+    def git_prints_raw_names(cmd, **kwargs):
+        script = r"import sys; sys.stdout.buffer.write(b'caf\xc3\xa9\0b\xff\0')"
+        return real([sys.executable, "-c", script], **kwargs)
+
+    monkeypatch.setattr(tu.subprocess, "run", git_prints_raw_names)
+
+    assert tu.load_tracked(repo) == {"caf\u00e9", "b\udcff"}
 
 
 # -- remote and integrity facts (00200)

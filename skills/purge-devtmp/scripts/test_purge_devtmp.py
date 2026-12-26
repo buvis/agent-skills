@@ -913,16 +913,71 @@ def test_allowlist_does_not_lift_the_outward_trash_refusal(tmp_path, monkeypatch
     assert snapshot(tmp_path) == before
 
 
-def test_batch_linked_inside_the_store_is_not_refused(tmp_path, capsys):
+def test_batch_linked_to_an_expired_batch_does_not_delete_the_files_of_this_run(tmp_path, capsys):
     repo, store = repo_store(tmp_path)
     stale = old_file(store / "one.txt", "one")
-    shared = store / ".trash" / "shared"
-    shared.mkdir(parents=True)
-    (store / ".trash" / today()).symlink_to(shared, target_is_directory=True)
+    old_file(store / ".trash" / "2000-01-01" / "old.txt", "old")
+    (store / ".trash" / today()).symlink_to("2000-01-01", target_is_directory=True)
     assert gc.main(["--repo", str(repo), "--apply"]) == 0
-    assert "refused-" not in capsys.readouterr().out.replace("refused-unsafe-path=0", "")
+    assert f"{repo}: refused-unusable-trash " in capsys.readouterr().out
+    assert stale.read_text() == "one"
+    assert (store / ".trash" / "2000-01-01" / "old.txt").read_text() == "old"
+
+
+def test_all_reports_a_failed_store_and_purges_the_later_ones(tmp_path, monkeypatch, capsys):
+    org = tmp_path / "home" / "git" / "src" / "github.com" / "an-org"
+    old_file(org / "a-bad" / "docs" / "dev" / "tmp" / "stuck.txt", "stuck")
+    stale = old_file(org / "b-plain" / "docs" / "dev" / "tmp" / "stale.txt", "stale")
+    monkeypatch.setattr(gc.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    move = gc.shutil.move
+
+    def refuse_stuck(source, destination):
+        if source.endswith("stuck.txt"):
+            raise PermissionError("not permitted")
+        return move(source, destination)
+
+    monkeypatch.setattr(gc.shutil, "move", refuse_stuck)
+    assert gc.main(["--all", "--apply"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert "an-org/a-bad: failed not permitted" in lines
+    assert any(line.startswith("an-org/b-plain: trash=1 ") for line in lines)
+    assert lines[-1].endswith("failed=1")
     assert not stale.exists()
-    assert (shared / "one.txt").read_text() == "one"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows refuses to create such a link")
+def test_all_survives_a_store_link_with_an_over_long_target(tmp_path, monkeypatch, capsys):
+    org = tmp_path / "home" / "git" / "src" / "github.com" / "an-org"
+    hostile = org / "a-long"
+    (hostile / "docs" / "dev").mkdir(parents=True)
+    (hostile / "docs" / "dev" / "tmp").symlink_to("x" * 300)
+    stale = old_file(org / "b-plain" / "docs" / "dev" / "tmp" / "stale.txt", "stale")
+    monkeypatch.setattr(gc.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    assert gc.main(["--all", "--apply"]) == 0
+    assert "an-org/b-plain: trash=1 " in capsys.readouterr().out
+    assert not stale.exists()
+
+
+def test_manifest_bytes_that_are_not_utf8_survive_a_purge(tmp_path):
+    repo, store = repo_store(tmp_path)
+    stale = old_file(store / "one.txt", "one")
+    old_file(store / ".trash" / "2000-01-01" / "old.txt", "old")
+    manifest = store / ".trash" / "manifest.tsv"
+    manifest.write_bytes(b"\xff\xfe\n" + EXPIRED_ROW.encode())
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    rows = manifest.read_bytes().split(b"\n")
+    assert rows[0] == b"\xff\xfe"
+    assert rows[1].endswith(b"/one.txt") and rows[2:] == [b""]
+    assert not stale.exists()
+
+
+def test_a_file_name_that_is_not_utf8_gets_a_manifest_row(tmp_path, monkeypatch):
+    _repo, store = repo_store(tmp_path)
+    # macOS refuses such a name on disk, so only the move is replaced.
+    monkeypatch.setattr(gc.shutil, "move", lambda source, destination: None)
+    gc.trash_file(store, Path("bad\udcff.txt"), "2000-01-01")
+    row = (store / ".trash" / "manifest.tsv").read_bytes()
+    assert b"docs/dev/tmp/bad\xff.txt\t" in row
 
 
 @MODES
@@ -1024,6 +1079,10 @@ BROKEN_TRASH = {
     "self-loop-manifest": (".trash/manifest.tsv", "manifest.tsv"),
     "manifest-is-a-directory": (".trash/manifest.tsv", "../nested"),
     "dangling-manifest-rewrite": (".trash/manifest.tsv.tmp", "missing"),
+    "batch-is-the-trash": (f".trash/{TODAY}", "."),
+    "batch-is-a-live-directory": (f".trash/{TODAY}", "../nested"),
+    "manifest-is-a-live-file": (".trash/manifest.tsv", "../one.txt"),
+    "manifest-rewrite-is-a-live-file": (".trash/manifest.tsv.tmp", "../one.txt"),
 }
 
 

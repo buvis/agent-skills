@@ -39,8 +39,11 @@ REPO_ROOT_REASON = ("refused-repo-root-store (docs/dev/tmp resolves to a "
                     "directory that holds the repo, or into its .git)")
 OUTWARD_TRASH_REASON = ("refused-outward-trash (a docs/dev/tmp/.trash path "
                         "resolves outside docs/dev/tmp)")
-UNUSABLE_TRASH_REASON = ("refused-unusable-trash (docs/dev/tmp/.trash or a path "
-                         "in it is a link or a file where it must not be)")
+UNUSABLE_TRASH_REASON = ("refused-unusable-trash (a docs/dev/tmp/.trash path is "
+                         "a link or has the wrong type)")
+# Git paths and manifest rows keep file names that are not UTF-8 (possible on
+# Linux) byte for byte.
+ANY_BYTES = "surrogateescape"
 
 
 def allowed_outward_roots() -> list[Path]:
@@ -59,11 +62,13 @@ def _store_refusal(root: Path, date: str) -> str | None:
     root = Path(os.path.realpath(root))
     git = root / ".git"
     # samefile, not path text: a link can spell .git as .GIT on a
-    # case-insensitive disk.
-    holds_repo = store.exists() and any(
+    # case-insensitive disk. os.path.exists, not Path.exists: before Python
+    # 3.14 that raises on an over-long or unreadable link target.
+    exists = os.path.exists
+    holds_repo = exists(store) and any(
         p.samefile(store) for p in (root, *root.parents))
-    in_git = git.exists() and any(
-        p.exists() and p.samefile(git) for p in (store, *store.parents))
+    in_git = exists(git) and any(
+        exists(p) and p.samefile(git) for p in (store, *store.parents))
     if holds_repo or in_git:
         return f"{REPO_ROOT_REASON}: {store}"
     if not any(store.is_relative_to(r)
@@ -77,12 +82,11 @@ def _store_refusal(root: Path, date: str) -> str | None:
         real = os.path.realpath(entry)
         if not Path(real).is_relative_to(store):
             return f"{OUTWARD_TRASH_REASON}: {real}"
-    # A .trash that leads elsewhere in the store would let purge-devtmp expire
-    # live scratch directories by name.
-    if Path(os.path.realpath(trash)) != trash:
-        return f"{UNUSABLE_TRASH_REASON}: {trash}"
+    # A link inside the store is unsafe too: purge-devtmp deletes a batch that
+    # leads to an expired one, and a manifest row would land in a live file.
     for entry, usable in entries:
-        if os.path.lexists(entry) and not usable(entry):
+        moved = Path(os.path.realpath(entry)) != entry
+        if moved or (os.path.lexists(entry) and not usable(entry)):
             return f"{UNUSABLE_TRASH_REASON}: {entry}"
     return None
 
@@ -98,7 +102,8 @@ def repo_root(start: Path) -> Path:
 
 def load_tracked(root: Path) -> set[str]:
     p = subprocess.run(["git", "-C", str(root), "ls-files", "-z"],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, encoding="utf-8",
+                       errors=ANY_BYTES, timeout=30)
     if p.returncode != 0:
         raise SystemExit(f"git ls-files failed: {p.stderr.strip()}")
     return set(filter(None, p.stdout.split("\0")))
@@ -184,7 +189,7 @@ def trashed_paths(store: Path) -> set[Path]:
     manifest = store / ".trash/manifest.tsv"
     if not manifest.is_file():
         return set()
-    with manifest.open(encoding="utf-8", newline="") as fh:
+    with manifest.open(encoding="utf-8", errors=ANY_BYTES, newline="") as fh:
         rows = (line.split("\t") for line in fh.read().split("\n"))
         return {store / row[3] for row in rows if len(row) >= 4}
 
@@ -230,7 +235,8 @@ def note_manifest(root: Path, date: str, rule: str, rel: str,
     manifest = root / "docs/dev/tmp/.trash/manifest.tsv"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     store_rel = trash_rel.removeprefix("docs/dev/tmp/")
-    with manifest.open("a", encoding="utf-8", newline="") as fh:
+    with manifest.open("a", encoding="utf-8", errors=ANY_BYTES,
+                       newline="") as fh:
         fh.write(f"{date}\t{rule}\t{rel}\t{store_rel}\n")
 
 

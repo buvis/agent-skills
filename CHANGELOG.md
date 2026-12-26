@@ -30,7 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
-- **purge-devtmp**, **brush**: a `.trash` that links elsewhere in its store, or a trash path that is a broken link or the wrong type, is refused as `refused-unusable-trash`; before, `--apply` crashed, `--all` skipped every later store, and a `.trash` linked to `.` let purge-devtmp delete live scratch directories named like an old date.
+- **purge-devtmp**, **brush**: a `.trash`, today's batch or a manifest path that is a link inside its store, or has the wrong type, is refused as `refused-unusable-trash`; before, a cloned repo could use such a link to make purge-devtmp delete files in the run that trashed them, delete live scratch directories, or overwrite a live file.
+- **purge-devtmp**: one store that cannot be read or written no longer stops an `--all` run; it is reported as `failed` and the exit code is 1.
+- **purge-devtmp**, **brush**: a trash manifest or a file name that is not UTF-8 no longer crashes the run.
+- **brush**: `trash_untracked.py` reads tracked file names as UTF-8 on Windows too, so a tracked file with an accented name keeps its protection.
 - **purge-devtmp**: control characters in a link target or file name are escaped in the output, so a cloned repo cannot forge report lines.
 - **brush**: a refused store reports the path that caused it.
 - **brush**: judges a branch on `origin` as merged against `origin/<default>`, not the `origin/HEAD` target, and ignores `origin/HEAD` without a configured `origin`.

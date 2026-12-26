@@ -50,11 +50,15 @@ them, and brush applies them too:
   directory that holds the repo, or into the repo's `.git`.
 - `refused-outward-trash`: `.trash`, today's batch directory, `manifest.tsv`,
   or `manifest.tsv.tmp` resolves outside the store.
-- `refused-unusable-trash`: `.trash` is a link to another place in the store, or
-  one of those four paths is a broken link or has the wrong type (a file where a
-  directory belongs, or the reverse).
+- `refused-unusable-trash`: one of those four paths is a link, also when it stays
+  inside the store, or has the wrong type (a file where a directory belongs, or
+  the reverse).
 
-An agent that gets one of these reports it with the path. It does not remove,
+A store that cannot be read or written is reported as `failed` with the error,
+the run continues with the next store, and the exit code is 1. Files moved
+before the failure stay in the trash.
+
+An agent that gets a refusal reports it with the path. It does not remove,
 repair or replace the link: the user decides what the link was for.
 
 Review the candidates, then apply:

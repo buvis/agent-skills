@@ -60,8 +60,8 @@ cleanup targets. If `docs/dev/tmp` is a symlink that leads out of the repo,
 every trash move is refused with `refused-outward-store` unless
 `DEVTMP_OUTWARD_STORES` names its target (see purge-devtmp). A store that
 holds the repo or sits in its `.git` (`refused-repo-root-store`), a trash path
-that leads out of the store (`refused-outward-trash`), and a trash path that is a
-broken link or the wrong type (`refused-unusable-trash`) are always refused.
+that leads out of the store (`refused-outward-trash`), and a trash path that is
+any other link or the wrong type (`refused-unusable-trash`) are always refused.
 
 ## Recovery
 

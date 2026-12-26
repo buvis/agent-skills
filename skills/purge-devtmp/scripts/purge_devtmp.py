@@ -18,6 +18,8 @@ DAY = 86400
 # and not the start of a 20+ character hex run (a git object or other hash).
 PRD_NUM = re.compile(r"(?<![^\W_])(\d{5})(?!\d)(?![0-9a-fA-F]{15})")
 TRASH_DIR = ".trash"
+# Manifest rows keep file names that are not UTF-8 (possible on Linux) byte for byte.
+ANY_BYTES = "surrogateescape"
 OUTWARD_STORES_ENV = "DEVTMP_OUTWARD_STORES"
 
 
@@ -33,8 +35,11 @@ def store_refusal(store: Path, repo_root: Path) -> str | None:
     root = Path(os.path.realpath(repo_root))
     git = root / ".git"
     # samefile, not path text: a link can spell .git as .GIT on a case-insensitive disk.
-    holds_repo = real.exists() and any(p.samefile(real) for p in (root, *root.parents))
-    in_git = git.exists() and any(p.exists() and p.samefile(git) for p in (real, *real.parents))
+    # os.path.exists, not Path.exists: before Python 3.14 that raises on an over-long or
+    # unreadable link target, and one such store would stop an --all run.
+    exists = os.path.exists
+    holds_repo = exists(real) and any(p.samefile(real) for p in (root, *root.parents))
+    in_git = exists(git) and any(exists(p) and p.samefile(git) for p in (real, *real.parents))
     if holds_repo or in_git:
         return "refused-repo-root-store"
     if real.is_relative_to(root) or any(real.is_relative_to(r) for r in allowed_outward_roots()):
@@ -56,11 +61,11 @@ def trash_refusal(store: Path, batch: str) -> tuple[str, str] | None:
         real = os.path.realpath(entry)
         if not Path(real).is_relative_to(real_store):
             return "refused-outward-trash", real
-    # A .trash that leads elsewhere in the store would expire live scratch directories by name.
-    if Path(os.path.realpath(trash)) != real_store / TRASH_DIR:
-        return "refused-unusable-trash", str(trash)
+    # A link inside the store is unsafe too: a batch that leads to an expired one is deleted in
+    # the run that fills it, and a manifest that leads to a live file overwrites that file.
     for entry, usable in entries:
-        if os.path.lexists(entry) and not usable(entry):
+        moved = Path(os.path.realpath(entry)) != real_store / entry.relative_to(store)
+        if moved or (os.path.lexists(entry) and not usable(entry)):
             return "refused-unusable-trash", str(entry)
     return None
 
@@ -77,7 +82,7 @@ def find_stores(home: Path) -> dict[str, tuple[Path, Path]]:
 
     def add(label: str, repo_root: Path, store: Path) -> None:
         real = Path(os.path.realpath(store))
-        if not real.is_dir():
+        if not os.path.isdir(real):
             return
         # A refused link is always reported and never claims its owner's real path.
         if store_refusal(real, repo_root):
@@ -109,7 +114,7 @@ def find_stores(home: Path) -> dict[str, tuple[Path, Path]]:
 def resolve_store(path: Path) -> Path:
     """Accept a repo root or its docs/dev/tmp directory, nothing broader."""
     candidate = path / "docs" / "dev" / "tmp"
-    if candidate.is_dir() or candidate.is_symlink():
+    if os.path.isdir(candidate) or os.path.islink(candidate):
         return Path(os.path.realpath(candidate))
     store = Path(os.path.realpath(path))
     if store.name == "tmp" and store.parent.name == "dev" and store.parent.parent.name == "docs":
@@ -120,7 +125,7 @@ def resolve_store(path: Path) -> Path:
 def resolve_repo_root(path: Path) -> Path:
     """Repo root for a --repo argument, without collapsing a symlinked store."""
     candidate = path / "docs" / "dev" / "tmp"
-    if candidate.is_dir() or candidate.is_symlink():
+    if os.path.isdir(candidate) or os.path.islink(candidate):
         return path
     return Path(os.path.abspath(path)).parents[2]
 
@@ -215,7 +220,7 @@ def trashed_paths(store: Path) -> set[Path]:
     manifest = store / TRASH_DIR / "manifest.tsv"
     if not manifest.is_file():
         return set()
-    with manifest.open(encoding="utf-8", newline="") as handle:
+    with manifest.open(encoding="utf-8", errors=ANY_BYTES, newline="") as handle:
         rows = (line.split("\t") for line in handle.read().split("\n"))
         return {store / row[3] for row in rows if len(row) >= 4}
 
@@ -244,7 +249,7 @@ def trash_file(store: Path, rel: Path, batch: str, units: set[Path] | None = Non
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(store / rel), str(destination))
     manifest = store / TRASH_DIR / "manifest.tsv"
-    with manifest.open("a", encoding="utf-8", newline="") as handle:
+    with manifest.open("a", encoding="utf-8", errors=ANY_BYTES, newline="") as handle:
         handle.write(
             f"{batch}\tstale-temp\tdocs/dev/tmp/{rel.as_posix()}\t"
             f"{destination.relative_to(store).as_posix()}\n"
@@ -282,7 +287,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
     removed = 0
     removed_batches: set[str] = set()
     for batch in trash.iterdir():
-        if not batch.is_dir() or batch.name == keep:
+        if not os.path.isdir(batch) or batch.name == keep:
             continue
         try:
             batch_time = time.mktime(time.strptime(batch.name, "%Y-%m-%d"))
@@ -299,7 +304,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
     if removed_batches:
         manifest = trash / "manifest.tsv"
         if manifest.is_file():
-            with manifest.open("r", encoding="utf-8", newline="") as handle:
+            with manifest.open("r", encoding="utf-8", errors=ANY_BYTES, newline="") as handle:
                 text = handle.read()
             lines = text.split("\n")
             if lines and lines[-1] == "":
@@ -314,7 +319,7 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
                 try:
                     text = "".join(f"{line}\n" for line in kept_lines)
                     tmp = manifest.with_name(manifest.name + ".tmp")
-                    tmp.write_text(text, encoding="utf-8", newline="")
+                    tmp.write_text(text, encoding="utf-8", errors=ANY_BYTES, newline="")
                     os.replace(tmp, manifest)
                 except OSError:
                     pass
@@ -390,6 +395,7 @@ def main(argv=None) -> int:
 
     batch = time.strftime("%Y-%m-%d", time.localtime(now))
     total = Counter()
+    failed = 0
     for label, (store, repo_root) in stores.items():
         refusal = store_refusal(store, repo_root)
         if refusal:
@@ -400,10 +406,15 @@ def main(argv=None) -> int:
             token, path = bad_trash
             print(f"{label}: {token} {printable(path)}")
             continue
-        total.update(process_store(label, store, args, now, repo_root=repo_root))
+        try:
+            total.update(process_store(label, store, args, now, repo_root=repo_root))
+        except OSError as error:
+            # One store that cannot be read or written must not stop the others.
+            failed += 1
+            print(f"{label}: failed {printable(str(error))}")
     mode = "APPLIED" if args.apply else "DRY-RUN (use --apply)"
-    print(f"{mode}: trash={total['stale-temp']} across {len(stores)} store(s)")
-    return 0
+    print(f"{mode}: trash={total['stale-temp']} across {len(stores)} store(s), failed={failed}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
