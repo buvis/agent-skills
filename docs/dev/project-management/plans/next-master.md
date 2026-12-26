@@ -13,7 +13,7 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
 - [x] **Twelve tasks sealed and vetted** (4 repos, Python and Bash, kind order single, single, multi, multi, three times). Evidence is in `~/.local/state/agent-evidence/00183/ivan-run/`.
 - [x] **Qwen4-35B approved** in `approved-models.txt` (`367d33f`, user decision 2026-12-13). The PRD and design use `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`.
 - [x] **Effort decided 2026-12-13: `high`, not `medium`.** Qwen4's template accepts only xhigh, high, low and off (`a3a2bc2`).
-- [x] **00183 build finished.** The run, blind reviews, `comparison.md`, private archive and public bundle are done. Recorded scoring: Qwen4 4 accepted, Sonnet 2. See step 14 for the continuity disposition. Bundle: `audit-results/qwen-ivan-ivan-00183/`.
+- [x] **00183 build finished.** The run, blind reviews, `comparison.md`, private archive and public bundle are done. Recorded scoring: Qwen4 4 accepted, Sonnet 2. See step 15 for the continuity disposition. Bundle: `audit-results/qwen-ivan-ivan-00183/`.
 
 ## Resume 00183
 
@@ -60,19 +60,29 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Copilot route: on 2026-12-20 it could not start Node under the PATH that the design prescribes (private `protocol.md`, "Review"). Repair it and pass its dry run before a packet goes to it, or record the route as unavailable.
    The harness contract is in section 7 of `skills/use-qwen/references/eval-runbook.md`. Step 12 runs the fresh review.
    Check: `report.md` shows server continuity `verified`, 24 terminal pairs and 24 qualifying blind reviews. `verify` exits 0 on the evidence directory and on a restored archive copy. The public bundle is committed.
->>> 12. Run the fresh review of 00183 in a new session
-   Why: step 14 needs a converged review, and no step ran one. The batch is `phase: paused` at cycle 2 of cap 2 with 3 recorded findings (`state.json`, 2026-12-25). Step 8 resolved them by hand.
+12. Run the fresh review of 00183 in a new session DONE 2026-12-26.
+   Why: step 15 needs a converged review, and no step ran one. The batch is `phase: paused` at cycle 2 of cap 2 with 3 recorded findings (`state.json`, 2026-12-25). Step 8 resolved them by hand.
    Do: step 11 is done, so its session starts a fresh session (Herdr tab, `~/bin/run-agent`) and gives it `/autopilot:run-autopilot`. Its Cap-Pause Resume Handler asks for resume or abandon: choose resume with a raised cap. Never run the review in the session of step 11.
    State 2026-12-26: the batch is resumed with `rework_cap` 3 and is at `phase: review`, cycle 3. The review itself runs in the next fresh session, and its file is `...-review-3.md`.
    Check: the new review file for 00183 records all lenses, and the batch leaves `phase: paused`.
-   Order: the review must see the rerun evidence of step 11. Steps 13 and 14 finalize after it.
-13. Fix the stale 'qualified Q6 model' wording in PRD 00183
+   Order: the review must see the rerun evidence of step 11. Steps 14 and 15 finalize after it.
+   Result: Alice, Blake and Bob ran, Carl failed (model not available). The review did not converge. Step 13 holds the decision.
+>>> 13. Decide how 00183 closes over the test gaps of the rerun (waiting for the user)
+   Wait check: `false`
+   Why: review cycle 3 of cap 3 did not converge (`...-review-3.md`, 30 findings: 4 critical, 10 high). Batch `202612102227` is `phase: paused` again.
+   The sealed tests of rerun tasks 5, 9, 10 and 11 pass code that breaks the task text or the reference. PRD line 39 asks for a killed mutant per requirement. Sealed evidence cannot change.
+   Option A (recommended): waive that metric for the archive, as for 00050 (`7bc190a`), and disclose every gap in the rerun `protocol.md` and `comparison.md`.
+   Option B: disclose the gaps, raise the cap and run cycle 4 without a waiver. The critical findings can return, because the tests stay the same.
+   Option C: write new tasks for the ones with gaps and run a third experiment.
+   Then: do the disclosures for the high rows too (R1, R4, R5, R9 to R15), resume the batch, and run step 14.
+   Order: steps 14 and 15 finalize 00183 and need this answer.
+14. Fix the stale 'qualified Q6 model' wording in PRD 00183
    Why: the wording is at PRD line 30, and Qwen4 Q4 at high was run.
    Do: fix it at 00183 finalize. The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and the 22 of 24 blind reviews of the first run.
    It must also name these points of the rerun: `2-qwen-a1` is excluded (`accessed: true`), the archive has no `.venv`, the Rust build output was deleted from 36 clones, and the reviewer judged tasks 1 and 6 inconsistently (`comparison.md`).
-   Order: step 14 finalizes 00183 and writes the final report. Moved here from "Later" on 2026-12-24.
-14. Finish the batch after the review converges (done gate)
-   Why: PRD 00183 is still in `wip/`, and batch `202612102227` is `phase: paused` at cycle 2 (checked 2026-12-26).
+   Order: step 15 finalizes 00183 and writes the final report. Moved here from "Later" on 2026-12-24.
+15. Finish the batch after the review converges (done gate)
+   Why: PRD 00183 is still in `wip/`, and batch `202612102227` is `phase: paused` at cycle 3 (checked 2026-12-26).
    The rerun of step 11 replaces the 12 Qwen attempts that the first run lost to unverified continuity. No operator disposition is necessary for them.
    Check: the PRD is in `prds/done/`, and `master` is pushed.
    For later pushes, do not use `pull --rebase`: local `master` holds merge commits. Each lane must rebase or merge on the new `master`.
@@ -135,7 +145,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Then run `git worktree remove` and `git branch -d bugfix/qwen-eval-evidence`.
   Done 2026-12-23: worktree and branch removed. Its temporary files are in `docs/dev/tmp/worktree-qwen-eval-evidence/` of the main checkout.
 - [ ] Run the use-qwen PRDs 00221, 00222, 00227
-  Order: after 00183 closes (step 14). Do not batch them while 00183 is open.
+  Order: after 00183 closes (step 15). Do not batch them while 00183 is open.
 - [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.

@@ -3572,3 +3572,12 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797806014,"phase":"done","prd":"00230-harden-eval-evidence-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797807356,"phase":"done","prd":"00230-harden-eval-evidence-v1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798277637,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798277662,"phase":"review","prd":"00183-qwen-ivan-capability-eval-v2.md"}
+{"id":"b1a4457e","kind":"bob","task":"review-c3-20261226","queued_at":1798278726,"prompt_bytes":28727}
+{"id":"3dd0d3e1","kind":"carl","task":"review-c3-20261226","queued_at":1798278726,"prompt_bytes":21797}
+{"id":"85fbd992","kind":"bob","task":"review-c3-20261226-p2","queued_at":1798278798,"prompt_bytes":494003}
+{"id":"5d65b227","kind":"bob","task":"review-c3-20261226-p3","queued_at":1798278798,"prompt_bytes":544085}
+{"id":"3dd0d3e1","ended_at":1798278806,"elapsed_s":80,"outcome":"error","detail":"exit 1"}
+{"id":"b1a4457e","ended_at":1798278836,"elapsed_s":110,"outcome":"ok","detail":null}
+{"id":"5d65b227","ended_at":1798278855,"elapsed_s":57,"outcome":"ok","detail":null}
+{"id":"85fbd992","ended_at":1798278865,"elapsed_s":67,"outcome":"ok","detail":null}
