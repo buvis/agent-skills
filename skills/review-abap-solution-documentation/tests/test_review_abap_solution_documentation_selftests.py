@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
@@ -105,3 +106,82 @@ def test_check_trust_fails_loudly_without_document_skill(tmp_path):
     )
     assert result.returncode != 0
     assert "document-abap-solution" in result.stderr
+
+
+def run_check_review(*args, cwd=None):
+    return subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS / "check_review.py"), *args],
+        capture_output=True, text=True, check=False, env=PLAIN, cwd=cwd,
+    )
+
+
+@pytest.mark.parametrize("flag", ["-h", "--help"])
+def test_check_review_help_prints_usage_and_exits_zero(flag):
+    result = run_check_review(flag)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.startswith("usage: check_review.py")
+    assert "--selftest" in result.stdout
+    # An indented docstring line: pins description=__doc__ and the raw formatter.
+    assert "    python3 check_review.py --selftest\n" in result.stdout
+    assert "not a directory" not in result.stdout + result.stderr
+    assert result.stderr == ""
+
+
+@pytest.mark.parametrize("other", ["--selftest", "missing-dir", "."])
+def test_check_review_help_skips_directory_check_and_validation(tmp_path, other):
+    result = run_check_review(other, "--help", cwd=tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.startswith("usage: check_review.py")
+    for ran in ("not a directory", "REVIEW-CHECK", "selftest OK"):
+        assert ran not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("with_directory", [False, True], ids=["neither", "both"])
+def test_check_review_needs_exactly_one_of_directory_or_selftest(tmp_path, with_directory):
+    args = ["--selftest", str(tmp_path)] if with_directory else []
+    result = run_check_review(*args)
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert "usage: check_review.py" in result.stderr
+    assert USAGE_ERROR in result.stderr
+
+
+@pytest.mark.parametrize("option", ["--self", "--selftests", "--verbose"])
+def test_check_review_rejects_unknown_and_abbreviated_options(option):
+    result = run_check_review(option)
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert "usage: check_review.py" in result.stderr
+    assert f"unrecognized arguments: {option}" in result.stderr
+
+
+def test_check_review_selftest_still_runs_and_exits_zero():
+    result = run_check_review("--selftest")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout == "selftest OK\n"
+
+
+@pytest.mark.parametrize("name", ["missing-dir", "help"])
+def test_check_review_reports_a_missing_directory_on_stdout(tmp_path, name):
+    result = run_check_review(name, cwd=tmp_path)
+    assert result.returncode == 2
+    assert result.stdout == f"not a directory: {name}\n"
+    assert result.stderr == ""
+
+
+def test_check_review_real_run_keeps_report_and_exit_codes(tmp_path):
+    # "selftest" without dashes is a directory, not the flag.
+    package = tmp_path / "selftest"
+    package.mkdir()
+    failing = run_check_review("selftest", cwd=tmp_path)
+    assert failing.returncode == 1
+    assert failing.stdout.startswith("REVIEW-CHECK selftest\n")
+    assert "  FAIL  review-report.md exists -- missing from disk\n" in failing.stdout
+    assert "1 checks, 1 FAIL -> REPORT INCOMPLETE\n" in failing.stdout
+
+    report = runpy.run_path(str(SCRIPTS / "check_review.py"))["PASSING_REPORT"]
+    (package / "review-report.md").write_text(report, encoding="utf-8")
+    passing = run_check_review("selftest", cwd=tmp_path)
+    assert passing.returncode == 0, passing.stdout + passing.stderr
+    assert "  PASS  review-report.md exists\n" in passing.stdout
+    assert "0 FAIL -> OK\n" in passing.stdout
