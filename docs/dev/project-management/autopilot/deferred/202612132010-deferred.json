@@ -1,0 +1,93 @@
+{
+  "batch_id": "202612132010",
+  "items": [
+    {
+      "op_id": "00200-c1-1",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "A tag named `origin/master` makes Brush list the default branch as merged.",
+      "reason": "Reproduced after rework. Derive branch names from full refs and test that the default and HEAD stay hidden.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    },
+    {
+      "op_id": "00200-c1-2",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "bob",
+      "issue": "Brush lists stale remote branches when no `origin` is configured.",
+      "reason": "Reproduced with retained tracking refs. Check the configured remotes before listing branches.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    },
+    {
+      "op_id": "00200-c1-3",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "bob",
+      "issue": "A pipe in a branch or tag name can make the entire fact null.",
+      "reason": "Use a NUL separator and test both kinds of ref.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    },
+    {
+      "op_id": "00200-c1-4",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "LOW",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "The 200-branch limit applies after all ancestry checks.",
+      "reason": "Stop after 200 eligible refs and test the number of probes.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    },
+    {
+      "op_id": "00200-c1-5",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "LOW",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "The integrity guard needs distinct guidance for fast mode and a timeout.",
+      "reason": "Test the timeout and distinguish an absent key from a null result.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    },
+    {
+      "op_id": "00200-c1-6",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "LOW",
+      "cycle": 1,
+      "source": "bob",
+      "issue": "Some Git and scanner paths lack tests.",
+      "reason": "Cover base selection, tag lookup errors, peeled tags, output limits, report cleanup and `--exit-code 0`.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    },
+    {
+      "op_id": "00200-c1-7",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "LOW",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "The dependency lists omit optional gitleaks.",
+      "reason": "Document the tool, check an empty report with gitleaks 8.19 or later and clarify the order of secret findings.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    },
+    {
+      "op_id": "00200-c1-8",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "LOW",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "The Windows changes have only had code review.",
+      "reason": "Run the Windows CI job and verify the intended skips.",
+      "prd": "00200-brush-remote-and-integrity-facts-v1.md"
+    }
+  ]
+}

@@ -1,11 +1,13 @@
-"""Tests for purge_devtmp.py."""
+"""purge_devtmp.py: classification, moves, repository units, trash expiry, links in a store."""
 
 import os
 import time
 from pathlib import Path
 
-import purge_devtmp as gc
 import pytest
+
+import purge_devtmp as gc
+from purge_devtmp_test_helpers import age, repo_store
 
 
 def args(**overrides):
@@ -18,18 +20,6 @@ def args(**overrides):
     }
     values.update(overrides)
     return type("Args", (), values)()
-
-
-def repo_store(tmp_path: Path) -> tuple[Path, Path]:
-    repo = tmp_path / "repo"
-    store = repo / "docs" / "dev" / "tmp"
-    store.mkdir(parents=True)
-    return repo, store
-
-
-def age(path: Path, days: int) -> None:
-    when = time.time() - days * gc.DAY
-    os.utime(path, (when, when))
 
 
 def test_resolve_store_accepts_repo_and_store(tmp_path):
@@ -119,7 +109,29 @@ def test_apply_moves_to_trash_and_records_manifest(tmp_path):
     batch = time.strftime("%Y-%m-%d", time.localtime(now))
     assert not target.exists()
     assert (store / gc.TRASH_DIR / batch / "nested" / "old.txt").is_file()
-    assert "stale-temp\tnested/old.txt" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
+    assert "stale-temp\tdocs/dev/tmp/nested/old.txt" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
+
+
+def test_manifest_original_path_is_repo_relative(tmp_path):
+    repo, store = repo_store(tmp_path)
+    target = store / "nested" / "old.txt"
+    target.parent.mkdir()
+    target.write_text("x")
+    age(target, 8)
+    now = time.time()
+    gc.process_store("repo", store, args(apply=True), now)
+    batch = time.strftime("%Y-%m-%d", time.localtime(now))
+    rows = (store / gc.TRASH_DIR / "manifest.tsv").read_text().splitlines()
+    assert len(rows) == 1
+    fields = rows[0].split("\t")
+    assert fields[2] == "docs/dev/tmp/nested/old.txt"
+    assert fields[3] == f".trash/{batch}/nested/old.txt"
+    # Follow the SKILL.md recipe from the repo root: mkdir -p parent; mv docs/dev/tmp/<trash> <original>.
+    assert not target.exists()
+    original = repo / fields[2]
+    original.parent.mkdir(parents=True, exist_ok=True)
+    (repo / "docs" / "dev" / "tmp" / fields[3]).rename(original)
+    assert target.read_text() == "x"
 
 
 def test_nested_repo_fixture_moves_as_one_unit(tmp_path, monkeypatch):
@@ -149,7 +161,7 @@ def test_nested_repo_fixture_moves_as_one_unit(tmp_path, monkeypatch):
     assert (trashed / ".git" / "hooks" / "pre-commit").read_text() == "#!/bin/sh\nexit 0\n"
     assert (trashed / "src.py").read_text() == "answer = 42\n"
     assert (store / gc.TRASH_DIR / "manifest.tsv").read_text().splitlines() == [
-        f"{batch}\tstale-temp\tfixture\t{gc.TRASH_DIR}/{batch}/fixture"
+        f"{batch}\tstale-temp\tdocs/dev/tmp/fixture\t{gc.TRASH_DIR}/{batch}/fixture"
     ]
 
 
@@ -232,8 +244,8 @@ def test_apply_classifies_empty_repository_units_by_their_own_age(tmp_path):
         assert (trashed / ".git" / "refs" / "heads").is_dir()
         assert (trashed / ".git" / "objects" / "pack").is_dir()
     assert set((store / gc.TRASH_DIR / "manifest.tsv").read_text().splitlines()) == {
-        f"{batch}\tstale-temp\told-fixture\t{gc.TRASH_DIR}/{batch}/old-fixture",
-        f"{batch}\tstale-temp\told-fixture-copy\t{gc.TRASH_DIR}/{batch}/old-fixture-copy",
+        f"{batch}\tstale-temp\tdocs/dev/tmp/old-fixture\t{gc.TRASH_DIR}/{batch}/old-fixture",
+        f"{batch}\tstale-temp\tdocs/dev/tmp/old-fixture-copy\t{gc.TRASH_DIR}/{batch}/old-fixture-copy",
     }
 
 
@@ -293,7 +305,7 @@ def test_zero_day_retention_never_deletes_what_this_run_just_trashed(tmp_path, c
 
 def noon_today() -> float:
     """Local noon keeps every batch half a day clear of the day boundary."""
-    return time.mktime(time.localtime()[:3] + (12, 0, 0, 0, 0, -1))
+    return time.mktime(time.localtime(time.time())[:3] + (12, 0, 0, 0, 0, -1))
 
 
 def seed_trash(store, now: float, *ages: int) -> dict[int, str]:
@@ -339,6 +351,26 @@ def test_keep_spares_an_expired_batch(tmp_path):
     assert present(store, names) == {2}
 
 
+def test_a_batch_name_outside_the_clock_range_does_not_stop_the_expiry(tmp_path, monkeypatch):
+    _repo, store = repo_store(tmp_path)
+    now = noon_today()
+    names = seed_trash(store, now, 40)
+    impossible = store / gc.TRASH_DIR / "0001-01-01"
+    impossible.mkdir()
+    real_mktime = time.mktime
+
+    def mktime(value):
+        # Not every platform overflows here, so the test does it.
+        if value[0] == 1:
+            raise OverflowError("mktime argument out of range")
+        return real_mktime(value)
+
+    monkeypatch.setattr(time, "mktime", mktime)
+    assert gc.empty_old_trash(store, now, 30) == 1
+    assert present(store, names) == set()
+    assert impossible.is_dir()
+
+
 def test_empty_trash_window_boundaries(tmp_path):
     _repo, store = repo_store(tmp_path)
     now = noon_today()
@@ -369,112 +401,6 @@ def test_dry_run_does_not_move(tmp_path):
 def test_main_refuses_unscoped_directory(tmp_path, capsys):
     assert gc.main(["--repo", str(tmp_path)]) == 2
     assert "not a repo with docs/dev/tmp" in capsys.readouterr().err
-
-
-def linked_repo_store(tmp_path: Path, name: str = "repo") -> tuple[Path, Path]:
-    """A repo whose docs/dev/tmp symlinks to a scratch store outside it."""
-    repo = tmp_path / name
-    real_store = tmp_path / "linked-store" / name / "docs" / "dev" / "tmp"
-    real_store.mkdir(parents=True)
-    (repo / "docs" / "dev").mkdir(parents=True)
-    (repo / "docs" / "dev" / "tmp").symlink_to(real_store, target_is_directory=True)
-    return repo, real_store
-
-
-def add_prd(repo: Path, bucket: str, number: str) -> None:
-    prds = repo / "docs" / "dev" / "project-management" / "prds" / bucket
-    prds.mkdir(parents=True)
-    (prds / f"{number}-feature.md").write_text("# Feature")
-
-
-@pytest.mark.parametrize("bucket,number", [("backlog", "00111"), ("wip", "00112"), ("hold", "00113")])
-def test_linked_store_dry_run_reports_live_linked_per_bucket(tmp_path, capsys, bucket, number):
-    repo, store = linked_repo_store(tmp_path, name=f"repo-{bucket}")
-    add_prd(repo, bucket, number)
-    note = store / f"{number}-review-prompt.md"
-    note.write_text("x")
-    age(note, 60)
-    assert gc.main(["--repo", str(repo)]) == 0
-    out = capsys.readouterr().out
-    assert "live-linked=1" in out
-    assert "stale-temp=0" in out
-    assert note.is_file()
-
-
-def test_linked_store_distinguishes_live_numbers_from_near_miss_and_fresh(tmp_path, capsys):
-    repo, store = linked_repo_store(tmp_path)
-    add_prd(repo, "backlog", "00123")
-    add_prd(repo, "wip", "00456")
-    live_a = store / "00123-prompt.md"
-    live_a.write_text("x")
-    age(live_a, 60)
-    live_b = store / "00456-notes.md"
-    live_b.write_text("x")
-    age(live_b, 60)
-    near_miss = store / "000123-unrelated.md"
-    near_miss.write_text("x")
-    age(near_miss, 60)
-    fresh = store / "scratch.md"
-    fresh.write_text("x")
-    assert gc.main(["--repo", str(repo)]) == 0
-    out = capsys.readouterr().out
-    assert "live-linked=2" in out
-    assert "stale-temp=1" in out
-    assert "fresh=1" in out
-
-
-def test_linked_store_with_no_prds_treats_everything_by_age_only(tmp_path, capsys):
-    repo, store = linked_repo_store(tmp_path)
-    old = store / "old.md"
-    old.write_text("x")
-    age(old, 60)
-    assert gc.main(["--repo", str(repo)]) == 0
-    out = capsys.readouterr().out
-    assert "live-linked=0" in out
-    assert "stale-temp=1" in out
-
-
-def test_linked_store_dry_run_works_via_explicit_store_path_input(tmp_path, capsys):
-    repo, store = linked_repo_store(tmp_path)
-    add_prd(repo, "hold", "00789")
-    note = store / "00789-prompt.md"
-    note.write_text("x")
-    age(note, 60)
-    assert gc.main(["--repo", str(repo / "docs" / "dev" / "tmp")]) == 0
-    out = capsys.readouterr().out
-    assert "live-linked=1" in out
-    assert "stale-temp=0" in out
-
-
-def test_all_discovery_reports_live_linked_for_symlinked_store(tmp_path, monkeypatch, capsys):
-    home = tmp_path / "scratch-home"
-    repo = home / "git" / "src" / "github.com" / "an-org" / "a-repo"
-    real_store = tmp_path / "outside" / "a-repo" / "docs" / "dev" / "tmp"
-    real_store.mkdir(parents=True)
-    (repo / "docs" / "dev").mkdir(parents=True)
-    (repo / "docs" / "dev" / "tmp").symlink_to(real_store, target_is_directory=True)
-    add_prd(repo, "backlog", "00321")
-    note = real_store / "00321-prompt.md"
-    note.write_text("x")
-    age(note, 60)
-    monkeypatch.setattr(gc.Path, "home", classmethod(lambda cls: home))
-    assert gc.main(["--all"]) == 0
-    out = capsys.readouterr().out
-    assert "an-org/a-repo" in out
-    assert "live-linked=1" in out
-    assert "stale-temp=0" in out
-
-
-def test_relative_repo_argument_from_inside_docs_dev_does_not_crash(tmp_path, monkeypatch, capsys):
-    repo, store = repo_store(tmp_path)
-    note = store / "old.md"
-    note.write_text("x")
-    age(note, 60)
-    monkeypatch.chdir(repo / "docs" / "dev")
-    assert gc.main(["--repo", "tmp"]) == 0
-    out = capsys.readouterr().out
-    assert "live-linked=0" in out
-    assert "stale-temp=1" in out
 
 
 def later() -> float:
@@ -545,7 +471,7 @@ def test_apply_trashes_the_directory_symlink_and_leaves_the_target_untouched(tmp
     assert os.path.islink(trashed)
     assert os.path.samefile(trashed, sentinel.parent)
     assert sentinel.read_text() == "keep"
-    assert f"stale-temp\thomelink\t.trash/{batch}/homelink" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
+    assert f"stale-temp\tdocs/dev/tmp/homelink\t.trash/{batch}/homelink" in (store / gc.TRASH_DIR / "manifest.tsv").read_text()
 
 
 def test_expiring_a_trash_batch_never_touches_a_trashed_symlinks_target(tmp_path):
@@ -578,21 +504,31 @@ def test_dangling_and_ordinary_entries_are_each_counted_once_beside_a_directory_
     assert "stale-temp=3" in capsys.readouterr().out
 
 
-def test_apply_keeps_live_linked_note_but_trashes_ordinary_stale_file(tmp_path, capsys):
-    repo, store = linked_repo_store(tmp_path)
-    add_prd(repo, "wip", "00999")
-    note = store / "00999-prompt.md"
-    note.write_text("linked")
-    age(note, 60)
-    stale = store / "unrelated-old.txt"
-    stale.write_text("stale")
-    age(stale, 60)
-    assert gc.main(["--repo", str(repo), "--apply"]) == 0
-    out = capsys.readouterr().out
-    assert "live-linked=1" in out
-    assert "stale-temp=1" in out
-    assert note.is_file()
-    assert note.read_text() == "linked"
-    assert not stale.exists()
-    batch = time.strftime("%Y-%m-%d", time.localtime())
-    assert (store / gc.TRASH_DIR / batch / "unrelated-old.txt").is_file()
+@pytest.mark.parametrize("parent_link", [False, True])
+def test_trash_collision_keeps_existing_link_and_records_the_move(tmp_path, parent_link):
+    _repo, store = repo_store(tmp_path)
+    batch = "2026-07-13"
+    dest = store / ".trash" / batch
+    dest.mkdir(parents=True)
+    target = tmp_path / "outside"
+    rel = Path("nested/junk.log") if parent_link else Path("junk.log")
+    if parent_link:
+        target.mkdir()
+    link = dest / rel.parts[0]
+    link.symlink_to(target, target_is_directory=parent_link)
+    linked_to = link.readlink()  # Windows adds a prefix to the target
+    source = store / rel
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text("junk")
+
+    gc.trash_file(store, rel, batch)
+
+    fields = (store / ".trash/manifest.tsv").read_text().strip().split("\t")
+    assert fields[2] == f"docs/dev/tmp/{rel.as_posix()}"
+    assert (store / fields[3]).read_text() == "junk"
+    assert link.is_symlink()
+    assert link.readlink() == linked_to
+    if parent_link:
+        assert list(target.iterdir()) == []
+    else:
+        assert not target.exists()

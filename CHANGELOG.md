@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **brush**: reports repo corruption (`git fsck`), merged branches on `origin`, tags missing or different on `origin`, and gitleaks history findings, as manual report items; a failed fsck blocks branch and worktree deletion.
 - **drive-autopilot**: run or resume one PRD from another agent with the installed Autopilot runtime, isolated reviews and shared state.
 - **follow-up**: new skill. Processes the follow-up items of a final report: it does what can be done now, asks each decision one at a time with options and a recommendation, writes a backlog PRD with a `Scope:` line for the rest, and records every open item in the worktree plan, so that no item is lost or duplicated.
 - **follow-up**: the labels of the worktree plan read in order (1, 2, 3); the skill never writes or leaves a suffixed label such as `4a`.
@@ -41,6 +42,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
+- **purge-devtmp**, **brush**: a `.trash`, today's batch or a manifest path that is a link inside its store, or has the wrong type, is refused as `refused-unusable-trash`; before, a cloned repo could use such a link to make purge-devtmp delete files in the run that trashed them, delete live scratch directories, or overwrite a live file.
+- **purge-devtmp**: one store that cannot be read or written no longer stops an `--all` run; it is reported as `failed` and the exit code is 1.
+- **purge-devtmp**, **brush**: a trash manifest or a file name that is not UTF-8 no longer crashes the run.
+- **brush**: `trash_untracked.py` reads tracked file names as UTF-8 on Windows too, so a tracked file with an accented name keeps its protection.
+- **purge-devtmp**: control characters in a link target or file name are escaped in the output, so a cloned repo cannot forge report lines.
+- **brush**: a refused store reports the path that caused it.
+- **brush**: judges a branch on `origin` as merged against `origin/<default>`, not the `origin/HEAD` target, and ignores `origin/HEAD` without a configured `origin`.
+- **brush**: report commands name the full ref, so deleting a branch cannot delete a tag of the same spelling.
+- **brush**: no longer lists the main checkout as a linked worktree on Windows.
+- **brush**: reads worktree branch names that contain Unicode line separators in full.
+- **brush**: `trash_untracked.py` moves nothing when git cannot list tracked files, and refuses a `--rule` with a tab or line break.
+- **brush**, **purge-devtmp**: a later move no longer lands inside a directory trashed earlier the same day, which broke the restore.
+- **brush**: protects the repo root and full Unicode case-folded names, rejects paths that would break the restore record, and preserves existing trash entries when a suffix is occupied.
+- **brush**: keeps the default branch out of remote-delete suggestions when a tag shadows its name, ignores stale tracking refs without a configured `origin`, and reads branch and tag names containing pipes.
+- **brush**: checks local branch and worktree ancestry against exact Git refs, even when tags share branch names or branch names contain slashes.
+- **purge-devtmp**: preserves dangling links at trash destinations and avoids moving files through trashed links.
+- **purge-devtmp**: `--all` now always reports a refused outward store link, whichever order its label and its owner's store sort in.
+- **brush**: `trash_untracked.py` trashes a symlink itself, judged by its own age, instead of the file or directory it points to; a dangling link can now be trashed, and a link already in the trash is no longer replaced. Exact `.git`, `docs`, and `doc` paths are refused, and nested moves avoid trashed symlink parents.
+- **brush**: `trash_untracked.py` folds case before its vetoes, so `DOCS/...`, `.GIT/...`, `SRC/keep.py` or `notes.MD` typed on a case-insensitive disk is refused instead of moving a project record, `.git` internals or a tracked file.
 - **copy-rich-text**: Markdown that names an HTML tag in inline code, such as `` `<br>` ``, is converted as Markdown. Before, the whole file was pasted as raw source without escaping.
 - **copy-rich-text**: with `JIRA_BASE_URL` set, an issue key in an image URL, alt text or another HTML attribute stays as it is and no longer breaks the tag.
 - **copy-rich-text**: a link or image address may hold balanced parentheses, such as `.../wiki/Foo_(bar)`.
@@ -150,12 +171,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **purge-devtmp**: manifest rows now record the original path relative to the repo root (`docs/dev/tmp/<path>`), like brush rows, so one restore command works for rows from either tool; SKILL.md explains how to read older rows.
 - **run-agoge** (documentation copy): every finding in the JSON sidecar carries `lanes`, the lanes merged into it, and the contract says `agoge-gym`'s scorer matches the finding's `title`. The gym notes point at the arm `bin/arm` prints, outside the gym, and say to copy a run's report out before re-arming. Mirrors the agoge plugin.
 - **run-agoge** (documentation copy): synced to agoge 0.3.1. Runs snapshot the target before and after the lanes and fail on any change, lanes follow a scratch contract, the report and sidecar carry the target's integrity, and emitted PRDs take create-prd's minimal shape.
 - **sweep-fix**: `sweep.py` scans every gita-registered repo in parallel instead of one at a time, bounded by the `--deadline` above (default 300s).
 - **debrief-meeting**: `assets/template.html` is rebuilt with current releases of svelte, vite and their plugins.
 - **debrief-meeting**: speaker matching in `parse.py` compares a new label only with groups that share its initials, so transcripts with thousands of distinct speaker labels no longer take quadratic time; the resulting speaker names and merges are unchanged.
 - **debrief-meeting**: CI now fails when `assets/template.html` differs from a fresh `npm run build`, and Renovate groups the app's dependency bumps into one PR.
+- **purge-devtmp**: a `docs/dev/tmp` symlink that leads out of its repo is skipped and reported as `refused-outward-store`, in `--all` and `--repo` runs alike, unless `DEVTMP_OUTWARD_STORES` names its target; before, a cloned repo could use that link to aim the 30-day trash delete at any directory you own.
+- **brush**: `trash_untracked.py` refuses every path with `refused-outward-store` when `docs/dev/tmp` leads out of the repo, unless `DEVTMP_OUTWARD_STORES` names its target.
 - **follow-up**: an item must be worth work before it gets a step or a PRD. A failure that nobody saw, a cosmetic point and a low finding are dropped with the reason `not worth the work`; an offer is tested like an item. A decision goes to the user only when it is irreversible or changes direction: the skill makes all other choices, also on the `Decide:` and waiting steps that the plan already has, and reports each with how to undo it. A step waits for the user only after the skill tried it, and the report then names it as a required action of the user. A plan without a `Scope:` line gets one from the purpose of its branch, without a question.
 - **review-discovery-doc**, **review-design-doc**, **review-prd-backlog**: the reviewer resolves a finding itself with the recommended option and records the choice in the document or the report. It asks the user only about a finding that changes direction: what gets built, a number that the user owns, a one-way door, a waived blocker. A review no longer raises a "what if one day" point, and it prefers the smallest edit that removes the defect. In an unattended session it asks nothing and writes each finding of the user into the document or the report. `walk` in the arguments brings back the question for every finding.
 - **handoff-session**: the prompt goes to the clipboard without a question. "Needs the user" holds only what no agent can decide or do: the session makes a reversible decision itself and records it.
