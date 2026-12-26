@@ -54,6 +54,14 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 
 ## Active Work
 
+### Batch 202612261007 (worktree `backlog-small`)
+- [x] 00217-glean-git-dir-escapes-home-v1 (1 cycle, fast-track lane).
+  `glean` refuses a `git_dir` that escapes `$HOME`, without a traceback.
+- [ ] 00229-check-review-treats-help-directory-v1 (backlog)
+
+Observations: one LOW deferred - confirm the over-long `git_dir` test in the
+Windows CI job after the push.
+
 ### Batch 202612131945
 - [x] 00210-trust-check-passes-empty-directory-v1 (1 cycle, fast-track lane).
   `review-abap-solution-documentation` trust check now refuses a directory
@@ -74,7 +82,7 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 - [x] 00216-failed-triage-report-looks-successful-v1 (1 cycle, fast-track
   lane). `distil-memory`'s funnel report now marks a triage error as failed
   instead of saving a report that looks successful.
-- [ ] 00217-glean-git-dir-escapes-home-v1
+- [x] 00217-glean-git-dir-escapes-home-v1 (closed in batch 202612261007)
 
 Observations: Carl (gemini via copilot, gemini-3.8-flash) was unavailable
 this cycle after one retry. codex-run.sh is still sandbox-denied on every
