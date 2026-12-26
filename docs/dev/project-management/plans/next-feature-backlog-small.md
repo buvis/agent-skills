@@ -47,20 +47,29 @@ review session. 00210 and 00211 are in `prds/done/`; 00212 is in `prds/wip/` (bu
 12. Return held PRDs: drop the hold-move commit DONE 2026-12-23.
    Dropped with `git rebase --onto <commit>^ <commit>`. 00183 is back in `wip/`, 00200-00209 and 00218-00228 in `backlog/`.
    The rebase stopped four times on a directory-rename conflict whenever a PRD left `wip/`. Each time the fix was to keep 00183 in `wip/` and delete the copy git placed in `done/`.
->>> 13. Walk the agoge QA packets (waiting for the user)
-   Wait check: false
+13. Walk the agoge QA packets DONE 2026-12-26.
    Why: the batch-end product-QA pass wrote packets and logged "walkthrough pending" (autopilot/wrapper.log, 2026-12-24).
    Do: read `docs/dev/project-management/audit-results/agoge-2026-12-23.md` and decide each finding.
    Order: findings may add work to this branch, so decide them before the rebase and push.
-13a. Return held PRDs again: drop the hold commit
+   Result: both agoge reports and the deferred item are decided in `docs/dev/project-management/reviews/agoge-2026-12-23-and-26-triage.md`. No PRD came out of it.
+>>> 13a. Return held PRDs again: drop the hold commit (waiting for session t2d3)
+   Wait check: `false`
    Why: step 9 moved 26 PRDs and 00183 to `prds/hold/` so autoclaude sees only 00217 and 00229. Pushing those moves would hide them from `master`.
    Do: drop two commits, one at a time: `git log --oneline --grep "hold 00183 so autoclaude picks 00217"` and `git log --oneline --grep "hold out-of-lane PRDs, queue 00217"`. Drop each with `git rebase --onto <commit>^ <commit>`.
    Check: `prds/hold/` holds no 002xx PRD that was in `backlog/` before, and 00183 is in `prds/wip/` again. Expect a directory-rename conflict when `wip/` empties: keep 00183 in `wip/`.
    Order: autoclaude must have ended, and the rebase must come before the rebase on master in the next step.
+   Done 2026-12-26: the 00183 hold commit is dropped, and 00183 is back in `prds/wip/`. Only the expected conflict came (twice).
+   Open: the commit b40a3704 (26 PRDs) is still there. Its drop was aborted on a conflict that this step does not describe.
+   Cause: b40a3704 also moved 00217 from `hold/` to `backlog/`. Without it, the later build commit cannot move 00217 from `backlog/` to `wip/` (rename/rename).
+   Option 1 (recommended): keep b40a3704 and add one commit that moves the 25 PRDs from `hold/` back to `backlog/`. The end state is the same, and no history changes.
+   Option 2: repeat the drop and resolve that conflict by keeping 00217 in `wip/`. Expect the known 00183 conflict again after it.
+   Backups: `backup/backlog-small-before-13a` and `backup/backlog-small-13a-first-drop`. Delete both after the push of step 14.
 14. Rebase on master, merge and push
    Start only after steps 10 and 11 are done.
    Rebase `feature/backlog-small` on `master`.
-   Resolve a `CHANGELOG.md` conflict by keeping both lines.
+   Resolve a `CHANGELOG.md` conflict by keeping both lines. If both sides hold a form of the same bullet, keep only the longer, newer form.
    Merge into `master` and push.
+   After the push, read the CI run. The Windows job must pass `test_run_eval_vet_side_effects_project.py` (18 tests failed there in run 51931764210; the fix is proved on macOS only).
+   The job `test (3.10)` fails on `master` in the same run: two Confluence redirect tests expect `redirect to ... refused` for status 308, but Python 3.10 reports `HTTP Error 308`. Tell the session in the main checkout; the code is on `master` only.
    Check: run `uv run pytest scripts/test_public_doc_paths.py` after the rebase. Master CI has failed this test since 2026-12-14 (run 49331427197): a home-prefix string in a 00183 task-11 oracle file. It passes on this branch now (25 passed, 2026-12-24); the fix on master belongs to the 00183 operator.
 15. Process 00212 review follow-ups: run /follow-up on docs/dev/project-management/reviews/00212-rerun-sweep-scans-own-report-v1-review-1.md (open MEDIUMs: Windows slash in same-named test, weak Unverified assertion, _scan_repo resolve outside error handler, cap/astgrep tests, verify_control 53 lines, SKILL.md wording 'never') DONE 2026-12-18.
