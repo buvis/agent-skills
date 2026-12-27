@@ -1,6 +1,6 @@
 # Plan for branch feature/backlog-confluence
 
-Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. 00204 through 00209, 00228, 00233 and 00235 are in `prds/done/`. Complete step 24 before publishing this work.
+Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd-filename>`. 00204 through 00209, 00228 and 00233 through 00235 are in `prds/done/`. Complete step 24 before publishing this work.
 
 Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews found, and bring the branch to `master`.
 
@@ -77,7 +77,7 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
 21. Verify 00208 with Chromium where its sandbox can start
    Do: render two Mermaid blocks under one Flow heading and check `Flow.png` and `Flow_2.png`.
    Locally both `.mmd` files had the right sources, but the browser closed before creating PNGs.
-22. Move the converter tests from `fitz` to `pymupdf`
+>>> 22. Move the converter tests from `fitz` to `pymupdf`
    Why: the Python 3.13 run warned that `fitz` will be removed. `pdf_to_md.py` already uses `pymupdf`.
    Do: update `skills/publish-confluence-docs/tests/test_confluence_portability.py`. One test there uses `pymupdf` already; the `find_spec` list and one test still use `fitz`.
    Also recheck the upstream SWIG warnings on the next dependency update.
@@ -108,7 +108,9 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Why: on 2026-12-24 a bare `autopilot enter` over state at the done gate of 00228 selected 00183 and reset four fields (autopilot 0.10.0). The fields were restored by hand with `statectl`.
    Do: in `buvis/agent-plugins`, add to `intake/new/00122-enter-prd-skips-per-prd-reset/idea.md`: while `phase` is `done` and the PRD is still in `wip/`, `enter` must not select or reset anything. The proposed per-PRD reset would drop the pending finalize.
    Check: the intake names this case.
->>> 28. Merge this branch to master and check the 00233 changelog line
+28. Merge this branch to master and check the 00233 changelog line DONE 2026-12-27.
    Why: master cuts release 0.3.0 (PRD 00203) while this branch is open.
    Order: after step 14. The steps that wait do not block it.
    Check: after the merge, the 00233 and 00234 changelog lines are under `[Unreleased]`, not `[0.3.0]`.
+   Result: merge `f284b53f`. The five changelog lines are under `[Unreleased]`, and `[0.3.0]` is the same as on `master`.
+   Gate on the merge: 6405 passed, 0 failed, 25 skipped. The Confluence tests with the converter packages: 102 passed, 0 skipped.

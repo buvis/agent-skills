@@ -107,7 +107,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [x] **Lane B, `feature/backlog-confluence`:** run 00204 to 00209, then 00228
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-confluence`. 00207 needs 00205 and 00206 done first.
   Done 2026-12-25: 00204 to 00209, 00228 and 00235 (redirect fix) are in `prds/done/` on `master` (merge `f52f191a`). Keep `refs/private/backlog-confluence/02e2099` private.
-  State 2026-12-26: the worktree stays for its follow-up PRDs 00233 (current lane step) and 00234, and for the operator checks. Its own plan holds them.
+  State 2026-12-27: 00233 and 00234 are in `prds/done/` too (merge `f284b53f`). The worktree stays for the operator checks and small follow-ups in its own plan.
 - [x] **Lane C, `feature/backlog-brush`:** run 00223 to 00226, then 00200
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-brush`.
   Done 2026-12-27: 00223 to 00226, 00200 and 00231 are in `prds/done/` on `master` (pull request 63, merge `9bc934b0`).
