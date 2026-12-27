@@ -1,0 +1,16 @@
+{
+  "batch_id": "202612271040",
+  "items": [
+    {
+      "op_id": "00219-c1-1",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "debrief-meeting merges two people with crossed initials into one speaker: canonicalize(['J. Smith', 'S. Jones']) maps both to J. Smith.",
+      "reason": "Reproduced. name_key sorts the tokens and _prefix_match pairs them by position, so j/smith matches jones/s. The defect is older than 00219, whose PRD freezes group matching. The full-scan oracle test depends on this matching.",
+      "prd": "00219-debrief-full-name-shown-initial-v1.md"
+    }
+  ]
+}
