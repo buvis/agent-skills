@@ -3984,3 +3984,5 @@
 {"id":"1b82da7d","kind":"pat","task":"4","queued_at":1798380501,"detail":"retry of 9e4ecb75"}
 {"id":"1b82da7d","ended_at":1798380583,"elapsed_s":82,"outcome":"ok","detail":"retry"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798381501,"phase":"done","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798381528,"phase":"done","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798381638,"phase":"build","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}

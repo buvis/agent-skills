@@ -55,8 +55,12 @@ Generated: 2026-12-27 (catchup on `feature/backlog-confluence` for 00233; Key In
 ## Active Work
 
 ### Batch 202612271335 (worktree `backlog-confluence`)
-- [ ] 00233-confluence-scripts-crash-or-hang-on-bad-answers-v1 (full lane, in
-  build). 00234 follows in the same worktree.
+- [x] 00233-confluence-scripts-crash-or-hang-on-bad-answers-v1 (1 cycle, full
+  lane)
+- [ ] 00234-importers-traceback-on-conversion-errors-v1, next in this worktree
+
+Observations: the fail-first replay counts a test whose `subTest` failed as
+passed. Compare its numbers with a `unittest` run on the old scripts.
 
 ### Batch 202612102227 (main checkout, `master`)
 - [x] 00183-qwen-ivan-capability-eval-v2 (3 cycles, full lane). Closed
@@ -75,7 +79,7 @@ Open PRDs, measured 2026-12-27:
 - [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00218, 00219, 00220: owned by the worktree `bugfix-debrief-backlog`.
-- [ ] 00233, 00234: owned by the worktree `backlog-confluence`.
+- [ ] 00234: owned by the worktree `backlog-confluence`.
 
 Observations: `autopilot select` takes the lowest number and does not see lane
 ownership. Start each run on `master` with an explicit PRD file name.
