@@ -276,6 +276,7 @@ def _refusal_message(
 def test_turns_value_that_is_not_a_list_exits_with_single_line_message(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
     turns: object,
     extract: dict | None,
 ) -> None:
@@ -291,6 +292,7 @@ def test_turns_value_that_is_not_a_list_exits_with_single_line_message(
     assert message == (
         f"{source} has a malformed 'turns' value: expected a list of turn objects"
     )
+    assert capsys.readouterr().err == ""
 
 
 @pytest.mark.parametrize("position", [1, 2])
@@ -302,6 +304,8 @@ def test_turns_value_that_is_not_a_list_exits_with_single_line_message(
         {"i": True, "text": "hi"},
         {"i": 1},
         {"i": 1, "text": None},
+        {"i": 1, "text": 5},
+        {"i": 1.5, "text": "hi"},
         "hi",
     ],
 )

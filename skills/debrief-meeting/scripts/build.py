@@ -83,16 +83,20 @@ def apply_corrections(turns: list[dict], corrections: list[dict]) -> list[dict]:
     return log
 
 
+def read_json(path: Path) -> object:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError as exc:
+        sys.exit(f"{path} is not UTF-8 text: {exc}")
+    except json.JSONDecodeError as exc:
+        sys.exit(f"{path} is not valid JSON: {exc}")
+
+
 def load_extract(extract_file: Path, transcript: dict) -> tuple[dict, bool]:
     """Read extract.json when present; warn into the payload when it is not."""
     extract_ran = extract_file.is_file()
     if extract_ran:
-        try:
-            extract = json.loads(extract_file.read_text(encoding="utf-8"))
-        except UnicodeDecodeError as exc:
-            sys.exit(f"{extract_file} is not UTF-8 text: {exc}")
-        except json.JSONDecodeError as exc:
-            sys.exit(f"{extract_file} is not valid JSON: {exc}")
+        extract = read_json(extract_file)
         if not isinstance(extract, dict):
             sys.exit(f"{extract_file} must contain a JSON object")
     else:
@@ -139,12 +143,7 @@ def main() -> None:
     source = workdir / "transcript.json"
     if not source.is_file():
         sys.exit(f"missing {source} — run parse.py first")
-    try:
-        transcript = json.loads(source.read_text(encoding="utf-8"))
-    except UnicodeDecodeError as exc:
-        sys.exit(f"{source} is not UTF-8 text: {exc}")
-    except json.JSONDecodeError as exc:
-        sys.exit(f"{source} is not valid JSON: {exc}")
+    transcript = read_json(source)
     if not isinstance(transcript, dict) or "turns" not in transcript:
         sys.exit(f"{source} is missing a 'turns' key")
     check_turns(transcript["turns"], source)
