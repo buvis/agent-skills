@@ -177,6 +177,7 @@ def main(argv=None):
                 pages_md = [convert_page(page) for page in doc]
 
             content = build_front_matter(meta) + "\n" + clean_markdown("\n\n".join(pages_md))
+            content.encode("utf-8")  # fails before the write can empty an existing output file
             try:
                 Path(args.output).write_text(content, encoding="utf-8")
             except OSError as exc:

@@ -122,8 +122,10 @@ def convert(input_path: str, output_path: str):
             lines.append(extract_tables(tbl))
             lines.append("")
 
+    text = "\n".join(lines)
+    text.encode("utf-8")  # fails before the write can empty an existing output file
     try:
-        Path(output_path).write_text("\n".join(lines), encoding="utf-8")
+        Path(output_path).write_text(text, encoding="utf-8")
     except OSError as exc:
         exc.filename = output_path  # an error after the open, such as a full disk, has no path
         raise
