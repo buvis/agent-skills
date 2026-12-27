@@ -175,6 +175,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **glean**: `scan` no longer crashes when a file inside an untracked directory disappears between the listing and its `stat`.
 - **brush**: `trash_untracked.py` refuses a directory that holds a tracked file, a protected path or a protected name, as it already refused each such file on its own.
 - **brush**: when `gh pr list` fails or returns anything but a list, `collect_facts.py` records `open_prs` as `null` with a warning naming the cause, and the hygiene rules treat unknown open PRs as blocking every branch deletion, instead of reading the failure as no open PRs.
+- **debrief-meeting**: `parse.py` merges two speaker labels only when every word matches or is the initial of the other (`A. Rivera` and `Alex Rivera`), so similar names such as `Jon Smith` and `John Smith`, and numbered speakers such as `Speaker 1` and `Speaker 10`, stay apart.
+- **debrief-meeting**: a speaker label that ends in a role in parentheses, such as `Jane Doe (host)`, is read as a speaker instead of as part of the spoken text.
+- **debrief-meeting**: `parse.py` reports a damaged `.docx` as `<path> is not a readable .docx file: <reason>` before it creates the output directory, and `build.py` stops with a one-line message for a `transcript.json` that is not valid JSON or has no `turns`, an `extract.json` that is not an object, or a malformed `corrections` list, instead of a traceback.
 
 ### Changed
 
