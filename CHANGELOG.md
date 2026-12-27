@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **debrief-meeting**: `build.py` refuses a `transcript.json` whose `turns` is not a list of turns with an integer `i` and a string `text`, and a `transcript.json` or `extract.json` that is not UTF-8, with a one-line error and exit 1, instead of a traceback or an empty-looking page.
 - **debrief-meeting**: `parse.py` refuses a DOCX whose `word/document.xml` unpacks to more than 200 MB, with a one-line error and exit 1, instead of inflating it into memory.
+- **debrief-meeting**: when spellings of one speaker merge, the debrief names them by the fullest form (`Rivera, Alex` shows as Alex Rivera), not by an initial such as `A. Rivera`, when both forms occur equally often.
 - **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
 - **purge-devtmp**, **brush**: a `.trash`, today's batch or a manifest path that is a link inside its store, or has the wrong type, is refused as `refused-unusable-trash`; before, a cloned repo could use such a link to make purge-devtmp delete files in the run that trashed them, delete live scratch directories, or overwrite a live file.
 - **purge-devtmp**: one store that cannot be read or written no longer stops an `--all` run; it is reported as `failed` and the exit code is 1.

@@ -222,6 +222,13 @@ def _candidate_signature(key: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(t if t.isdigit() else t[0] for t in key)
 
 
+def _display_rank(variant: str, count: int) -> tuple[int, int, int]:
+    """Richest spelling wins: most words, then most frequent, then most full
+    (non-initial) tokens."""
+    full = sum(len(t) > 1 or t.isdigit() for t in name_key(variant))
+    return len(variant.split()), count, full
+
+
 def canonicalize(names: list[str]) -> tuple[dict[str, str], list[dict]]:
     """Map every raw speaker string to one display name. Returns (mapping, merges).
 
@@ -252,8 +259,7 @@ def canonicalize(names: list[str]) -> tuple[dict[str, str], list[dict]]:
             groups[hit].append(raw)
     mapping: dict[str, str] = {}
     for variants in groups.values():
-        # richest spelling wins: most words, then most frequent
-        display = display_form(max(variants, key=lambda v: (len(v.split()), counts[v])))
+        display = display_form(max(variants, key=lambda v: _display_rank(v, counts[v])))
         for variant in variants:
             mapping[variant] = display
     for merge in merges:
