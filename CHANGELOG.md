@@ -45,7 +45,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **debrief-meeting**: `build.py` refuses a `transcript.json` whose `turns` is not a list of turns with an integer `i` and a string `text`, and a `transcript.json` or `extract.json` that is not UTF-8, with a one-line error and exit 1, instead of a traceback or an empty-looking page.
 - **debrief-meeting**: `parse.py` refuses a DOCX whose `word/document.xml` unpacks to more than 200 MB, with a one-line error and exit 1, instead of inflating it into memory.
 - **debrief-meeting**: when spellings of one speaker merge, the debrief names them by the fullest form (`Rivera, Alex` shows as Alex Rivera), not by an initial such as `A. Rivera`, when both forms occur equally often.
-- **debrief-meeting**: the cleanup list names the speaker label that was replaced (`Merged speaker A. Rivera into Alex Rivera`), instead of naming the kept name twice.
+- **debrief-meeting**: the cleanup list names each speaker label that was replaced by another name (`Merged speaker A. Rivera into Alex Rivera`), instead of naming the kept name twice or leaving a label out.
+- **debrief-meeting**: Teams transcripts exported to Word are read with their speakers, times and line breaks; before, the whole meeting became one block of text by `Unknown`.
+- **debrief-meeting**: Webex VTT transcripts show their speakers, which Webex writes on the line above the time.
+- **debrief-meeting**: two people with crossed initials (`J. Smith`, `S. Jones`) stay two speakers, and an initial such as `A. Rivera` no longer joins Alex Rivera and Anna Rivera into one.
+- **debrief-meeting**: a role such as `(Guest)` after an initial no longer makes the initial win over the full name.
+- **debrief-meeting**: a timecode lands near its words when one person talks for a long time, because a long speech is cut into turns of about a minute.
+- **debrief-meeting**: escaped characters in DOCX, VTT and SRT files read as typed (`R&D`, not `R&amp;D`).
+- **debrief-meeting**: UTF-16 transcripts and UTF-8 files with a byte order mark keep their first speaker; text in an older encoding is refused with a one-line error instead of showing broken names.
+- **debrief-meeting**: a damaged or password-protected DOCX is refused with a one-line error instead of a traceback.
+- **debrief-meeting**: `transcript.json` is written as UTF-8 on every system, so `build.py` can read names with accents on Windows.
+- **debrief-meeting**: a new debrief no longer opens with the ticks of an earlier meeting that had the same title. Ticks now belong to the transcript, so ticks made before this version are empty in a rebuilt page.
+- **debrief-meeting**: `build.py` refuses an `extract.json` value that the page cannot show, with one line that names it (`actions[2].t`), and warns about unknown keys at every level; before, the page broke or left the item out without a word.
+- **debrief-meeting**: a build that fails keeps the `debrief.html` that exists.
+- **debrief-meeting**: an owner that is only a guess is marked "unsure" in the actions table and in the Markdown and CSV copies (new last CSV column `assignee_confidence`), and the spoken due date shows below the exact one.
+- **debrief-meeting**: an empty text in `extract.json` reads as "no data", so an empty due date shows the spoken one, and a missing on-topic ratio no longer reads as 0%.
+- **debrief-meeting**: questions that the meeting answered are listed on the Brief tab with their answers.
+- **debrief-meeting**: the topic notes also show for a transcript without timecodes.
+- **debrief-meeting**: the timeline has one row each for decisions, actions, questions and risks, so an action no longer covers the decision of the same moment, and a screen reader reads out each mark.
+- **debrief-meeting**: speaker names, headings, side text and labels have a readable contrast.
+- **debrief-meeting**: items that share an id no longer stop the Actions, Decisions or Timeline tab from opening.
 - **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
 - **purge-devtmp**, **brush**: a `.trash`, today's batch or a manifest path that is a link inside its store, or has the wrong type, is refused as `refused-unusable-trash`; before, a cloned repo could use such a link to make purge-devtmp delete files in the run that trashed them, delete live scratch directories, or overwrite a live file.
 - **purge-devtmp**: one store that cannot be read or written no longer stops an `--all` run; it is reported as `failed` and the exit code is 1.

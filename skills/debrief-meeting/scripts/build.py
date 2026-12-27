@@ -11,35 +11,154 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "assets/template.html"
 PLACEHOLDER = "__MEETING_PAYLOAD__"
-KNOWN_KEYS = {
-    "meta",
-    "tldr",
-    "summary",
-    "agenda",
-    "topics",
-    "decisions",
-    "actions",
-    "questions",
-    "risks",
-    "blockers",
-    "assumptions",
-    "disagreements",
-    "entities",
-    "glossary",
-    "quotes",
-    "sentiment",
-    "followups",
-    "quality",
-    "dynamics",
-    "email",
-    "corrections",
+TEXT, STRING = "text", "a string"
+NUMBER, FLAG, TURN = "a number", "true or false", "a turn number"
+CHECKS = {
+    TEXT: lambda v: isinstance(v, str) or is_number(v),
+    STRING: lambda v: isinstance(v, str),
+    NUMBER: lambda v: is_number(v),
+    FLAG: lambda v: isinstance(v, bool),
+    TURN: lambda v: type(v) is int,
 }
+ANY_KEY = "*"
+# What extract.json may hold, as SKILL.md documents it and the page reads it.
+# [x] is a list of x; (x, {...}) is x or an object; null always means "no data".
+SCHEMA = {
+    "meta": {
+        "title": TEXT,
+        "date": TEXT,
+        "platform": TEXT,
+        "type": TEXT,
+        "purpose": TEXT,
+        "attendees_not_speaking": [TEXT],
+    },
+    "tldr": [TEXT],
+    "summary": STRING,
+    "agenda": [
+        {"title": TEXT, "planned": FLAG, "t": NUMBER, "end": NUMBER, "coverage": TEXT, "note": TEXT}
+    ],
+    "topics": [
+        {"id": TEXT, "title": TEXT, "t": NUMBER, "end": NUMBER, "summary": TEXT, "notes": [TEXT]}
+    ],
+    "decisions": [
+        {
+            "id": TEXT,
+            "title": TEXT,
+            "t": NUMBER,
+            "status": TEXT,
+            "decision": TEXT,
+            "decider": TEXT,
+            "context": TEXT,
+            "alternatives": [{"option": TEXT, "why_not": TEXT}],
+            "consequences": [TEXT],
+            "confidence": TEXT,
+            "quote": TEXT,
+        }
+    ],
+    "actions": [
+        {
+            "id": TEXT,
+            "action": TEXT,
+            "assignee": TEXT,
+            "assignee_confidence": TEXT,
+            "due": TEXT,
+            "due_raw": TEXT,
+            "t": NUMBER,
+            "priority": TEXT,
+            "status": TEXT,
+            "blocked_by": TEXT,
+            "quote": TEXT,
+            "confidence": TEXT,
+        }
+    ],
+    "questions": [
+        {
+            "q": TEXT,
+            "asked_by": TEXT,
+            "t": NUMBER,
+            "answered": FLAG,
+            "answer": TEXT,
+            "owner": TEXT,
+        }
+    ],
+    "risks": [
+        {
+            "risk": TEXT,
+            "raised_by": TEXT,
+            "t": NUMBER,
+            "severity": TEXT,
+            "mitigation": TEXT,
+            "addressed": FLAG,
+        }
+    ],
+    "blockers": [{"what": TEXT, "owner": TEXT, "t": NUMBER, "depends_on": TEXT}],
+    "assumptions": [{"assumption": TEXT, "by": TEXT, "t": NUMBER, "validated": FLAG}],
+    "disagreements": [
+        {
+            "topic": TEXT,
+            "positions": [{"who": TEXT, "stance": TEXT}],
+            "t": NUMBER,
+            "resolved": FLAG,
+            "resolution": TEXT,
+        }
+    ],
+    # The page shows every group it finds here, whatever its name.
+    "entities": {
+        "metrics": [{"label": TEXT, "value": TEXT, "t": NUMBER}],
+        ANY_KEY: [(TEXT, {"name": TEXT, "role": TEXT, "org": TEXT})],
+    },
+    "glossary": [{"term": TEXT, "expansion": TEXT, "definition": TEXT, "t": NUMBER}],
+    "quotes": [{"text": TEXT, "who": TEXT, "t": NUMBER, "why": TEXT}],
+    "followups": [{"what": TEXT, "when": TEXT, "who": TEXT}],
+    "quality": {
+        "on_topic_ratio": NUMBER,
+        "tangents": [{"t": NUMBER, "what": TEXT}],
+        "notes": [TEXT],
+    },
+    "dynamics": [TEXT],
+    "email": STRING,
+    "corrections": [{"from": STRING, "to": STRING, "reason": TEXT, "turn": TURN}],
+}
+
+
+def is_number(value: object) -> bool:
+    # type() rather than isinstance(): a boolean is not a number
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def check_shape(value: object, shape: object, where: str, source: Path) -> list[str]:
+    """Stop the build at a value the page cannot show. Return the keys it will ignore."""
+    if isinstance(shape, tuple):
+        shape = shape[1] if isinstance(value, dict) else shape[0]
+    if isinstance(shape, list):
+        fits, expected = isinstance(value, list), "a list"
+    elif isinstance(shape, dict):
+        fits, expected = isinstance(value, dict), "an object"
+    else:
+        fits, expected = CHECKS[shape](value), shape
+    if not fits:
+        sys.exit(f"{source} has a malformed '{where}' value: expected {expected}")
+
+    if isinstance(shape, list):
+        found = [check_shape(v, shape[0], f"{where}[{n}]", source) for n, v in enumerate(value)]
+        return [key for keys in found for key in keys]
+    ignored: list[str] = []
+    if isinstance(shape, dict):
+        for key, item in value.items():
+            path = f"{where}.{key}" if where else key
+            inner = shape.get(key, shape.get(ANY_KEY))
+            if inner is None:
+                ignored.append(path)
+            elif item is not None:
+                ignored += check_shape(item, inner, path, source)
+    return ignored
 
 
 def warn(transcript: dict, message: str) -> None:
@@ -83,12 +202,17 @@ def apply_corrections(turns: list[dict], corrections: list[dict]) -> list[dict]:
     return log
 
 
+def refuse_constant(name: str) -> None:
+    """Python reads NaN and Infinity; the browser fails on them and shows no page."""
+    raise ValueError(f"{name} is not a JSON number")
+
+
 def read_json(path: Path) -> object:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"), parse_constant=refuse_constant)
     except UnicodeDecodeError as exc:
         sys.exit(f"{path} is not UTF-8 text: {exc}")
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         sys.exit(f"{path} is not valid JSON: {exc}")
 
 
@@ -106,12 +230,12 @@ def load_extract(extract_file: Path, transcript: dict) -> tuple[dict, bool]:
         )
         extract = {}
 
-    for key in extract:
-        if key not in KNOWN_KEYS:
-            warn(
-                transcript,
-                f"extract.json has unknown key '{key}' — the page will ignore it",
-            )
+    ignored = check_shape(extract, SCHEMA, "", extract_file)
+    for key in dict.fromkeys(re.sub(r"\[\d+\]", "[]", path) for path in ignored):
+        warn(
+            transcript,
+            f"extract.json has unknown key '{key}' — the page will ignore it",
+        )
     return extract, extract_ran
 
 
@@ -150,16 +274,7 @@ def main() -> None:
 
     extract, extract_ran = load_extract(workdir / "extract.json", transcript)
 
-    corrections = extract.get("corrections") or []
-    if not isinstance(corrections, list) or any(
-        not isinstance(c, dict)
-        or ("from" in c and not isinstance(c["from"], str))
-        or ("to" in c and not isinstance(c["to"], str))
-        for c in corrections
-    ):
-        sys.exit(f"{workdir / 'extract.json'} has a malformed 'corrections' value")
-
-    fixes = apply_corrections(transcript["turns"], corrections)
+    fixes = apply_corrections(transcript["turns"], extract.get("corrections") or [])
     for fix in fixes:
         if not fix["applied"]:
             warn(
@@ -177,9 +292,15 @@ def main() -> None:
         ensure_ascii=False,
     ).replace("<", "\\u003c")
 
+    # Encode before the file is opened, so a failure leaves the last page in place.
+    try:
+        page = template.replace(PLACEHOLDER, payload).encode("utf-8")
+    except UnicodeEncodeError as exc:
+        sys.exit(f"{workdir} holds text that is not valid Unicode: {exc}")
+
     out = Path(args.out).expanduser() if args.out else workdir / "debrief.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(template.replace(PLACEHOLDER, payload), encoding="utf-8")
+    out.write_bytes(page)
     print(f"wrote {out} ({out.stat().st_size // 1024} kB)")
 
 

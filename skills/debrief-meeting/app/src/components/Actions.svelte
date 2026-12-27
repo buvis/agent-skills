@@ -1,14 +1,19 @@
 <script>
   import { getContext } from 'svelte'
-  import { actionsCsv, actionsMarkdown } from '../lib/derive.js'
+  import { actionsCsv, actionsMarkdown, fingerprint, unsureOwner } from '../lib/derive.js'
   import Cue from './Cue.svelte'
   import CopyButton from './CopyButton.svelte'
 
-  const { extract, meta, extractRan } = getContext('meeting')
+  const { transcript, extract, extractRan } = getContext('meeting')
   const actions = extract.actions ?? []
-  const owners = ['all', ...new Set(actions.map((a) => a.assignee ?? 'unassigned'))]
+  const ownerOf = (action) => action.assignee || 'unassigned'
+  const owners = ['all', ...new Set(actions.map(ownerOf))]
 
-  const KEY = `debrief-done:${meta.title ?? 'meeting'}`
+  // A title comes back every week, and so do the ids: a1, a2. A new extract can also number
+  // the same actions in another way. The ticks belong to the words of one meeting, and in it
+  // to an owner and the action text.
+  const KEY = `debrief-done:${fingerprint(transcript.turns)}`
+  const tickId = (action) => JSON.stringify([ownerOf(action), action.action])
   const stored = () => {
     try {
       return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]'))
@@ -19,7 +24,7 @@
 
   let done = $state(stored())
   let owner = $state('all')
-  let openRow = $state(null)
+  let openRow = $state.raw(null)
 
   function toggle(id) {
     const next = new Set(done)
@@ -29,8 +34,9 @@
   }
 
   const shown = $derived(
-    owner === 'all' ? actions : actions.filter((a) => (a.assignee ?? 'unassigned') === owner),
+    owner === 'all' ? actions : actions.filter((a) => ownerOf(a) === owner),
   )
+  const doneCount = $derived(actions.filter((a) => done.has(tickId(a))).length)
 </script>
 
 {#if !extractRan}
@@ -39,7 +45,7 @@
   <p class="empty">No action items were extracted from this meeting.</p>
 {:else}
   <section class="sec">
-    <h2>Actions <span class="muted">({done.size}/{actions.length} done)</span></h2>
+    <h2>Actions <span class="muted">({doneCount}/{actions.length} done)</span></h2>
 
     <div class="chips">
       {#each owners as name, i (i)}
@@ -63,11 +69,11 @@
           </tr>
         </thead>
         <tbody>
-          <!-- Two identities on purpose: the each-key only has to be unique inside the
-               list being rendered, but `id` is the localStorage key, so it has to stay
-               stable across rebuilds of the same meeting. Don't collapse them. -->
-          {#each shown as action, i (action.id ?? i)}
-            {@const id = action.id ?? action.action}
+          <!-- Two identities on purpose: the row is keyed by the action itself, because an
+               extract can repeat an id. `id` is stored, so it has to stay the same across
+               rebuilds of one meeting. Don't collapse them. -->
+          {#each shown as action (action)}
+            {@const id = tickId(action)}
             <tr>
               <td>
                 <input
@@ -80,7 +86,7 @@
               <td>
                 <button
                   class="linkish {done.has(id) ? 'done' : ''}"
-                  onclick={() => (openRow = openRow === id ? null : id)}
+                  onclick={() => (openRow = openRow === action ? null : action)}
                 >
                   {action.action}
                 </button>
@@ -95,7 +101,7 @@
                     <span class="lbl sev-warning">unsure</span>
                   {/if}
                 </span>
-                {#if openRow === id}
+                {#if openRow === action}
                   <div class="detail">
                     {#if action.quote}<div class="muted">“{action.quote}”</div>{/if}
                     {#if action.blocked_by}<div>Blocked by: {action.blocked_by}</div>{/if}
@@ -105,8 +111,14 @@
                   </div>
                 {/if}
               </td>
-              <td>{action.assignee ?? '—'}</td>
-              <td>{action.due ?? action.due_raw ?? '—'}</td>
+              <td>
+                {action.assignee || '—'}
+                {#if unsureOwner(action)}<span class="lbl sev-warning">unsure</span>{/if}
+              </td>
+              <td>
+                {action.due || action.due_raw || '—'}
+                {#if action.due && action.due_raw}<div class="muted">“{action.due_raw}”</div>{/if}
+              </td>
               <td><Cue t={action.t} /></td>
             </tr>
           {/each}

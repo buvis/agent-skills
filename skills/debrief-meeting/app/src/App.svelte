@@ -70,7 +70,7 @@
 {:else}
   <header class="top">
     <div class="wrap">
-      <h1>{meta.title ?? 'Meeting Debrief'}</h1>
+      <h1>{meta.title || 'Meeting Debrief'}</h1>
       <div class="subtitle">{facts.join(' · ')}</div>
       {#if meta.purpose}<div class="subtitle">{meta.purpose}</div>{/if}
       <nav class="tabs" aria-label="Sections">

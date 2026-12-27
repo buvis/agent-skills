@@ -41,6 +41,16 @@ export function speakerIndex(speakers = []) {
   return new Map(speakers.map((s, i) => [s.id, { ...s, color: COLORS[i % COLORS.length] }]))
 }
 
+/** Names one meeting by its spoken words (FNV-1a), so a rebuild with another title, other
+ *  corrections or other turn lengths is still the same meeting. */
+export function fingerprint(turns) {
+  let hash = 0x811c9dc5
+  for (const char of turns.map((turn) => turn.raw ?? turn.text).join(' ')) {
+    hash = Math.imul(hash ^ char.codePointAt(0), 0x01000193) >>> 0
+  }
+  return hash.toString(16)
+}
+
 /** Turn covering t, else the last turn that started before it. -1 when untimed. */
 export function nearestTurn(turns, t) {
   if (t === null || t === undefined) return -1
@@ -49,7 +59,7 @@ export function nearestTurn(turns, t) {
     if (turn.t === null) continue
     if (turn.t > t) break
     best = turn.i
-    if (turn.end !== null && t <= turn.end) return turn.i
+    if (turn.end !== null && t < turn.end) return turn.i
   }
   return best
 }
@@ -114,10 +124,15 @@ export function adrMarkdown(decision, meta = {}) {
   return lines.join('\n')
 }
 
+/** The meeting named somebody, but only as a guess. */
+export const unsureOwner = (action) =>
+  Boolean(action.assignee) && action.assignee_confidence === 'low'
+
 export function actionsMarkdown(actions) {
   return actions
     .map((a) => {
-      const who = a.assignee ? ` — **${a.assignee}**` : ' — _unassigned_'
+      const owner = a.assignee ? `**${a.assignee}**` : '_unassigned_'
+      const who = ` — ${owner}${unsureOwner(a) ? ' (unsure)' : ''}`
       const when = a.due || a.due_raw
       return `- [ ] ${a.action}${who}${when ? ` (due ${when})` : ''} \`${fmtTime(a.t)}\``
     })
@@ -127,9 +142,15 @@ export function actionsMarkdown(actions) {
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`
 
 export function actionsCsv(actions) {
-  const head = ['action', 'assignee', 'due', 'priority', 'status', 'timecode', 'confidence']
+  const head = [
+    'action', 'assignee', 'due', 'priority', 'status', 'timecode', 'confidence',
+    'assignee_confidence',
+  ]
   const rows = actions.map((a) =>
-    [a.action, a.assignee, a.due || a.due_raw, a.priority, a.status, fmtTime(a.t), a.confidence]
+    [
+      a.action, a.assignee, a.due || a.due_raw, a.priority, a.status, fmtTime(a.t), a.confidence,
+      a.assignee_confidence,
+    ]
       .map(csvCell)
       .join(','),
   )
@@ -142,7 +163,7 @@ export function markers(extract = {}) {
   const push = (list, kind) => {
     for (const item of list || []) {
       if (typeof item.t === 'number') {
-        out.push({ kind, t: item.t, label: item.title || item.action || item.q || item.risk })
+        out.push({ kind, t: item.t, label: item.title || item.decision || item.action || item.q || item.risk })
       }
     }
   }

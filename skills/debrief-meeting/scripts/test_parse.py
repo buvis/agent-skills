@@ -73,7 +73,7 @@ def test_merges_comma_swapped_and_abbreviated_names() -> None:
 def test_prefers_full_name_over_initial_form_when_variants_tie() -> None:
     mapping, merges = parse.canonicalize(["Rivera, Alex", "A. Rivera"])
     assert mapping == {"Rivera, Alex": "Alex Rivera", "A. Rivera": "Alex Rivera"}
-    assert merges == [{"kind": "speaker-merge", "from": "Rivera, Alex", "to": "Alex Rivera"}]
+    assert merges == [{"kind": "speaker-merge", "from": "A. Rivera", "to": "Alex Rivera"}]
 
 
 def test_merge_record_names_the_replaced_label_when_plain_full_name_wins() -> None:
@@ -90,6 +90,50 @@ def test_keeps_more_frequent_initial_form_over_rare_full_name() -> None:
     assert merges == [{"kind": "speaker-merge", "from": "Alex Rivera", "to": "A. Rivera"}]
 
 
+@pytest.mark.parametrize("cues", [1, 3])
+def test_role_suffix_does_not_help_an_initial_beat_the_full_name(cues) -> None:
+    mapping, _ = parse.canonicalize(["A. Rivera (Guest)", *["Alex Rivera"] * cues])
+    assert set(mapping.values()) == {"Alex Rivera"}
+
+
+@pytest.mark.parametrize(
+    ("short", "full"),
+    [("B. Baker", "Bob Baker"), ("Z. Adams", "Zoe Adams"), ("Rivera A.", "Alex Rivera")],
+)
+def test_initial_joins_its_full_name_whatever_the_alphabet_order(short, full) -> None:
+    mapping, merges = parse.canonicalize([short, full])
+    assert mapping == {short: full, full: full}
+    assert merges == [{"kind": "speaker-merge", "from": short, "to": full}]
+
+
+def test_keeps_two_people_with_crossed_initials_apart() -> None:
+    mapping, merges = parse.canonicalize(["J. Smith", "S. Jones"])
+    assert mapping == {"J. Smith": "J. Smith", "S. Jones": "S. Jones"}
+    assert merges == []
+
+
+@pytest.mark.parametrize("initial_cues", [1, 5])
+def test_shared_initial_never_joins_two_full_names(initial_cues) -> None:
+    names = ["A. Rivera"] * initial_cues + ["Alex Rivera", "Anna Rivera", "Anna Rivera"]
+    mapping, _ = parse.canonicalize(names)
+    assert mapping["Alex Rivera"] == "Alex Rivera"
+    assert mapping["A. Rivera"] == mapping["Anna Rivera"]
+
+
+def test_shared_initial_joins_the_person_with_more_cues_over_all_spellings() -> None:
+    names = ["Alex Rivera"] * 3 + ["Rivera, Alex"] * 3 + ["Anna Rivera"] * 4 + ["A. Rivera"]
+    mapping, _ = parse.canonicalize(names)
+    assert mapping["A. Rivera"] == "Alex Rivera"
+
+
+def test_merge_record_names_every_replaced_name_once() -> None:
+    _, merges = parse.canonicalize(["Rivera, Alex", "A. Rivera", "Rivera, A.", "Sam Okafor (Guest)"])
+    assert [(m["from"], m["to"]) for m in merges] == [
+        ("A. Rivera", "Alex Rivera"),
+        ("Rivera, A.", "Alex Rivera"),
+    ]
+
+
 def test_keeps_first_variant_when_display_ranks_tie_completely() -> None:
     mapping, _ = parse.canonicalize(["alex rivera", "Alex Rivera"])
     assert mapping == {"alex rivera": "Alex Rivera", "Alex Rivera": "Alex Rivera"}
@@ -98,15 +142,15 @@ def test_keeps_first_variant_when_display_ranks_tie_completely() -> None:
 @pytest.mark.parametrize(
     ("variant", "count", "rank"),
     [
-        ("Rivera, Alex", 2, (2, 2, 2)),
-        ("A. Rivera", 3, (2, 3, 1)),
-        ("Speaker 1", 4, (2, 4, 2)),  # a digit token is never an initial
-        ("Sam Okafor (Guest)", 1, (3, 1, 2)),  # raw words, display-form tokens
-        ("_ Rivera", 1, (2, 1, 2)),  # a non-letter is never an initial
-        ("ß. Rivera", 1, (2, 1, 1)),  # case folding would make "ß" two letters
+        ("Rivera, Alex", 2, (2, 2, 0)),
+        ("A. Rivera", 3, (2, 3, -1)),
+        ("Speaker 1", 4, (2, 4, 0)),  # a digit token is never an initial
+        ("Sam Okafor (Guest)", 1, (2, 1, 0)),  # the role suffix is not shown
+        ("_ Rivera", 1, (2, 1, 0)),  # a non-letter is never an initial
+        ("ß. Rivera", 1, (2, 1, -1)),  # case folding would make "ß" two letters
     ],
 )
-def test_display_rank_orders_words_then_count_then_full_tokens(variant, count, rank) -> None:
+def test_display_rank_orders_words_then_count_then_fewest_initials(variant, count, rank) -> None:
     assert parse._display_rank(variant, count) == rank
 
 
@@ -325,8 +369,10 @@ def test_indexed_matching_picks_the_same_group_as_a_full_scan() -> None:
     for n in names:
         counts[n] = counts.get(n, 0) + 1
     groups: dict[tuple[str, ...], list[str]] = {}
-    scan_merges = []
-    for raw in sorted(counts, key=lambda n: (-counts[n], n)):
+    spoken: dict[tuple[str, ...], int] = {}
+    for n, count in counts.items():
+        spoken[parse.name_key(n)] = spoken.get(parse.name_key(n), 0) + count
+    for raw in sorted(counts, key=lambda n: (parse._initials(n), -spoken[parse.name_key(n)], n)):
         key = parse.name_key(raw)
         hit = key if key in groups else next(
             (k for k in groups if parse._prefix_match(k, key)), None
@@ -334,8 +380,6 @@ def test_indexed_matching_picks_the_same_group_as_a_full_scan() -> None:
         if hit is None:
             groups[key] = [raw]
             continue
-        if hit != key:
-            scan_merges.append((raw, groups[hit][0]))
         groups[hit].append(raw)
     expected = {}
     for variants in groups.values():
@@ -343,11 +387,8 @@ def test_indexed_matching_picks_the_same_group_as_a_full_scan() -> None:
             max(variants, key=lambda v: parse._display_rank(v, counts[v]))
         )
         expected.update(dict.fromkeys(variants, display))
-    mapping, merges = parse.canonicalize(names)
+    mapping, _ = parse.canonicalize(names)
     assert mapping == expected
-    assert [(m["from"], m["to"]) for m in merges] == [
-        (to if raw == expected[to] else raw, expected[to]) for raw, to in scan_merges
-    ]
     # the most frequent compatible group wins, as in the full scan
     assert mapping["A. Rivera"] == mapping["Rivera, A."] == mapping["Anna Rivera"]
     assert mapping["Alex Rivera"] != mapping["Anna Rivera"]

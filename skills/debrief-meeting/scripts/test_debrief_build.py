@@ -557,3 +557,137 @@ def test_valid_correction_entry_still_applies_when_extract_json_is_well_formed(
 
     payload = _load_payload(out_path)
     assert payload["transcript"]["turns"][0]["text"] == "new-path lives here"
+
+
+def _make_workdir(tmp_path: Path, extract: object) -> Path:
+    workdir = tmp_path / "meeting"
+    workdir.mkdir()
+    (workdir / "transcript.json").write_text(
+        json.dumps({"turns": [{"i": 0, "text": "hello"}]}), encoding="utf-8"
+    )
+    (workdir / "extract.json").write_text(json.dumps(extract), encoding="utf-8")
+    return workdir
+
+
+@pytest.mark.parametrize(
+    ("extract", "where", "expected"),
+    [
+        ({"actions": "call reporting"}, "actions", "a list"),
+        ({"actions": {"action": "call"}}, "actions", "a list"),
+        ({"actions": ["call reporting"]}, "actions[0]", "an object"),
+        ({"actions": [{"action": "call"}, None]}, "actions[1]", "an object"),
+        ({"actions": [{"action": ["call"]}]}, "actions[0].action", "text"),
+        ({"actions": [{"t": "12:30"}]}, "actions[0].t", "a number"),
+        ({"actions": [{"t": True}]}, "actions[0].t", "a number"),
+        ({"questions": [{"answered": "no"}]}, "questions[0].answered", "true or false"),
+        ({"tldr": "one line"}, "tldr", "a list"),
+        ({"tldr": [None]}, "tldr[0]", "text"),
+        ({"summary": ["one", "two"]}, "summary", "a string"),
+        ({"meta": "Budget sync"}, "meta", "an object"),
+        ({"meta": {"title": {"en": "Sync"}}}, "meta.title", "text"),
+        ({"topics": [{"notes": "one note"}]}, "topics[0].notes", "a list"),
+        ({"entities": {"systems": "SQL Server"}}, "entities.systems", "a list"),
+        ({"entities": {"metrics": ["42k"]}}, "entities.metrics[0]", "an object"),
+        ({"quality": {"on_topic_ratio": "80%"}}, "quality.on_topic_ratio", "a number"),
+        (
+            {"decisions": [{"alternatives": ["SQL Server"]}]},
+            "decisions[0].alternatives[0]",
+            "an object",
+        ),
+        ({"corrections": [{"from": "a", "to": "b", "turn": "0"}]}, "corrections[0].turn", "a turn number"),
+    ],
+)
+def test_refuses_a_value_the_page_cannot_show_and_names_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    extract: dict,
+    where: str,
+    expected: str,
+) -> None:
+    workdir = _make_workdir(tmp_path, extract)
+
+    message = _refusal_message(tmp_path, monkeypatch, workdir)
+
+    assert message == (
+        f"{workdir / 'extract.json'} has a malformed '{where}' value: expected {expected}"
+    )
+
+
+def test_accepts_null_for_a_field_without_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    extract = {
+        "agenda": None,
+        "actions": [{"action": "call", "assignee": None, "due": None, "t": None}],
+        "quality": {"on_topic_ratio": None},
+        "corrections": None,
+    }
+    out_path = tmp_path / "out.html"
+
+    _run_main(tmp_path, monkeypatch, _make_workdir(tmp_path, extract), out_path)
+
+    payload = _load_payload(out_path)
+    assert payload["extract"] == extract
+    assert payload["transcript"].get("warnings") is None
+
+
+def test_accepts_any_named_group_of_entities_as_text_or_objects(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    extract = {"entities": {"projects": ["Atlas"], "tickets": [4711], "vendors": [{"name": "Acme"}]}}
+    out_path = tmp_path / "out.html"
+
+    _run_main(tmp_path, monkeypatch, _make_workdir(tmp_path, extract), out_path)
+
+    assert _load_payload(out_path)["transcript"].get("warnings") is None
+
+
+def test_warns_once_about_a_misspelled_field_of_many_items(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    extract = {"actions": [{"task": "call"}, {"task": "write"}], "meta": {"titel": "Sync"}}
+    out_path = tmp_path / "out.html"
+
+    _run_main(tmp_path, monkeypatch, _make_workdir(tmp_path, extract), out_path)
+
+    assert _load_payload(out_path)["transcript"]["warnings"] == [
+        "extract.json has unknown key 'actions[].task' — the page will ignore it",
+        "extract.json has unknown key 'meta.titel' — the page will ignore it",
+    ]
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+@pytest.mark.parametrize("key", ["t", "unknown"])
+def test_refuses_a_number_the_browser_cannot_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, constant: str, key: str
+) -> None:
+    workdir = _make_workdir(tmp_path, {})
+    extract_file = workdir / "extract.json"
+    extract_file.write_text(f'{{"actions": [{{"{key}": {constant}}}]}}', encoding="utf-8")
+
+    message = _refusal_message(tmp_path, monkeypatch, workdir)
+
+    assert message == f"{extract_file} is not valid JSON: {constant} is not a JSON number"
+
+
+def test_failed_build_keeps_the_page_that_exists(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workdir = _make_workdir(tmp_path, {"email": "half an emoji \ud83d"})
+    out_path = tmp_path / "out.html"
+    out_path.write_text("the page of yesterday", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as excinfo:
+        _run_main(tmp_path, monkeypatch, workdir, out_path)
+
+    assert str(excinfo.value.code).startswith(f"{workdir} holds text that is not valid Unicode: ")
+    assert "\n" not in str(excinfo.value.code)
+    assert out_path.read_text(encoding="utf-8") == "the page of yesterday"
+
+
+def test_build_accepts_exactly_the_fields_the_skill_documents() -> None:
+    skill = (Path(build.__file__).parent.parent / "SKILL.md").read_text(encoding="utf-8")
+    documented = json.loads(skill.split("```json\n")[1].split("```")[0])
+
+    assert build.check_shape(documented, build.SCHEMA, "", Path("extract.json")) == []
+    assert documented.keys() == build.SCHEMA.keys()

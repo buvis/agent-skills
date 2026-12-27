@@ -8,7 +8,7 @@
     ([key, list]) => key !== 'metrics' && Array.isArray(list) && list.length,
   )
   const label = (item) =>
-    typeof item === 'string' ? item : [item.name, item.role].filter(Boolean).join(' — ')
+    typeof item === 'object' ? [item.name, item.role].filter(Boolean).join(' — ') : item
   const hasContent = Boolean(
     extract.risks?.length ||
       extract.blockers?.length ||
@@ -37,7 +37,7 @@
             <Cue t={risk.t} />
           </div>
         </div>
-        <div class="muted">raised by {risk.raised_by ?? 'someone'}</div>
+        <div class="muted">raised by {risk.raised_by || 'someone'}</div>
         {#if risk.mitigation}<div>Mitigation: {risk.mitigation}</div>{/if}
       </div>
     {/each}
@@ -164,8 +164,8 @@
           {#each extract.glossary as entry, i (i)}
             <tr>
               <td class="mono">{entry.term}</td>
-              <td>{entry.expansion ?? '—'}</td>
-              <td>{entry.definition ?? '—'}</td>
+              <td>{entry.expansion || '—'}</td>
+              <td>{entry.definition || '—'}</td>
               <td><Cue t={entry.t} /></td>
             </tr>
           {/each}
@@ -178,7 +178,7 @@
 {#if extract.quality}
   <section class="sec">
     <h2>How the meeting ran</h2>
-    {#if extract.quality.on_topic_ratio !== undefined}
+    {#if typeof extract.quality.on_topic_ratio === 'number'}
       <p>Roughly {Math.round(extract.quality.on_topic_ratio * 100)}% of the time stayed on topic.</p>
     {/if}
     {#if extract.quality.tangents?.length}

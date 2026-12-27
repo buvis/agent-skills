@@ -12,17 +12,32 @@ Usage: parse.py TRANSCRIPT [--out DIR]
 from __future__ import annotations
 
 import argparse
+import codecs
+import html
 import json
+import math
 import re
 import sys
 import zipfile
-from collections import defaultdict
+import zlib
+from collections import Counter, defaultdict
 from pathlib import Path
 
 TS = r"\d{1,3}:\d{1,2}(?::\d{1,2})?(?:[.,]\d{1,3})?"
 CUE_RE = re.compile(rf"({TS})\s*-->\s*({TS})")
 VOICE_RE = re.compile(r"<v\s+([^>]+?)\s*>(.*?)(?:</v>)?$", re.DOTALL)
 TAG_RE = re.compile(r"<[^>]+>")
+# Only with its semicolon: speech and URLs hold bare ampersands ("AT&T", "?a=1&copy=2").
+ENTITY_RE = re.compile(r"&#?\w+;")
+# Webex names the speaker in the cue identifier: 1 "Alex Rivera" (9017000001)
+WEBEX_ID_RE = re.compile(r'^\d+\s+"(.+)"\s*\([^)]*\)\s*$')
+# The parts of a DOCX body that hold speech: text runs, tabs, line and paragraph ends.
+# Everything else stays out, such as the offsets of the pictures Teams puts before a name.
+DOCX_PART_RE = re.compile(
+    r"<w:t(?:\s[^<>]*)?>(?P<text>[^<]*)</w:t>"
+    r"|(?P<tab><w:tab\s*/>)"
+    r"|<w:(?:br|cr|p)(?:\s[^<>]*)?/>|</w:p>"
+)
 # "[00:12:34] Name: text" / "00:12:34 Name: text"
 LINE_TS_RE = re.compile(rf"^\[?({TS})\]?\s+(.{{1,60}}?):\s*(.*)$")
 # Teams "copy transcript": a "Name    12:34" header line, text on the next line
@@ -36,6 +51,8 @@ FILLERS = re.compile(
 )
 # Zip-bomb guard: an estimate far above any real meeting export.
 MAX_DOCX_XML_BYTES = 200_000_000
+# A longer speech becomes several turns, so that a timecode lands near its words.
+MAX_TURN_SECONDS = 60
 
 
 def to_seconds(stamp: str) -> float:
@@ -46,6 +63,31 @@ def to_seconds(stamp: str) -> float:
     if len(parts) > 2:
         secs += int(parts[-3]) * 3600
     return round(secs, 3)
+
+
+def unescape(text: str) -> str:
+    return ENTITY_RE.sub(lambda m: html.unescape(m[0]), text)
+
+
+def strip_markup(text: str) -> str:
+    """Speech of a caption cue: tags go first, so an escaped `&lt;b&gt;` stays text."""
+    return unescape(TAG_RE.sub("", text)).strip()
+
+
+def docx_text(xml: str) -> str:
+    return "".join(
+        unescape(part["text"]) if part["text"] is not None else "  " if part["tab"] else "\n"
+        for part in DOCX_PART_RE.finditer(xml)
+    )
+
+
+def read_text(path: Path) -> str:
+    raw = path.read_bytes()
+    marked_utf16 = raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    try:
+        return raw.decode("utf-16" if marked_utf16 else "utf-8-sig")
+    except UnicodeDecodeError as exc:
+        sys.exit(f"{path} is not UTF-8 or UTF-16 text: {exc}")
 
 
 def read_source(path: Path) -> tuple[str, str]:
@@ -63,12 +105,11 @@ def read_source(path: Path) -> tuple[str, str]:
                 # An explicit length bounds inflation; the stated size can lie.
                 with archive.open(member) as stream:
                     xml = stream.read(member.file_size).decode("utf-8", "replace")
-        except (zipfile.BadZipFile, KeyError) as exc:
+        # zipfile reports an encrypted or unknown-method member as a RuntimeError
+        except (zipfile.BadZipFile, KeyError, zlib.error, RuntimeError, EOFError) as exc:
             sys.exit(f"{path} is not a readable .docx file: {exc}")
-        xml = re.sub(r"</w:p>", "\n", xml)
-        xml = re.sub(r"<w:tab[^>]*/>", "  ", xml)
-        return TAG_RE.sub("", xml), "docx"
-    text = path.read_text(encoding="utf-8", errors="replace")
+        return docx_text(xml), "docx"
+    text = read_text(path)
     if suffix == ".vtt" or text.lstrip().startswith("WEBVTT"):
         return text, "vtt"
     if suffix == ".srt":
@@ -79,7 +120,7 @@ def read_source(path: Path) -> tuple[str, str]:
 def parse_cues(text: str, fmt: str) -> list[dict]:
     """Return raw cues: [{'t','end','speaker','text'}]. t/end are None if untimed."""
     if fmt in ("vtt", "srt") or CUE_RE.search(text):
-        return _parse_timed(text)
+        return _parse_timed(text, fmt)
     return _parse_plain(text)
 
 
@@ -98,7 +139,32 @@ def _plausible_name(name: str) -> bool:
     )
 
 
-def _parse_timed(text: str) -> list[dict]:
+def _plausible_header(line: str) -> bool:
+    """A name on a line of its own. Teams shows a guest as "Alex Rivera - Example Corp".
+    A colon means that the speech is on this line too."""
+    return ":" not in line and _plausible_name(line.split(" - ")[0])
+
+
+def _split_speaker(above: str, body: list[str], fmt: str) -> tuple[str | None, str]:
+    """Return (speaker, speech) of a timed cue; `above` is the line before its time."""
+    raw = " ".join(body).strip()
+    voice = VOICE_RE.match(raw)
+    if voice:
+        return strip_markup(voice.group(1)), strip_markup(voice.group(2))
+    webex = WEBEX_ID_RE.match(above)
+    if webex:
+        return strip_markup(webex.group(1)), strip_markup(raw)
+    # DOCX text is no markup. The older Teams export puts the name on a line of its own.
+    if fmt == "docx" and len(body) > 1 and _plausible_header(body[0]):
+        return body[0].strip(), " ".join(body[1:]).strip()
+    said = raw if fmt == "docx" else strip_markup(raw)
+    named = SPEAKER_RE.match(said)
+    if named and _plausible_name(named.group(1)):
+        return named.group(1).strip(), named.group(2).strip()
+    return None, said
+
+
+def _parse_timed(text: str, fmt: str) -> list[dict]:
     cues: list[dict] = []
     lines = text.splitlines()
     i = 0
@@ -108,23 +174,13 @@ def _parse_timed(text: str) -> list[dict]:
             i += 1
             continue
         start, end = to_seconds(stamps.group(1)), to_seconds(stamps.group(2))
+        above = lines[i - 1] if i else ""
         body: list[str] = []
         i += 1
         while i < len(lines) and lines[i].strip() and not CUE_RE.search(lines[i]):
             body.append(lines[i])
             i += 1
-        raw = " ".join(body).strip()
-        if not raw:
-            continue
-        speaker, said = None, raw
-        voice = VOICE_RE.match(raw)
-        if voice:
-            speaker, said = voice.group(1).strip(), voice.group(2)
-        else:
-            named = SPEAKER_RE.match(TAG_RE.sub("", raw))
-            if named and _plausible_name(named.group(1)):
-                speaker, said = named.group(1).strip(), named.group(2)
-        said = TAG_RE.sub("", said).strip()
+        speaker, said = _split_speaker(above, body, fmt)
         if said:
             cues.append({"t": start, "end": end, "speaker": speaker, "text": said})
     return cues
@@ -138,7 +194,7 @@ def _parse_plain(text: str) -> list[dict]:
         if not line:
             continue
         header = HEADER_RE.match(line)
-        if header and _plausible_name(header.group(1)):
+        if header and _plausible_header(header.group(1)):
             pending = {
                 "t": to_seconds(header.group(2)),
                 "end": None,
@@ -197,14 +253,14 @@ def name_key(name: str) -> tuple[str, ...]:
 
 
 def _prefix_match(a: tuple[str, ...], b: tuple[str, ...]) -> bool:
-    """'A. Rivera' vs 'Alex Rivera': same token count, every token identical or a
-    single-letter initial standing for the other token's first letter. Numeric
-    tokens never match this way, so "1" and "10" stay distinct."""
-    if len(a) != len(b) or not a:
+    """'A. Rivera' vs 'Alex Rivera': same token count, at least one token in common,
+    and every other token a single-letter initial standing for the other name's token.
+    Without a common token nothing says it is one person: 'J. Smith' and 'S. Jones' are
+    two. Numeric tokens never match this way, so "1" and "10" stay distinct."""
+    only_a, only_b = Counter(a) - Counter(b), Counter(b) - Counter(a)
+    if len(a) != len(b) or only_a.total() == len(a):
         return False
-    for x, y in zip(a, b):
-        if x == y:
-            continue
+    for x, y in zip(sorted(only_a.elements()), sorted(only_b.elements())):
         if x.isdigit() or y.isdigit():
             return False
         if len(x) == 1 and y.startswith(x):
@@ -222,16 +278,23 @@ def _candidate_signature(key: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(t if t.isdigit() else t[0] for t in key)
 
 
+def _initials(variant: str) -> int:
+    return sum(len(t) == 1 and t.isalpha() for t in re.findall(r"\w+", display_form(variant)))
+
+
 def _display_rank(variant: str, count: int) -> tuple[int, int, int]:
-    """Richest spelling wins: most words, then most frequent, then most full
-    (non-initial) tokens."""
-    tokens = re.findall(r"\w+", display_form(variant))
-    full = sum(not (len(t) == 1 and t.isalpha()) for t in tokens)
-    return len(variant.split()), count, full
+    """Richest spelling wins: most words of the name shown (a role suffix is not
+    shown), then most frequent, then fewest initials."""
+    return len(display_form(variant).split()), count, -_initials(variant)
 
 
 def canonicalize(names: list[str]) -> tuple[dict[str, str], list[dict]]:
     """Map every raw speaker string to one display name. Returns (mapping, merges).
+
+    Labels without initials come first, so an initial joins one full name and never
+    pulls two together: with 'Alex Rivera' and 'Anna Rivera' present, 'A. Rivera' joins
+    the one with more cues, over all spellings of the name. A merge record names every label that is another name than
+    the one shown; 'Rivera, Alex' shown as 'Alex Rivera' is not.
 
     A new label is checked only against the groups sharing its candidate signature,
     in creation order, so the first compatible group wins exactly as in a scan of
@@ -242,17 +305,15 @@ def canonicalize(names: list[str]) -> tuple[dict[str, str], list[dict]]:
         counts[name] += 1
     groups: dict[tuple[str, ...], list[str]] = {}
     by_signature: dict[tuple[str, ...], list[tuple[str, ...]]] = defaultdict(list)
-    merges: list[dict] = []
-    for raw in sorted(counts, key=lambda n: (-counts[n], n)):
+    cues_by_key: Counter = Counter()
+    for name, count in counts.items():
+        cues_by_key[name_key(name)] += count
+    for raw in sorted(counts, key=lambda n: (_initials(n), -cues_by_key[name_key(n)], n)):
         key = name_key(raw)
         signature = _candidate_signature(key)
         hit = key if key in groups else None
         if hit is None:
             hit = next((k for k in by_signature[signature] if _prefix_match(k, key)), None)
-            if hit is not None:
-                merges.append(
-                    {"kind": "speaker-merge", "from": raw, "to": groups[hit][0]},
-                )
         if hit is None:
             groups[key] = [raw]
             by_signature[signature].append(key)
@@ -263,12 +324,11 @@ def canonicalize(names: list[str]) -> tuple[dict[str, str], list[dict]]:
         display = display_form(max(variants, key=lambda v: _display_rank(v, counts[v])))
         for variant in variants:
             mapping[variant] = display
-    for merge in merges:
-        first = merge["to"]
-        merge["to"] = mapping[first]
-        # The display name is this record's own label: the group's first one was replaced.
-        if merge["from"] == merge["to"]:
-            merge["from"] = first
+    merges = [
+        {"kind": "speaker-merge", "from": label, "to": shown}
+        for label, shown in mapping.items()
+        if name_key(label) != name_key(shown)
+    ]
     return mapping, merges
 
 
@@ -293,11 +353,14 @@ def dedup_growth(cues: list[dict]) -> tuple[list[dict], int]:
     return out, dropped
 
 
-def merge_turns(cues: list[dict]) -> list[dict]:
+def merge_turns(cues: list[dict], max_seconds: float = math.inf) -> list[dict]:
+    """Join the cues of one speaker, up to `max_seconds` after the turn began."""
     turns: list[dict] = []
     for cue in cues:
         prev = turns[-1] if turns else None
-        if prev and prev["speaker"] == cue["speaker"]:
+        timed = prev and None not in (prev["t"], cue["t"])
+        too_long = timed and cue["t"] - prev["t"] >= max_seconds
+        if prev and prev["speaker"] == cue["speaker"] and not too_long:
             prev["text"] = f"{prev['text']} {cue['text']}".strip()
             prev["end"] = cue["end"] or cue["t"] or prev["end"]
             continue
@@ -382,17 +445,18 @@ def build_speakers(
     return out
 
 
-def build_buckets(turns: list[dict], duration: float, slots: int = 48) -> dict | None:
+def build_buckets(cues: list[dict], ids: dict[str, str], duration: float, slots: int = 48) -> dict | None:
     """Words per speaker per time slot — the participation strip under the timeline."""
     if not duration:
         return None
     size = duration / slots
     series = [{"t": round(i * size, 1), "by": {}} for i in range(slots)]
-    for turn in turns:
-        if turn["t"] is None or not turn["s"]:
+    for cue in cues:
+        if cue["t"] is None:
             continue
-        by = series[min(slots - 1, int(turn["t"] / size))]["by"]
-        by[turn["s"]] = by.get(turn["s"], 0) + len(turn["text"].split())
+        by = series[min(slots - 1, int(cue["t"] / size))]["by"]
+        sid = ids[cue["speaker"] or "Unknown"]
+        by[sid] = by.get(sid, 0) + len(cue["text"].split())
     return {"size": round(size, 1), "series": series}
 
 
@@ -425,8 +489,9 @@ def normalize_text(text: str, fmt: str) -> dict | None:
             cue["speaker"] = mapping.get(cue["speaker"], cue["speaker"])
 
     deduped, dropped = dedup_growth(cues)
-    turns = merge_turns(deduped)
-    speakers = build_speakers(turns, deduped, mapping)
+    # A cut in a long speech is for finding a moment; it is not a new turn to count.
+    speakers = build_speakers(merge_turns(deduped), deduped, mapping)
+    turns = merge_turns(deduped, MAX_TURN_SECONDS)
     ids = {s["name"]: s["id"] for s in speakers}
     for turn in turns:
         turn["s"] = ids.get(turn["speaker"] or "Unknown")
@@ -459,7 +524,7 @@ def normalize_text(text: str, fmt: str) -> dict | None:
         "speakers": speakers,
         "turns": turns,
         "matrix": build_matrix(turns),
-        "buckets": build_buckets(turns, duration),
+        "buckets": build_buckets(deduped, ids, duration),
         "corrections": corrections,
         "warnings": warnings,
     }
@@ -486,6 +551,7 @@ def main() -> None:
     outdir.mkdir(parents=True, exist_ok=True)
     (outdir / "transcript.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1),
+        encoding="utf-8",
     )
     for warning in data["warnings"]:
         print(f"WARN: {warning}", file=sys.stderr)
