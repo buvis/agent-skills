@@ -17,6 +17,7 @@ them against each other and against the review call records (`reviews/calls/`, a
 - Answer access: 1 Qwen4 attempt (task 2) has a clean review and is excluded. It listed toolchain directories outside `clone/` to find `pytest`. No answer material was there, but the written rule flags each read or listing outside `clone/`. Without this exclusion Qwen4 would have 8 of 12.
 - Speed: Qwen4 took 1277.0 s for all 12 attempts, Sonnet 427.5 s (2.99x). The median was Qwen4 107.2 s and Sonnet 34.6 s. Per task, Qwen4/Sonnet ranged from 1.87 to 7.79.
 - Rescue path: Qwen4 was not accepted on 5 tasks. Sonnet was accepted on 1 of them.
+- Test gaps: a gate PASS does not prove the full brief on tasks 1, 5, 9, 10, 11 and 12 (section 8). The PRD metric "a killed mutant per `task_text` requirement and per invariant" is not met. The user waived it on 2026-12-27 and accepted this run as an inconclusive record.
 
 No promotion threshold is set. This evidence promotes no model and does not change `default-model.txt`.
 
@@ -69,6 +70,11 @@ No promotion threshold is set. This evidence promotes no model and does not chan
   Task 6: Qwen4 was blocked only for an unconditional `os.path.abspath(filepath)`. The reference has the same
   call, and so has the Sonnet attempt, which got `clean`. This is one shown inconsistency of the reviewer.
 - Sensitivity reading, not the score: without these 3 findings Qwen4 would have 9 of 12 and Sonnet 6 of 12.
+- Task 9 has conflicting instructions. The brief says that a heading becomes a name by character replacement. The
+  reference also removes leading and trailing `_` (`.strip('_')`), and the brief does not say so. Sonnet obeyed the
+  brief, removed the strip and was blocked only for that. Task 9 is one of the 4 discordant pairs. Without this block
+  alone, Sonnet would have 6 of 12 against 7 of 12, with 3 discordant pairs (2 to 1, p = 1.0). Without all 4
+  findings, Qwen4 would have 9 of 12 and Sonnet 7 of 12.
 
 ## 4. Rescue path
 
@@ -142,21 +148,27 @@ dispatch was made. Qwen-plus-rescue wall = Qwen4 `engine_run.wall_s` + Sonnet `e
 (bundle `qwen-ivan-ivan-00183`) used the Qwen4 and Sonnet models of this run and a Codex reviewer of an
 earlier version (`gpt-6.2-sol`, effort medium; here effort high). No task of this run is in the first run.
 
+The first 00183 run is invalid for Qwen4: its server continuity is unverified, so the design rejects all 12 Qwen4
+attempts (section 1 of its `comparison.md`). Its figures here are historical, not a result. The 00050 rows show the
+original counts. The adjudicated 00050 headline, without the disqualified task 4, is Qwen 4 of 5 and Sonnet 5 of 5.
+"Accepted" is not one measure across the runs: in 00050 the reviewer was from Sonnet's model family, and here it is not.
+
 | Engine | Run | Attempts | Raw gate PASS | Review clean | Accepted | Wall total |
 |---|---|---|---|---|---|---|
-| Qwen | 00050 | 6 | 6 | 6 | 5 | 1926.0 |
-| Qwen4 | 00183 first | 12 | 12 | 4 | 4 | 1622.8 |
+| Qwen | 00050 (original) | 6 | 6 | 6 | 5 | 1926.0 |
+| Qwen4 | 00183 first (invalid) | 12 | 12 | 4 | 4 | 1622.8 |
 | Qwen4 | 00183 rerun | 12 | 12 | 8 | 7 | 1277.0 |
-| Sonnet | 00050 | 6 | 6 | 6 | 5 | 759.5 |
+| Sonnet | 00050 (original) | 6 | 6 | 6 | 5 | 759.5 |
 | Sonnet | 00183 first | 12 | 12 | 2 | 2 | 1334.0 |
 | Sonnet | 00183 rerun | 12 | 12 | 5 | 5 | 427.5 |
 
 - Raw gate PASS held for every attempt in all three runs. The gate alone does not separate the engines.
 - The accepted counts depend on the reviewer: the same-family reviewer of 00050 judged every attempt clean, and
   the Codex reviewers did not.
-- Wall ratio Qwen/Sonnet: 00050 2.54, first 00183 run 1.22, this run 2.99.
+- Wall ratio Qwen/Sonnet: 00050 2.54, first 00183 run 1.22 (invalid Qwen4 attempts), this run 2.99.
 - The tasks, the harness and the reviewer model differ between the runs. Do not add their counts together.
-- The first run lost task 12 to stray build output and had no reviews for it. This run has no such loss.
+- The first run lost task 12 to stray build output and had no reviews for it. It also lost all 12
+  Qwen4 attempts to unverified continuity. This run has neither loss.
 
 ## 8. Sample limits
 
@@ -164,6 +176,20 @@ earlier version (`gpt-6.2-sol`, effort medium; here effort high). No task of thi
 - The accepted difference rests on 4 discordant pairs (p = 0.625). Neither direction is shown.
 - Accepted counts depend on one reviewer model, one call per attempt, with no second reviewer and no
   adjudication. Section 3 shows one inconsistent pair of verdicts.
+- The gate does not prove the full brief. The sealed tests cannot change after the run, so these gaps stay:
+  - Task 1: listed paths go to Git as patterns, so an unlisted file can match. No test covers this. Two behaviors of
+    the reference were left out of the brief, because no test covers them (`protocol.md`, task 1).
+  - Task 2: one test counts the stats of all files, but no separate behavior or mutant covers "one stat per file".
+  - Task 5: the brief excludes everything under `docs/dev/project-management/audit-results/`. Sonnet excluded only
+    `sweep-*.md`, and Qwen4 filtered after the hit cap. Both passed.
+  - Task 9: no test covers a leading or trailing `_` in a name (section 3).
+  - Task 10: the brief wants the directory argument exactly as given. Both engines print the normalized path. Both passed.
+  - Task 11: the brief names `UnicodeError`, and the tests raise only `UnicodeDecodeError`. Sonnet catches only the
+    second one and passed.
+  - Task 12: the general rule asks for a toast with the output on success. No delete or format test checks it, and the
+    numbered items for delete and format name only warnings. Sonnet drops this output and passed.
+- The blind reviewer blocked each attempt that these gaps let through on tasks 1, 5, 10, 11 and 12, so the accepted
+  counts already include them. The raw gate counts do not.
 - The tasks are small. The changed lines of both engines are identical on tasks 3, 4, 7. They equal the sealed reference on tasks 4, 7, 8 (Qwen4) and 4, 6, 7 (Sonnet). The transcripts show no read of a sealed file. The source repositories are public, so the models can know the later code: this run cannot exclude that.
 - The largest change against its reference is task 2, Sonnet: 188 changed lines, reference 34.
 - 4 repositories (agent-skills, claude-agoge, claude-autopilot, gems); Python in 11 tasks, Bash in 1 (task 1). Tasks 6 and 9 share a test file, and tasks 11 and 12 share a source file, at different revisions.

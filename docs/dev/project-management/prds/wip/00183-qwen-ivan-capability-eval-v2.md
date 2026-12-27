@@ -8,6 +8,13 @@ eligibility: test -f docs/dev/project-management/prds/done/00182-qwen-eval-vet-s
 
 # Qwen in the Ivan Role: Larger Sample, Cross-Family Review
 
+> **Closed inconclusive, coverage metric not met (2026-12-27).** The rerun accepted Qwen4 on 7 of 12
+> tasks and Sonnet on 5 of 12 (p = 0.625). The metric "a killed mutant per `task_text` requirement
+> and per invariant" is not met: the sealed tests of several tasks pass code that breaks the brief.
+> The user waived that metric after review cycle 3. This PRD records an inconclusive experiment and
+> qualifies no model. Verdict, gaps and evidence:
+> `docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/runs/ivan-00183/comparison.md`.
+
 ## Overview
 
 ### Problem Statement
@@ -26,8 +33,8 @@ inconclusive. Its `comparison.md` names three limits this PRD removes:
 This PRD reruns the 00050 procedure with twelve new tasks, a reviewer from a third model family,
 and an engine order balanced by task kind. It produces evidence only and widens no trust.
 
-The standalone 4-bit runtime benchmark provides backend context. The evaluation still requires the
-qualified Q6 model on port 8002. [Benchmark evidence](../../audit-results/qwen38-4bit-mlx-vs-llama-cpp-2026-12-05.md).
+The standalone 4-bit runtime benchmark provides backend context. The evaluation ran
+Qwen4-35B (`UD-Q4_K_XL`, effort `high`) on port 8002, with no earlier qualifying eval. [Benchmark evidence](../../audit-results/qwen38-4bit-mlx-vs-llama-cpp-2026-12-05.md).
 
 ### Target Users
 

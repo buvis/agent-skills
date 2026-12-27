@@ -67,7 +67,7 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Check: the new review file for 00183 records all lenses, and the batch leaves `phase: paused`.
    Order: the review must see the rerun evidence of step 11. Steps 14 and 15 finalize after it.
    Result: Alice, Blake and Bob ran, Carl failed (model not available). The review did not converge. Step 13 holds the decision.
->>> 13. Decide how 00183 closes over the test gaps of the rerun (waiting for the user)
+13. Decide how 00183 closes over the test gaps of the rerun (waiting for the user) DONE 2026-12-27.
    Wait check: `false`
    Why: review cycle 3 of cap 3 did not converge (`...-review-3.md`, 30 findings: 4 critical, 10 high). Batch `202612102227` is `phase: paused` again.
    The sealed tests of rerun tasks 5, 9, 10 and 11 pass code that breaks the task text or the reference. PRD line 39 asks for a killed mutant per requirement. Sealed evidence cannot change.
@@ -75,14 +75,16 @@ Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C 
    Option B: disclose the gaps, raise the cap and run cycle 4 without a waiver. The critical findings can return, because the tests stay the same.
    Option C: write new tasks for the ones with gaps and run a third experiment.
    Then: do the disclosures for the high rows too (R1, R4, R5, R9 to R15), resume the batch, and run step 14.
+   Decided by the user 2026-12-27: option A. The gaps are disclosed in both rerun records and in the PRD. The dispositions are in `...-review-3.md`. No cycle 4 runs.
    Order: steps 14 and 15 finalize 00183 and need this answer.
-14. Fix the stale 'qualified Q6 model' wording in PRD 00183
+14. Fix the stale 'qualified Q6 model' wording in PRD 00183 DONE 2026-12-27.
    Why: the wording is at PRD line 30, and Qwen4 Q4 at high was run.
    Do: fix it at 00183 finalize. The final report must name the opus-worker-for-Ivan deviation, the Qwen4 approval without a qualifying eval, effort high, the task 12 stray-edit recurrence and the 22 of 24 blind reviews of the first run.
    It must also name these points of the rerun: `2-qwen-a1` is excluded (`accessed: true`), the archive has no `.venv`, the Rust build output was deleted from 36 clones, and the reviewer judged tasks 1 and 6 inconsistently (`comparison.md`).
    Order: step 15 finalizes 00183 and writes the final report. Moved here from "Later" on 2026-12-24.
-15. Finish the batch after the review converges (done gate)
-   Why: PRD 00183 is still in `wip/`, and batch `202612102227` is `phase: paused` at cycle 3 (checked 2026-12-26).
+>>> 15. Finish the batch after the review converges (done gate)
+   Why: PRD 00183 is still in `wip/`, and batch `202612102227` is at `phase: done`, cycle 3 (2026-12-27). A fresh session runs `/autopilot:run-autopilot` for the done gate.
+   The final report must name the points that step 14 lists, and the coverage metric that the user waived.
    The rerun of step 11 replaces the 12 Qwen attempts that the first run lost to unverified continuity. No operator disposition is necessary for them.
    Check: the PRD is in `prds/done/`, and `master` is pushed.
    For later pushes, do not use `pull --rebase`: local `master` holds merge commits. Each lane must rebase or merge on the new `master`.
