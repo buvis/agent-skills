@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **skills**: a question of `follow-up`, `lazy`, `review-design-doc`, `review-discovery-doc` or `review-prd-backlog` shows Good, Bad and Ugly on separate lines in the picker, not as one line with broken characters.
+
 ## [0.3.0] - 2026-12-27
 
 ### Security

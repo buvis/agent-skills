@@ -180,7 +180,7 @@ In an unattended session, do not ask. Resolve the findings of the reviewer, and 
 
 ## Finding cards and resolution
 
-Build a card for each finding, because the options are how you compare the edits. Print it only for a finding of the user, one at a time. Card format (three-sentence body, then impact, then options - same discipline as `review-discovery-doc`: three DISTINCT options, recommended first, card order identical to picker order). A printed card gives every option the three lines `**Good:**`, `**Bad:**` and `**Ugly:**`, each on a new line. Print the card as Markdown, not inside a code block, so that the bold words show. Repeat the three lines in the option description of the picker.
+Build a card for each finding, because the options are how you compare the edits. Print it only for a finding of the user, one at a time. Card format (three-sentence body, then impact, then options - same discipline as `review-discovery-doc`: three DISTINCT options, recommended first, card order identical to picker order). A printed card gives every option the three lines `**Good:**`, `**Bad:**` and `**Ugly:**`, each on a new line. Print the card as Markdown, not inside a code block, so that the bold words show. Repeat the card as plain text, without `**`, in the question text of the picker, each line on its own line. An option description breaks on a newline: keep it to one short line.
 
 ```
 Finding N of M: <short title>
