@@ -151,7 +151,7 @@ def test_warns_about_correction_matching_nothing(
     workdir = tmp_path / "meeting"
     workdir.mkdir()
     (workdir / "transcript.json").write_text(
-        json.dumps({"turns": [{"text": "hello world"}]}),
+        json.dumps({"turns": [{"i": 0, "text": "hello world"}]}),
         encoding="utf-8",
     )
     (workdir / "extract.json").write_text(
@@ -175,7 +175,7 @@ def test_no_transcript_text_can_reach_the_html_tokenizer(
     workdir = tmp_path / "meeting"
     workdir.mkdir()
     (workdir / "transcript.json").write_text(
-        json.dumps({"turns": [{"text": "benign <!--<script> tail"}]}),
+        json.dumps({"turns": [{"i": 0, "text": "benign <!--<script> tail"}]}),
         encoding="utf-8",
     )
     out_path = tmp_path / "out.html"
@@ -192,7 +192,7 @@ def test_backslash_correction_produces_page_without_regex_error(
     workdir = tmp_path / "meeting"
     workdir.mkdir()
     (workdir / "transcript.json").write_text(
-        json.dumps({"turns": [{"text": "find it in old-path now"}]}),
+        json.dumps({"turns": [{"i": 0, "text": "find it in old-path now"}]}),
         encoding="utf-8",
     )
     (workdir / "extract.json").write_text(
@@ -247,6 +247,124 @@ def test_transcript_json_missing_turns_key_exits_with_single_line_message(
     assert "\n" not in message
     assert "Traceback" not in message
     assert not (workdir / "debrief.html").exists()
+
+
+def _refusal_message(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, workdir: Path
+) -> str:
+    monkeypatch.setattr(build, "TEMPLATE", _make_template(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["build.py", str(workdir)])
+
+    with pytest.raises(SystemExit) as excinfo:
+        build.main()
+
+    assert excinfo.value.code
+    assert len(excinfo.value.args) == 1
+    message = str(excinfo.value.args[0])
+    assert "\n" not in message
+    assert "Traceback" not in message
+    assert not (workdir / "debrief.html").exists()
+    return message
+
+
+@pytest.mark.parametrize("turns", ["abc", {"i": 0, "text": "ok"}])
+@pytest.mark.parametrize(
+    "extract",
+    [None, {"corrections": [{"from": "a", "to": "b"}]}],
+    ids=["no_extract", "with_correction"],
+)
+def test_turns_value_that_is_not_a_list_exits_with_single_line_message(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    turns: object,
+    extract: dict | None,
+) -> None:
+    workdir = tmp_path / "meeting"
+    workdir.mkdir()
+    source = workdir / "transcript.json"
+    source.write_text(json.dumps({"turns": turns}), encoding="utf-8")
+    if extract is not None:
+        (workdir / "extract.json").write_text(json.dumps(extract), encoding="utf-8")
+
+    message = _refusal_message(tmp_path, monkeypatch, workdir)
+
+    assert message == (
+        f"{source} has a malformed 'turns' value: expected a list of turn objects"
+    )
+
+
+@pytest.mark.parametrize("position", [1, 2])
+@pytest.mark.parametrize(
+    "bad_turn",
+    [
+        {"text": "hi"},
+        {"i": "1", "text": "hi"},
+        {"i": True, "text": "hi"},
+        {"i": 1},
+        {"i": 1, "text": None},
+        "hi",
+    ],
+)
+def test_malformed_turn_exits_with_single_line_message_naming_its_position(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    bad_turn: object,
+    position: int,
+) -> None:
+    workdir = tmp_path / "meeting"
+    workdir.mkdir()
+    source = workdir / "transcript.json"
+    valid = [{"i": n, "text": "ok"} for n in range(position)]
+    source.write_text(json.dumps({"turns": [*valid, bad_turn]}), encoding="utf-8")
+    (workdir / "extract.json").write_text(
+        json.dumps({"corrections": [{"from": "ok", "to": "fine", "turn": 0}]}),
+        encoding="utf-8",
+    )
+
+    message = _refusal_message(tmp_path, monkeypatch, workdir)
+
+    assert message == (
+        f"{source} has a malformed turn at position {position}: "
+        "each turn needs an integer 'i' and a string 'text'"
+    )
+
+
+def _assert_refused_as_not_utf8(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bad_file: Path
+) -> None:
+    with pytest.raises(UnicodeDecodeError) as decode_err:
+        bad_file.read_bytes().decode("utf-8")
+
+    message = _refusal_message(tmp_path, monkeypatch, bad_file.parent)
+
+    assert message == f"{bad_file} is not UTF-8 text: {decode_err.value}"
+
+
+def test_non_utf8_transcript_json_exits_with_single_line_message(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workdir = tmp_path / "meeting"
+    workdir.mkdir()
+    source = workdir / "transcript.json"
+    source.write_text(json.dumps({"turns": []}), encoding="utf-16")
+
+    _assert_refused_as_not_utf8(tmp_path, monkeypatch, source)
+
+
+def test_non_utf8_extract_json_exits_with_single_line_message(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workdir = tmp_path / "meeting"
+    workdir.mkdir()
+    (workdir / "transcript.json").write_text(
+        json.dumps({"turns": []}), encoding="utf-8"
+    )
+    extract_file = workdir / "extract.json"
+    extract_file.write_text(json.dumps({}), encoding="utf-16")
+
+    _assert_refused_as_not_utf8(tmp_path, monkeypatch, extract_file)
 
 
 def test_extract_json_as_list_exits_with_single_line_message(
