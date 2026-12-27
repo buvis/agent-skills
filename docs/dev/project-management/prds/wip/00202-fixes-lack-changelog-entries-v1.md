@@ -25,8 +25,8 @@ Append these bullets, in this order, at the end of `### Fixed` under `[Unrelease
 ```markdown
 - **glean**: a configured `public_ledger` that does not exist stops the run with `glean: public_ledger <path> does not exist`, instead of loading as an empty ledger and dropping its verdicts without a word.
 - **glean**: `check-staged` reads the staged list NUL-separated, so a staged file with a non-ASCII name, which git quotes in plain output, or a renamed file is checked under its real path.
-- **glean**: `scan` no longer crashes when a file inside an untracked directory disappears between the listing and its `stat`.
-- **brush**: `trash_untracked.py` refuses a directory that holds a tracked file, a protected path or a protected name, as it already refused each such file on its own.
+- **glean**: `scan` no longer crashes when a file inside an untracked directory with more than 1 MB of other files disappears between the listing and its `stat`.
+- **brush**: `trash_untracked.py` refuses a directory that holds a documentation file (`.md`, `.rst`, `.txt`, `.adoc`), a protected path or a protected name, as it already refused each such file on its own.
 - **brush**: when `gh pr list` fails or returns anything but a list, `collect_facts.py` records `open_prs` as `null` with a warning naming the cause, and the hygiene rules treat unknown open PRs as blocking every branch deletion, instead of reading the failure as no open PRs.
 - **debrief-meeting**: `parse.py` merges two speaker labels only when every word matches or is the initial of the other (`A. Rivera` and `Alex Rivera`), so similar names such as `Jon Smith` and `John Smith`, and numbered speakers such as `Speaker 1` and `Speaker 10`, stay apart.
 - **debrief-meeting**: a speaker label that ends in a role in parentheses, such as `Jane Doe (host)`, is read as a speaker instead of as part of the spoken text.
@@ -40,6 +40,8 @@ Append these bullets, in this order, at the end of `### Fixed` under `[Unrelease
 - **purge-devtmp**: when a repo's `docs/dev/tmp` is a symlink, live PRD numbers come from that repo, not from the directories around the link target, so files named for the repo's live PRDs are kept.
 - **review-deps-prs**: the discovery script fetches repositories 100 per page, so a large account needs fewer `gh api` calls.
 ```
+
+Amended 2026-12-27 after the review: the first text of two bullets misstated its fix. The glean fix 05e711d guards only the `stat` calls. A directory with 1 MB or less of files still crashes when it is hashed (probe against 05e711d^ and a0b18158). The brush bullet named tracked files, which 0.2.0 already refused, and left out the documentation files that 924456e added.
 
 Commits behind each Fixed bullet, in the same order:
 
@@ -108,7 +110,7 @@ The finding's evidence, verbatim:
 ### Phase 0: Fix
 - [ ] Record N0, the output of `rg -c "^- \*\*" CHANGELOG.md` (279 on 2026-12-10), in the task notes, then append the survey and review-design-doc bullet at the end of `### Added` under `[Unreleased]` (no deps) - Acceptance: `rg -n -F "print a one-line usage and exit 0 on" CHANGELOG.md` matches one line.
 - [ ] Append the three glean bullets at the end of `### Fixed` under `[Unreleased]` (depends on: previous task) - Acceptance: `rg -n -F "public_ledger <path> does not exist" CHANGELOG.md`, `rg -n -F "reads the staged list NUL-separated" CHANGELOG.md` and `rg -n -F "disappears between the listing and its" CHANGELOG.md` each match one line.
-- [ ] Append the two brush bullets after them (depends on: previous task) - Acceptance: `rg -n -F "refuses a directory that holds a tracked file" CHANGELOG.md` and `rg -n -F "treat unknown open PRs as blocking" CHANGELOG.md` each match one line.
+- [ ] Append the two brush bullets after them (depends on: previous task) - Acceptance: `rg -n -F "refuses a directory that holds a documentation file" CHANGELOG.md` (amended 2026-12-27 with the bullet) and `rg -n -F "treat unknown open PRs as blocking" CHANGELOG.md` each match one line.
 - [ ] Append the three debrief-meeting bullets after them (depends on: previous task) - Acceptance: `rg -n -F "numbered speakers such as" CHANGELOG.md`, `rg -n -F "ends in a role in parentheses" CHANGELOG.md` and `rg -n -F "is not a readable .docx file" CHANGELOG.md` each match one line.
 - [ ] Append the two distil-memory bullets after them (depends on: previous task) - Acceptance: `rg -n -F "is not an integer, with exit 2" CHANGELOG.md` and `rg -n -F "warning: queue file <path> does not exist" CHANGELOG.md` each match one line.
 - [ ] Append the use-qwen, both sweep-fix, the audit-qwen, the purge-devtmp and the review-deps-prs bullets after them, in the order of the Solution block (depends on: previous task) - Acceptance: `rg -n -F "mise env failed; falling back to the original PATH" CHANGELOG.md`, `rg -n -F "registered repos that could not be scanned" CHANGELOG.md`, `rg -n -F "counts an earlier report as a source hit" CHANGELOG.md`, `rg -n -F "notes that it scanned the working directory" CHANGELOG.md`, `rg -n -F "not from the directories around the link target" CHANGELOG.md` and `rg -n -F "100 per page" CHANGELOG.md` each match one line.
