@@ -217,6 +217,34 @@ def test_contained_refuses_a_path_through_a_link_that_lands_in_the_git_directory
         trees.contained(tmp_path, relpath)
     assert str(refused.value).startswith(relpath + " ")
 
+    with pytest.raises(trees.TreeError) as unhashed:
+        trees.hash_paths(tmp_path, [relpath])
+    assert str(unhashed.value) == str(refused.value)
+
+
+# With a ready link map, so that every host runs these, symlinks or not.
+@pytest.mark.parametrize(
+    "links, relpath",
+    [
+        pytest.param({"alias": ".GIT"}, "alias/hooks/post-commit", id="case-alias"),
+        pytest.param({"alias": "git~1"}, "alias/hooks/post-commit", id="ntfs-short-name"),
+        pytest.param({"alias": ".git."}, "alias/hooks/post-commit", id="ntfs-trailing-dot"),
+        pytest.param({"alias": ".git "}, "alias/hooks/post-commit", id="ntfs-trailing-space"),
+        # The link is the last component: a write to it follows it all the same.
+        pytest.param({"cfg": ".git/config"}, "cfg", id="last-component-to-a-file"),
+        pytest.param({"alias": ".git"}, "alias", id="last-component-to-the-directory"),
+        pytest.param(
+            {"outer": "alias", "alias": ".git"}, "outer/hooks/post-commit", id="chain"
+        ),
+        # `.git` is not the first component of the landing: a nested repository.
+        pytest.param({"dep": "vendor/.git"}, "dep/config", id="nested"),
+    ],
+)
+def test_place_refuses_a_path_whose_links_land_in_a_git_directory(tmp_path, links, relpath):
+    with pytest.raises(trees.TreeError, match="lands in a git directory") as refused:
+        trees._place(tmp_path, relpath, links)
+    assert str(refused.value).startswith(relpath + " ")
+
 
 def test_place_refuses_a_path_that_only_the_raw_walk_lands_in_the_git_directory(tmp_path):
     # Below `contained`, with a ready link map: a case-merging disk cannot hold
@@ -236,6 +264,30 @@ def test_contained_still_places_a_name_that_only_resembles_git(tmp_path, relpath
     # A control: it passes before and after paths into `.git` are refused, and
     # fails if that refusal matches part of a name or a path not on disk yet.
     assert trees.contained(tmp_path, relpath) == tmp_path / relpath
+
+
+@pytest.mark.parametrize(
+    "base, links, relpath, landing",
+    [
+        # A link into `.git` spoils the paths through it, not the whole tree.
+        pytest.param(".", {"alias": ".git"}, "README.md", "README.md",
+                     id="beside-a-link-to-git", marks=NEEDS_SYMLINKS),
+        pytest.param(".", {"ci": ".github"}, "ci/ci.yml", ".github/ci.yml",
+                     id="through-a-link-to-a-lookalike", marks=NEEDS_SYMLINKS),
+        # Only the path inside the tree is judged, not where the tree stands.
+        pytest.param(".git/clone", {}, "calc.py", "calc.py", id="root-below-a-git-directory"),
+    ],
+)
+def test_contained_still_places_a_path_that_lands_outside_every_git_directory(
+    tmp_path, base, links, relpath, landing
+):
+    # A control as well: it passes before and after paths into `.git` are refused.
+    root = tmp_path / base
+    root.mkdir(parents=True, exist_ok=True)
+    for name, target in links.items():
+        os.symlink(target, root / name)
+
+    assert trees.contained(root, relpath) == root / landing
 
 
 @NEEDS_SYMLINKS
