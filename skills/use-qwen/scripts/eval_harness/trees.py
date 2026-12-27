@@ -237,6 +237,7 @@ def _refuse_duplicate_or_crossing_members(members: Sequence[tarfile.TarInfo]) ->
     links = {posixpath.normpath(m.name): m.linkname for m in members if m.issym()}
     _refuse_colliding_landings(members, links)
     _ancestor_crossing(members, links)
+    _refuse_links_into_git(members, links)
 
 
 def _refuse_colliding_landings(members: Sequence[tarfile.TarInfo], links: dict[str, str]) -> None:
@@ -264,6 +265,21 @@ def _refuse_colliding_landings(members: Sequence[tarfile.TarInfo], links: dict[s
             if ancestor in files:
                 raise TreeError("%s is beneath a file member" % landing)
             ancestor = posixpath.dirname(ancestor)
+
+
+def _refuse_links_into_git(members: Sequence[tarfile.TarInfo], links: dict[str, str]) -> None:
+    """Refuse a symlink that lands in a git directory: sealed, it would hand
+    every clone a second way to write into its own `.git`.
+
+    Walked raw and folded, since a chain can end in `.git` on only one kind of host.
+    """
+    for member in members:
+        if not member.issym():
+            continue
+        target = posixpath.join(posixpath.dirname(member.name), member.linkname)
+        for fold in (False, True):
+            if _names_a_git_directory(_land(links, target, fold=fold)):
+                raise TreeError("%s points into a git directory" % member.name)
 
 
 def _safe_mode(mode: int) -> int:
