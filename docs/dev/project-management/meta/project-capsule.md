@@ -64,10 +64,13 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
   review found a defect in the text that the PRD prescribed: a plain `sources:`
   in the machine-only braid file replaces the shared list. The note and the PRD
   text now name `sources+:` and `policies+:`.
+- [x] 00202-fixes-lack-changelog-entries-v1 (1 cycle, solo lane). Added 17
+  missing changelog bullets. The review corrected two of them (glean, brush),
+  and `b4c0c442` restored nine more lines outside the PRD.
 
 Open PRDs, measured 2026-12-27:
-- [ ] 00202, 00203: the rest of the 0.3.0 release group, in this order. 00203
-  needs an `Operator go:` line before its tag push.
+- [ ] 00203: the last of the 0.3.0 release group. It needs an `Operator go:`
+  line before its tag push.
 - [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00218, 00219, 00220: owned by the worktree `bugfix-debrief-backlog`.
