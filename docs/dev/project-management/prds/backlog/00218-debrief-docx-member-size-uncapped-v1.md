@@ -71,6 +71,13 @@ Evidence (confirmed): A 300 MB deflated member gave rc 0, 3.56 s and a peak RSS 
 - [ ] Add `MAX_DOCX_XML_BYTES` and the size check in `read_source` (depends on: previous task) - Acceptance: `uv run pytest skills/debrief-meeting/scripts/test_parse.py` passes.
 - [ ] State the 200 MB limit in `skills/debrief-meeting/SKILL.md` and add the CHANGELOG line (depends on: previous task) - Acceptance: `rg -n "200 MB" skills/debrief-meeting/SKILL.md CHANGELOG.md` matches in both files, and `uv run python3 skills/create-skill/scripts/validate_skill.py skills/debrief-meeting` exits 0.
 
+## Constraints
+
+- Resume 2026-12-27: the code exists on branch `fast-track/00218-debrief-docx-member-size-uncapped-v1-c1` and no reviewer has seen it: `dbc2cb47` (tests) and `b4791256` (fix, SKILL.md, CHANGELOG line). Cherry-pick both commits, in that order. Do not build it again.
+- If `CHANGELOG.md` conflicts, keep the lines of both sides.
+- Run the gates, then run every review lens on the two picked commits. The PRD is done only after that review.
+- The last gate stopped on two `use-qwen` runtime-budget tests at a machine load of 52 to 60. The cause of the load is gone.
+
 ## Success Criteria
 
 - `uv run pytest skills/debrief-meeting/scripts` passes; the project's full test gate (`uv run python scripts/gate.py`) passes.
