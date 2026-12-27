@@ -35,6 +35,8 @@ Run these PRDs in this order, one at a time, with `/autopilot:run-autopilot <prd
    Order: before the next push, so the fix ships with the branch.
 >>> 11b. Run PRD 00233 confluence-scripts-crash-or-hang-on-bad-answers
    Order: after 11a, which edits the same request code.
+   Started 2026-12-27: batch 202612271335, full lane. Design: `designs/00233-confluence-scripts-crash-or-hang-on-bad-answers-v1-design.md`.
+   Merge check: master cuts release 0.3.0 (PRD 00203). After the merge, the 00233 changelog line must be under `[Unreleased]`, not `[0.3.0]`.
 11c. Run PRD 00234 importers-traceback-on-conversion-errors
    PRD 00234 covers the converter tracebacks noted in step 19.
 11d. Write the redirect fix PRD (waiting for the branch to reach master) DONE 2026-12-25.

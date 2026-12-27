@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Invariants and Architecture unchanged)
+Generated: 2026-12-27 (catchup on `feature/backlog-confluence` for 00233; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -53,6 +53,10 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
   containment risk are no longer in the store; status unverified this pass.
 
 ## Active Work
+
+### Batch 202612271335 (worktree `backlog-confluence`)
+- [ ] 00233-confluence-scripts-crash-or-hang-on-bad-answers-v1 (full lane, in
+  build). 00234 follows in the same worktree.
 
 ### Batch 202612102227 (main checkout, `master`)
 - [x] 00183-qwen-ivan-capability-eval-v2 (3 cycles, full lane). Closed
@@ -217,6 +221,9 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-27, topic "backlog confluence Confluence scripts crash, hang or
+  mislead on bad input and answers": engram skipped (the catchup probe reported
+  it unavailable). Direct context: reviews of 00206 and 00228, PRD 00235.
 - 2026-12-20, topic "qwen eval evidence Harden evaluation evidence before
   rerunning 00183": repo hits are weak (0.015-0.016) reviews of 00086 and
   00051 (the harness core). The direct context is the 00183 review 1 ledger
@@ -237,6 +244,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
+- Measured 2026-12-27: 1 open issue (#54); 4 open Renovate PRs (#55, #57, #60,
+  #62). Master CI is green on its last two finished runs of the day. The last
+  failure (`5bc865cf`, 2026-12-26) was the 308 redirect test on Python 3.10,
+  fixed in `1a5d97e4`. 961 commits since v0.2.0.
 - Measured 2026-12-20: 1 open issue (#54 sweep-fix skips hidden files);
   5 open Renovate PRs (#55, #57-#60), CI failing on all their branches.
   Master CI failed at `8a38a19` (2026-12-14) only on
