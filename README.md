@@ -40,7 +40,7 @@ each ownership/security domain in its own normal checkout and compose them into
 └── ...
 ```
 
-braid reads source repositories from the sources list in ~/.config/buvis/buvis-braid.yaml; machine-only sources go in ~/.local/.config/buvis/buvis-braid.yaml.
+braid reads source repositories from the sources list in ~/.config/buvis/buvis-braid.yaml; machine-only sources go in ~/.local/.config/buvis/buvis-braid.yaml. Use the key `sources+:` there; a plain `sources:` replaces the shared list.
 
 The dotfiles repository should track only bootstrap/composition configuration,
 not a submodule gitlink for `~/.agents`. This avoids a second parent commit

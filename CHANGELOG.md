@@ -191,7 +191,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **braid**: the bundled agent-skills-braid package; install braid from buvis-gems and list sources in ~/.config/buvis/buvis-braid.yaml
   - Upgrading from 0.2.0: after you pull, the old `braid` fails with `ModuleNotFoundError: No module named 'agent_skills_braid.cli'`, and `uv tool install buvis-gems` fails with `Executable already exists: braid`. Run `uv tool uninstall agent-skills-braid` first, then `uv tool install buvis-gems`.
-  - Move every source path from the files in `~/.config/agent-skills/sources.d/` (or `$AGENT_SKILLS_CONFIG/sources.d/`) to the `sources:` list in `~/.config/buvis/buvis-braid.yaml`. Machine-only sources go in `~/.local/.config/buvis/buvis-braid.yaml`. A `.braidignore` in the old config directory goes in the `policies:` list of the same file.
+  - Move every source path from the files in `~/.config/agent-skills/sources.d/` (or `$AGENT_SKILLS_CONFIG/sources.d/`) to the `sources:` list in `~/.config/buvis/buvis-braid.yaml`. Add the path of this checkout too: 0.2.0 used it without an entry. Machine-only sources go in `~/.local/.config/buvis/buvis-braid.yaml` under `sources+:`; a plain `sources:` there replaces the shared list, and `braid` then removes the shared skills. Add the path of a `.braidignore` from the old config directory under `policies:` in `~/.config/buvis/buvis-braid.yaml`, or under `policies+:` in the machine-only file.
   - The new braid has no `--config-root` and does not read `AGENT_SKILLS_CONFIG`. The 0.2.0 variables `AGENTS_ROOT`, `CLAUDE_ROOT` and `KIRO_ROOT` are renamed; `braid --help` names the variables it reads. Run `braid --check` to confirm the move.
 
 ## [0.2.0] - 2026-10-25
