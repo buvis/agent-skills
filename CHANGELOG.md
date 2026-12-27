@@ -90,6 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **publish-confluence-docs**: on Python 3.10, a 308 redirect to another origin is refused with the message that names the target, not with a bare `HTTP Error 308`.
 - **publish-confluence-docs**: a token with a line break is refused before any request and is no longer printed, whitespace around the token and the base URL is ignored, and a base URL without `http://` or `https://` is named as the cause.
 - **publish-confluence-docs**: a request that gets no answer ends after 30 seconds instead of waiting forever; a cut-short or malformed answer, or a listed attachment without a title or an id, gives one `ERROR:` line instead of a traceback; and an attachment listing that repeats the same page ends with an error instead of running forever.
+- **publish-confluence-docs**: when a page update fails, the error says that the update may have been applied, so check the page before a second run; the error for a page answer without a title now names `title`.
 - **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
 - **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
 - **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.

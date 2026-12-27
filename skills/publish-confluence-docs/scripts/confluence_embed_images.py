@@ -72,7 +72,8 @@ def get_page(page_id, token):
     except (KeyError, TypeError):
         valid = False
     if not valid:
-        raise ValueError("expected a page object with body.storage.value and version.number")
+        raise ValueError("expected a page object with body.storage.value and version.number, "
+                         "and a string title")
     return page
 
 def update_page(page_id, title, content, version, token):
@@ -164,7 +165,8 @@ def main(argv=None):
     try:
         result = update_page(args.page_id, page["title"], content, ver + 1, token)
     except (OSError, ValueError) as exc:
-        print(f"ERROR: page update failed: {exc}", file=sys.stderr)
+        print(f"ERROR: page update failed: {exc}; the update may have been applied, "
+              "check the page before you run this again", file=sys.stderr)
         return 1
     print(f"Updated to version {result['version']['number']}")
     return 0
