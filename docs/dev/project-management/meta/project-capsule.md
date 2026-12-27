@@ -57,12 +57,13 @@ Generated: 2026-12-27 (catchup on `feature/backlog-confluence` for 00234; Key In
 ### Batch 202612271335 (worktree `backlog-confluence`)
 - [x] 00233-confluence-scripts-crash-or-hang-on-bad-answers-v1 (1 cycle, full
   lane)
-- [ ] 00234-importers-traceback-on-conversion-errors-v1, in `wip/`, full lane.
+- [x] 00234-importers-traceback-on-conversion-errors-v1 (1 cycle, full lane).
   The importers have no code consumers: `write-abap-specs` names two of them in
   prose, and only their own tests import them
 
 Observations: the fail-first replay counts a test whose `subTest` failed as
-passed. Compare its numbers with a `unittest` run on the old scripts.
+passed. Compare its numbers with a `unittest` run on the old scripts. The full
+gate skips the Word and PDF tests: run them with the skill dependencies.
 
 ### Batch 202612102227 (main checkout, `master`)
 - [x] 00183-qwen-ivan-capability-eval-v2 (3 cycles, full lane). Closed
@@ -81,7 +82,6 @@ Open PRDs, measured 2026-12-27:
 - [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00218, 00219, 00220: owned by the worktree `bugfix-debrief-backlog`.
-- [ ] 00234: owned by the worktree `backlog-confluence`.
 
 Observations: `autopilot select` takes the lowest number and does not see lane
 ownership. Start each run on `master` with an explicit PRD file name.

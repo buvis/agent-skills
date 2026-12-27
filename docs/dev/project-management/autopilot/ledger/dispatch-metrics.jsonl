@@ -4006,3 +4006,5 @@
 {"id":"b716c97e","kind":"pat","task":"2","queued_at":1798391700,"prompt_bytes":15772}
 {"id":"b716c97e","ended_at":1798391721,"elapsed_s":21,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798392847,"phase":"done","prd":"00234-importers-traceback-on-conversion-errors-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798392879,"phase":"done","prd":"00234-importers-traceback-on-conversion-errors-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798392947,"phase":"done","prd":"00234-importers-traceback-on-conversion-errors-v1.md"}

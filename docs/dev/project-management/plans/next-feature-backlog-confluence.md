@@ -39,9 +39,11 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Order: after step 12, which edits the same request code.
    Started 2026-12-27: batch 202612271335, full lane. Design: `designs/00233-confluence-scripts-crash-or-hang-on-bad-answers-v1-design.md`.
    Done: 1 review cycle, no critical or high finding. Full gate at `1527e713`: 6297 passed, 0 failed, 19 skipped. Step 28 holds the merge check.
->>> 14. Run PRD 00234 importers-traceback-on-conversion-errors
+14. Run PRD 00234 importers-traceback-on-conversion-errors DONE 2026-12-27.
    PRD 00234 covers the converter tracebacks noted in step 25.
    Started 2026-12-27: batch 202612271335, full lane, one task. Design: `designs/00234-importers-traceback-on-conversion-errors-v1-design.md`.
+   Done: 1 review cycle, no critical or high finding; the tail sweep fixed the one finding that all reviewers raised.
+   Full gate at `14c6c9e2`: 6302 passed, 0 failed, 25 skipped. The skipped Word and PDF tests ran separately: 33 passed.
 15. Write the redirect fix PRD (waiting for the branch to reach master) DONE 2026-12-25.
    Done: PRD 00235 is in `prds/done/`; the branch reached `master` at `f52f191a`.
    Why: the user's decision of 2026-12-25: publish the PRD with the fix, not before it.
@@ -106,7 +108,7 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Why: on 2026-12-24 a bare `autopilot enter` over state at the done gate of 00228 selected 00183 and reset four fields (autopilot 0.10.0). The fields were restored by hand with `statectl`.
    Do: in `buvis/agent-plugins`, add to `intake/new/00122-enter-prd-skips-per-prd-reset/idea.md`: while `phase` is `done` and the PRD is still in `wip/`, `enter` must not select or reset anything. The proposed per-PRD reset would drop the pending finalize.
    Check: the intake names this case.
-28. Merge this branch to master and check the 00233 changelog line
+>>> 28. Merge this branch to master and check the 00233 changelog line
    Why: master cuts release 0.3.0 (PRD 00203) while this branch is open.
    Order: after step 14. The steps that wait do not block it.
    Check: after the merge, the 00233 and 00234 changelog lines are under `[Unreleased]`, not `[0.3.0]`.
