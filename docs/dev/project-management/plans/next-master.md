@@ -155,8 +155,10 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.
   Its temporary files, with the review prompt and output that the audit document names, are in `docs/dev/tmp/worktree-debrief-dependency-audit/` of the main checkout.
-- [ ] Run the debrief-meeting PRDs 00218, 00219, 00220
-  State 2026-12-27: the worktree `bugfix-debrief-backlog` runs them. Do not start them on `master`.
+- [x] Run the debrief-meeting PRDs 00218, 00219, 00220
+  Done 2026-12-27: merged as af406db2, pushed as dce6268d, CI run 52130625746 is green.
+  The lane also decided the agoge report of 2026-12-27. New PRDs from it: 00237 to 00242 in `prds/backlog/`.
+  The cleanup of the worktree `bugfix-debrief-backlog` is step 7 of `next-bugfix-debrief-backlog.md`.
 - [ ] Qualify Qwen4-35B with its own eval
   Its registry line has no qualifying eval behind it. The 00183 rerun is the first evidence, and it is inconclusive (7 of 12 against 5 of 12).
 - [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch

@@ -35,7 +35,7 @@ State measured on 2026-12-27 at `397d684e` (then `3d1ef539`, see step 6): tree c
    `uv run python scripts/gate.py`
    Run it on a quiet machine: the use-qwen runtime-budget tests failed at load 52 to 80 on 2026-12-27.
    Result on af406db2: 6367 passed, 19 skipped, 0 failed.
->>> 6. Push to `master` and check CI
+6. Push to `master` and check CI DONE 2026-12-27.
    The repository is public. One commit of this branch held a personal home path (`3d1ef539`, a state file of the loop).
    The path prefix is in the public history since 2026-10, but this exact path was not on `origin/master`.
    The commits from there on were rebuilt with `~` before the first push. The content is identical. No force push, no squash.
@@ -43,8 +43,10 @@ State measured on 2026-12-27 at `397d684e` (then `3d1ef539`, see step 6): tree c
    Push with `git push origin HEAD:master`. It must be a fast-forward. If `origin/master` moved, repeat steps 4 and 5.
    The session of PRD 00221 must merge `origin/master` before its own push: tell it after the push.
    When CI is green, tick the line "Run the debrief-meeting PRDs 00218, 00219, 00220" in `next-master.md`.
-7. Clean up the lane
-   Do it only when no other session uses this worktree.
+   Result: pushed 8f3ef8e7..dce6268d. CI run 52130625746 and CodeQL are green. The line is ticked.
+   The session of PRD 00221 got a message about the merge that it needs.
+>>> 7. Clean up the lane
+   Do it only when no other session uses this worktree. On 2026-12-27 after the push, two Claude processes had it as their folder.
    Copy the agoge report and its `.json` to `audit-results/` of the main checkout first.
    Delete `fast-track/00218-debrief-docx-member-size-uncapped-v1-c1`: an earlier build of 00218, replaced by 2096859f and 0b121155.
    Delete this plan, then the branch. Remove the worktree last.
