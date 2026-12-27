@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **follow-up**, **review-design-doc**, **review-discovery-doc**, **review-prd-backlog**: each option of a decision question now shows bold `Good`, `Bad` and `Ugly` on separate lines.
 - **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
 - **purge-devtmp**, **brush**: a `.trash`, today's batch or a manifest path that is a link inside its store, or has the wrong type, is refused as `refused-unusable-trash`; before, a cloned repo could use such a link to make purge-devtmp delete files in the run that trashed them, delete live scratch directories, or overwrite a live file.
 - **purge-devtmp**: one store that cannot be read or written no longer stops an `--all` run; it is reported as `failed` and the exit code is 1.

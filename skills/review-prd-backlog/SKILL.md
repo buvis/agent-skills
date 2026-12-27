@@ -180,7 +180,7 @@ In an unattended session, do not ask. Resolve the findings of the reviewer, and 
 
 ## Finding cards and resolution
 
-Build a card for each finding, because the options are how you compare the edits. Print it only for a finding of the user, one at a time. Card format (three-sentence body, then impact, then options - same discipline as `review-discovery-doc`: three DISTINCT options, recommended first, card order identical to picker order):
+Build a card for each finding, because the options are how you compare the edits. Print it only for a finding of the user, one at a time. Card format (three-sentence body, then impact, then options - same discipline as `review-discovery-doc`: three DISTINCT options, recommended first, card order identical to picker order). A printed card gives every option the three lines `**Good:**`, `**Bad:**` and `**Ugly:**`, each on a new line. Print the card as Markdown, not inside a code block, so that the bold words show. Repeat the three lines in the option description of the picker.
 
 ```
 Finding N of M: <short title>
@@ -193,8 +193,17 @@ Impact if unresolved: <for Blocking: the named failure mechanism from step 6>
 
 Options:
 1. (Recommended) <name> - Edit: <concrete change>
+   - **Good:** <one sentence>
+   - **Bad:** <one sentence>
+   - **Ugly:** <one sentence, the hidden or long-term cost>
 2. <name> - Edit: <concrete change>
+   - **Good:** <one sentence>
+   - **Bad:** <one sentence>
+   - **Ugly:** <one sentence, the hidden or long-term cost>
 3. <name> - Edit: <concrete change>
+   - **Good:** <one sentence>
+   - **Bad:** <one sentence>
+   - **Ugly:** <one sentence, the hidden or long-term cost>
 ```
 
 For a finding of the user, then `AskUserQuestion` with the same three options in the same order, `(Recommended)` on option 1, and say how many questions remain. Record the choice; apply nothing until the apply pass. RESHAPE proposals are findings too (e.g. options: apply the merge / keep separate but add `catchup: force` / hold one).

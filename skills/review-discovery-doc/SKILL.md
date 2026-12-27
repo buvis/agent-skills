@@ -83,7 +83,7 @@ The review log is an entry `### Review <YYYY-MM-DD>` in `## Discovery Log` (Work
 
 ## Finding card format (discovery shape)
 
-Option and card discipline (distinct/relevant/justified/concrete, recommended in position 1, same order in card and picker) is in the shared core. This skill's card shape: exactly three sentences in the body, then the impact line, then three options. No bullets in the body. Build the card for every finding, because the options are how you compare the edits. Print it only for a finding of the user.
+Option and card discipline (distinct/relevant/justified/concrete, recommended in position 1, same order in card and picker) is in the shared core. This skill's card shape: exactly three sentences in the body, then the impact line, then three options. No bullets in the body. Build the card for every finding, because the options are how you compare the edits. Print it only for a finding of the user. A printed card gives every option the three lines `**Good:**`, `**Bad:**` and `**Ugly:**`, each on a new line. Print the card as Markdown, not inside a code block, so that the bold words show. Repeat the three lines in the option description of the picker.
 
 ```
 Finding N of M: <short title>
@@ -100,8 +100,17 @@ during implementation).>
 
 Options:
 1. (Recommended) <approach name> - Edit: <concrete change to the doc text>
+   - **Good:** <one sentence>
+   - **Bad:** <one sentence>
+   - **Ugly:** <one sentence, the hidden or long-term cost>
 2. <approach name> - Edit: <concrete change>
+   - **Good:** <one sentence>
+   - **Bad:** <one sentence>
+   - **Ugly:** <one sentence, the hidden or long-term cost>
 3. <approach name> - Edit: <concrete change>
+   - **Good:** <one sentence>
+   - **Bad:** <one sentence>
+   - **Ugly:** <one sentence, the hidden or long-term cost>
 ```
 
 For a finding of the user, then call `AskUserQuestion` with three options whose labels are the approach names, `(Recommended)` appended to option 1, in the same order as the card. No explicit fourth option: the user disputes, skips, or supplies a custom resolution via the picker's automatic "Other". Per-dimension resolution shapes (illustrative): `references/lenses.md`.

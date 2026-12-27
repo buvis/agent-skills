@@ -269,13 +269,13 @@ Research each decision before you ask, so that the options are concrete. Ask one
 
 - Give the background first, in plain words: enough to decide without the session history.
 - Give three or more real options when they exist, each a different approach. When fewer exist, give them and say so. "Do nothing", "skip" and "you specify" are not options.
-- For each option: three sentences at most, then what is good, what is bad, and what is ugly (the hidden cost or the long-term cost).
+- Give each option three lines and no other body. Each starts a new line and has a bold label: `**Good:**`, `**Bad:**`, `**Ugly:**` (the hidden cost or the long-term cost). One sentence each. Repeat the three lines in the option description of the picker.
 - The recommended option is number 1, with its reason. Use the same numbers and the same order in the text and in the picker.
 - Say how many decisions remain.
 
 Write each answer into the details of its plan step before the next question. Then sort the item again as Now or PRD. Do a Now item as in step 6.
 
-In an unattended session, do not ask. Put the background and the options in the details of the `Decide:` step, in the same form. Start each option on a plain line of its own (`Option 1 (recommended): ...`), not on a list line. Make the step wait for the answer: `wait N "the user" --check false`.
+In an unattended session, do not ask. Put the background and the options in the details of the `Decide:` step, in the same form. Start each option, and each of its `**Good:**`, `**Bad:**` and `**Ugly:**` lines, on a plain line of its own (`Option 1 (recommended): ...`), not on a list line. Make the step wait for the answer: `wait N "the user" --check false`.
 
 ### 8. Write the PRDs
 
