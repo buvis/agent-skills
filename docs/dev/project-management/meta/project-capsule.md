@@ -60,10 +60,14 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
   on 5 of 12 (p = 0.625). The user waived the coverage metric. It qualifies no
   model, and the default model does not change. Verdict:
   `audit-results/qwen-ivan-ivan-00183-rerun/runs/ivan-00183/comparison.md`.
+- [x] 00201-upgrading-020-leaves-braid-broken-v1 (1 cycle, solo lane). The
+  review found a defect in the text that the PRD prescribed: a plain `sources:`
+  in the machine-only braid file replaces the shared list. The note and the PRD
+  text now name `sources+:` and `policies+:`.
 
 Open PRDs, measured 2026-12-27:
-- [ ] 00201, 00202, 00203: the 0.3.0 release group, in this order. 00203 needs an
-  `Operator go:` line before its tag push.
+- [ ] 00202, 00203: the rest of the 0.3.0 release group, in this order. 00203
+  needs an `Operator go:` line before its tag push.
 - [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00218, 00219, 00220: owned by the worktree `bugfix-debrief-backlog`.
