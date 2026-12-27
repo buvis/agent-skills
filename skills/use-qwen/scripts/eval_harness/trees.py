@@ -654,9 +654,10 @@ def contained(root: Path, relpath: str) -> Path:
     """Place `relpath` inside `root`, or refuse it.
 
     This guards where a write lands, so a path the tree does not hold yet is
-    legal and comes back to be written. What is refused is leaving the tree:
-    an absolute path, a climb out of it, or a walk through a link that points
-    outside - never a name that merely reads like one. Judged the same way
+    legal and comes back to be written. What is refused is leaving the tree,
+    or landing in a git directory, where a planted hook runs on the next commit.
+    Leaving is an absolute path, a climb out, or a walk through a link that
+    points outside - never a name that merely reads like one. Judged the same way
     the write-side ancestor walk is: by landing `relpath` through `root`'s own
     links map via `_land`, never by resolving the path through the OS and
     comparing prefixes, which a Windows-shaped link target (an absolute drive
@@ -679,7 +680,9 @@ def _place(root: Path, relpath: str, links: dict[str, str] | None = None) -> Pat
         links = _links(root)
     landing = _land(links, relpath)
     # A name-merging host also follows a link spelled in another case or form.
-    _land(links, relpath, fold=True)
+    folded = _land(links, relpath, fold=True)
+    if _names_a_git_directory(landing) or _names_a_git_directory(folded):
+        raise TreeError("%s lands in a git directory" % relpath)
     return root / landing
 
 
