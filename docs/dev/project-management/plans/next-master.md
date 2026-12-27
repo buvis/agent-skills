@@ -138,8 +138,9 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   The hold ended 2026-12-27: lanes A, B and C are on `master`, and CI passes (run 52068558258).
   Run one PRD at a time, each in a fresh session, with its file name: `/autopilot:run-autopilot <prd-filename>`.
   00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
-  State 2026-12-27: 00201 is in `prds/done/` (`45976c02`, `cebf5fe0`, `0613f7f0`). 00202 is built and its review converged (`a44445ff` to `a0b18158`, fix `3e6e700b`). The done gate runs in a fresh session, then 00203.
+  State 2026-12-27: 00201 is in `prds/done/` (`45976c02`, `cebf5fe0`, `0613f7f0`). 00202 is in `prds/done/` (`a44445ff` to `a0b18158`, fix `3e6e700b`). 00203 is next, in a fresh session.
   Nine more changelog lines that `master` lacked are restored in `b4c0c442`, so the 0.3.0 notes are complete (checked against the feat and fix commits up to `b855e5dc`).
+  After the cut, a lane that merges a `CHANGELOG.md` line (00218 to 00220, 00233, 00234) must check that the line is under `[Unreleased]`: git can place it under `[0.3.0]` without a conflict.
 
 ## Later
 
