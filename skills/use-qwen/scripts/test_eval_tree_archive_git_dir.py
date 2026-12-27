@@ -4,11 +4,15 @@
 member under any `.git` component is crafted. Extracted before `git init`
 reinitializes the directory, it would survive into the sealed template: an
 executable `.git/hooks/post-checkout` then runs on the next checkout in any
-clone, and a planted `.git/config` steers every later git call.
+clone, and a planted `.git/config` steers every later git call. A symlink whose
+target lands in a git directory is refused too: sealed, `alias -> .git` hands
+every clone a second way to write there.
 
 Split from test_eval_tree_archive_safety.py, which stands near the size this
 project caps a test file at; the seams and refusal helper are that module's.
 """
+import io
+import os
 import tarfile
 
 import pytest
@@ -18,8 +22,21 @@ from eval_harness import trees
 # `bare_ci` and `built_repo` are fixtures: pytest resolves them from this
 # module's own namespace, so they have to be imported even though nothing here
 # calls them. `built_repo` itself depends on `bare_ci` by name.
-from test_eval_tree_links import DIRECTORY, PAYLOAD, bare_ci, built_repo
-from test_eval_tree_archive_safety import SEAMS, _appended, _assert_refused_on_seam, _file
+from test_eval_tree_links import (
+    DIRECTORY,
+    NEEDS_SYMLINKS,
+    PAYLOAD,
+    _crafted_tar,
+    bare_ci,
+    built_repo,
+)
+from test_eval_tree_archive_safety import (
+    SEAMS,
+    _appended,
+    _assert_refused_on_seam,
+    _file,
+    _seal_control,
+)
 
 HOOK = b"#!/bin/sh\necho pwned > \"$HOME/pwned\"\n"
 
@@ -56,3 +73,78 @@ def test_archive_vetting_refuses_a_member_under_any_spelling_of_git(name):
     # later, at `git add`, but only after the archive has written into staging.
     with pytest.raises(trees.TreeError, match="git directory"):
         trees._refuse_duplicate_or_crossing_members([tarfile.TarInfo(name)])
+
+
+LINKS_INTO_GIT = [
+    pytest.param([("alias", ("sym", ".git"))], id="direct"),
+    pytest.param([("alias", ("sym", ".GIT/hooks"))], id="case-alias-below"),
+    pytest.param([("alias", ("sym", "git~1"))], id="ntfs-short-name"),
+    pytest.param([("alias", ("sym", ".git."))], id="ntfs-trailing-dot"),
+    pytest.param([("pkg", DIRECTORY), ("pkg/alias", ("sym", "../.git"))], id="relative-climb"),
+    pytest.param([("a", ("sym", "b")), ("b", ("sym", ".git"))], id="chain"),
+    pytest.param([("alias", ("sym", ".git "))], id="ntfs-trailing-space"),
+    pytest.param([("pkg", DIRECTORY), ("alias", ("sym", "pkg/.git"))], id="nested"),
+    # Legal members after the offending link: every link counts, not the last.
+    pytest.param(
+        [("alias", ("sym", ".git")), ("docs", DIRECTORY), ("docs/readme", PAYLOAD),
+         ("shortcut", ("sym", "docs"))],
+        id="legal-members-follow",
+    ),
+]
+
+
+@pytest.mark.parametrize("members", LINKS_INTO_GIT)
+def test_archive_vetting_refuses_a_link_that_lands_in_a_git_directory(members):
+    with tarfile.open(fileobj=io.BytesIO(_crafted_tar(members))) as archive:
+        read_back = archive.getmembers()
+
+    with pytest.raises(trees.TreeError, match="points into a git directory") as refused:
+        trees._refuse_duplicate_or_crossing_members(read_back)
+
+    # Either link of the chain may be the one named: both end in `.git`. A link
+    # to a directory the archive itself holds is legal, so naming it is wrong.
+    directories = [name for name, content in members if content == DIRECTORY]
+    offending = [
+        name for name, (kind, target) in members
+        if kind == "sym" and target not in directories
+    ]
+    assert any(name in str(refused.value) for name in offending)
+
+
+@SEAMS
+@pytest.mark.parametrize("members", LINKS_INTO_GIT)
+def test_build_template_refuses_a_link_that_lands_in_a_git_directory(
+    tmp_path, built_repo, monkeypatch, filter_support, members
+):
+    _assert_refused_on_seam(
+        tmp_path, built_repo, monkeypatch, filter_support, _crafted_tar(members)
+    )
+
+
+@NEEDS_SYMLINKS
+@SEAMS
+def test_build_template_seals_a_link_to_a_name_that_only_resembles_git(
+    tmp_path, built_repo, monkeypatch, filter_support
+):
+    # A control: it passes before and after links into `.git` are refused, and
+    # fails if that refusal matches on a prefix instead of the whole name.
+    workflow = b"on: push\n"
+    ignored = b"*.log\n"
+    members = [
+        (".github", DIRECTORY),
+        (".github/ci.yml", ("file", workflow)),
+        (".gitignore", ("file", ignored)),
+        ("ci", ("sym", ".github")),
+        ("ignore", ("sym", ".gitignore")),
+    ]
+
+    dest = _seal_control(
+        tmp_path, built_repo, monkeypatch, filter_support, _crafted_tar(members)
+    )
+
+    sealed = trees._git(dest, "ls-tree", "-r", "--name-only", "HEAD").splitlines()
+    assert sorted(sealed) == [".github/ci.yml", ".gitignore", "ci", "ignore"]
+    assert os.readlink(dest / "ci") == ".github"
+    assert os.readlink(dest / "ignore") == ".gitignore"
+    assert (dest / "ci" / "ci.yml").read_bytes() == workflow
+    assert (dest / "ignore").read_bytes() == ignored
