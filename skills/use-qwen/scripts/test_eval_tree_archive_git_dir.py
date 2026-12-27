@@ -66,7 +66,8 @@ def test_build_template_refuses_a_member_inside_a_git_directory(
 @pytest.mark.parametrize(
     "name",
     [".git", ".git/config", ".GIT/hooks/post-checkout", "pkg/.git/config",
-     ".git./config", ".git /config", "GIT~1/config"],
+     ".git./config", ".git /config", "GIT~1/config", "git~1/config",
+     ".git../config", ".git. ./config", "git~1./config"],
 )
 def test_archive_vetting_refuses_a_member_under_any_spelling_of_git(name):
     # On the vetting step itself: git's own path checks refuse some of these
@@ -81,9 +82,23 @@ LINKS_INTO_GIT = [
     pytest.param([("alias", ("sym", "git~1"))], id="ntfs-short-name"),
     pytest.param([("alias", ("sym", ".git."))], id="ntfs-trailing-dot"),
     pytest.param([("pkg", DIRECTORY), ("pkg/alias", ("sym", "../.git"))], id="relative-climb"),
-    pytest.param([("a", ("sym", "b")), ("b", ("sym", ".git"))], id="chain"),
+    pytest.param([("outer", ("sym", "inner")), ("inner", ("sym", ".git"))], id="chain"),
     pytest.param([("alias", ("sym", ".git "))], id="ntfs-trailing-space"),
     pytest.param([("pkg", DIRECTORY), ("alias", ("sym", "pkg/.git"))], id="nested"),
+    # `.git` neither first nor last: every component counts.
+    pytest.param([("pkg", DIRECTORY), ("alias", ("sym", "pkg/.git/hooks"))], id="mid-path"),
+    # Trailing dots and spaces belong to a component, not to the whole target.
+    pytest.param([("alias", ("sym", ".git./hooks"))], id="ntfs-trailing-dot-below"),
+    pytest.param([("alias", ("sym", ".git /hooks"))], id="ntfs-trailing-space-below"),
+    pytest.param([("alias", ("sym", ".git.."))], id="ntfs-repeated-dots"),
+    pytest.param([("alias", ("sym", ".git. ."))], id="ntfs-mixed-dots-and-space"),
+    pytest.param([("alias", ("sym", "git~1."))], id="ntfs-short-name-trailing-dot"),
+    pytest.param([("alias", ("sym", "GIT~1"))], id="ntfs-short-name-uppercase"),
+    # Legal members before the offending link: every link counts, not the first.
+    pytest.param(
+        [("docs", DIRECTORY), ("shortcut", ("sym", "docs")), ("alias", ("sym", ".git"))],
+        id="legal-link-precedes",
+    ),
     # Legal members after the offending link: every link counts, not the last.
     pytest.param(
         [("alias", ("sym", ".git")), ("docs", DIRECTORY), ("docs/readme", PAYLOAD),
@@ -108,7 +123,8 @@ def test_archive_vetting_refuses_a_link_that_lands_in_a_git_directory(members):
         name for name, (kind, target) in members
         if kind == "sym" and target not in directories
     ]
-    assert any(name in str(refused.value) for name in offending)
+    assert any(str(refused.value).startswith(name + " ") for name in offending)
+    assert "shortcut" not in str(refused.value)
 
 
 @SEAMS
@@ -127,15 +143,24 @@ def test_build_template_seals_a_link_to_a_name_that_only_resembles_git(
     tmp_path, built_repo, monkeypatch, filter_support
 ):
     # A control: it passes before and after links into `.git` are refused, and
-    # fails if that refusal matches on a prefix instead of the whole name.
+    # fails if that refusal matches on a prefix or a suffix instead of the whole
+    # name, or refuses a link only because its target is not in the archive.
     workflow = b"on: push\n"
     ignored = b"*.log\n"
+    config = b"[core]\n\tbare = true\n"
+    short = b"not a short name\n"
     members = [
         (".github", DIRECTORY),
         (".github/ci.yml", ("file", workflow)),
         (".gitignore", ("file", ignored)),
+        ("repo.git", DIRECTORY),
+        ("repo.git/config", ("file", config)),
+        ("legit~1", ("file", short)),
         ("ci", ("sym", ".github")),
         ("ignore", ("sym", ".gitignore")),
+        ("mirror", ("sym", "repo.git")),
+        ("tilde", ("sym", "legit~1")),
+        ("dangling", ("sym", "not-there")),
     ]
 
     dest = _seal_control(
@@ -143,8 +168,16 @@ def test_build_template_seals_a_link_to_a_name_that_only_resembles_git(
     )
 
     sealed = trees._git(dest, "ls-tree", "-r", "--name-only", "HEAD").splitlines()
-    assert sorted(sealed) == [".github/ci.yml", ".gitignore", "ci", "ignore"]
+    assert sorted(sealed) == [
+        ".github/ci.yml", ".gitignore", "ci", "dangling", "ignore", "legit~1",
+        "mirror", "repo.git/config", "tilde",
+    ]
     assert os.readlink(dest / "ci") == ".github"
     assert os.readlink(dest / "ignore") == ".gitignore"
+    assert os.readlink(dest / "mirror") == "repo.git"
+    assert os.readlink(dest / "tilde") == "legit~1"
+    assert os.readlink(dest / "dangling") == "not-there"
     assert (dest / "ci" / "ci.yml").read_bytes() == workflow
     assert (dest / "ignore").read_bytes() == ignored
+    assert (dest / "mirror" / "config").read_bytes() == config
+    assert (dest / "tilde").read_bytes() == short
