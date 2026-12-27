@@ -127,9 +127,10 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Lane C also conflicts in `attempts.jsonl` and `project-capsule.md`.
   Method: lane A merges into `master` and pushes. Lane C opens a draft pull request for CI.
 
-- [ ] **Check the new env var names of 00201 when it runs**
+- [x] **Check the new env var names of 00201 when it runs**
   The names were written without a test (release group).
   The AppArmor part is done: the `mermaid` CI job runs the 00204 step on Ubuntu and passes (run 51855996862, 2026-12-25).
+  Done 2026-12-27 with buvis-gems 0.21.0: `braid --help` names `BUVIS_BRAID_AGENTS_ROOT`, `BUVIS_BRAID_CLAUDE_ROOT` and `BUVIS_BRAID_KIRO_ROOT`, and none of the 0.2.0 names.
 
 ## Release group (hold ended 2026-12-27)
 
@@ -137,6 +138,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   The hold ended 2026-12-27: lanes A, B and C are on `master`, and CI passes (run 52068558258).
   Run one PRD at a time, each in a fresh session, with its file name: `/autopilot:run-autopilot <prd-filename>`.
   00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
+  State 2026-12-27: 00201 is built and its review converged (`45976c02`, `cebf5fe0`, `0613f7f0`). The done gate runs in a fresh session, then 00202.
 
 ## Later
 
