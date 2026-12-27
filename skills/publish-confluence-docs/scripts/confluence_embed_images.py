@@ -14,7 +14,7 @@ Token resolution: --token arg > CONFLUENCE_TOKEN environment variable.
 """
 import argparse, html, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
-BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").rstrip("/")
+BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").strip().rstrip("/")
 SPACE_KEY = os.environ.get("CONFLUENCE_SPACE_KEY", "")
 
 def origin(url):
@@ -83,6 +83,16 @@ def update_page(page_id, title, content, version, token):
 def image_tag(filename, width):
     return f'<p><ac:image ac:width="{width}"><ri:attachment ri:filename="{html.escape(filename, quote=True)}" /></ac:image></p>'
 
+def input_error(token):
+    """Return the text for a bad base URL or token, or None. It never quotes either value."""
+    if not BASE_URL.lower().startswith(("http://", "https://")):
+        return "CONFLUENCE_BASE_URL must start with http:// or https://."
+    if not token:
+        return "No token."
+    if "\r" in token or "\n" in token:
+        return "the token contains a line break."
+    return None
+
 def main(argv=None):
     """Return 0 only when the page was read and updated."""
     p = argparse.ArgumentParser(description=__doc__)
@@ -99,9 +109,10 @@ def main(argv=None):
     if not SPACE_KEY:
         p.error("Set CONFLUENCE_SPACE_KEY to the page's existing space.")
 
-    token = get_token(args.token)
-    if not token:
-        print("ERROR: No token.", file=sys.stderr)
+    token = (get_token(args.token) or "").strip()
+    problem = input_error(token)
+    if problem:
+        print(f"ERROR: {problem}", file=sys.stderr)
         return 1
 
     urllib.request.install_opener(urllib.request.build_opener(SameOriginRedirect))

@@ -12,7 +12,7 @@ No agent configuration files are read.
 """
 import argparse, json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
-BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").rstrip("/")
+BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").strip().rstrip("/")
 
 def origin(url):
     parts = urllib.parse.urlsplit(url)
@@ -85,6 +85,16 @@ def upload(page_id, filepath, token, existing):
     print(f"{'OK' if ok else 'FAIL'}: {action} {filename} (HTTP {code})")
     return ok
 
+def input_error(token):
+    """Return the text for a bad base URL or token, or None. It never quotes either value."""
+    if not BASE_URL.lower().startswith(("http://", "https://")):
+        return "CONFLUENCE_BASE_URL must start with http:// or https://."
+    if not token:
+        return "No token found. Set CONFLUENCE_TOKEN or pass --token."
+    if "\r" in token or "\n" in token:
+        return "the token contains a line break."
+    return None
+
 def main(argv=None):
     """Return 0 only when every file was uploaded or updated."""
     p = argparse.ArgumentParser(description=__doc__)
@@ -98,9 +108,10 @@ def main(argv=None):
     if not BASE_URL:
         p.error("Set CONFLUENCE_BASE_URL to the selected Confluence instance.")
 
-    token = get_token(args.token)
-    if not token:
-        print("ERROR: No token found. Set CONFLUENCE_TOKEN or pass --token.", file=sys.stderr)
+    token = (get_token(args.token) or "").strip()
+    problem = input_error(token)
+    if problem:
+        print(f"ERROR: {problem}", file=sys.stderr)
         return 1
 
     urllib.request.install_opener(urllib.request.build_opener(SameOriginRedirect))
