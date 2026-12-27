@@ -3995,3 +3995,14 @@
 {"id":"e139cb03","ended_at":1798382690,"elapsed_s":15,"outcome":"error","detail":"sonnet-run.sh: Keychain login cannot refresh inside the sandbox"}
 {"id":"e139cb03","ended_at":1798382715,"elapsed_s":40,"outcome":"ok","detail":"second attempt: native worker-opus agent at model sonnet"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798391045,"phase":"review","prd":"00234-importers-traceback-on-conversion-errors-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798391089,"phase":"review","prd":"00234-importers-traceback-on-conversion-errors-v1.md"}
+{"id":"9ba5b137","kind":"bob","task":"review-00234-c1-202612271806","queued_at":1798391176,"prompt_bytes":13222}
+{"id":"9ba5b137","ended_at":1798391283,"elapsed_s":107,"outcome":"ok","detail":null}
+{"id":"9ba5b137","ended_at":1798391435,"elapsed_s":259,"outcome":"ok","detail":null}
+{"id":"9c2acabb","kind":"tess","task":"2","queued_at":1798391558,"prompt_bytes":29226}
+{"id":"9c2acabb","ended_at":1798391610,"elapsed_s":52,"outcome":"ok","detail":null}
+{"id":"40e12cfc","kind":"ivan","task":"2","queued_at":1798391636,"prompt_bytes":28499}
+{"id":"40e12cfc","ended_at":1798391670,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"b716c97e","kind":"pat","task":"2","queued_at":1798391700,"prompt_bytes":15772}
+{"id":"b716c97e","ended_at":1798391721,"elapsed_s":21,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798392847,"phase":"done","prd":"00234-importers-traceback-on-conversion-errors-v1.md"}
