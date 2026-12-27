@@ -3931,3 +3931,8 @@
 {"id":"9df9192b","ended_at":1798335277,"elapsed_s":40,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798344238,"phase":"build","prd":"00218-debrief-docx-member-size-uncapped-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798344248,"phase":"build","prd":"00219-debrief-full-name-shown-initial-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798344310,"phase":"build","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}
+{"id":"52efbcdb","kind":"fast-track:tess","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798344382,"prompt_bytes":44364}
+{"id":"52efbcdb","ended_at":1798344433,"elapsed_s":51,"outcome":"ok","detail":null}
+{"id":"215bc543","kind":"fast-track:ivan","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798344436,"prompt_bytes":34077}
+{"id":"215bc543","ended_at":1798344470,"elapsed_s":34,"outcome":"ok","detail":null}
