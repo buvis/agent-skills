@@ -107,6 +107,19 @@ class TimeoutArgumentTests(TransportCase):
                 self.assertEqual(sent, [(30, f"Bearer {MARKER}")] * len(answers))
 
 
+class PageUpdateTests(TransportCase):
+    def test_update_keeps_the_page_text_and_adds_the_image(self):
+        with fake_urlopen([PAGE, {"version": {"number": 2}}]) as opened:
+            run = call_main(EMBED)
+        self.assertEqual(run.code, 0, run.err)
+        sent = json.loads(opened.call_args_list[1].args[0].data)
+        self.assertEqual((sent["title"], sent["space"]["key"], sent["version"]["number"]),
+                         ("T", "EX", 2))
+        storage = sent["body"]["storage"]["value"]
+        self.assertEqual(storage[:len("<p>x</p>")], "<p>x</p>")
+        self.assertIn('ri:filename="a.png"', storage)
+
+
 class ExchangeFailureTests(TransportCase):
     def test_timeout_while_connecting_or_reading_is_one_error_line(self):
         error = TimeoutError("timed out")
@@ -119,6 +132,7 @@ class ExchangeFailureTests(TransportCase):
         cases = [
             (urllib.error.URLError("down"), "<urlopen error down>"),
             (urllib.error.URLError("down \r\n\t again"), "<urlopen error down again>"),
+            (urllib.error.URLError("down\x0b\x0c\x85\u2028again"), "<urlopen error down again>"),
             (urllib.error.HTTPError("https://example.invalid", 503, "Try\n  later",
                                     email.message.Message(), io.BytesIO()),
              "HTTP Error 503: Try later"),
@@ -135,6 +149,10 @@ class ExchangeFailureTests(TransportCase):
              "HTTP exchange failed: IncompleteRead(2 bytes read, 5 more expected)"),
             (http.client.BadStatusLine("nonsense"),
              "HTTP exchange failed: BadStatusLine('nonsense')"),
+            (http.client.InvalidURL("bad port"), "HTTP exchange failed: InvalidURL('bad port')"),
+            (http.client.LineTooLong("header line"),
+             "HTTP exchange failed: "
+             "LineTooLong('got more than 65536 bytes when reading header line')"),
             # An HTTPException that is also an OSError keeps the plain OSError text.
             (http.client.RemoteDisconnected("peer left"), "peer left"),
         ]
@@ -153,7 +171,7 @@ class UnusableBodyTests(TransportCase):
             with self.subTest(stage=stage), fake_urlopen([*before, binary]) as opened:
                 run = call_main(script)
                 self.assert_one_error_line(run, body_prefix)
-                self.assertTrue(run.err[len(body_prefix):].strip(), "the line gives no reason")
+                self.assertIn("can't decode byte", run.err)
                 self.assertEqual(opened.call_count, len(before) + 1)
 
     def test_deeply_nested_body_is_one_error_line(self):
@@ -189,19 +207,25 @@ class ListingShapeTests(TransportCase):
             {"title": "a.png"}, {"id": "1"}, {}, {"title": 5, "id": "1"},
             {"title": None, "id": "1"}, {"title": "a.png", "id": None},
             {"title": "a.png", "id": ["1"]}, "a.png", None, ["a.png", "1"],
+            {"title": ["x"], "id": "1"}, {"title": {}, "id": "1"},
+            {"title": "a.png", "id": {}}, {"title": "a.png", "id": 1.5},
         ]
-        for bad in bad_items:
-            for results in ([bad], [item("b.png"), bad]):
-                with self.subTest(results=results):
-                    self.assert_stage_fails("listing", {"results": results},
-                                            "expected a title and an id in every listing item",
-                                            body_failure=True)
+        for stage in ("listing", "second listing page"):
+            for bad in bad_items:
+                for results in ([bad], [item("b.png"), bad]):
+                    with self.subTest(stage=stage, results=results):
+                        self.assert_stage_fails(
+                            stage, {"results": results},
+                            "expected a title and an id in every listing item",
+                            body_failure=True)
 
     def test_links_that_are_not_an_object_are_refused(self):
-        for links in (None, [], ["next"], "next"):
-            with self.subTest(links=links):
-                self.assert_stage_fails("listing", {"results": [item("b.png")], "_links": links},
-                                        "expected _links to be a JSON object", body_failure=True)
+        for stage in ("listing", "second listing page"):
+            for links in (None, [], ["next"], "next", 5, False):
+                with self.subTest(stage=stage, links=links):
+                    self.assert_stage_fails(
+                        stage, {"results": [item("b.png")], "_links": links},
+                        "expected _links to be a JSON object", body_failure=True)
 
     def test_page_without_a_new_title_stops_the_listing(self):
         # Each page follows a first page with b.png and c.png: all of it, a part, another id.
@@ -211,6 +235,25 @@ class ListingShapeTests(TransportCase):
                 self.assert_stage_fails("second listing page", page,
                                         "a listing page repeats earlier attachments",
                                         body_failure=True)
+
+    def test_page_that_repeats_an_older_page_stops_the_listing(self):
+        pages = [listing(title, more=True) for title in ("b.png", "c.png", "b.png")]
+        with fake_urlopen(pages) as opened:
+            run = call_main(ATTACH)
+        line = LIST_BODY_PREFIX + "a listing page repeats earlier attachments"
+        self.assert_one_error_line(run, line)
+        self.assertEqual(run.err, line + "\n")
+        self.assertEqual(opened.call_count, 3)
+
+    def test_listed_attachment_is_updated_under_its_id(self):
+        for id_ in (7, "08"):
+            results = [{"title": "a.png", "id": id_}]
+            with self.subTest(id=id_), fake_urlopen([{"results": results}]):
+                run = call_main(ATTACH)
+                self.assertEqual(run.code, 0, run.err)
+                run.uploads.assert_called_once()
+                end = f"/rest/api/content/1/child/attachment/{id_}/data"
+                self.assertEqual(run.uploads.call_args.args[0][-1][-len(end):], end)
 
     def test_integer_and_string_ids_are_accepted(self):
         results = [{"title": "b.png", "id": 7}, {"title": "c.png", "id": "08"}]
