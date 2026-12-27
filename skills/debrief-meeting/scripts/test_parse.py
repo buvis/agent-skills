@@ -70,6 +70,48 @@ def test_merges_comma_swapped_and_abbreviated_names() -> None:
     assert len(merges) == 1  # only the initial form needs a fuzzy merge
 
 
+def test_prefers_full_name_over_initial_form_when_variants_tie() -> None:
+    mapping, merges = parse.canonicalize(["Rivera, Alex", "A. Rivera"])
+    assert mapping == {"Rivera, Alex": "Alex Rivera", "A. Rivera": "Alex Rivera"}
+    assert merges == [{"kind": "speaker-merge", "from": "Rivera, Alex", "to": "Alex Rivera"}]
+
+
+def test_keeps_more_frequent_initial_form_over_rare_full_name() -> None:
+    mapping, merges = parse.canonicalize(
+        ["A. Rivera", "A. Rivera", "A. Rivera", "Alex Rivera"],
+    )
+    assert mapping == {"A. Rivera": "A. Rivera", "Alex Rivera": "A. Rivera"}
+    assert merges == [{"kind": "speaker-merge", "from": "Alex Rivera", "to": "A. Rivera"}]
+
+
+def test_keeps_first_variant_when_display_ranks_tie_completely() -> None:
+    mapping, _ = parse.canonicalize(["alex rivera", "Alex Rivera"])
+    assert mapping == {"alex rivera": "Alex Rivera", "Alex Rivera": "Alex Rivera"}
+
+
+@pytest.mark.parametrize(
+    ("variant", "count", "rank"),
+    [
+        ("Rivera, Alex", 2, (2, 2, 2)),
+        ("A. Rivera", 3, (2, 3, 1)),
+        ("Speaker 1", 4, (2, 4, 2)),  # a digit token is never an initial
+        ("Sam Okafor (Guest)", 1, (3, 1, 2)),  # raw words, display-form tokens
+    ],
+)
+def test_display_rank_orders_words_then_count_then_full_tokens(variant, count, rank) -> None:
+    assert parse._display_rank(variant, count) == rank
+
+
+def test_debrief_speaker_list_shows_full_name_when_variants_tie() -> None:
+    text = (
+        "WEBVTT\n\n"
+        "00:00:01.000 --> 00:00:04.000\n<v Rivera, Alex>Let us start.</v>\n\n"
+        "00:00:05.000 --> 00:00:08.000\n<v A. Rivera>Then we vote.</v>\n"
+    )
+    data = parse.normalize_text(text, "vtt")
+    assert [s["name"] for s in data["speakers"]] == ["Alex Rivera"]
+
+
 def test_keeps_distinct_people_apart() -> None:
     mapping, _ = parse.canonicalize(["Sam Okafor", "Adam Okafor"])
     assert mapping["Sam Okafor"] != mapping["Adam Okafor"]
@@ -289,7 +331,9 @@ def test_indexed_matching_picks_the_same_group_as_a_full_scan() -> None:
         groups[hit].append(raw)
     expected = {}
     for variants in groups.values():
-        display = parse.display_form(max(variants, key=lambda v: (len(v.split()), counts[v])))
+        display = parse.display_form(
+            max(variants, key=lambda v: parse._display_rank(v, counts[v]))
+        )
         expected.update(dict.fromkeys(variants, display))
     mapping, merges = parse.canonicalize(names)
     assert mapping == expected
