@@ -41,7 +41,7 @@ Never put these in the line: a reason, a command, a list, a finding, evidence, a
 
 Write the details for a session that cannot see this conversation. Use these lines, and leave out a line that has nothing to say:
 
-- `Wait check:` for a step that waits only: the command that tells if the wait is over. It is the first line of the details.
+- `Wait check:` for a step that waits only: the command that tells if the wait is over, or the instructions for the person who can tell. It is the first line of the details.
 - `Why:` the finding that makes the step necessary, with its source (the report, a review file, a commit)
 - `Do:` the exact action: the command, the files, the proposed change
 - `Check:` what proves that the step is done
@@ -86,9 +86,9 @@ Test the fact that ends the wait, not a sign that is near it:
 | a clean tree | `test -z "$(git status --porcelain)"` |
 | a tool on this computer | `command -v <tool>` |
 | a date | `test "$(date +%Y%m%d)" -ge 20270115` |
-| an answer or an action that leaves no trace | `false` |
+| an answer or an action that leaves no trace | `ask: Open the app on your phone. The list must show today's note.` |
 
-`false` says that no command can see the end of the wait: only a person ends it. Prefer a command. Ask for a result that a command can see, such as a file, a commit, a label or a line in the plan, as the example above does.
+`Wait check: ask: <instructions>` is a check that a person makes, when no command can see the end of the wait. Write it with `wait N "<who or what>" --ask "<instructions>"`. The Plan panel shows the instructions, and the person answers "Succeeded", which ends the wait, or "Not yet". Say what to do or look at, and what shows that the wait is over. The person reads only this line: name the page, the file or the button. It is one line, and it never runs. Prefer a command. Ask for a result that a command can see, such as a file, a commit, a label or a line in the plan, as the example above does. `Wait check: false` is the older form, with no instructions: `wait` refuses it.
 
 `waits` runs the check of each open step that waits and prints what it says: `the wait is over`, `still waiting` with the reason, `ends by hand`, `no check`, or `not run` with the reason.
 
@@ -217,8 +217,8 @@ Then revise the waits. A wait is a claim about the world outside the plan, so it
 |---|---|
 | `the wait is over` | End the wait with `wait N --end`. The step can go on: name it in the report, or sort it in step 3 when this run can do it. |
 | `still waiting` | Read the wait again. Correct who or what it waits for. Correct a command that no longer tests the fact that ends the wait. |
-| `ends by hand` | No command can see the result. Look for it in the findings: the words of the user in this session end the wait. Do not ask for it. Else the wait stays, and step 9 reports it. |
-| `no check` | Write the check: `wait N "<who or what>" --check "<command>"`, with `false` only when no command can see the result. |
+| `ends by hand` | A person makes this check. Look for the result in the findings: the words of the user in this session end the wait. Do not ask for it. Else the wait stays, and step 9 reports it with its instructions. When the line says that the plan has no instructions, write them: `wait N "<who or what>" --ask "<instructions>"`. |
+| `no check` | Write the check: `wait N "<who or what>" --check "<command>"`, or `--ask "<instructions>"` only when no command can see the result. |
 | `not run` | The line gives the reason. A check that is too long or holds a character that is not printable ASCII: write a short check with `wait N`. A shell outside the agent sandbox with no launcher: read the command, and run it yourself only if you would run it as your own command. |
 
 A step that waits for something that its line does not name gets its wait in the same way.
@@ -275,7 +275,7 @@ Research each decision before you ask, so that the options are concrete. Ask one
 
 Write each answer into the details of its plan step before the next question. Then sort the item again as Now or PRD. Do a Now item as in step 6.
 
-In an unattended session, do not ask. Put the background and the options in the details of the `Decide:` step, in the same form. Start each option, and each of its `**Good:**`, `**Bad:**` and `**Ugly:**` lines, on a plain line of its own (`Option 1 (recommended): ...`), not on a list line. Make the step wait for the answer: `wait N "the user" --check false`.
+In an unattended session, do not ask. Put the background and the options in the details of the `Decide:` step, in the same form. Start each option, and each of its `**Good:**`, `**Bad:**` and `**Ugly:**` lines, on a plain line of its own (`Option 1 (recommended): ...`), not on a list line. Make the step wait for the answer: `wait N "the user" --ask "Choose an option from the details of this step, and write its number below the options."`.
 
 ### 8. Write the PRDs
 
@@ -287,7 +287,7 @@ Group items that share a cause or a module into one PRD. Write the smallest PRD 
    - `Scope: repo` for all other PRDs. Such a PRD is not tied to a worktree: do not build it on a branch that has another purpose.
 3. When the item has a plan step, change its line to `Run PRD <NNNNN> <slug>`. A PRD outside the scope of the plan has no step: the outcome line of the report names it.
 
-For an overlap from step 2, edit the backlog PRD in place and commit it where `create-prd` commits PRDs. When one of the two skills stops the save (an autopilot run is active, the tree is dirty), leave the draft where the skill left it. Change the line of the step to `Save PRD draft: <title> (waiting for <blocker>)` and give the path of the draft in its details. When one of the two skills is absent, the line is `Write PRD: <title> (waiting for the <name> skill)`. Write each of these waits with `wait`, with a check that tests the blocker: `test -z "$(git status --porcelain)"` for a dirty tree, `false` when no command can test it. The outcome of both is `waiting`.
+For an overlap from step 2, edit the backlog PRD in place and commit it where `create-prd` commits PRDs. When one of the two skills stops the save (an autopilot run is active, the tree is dirty), leave the draft where the skill left it. Change the line of the step to `Save PRD draft: <title> (waiting for <blocker>)` and give the path of the draft in its details. When one of the two skills is absent, the line is `Write PRD: <title> (waiting for the <name> skill)`. Write each of these waits with `wait`, with a check that tests the blocker: `test -z "$(git status --porcelain)"` for a dirty tree, `--ask "<instructions>"` when no command can test it. The outcome of both is `waiting`.
 
 ### 9. Close
 
