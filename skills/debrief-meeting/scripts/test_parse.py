@@ -367,6 +367,65 @@ def test_exits_one_line_no_traceback_for_docx_zip_missing_document_xml(
     assert not list(tmp_path.glob("*-debrief"))
 
 
+PARAGRAPH = "<w:p><w:r><w:t>{}</w:t></w:r></w:p>"
+
+
+def _write_docx_of_member_size(path: Path, size: int) -> str:
+    """Write a deflated DOCX whose document.xml unpacks to `size` bytes; return its speech."""
+    speech = "a" * (size - len(PARAGRAPH.format("")))
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("word/document.xml", PARAGRAPH.format(speech))
+    return speech
+
+
+def _over_cap_message(path: Path, size: int) -> str:
+    return f"{path}: word/document.xml unpacks to {size} bytes, over the 1000 byte limit"
+
+
+@pytest.mark.parametrize("size", [1001, 2000])
+def test_exits_one_line_for_docx_member_over_size_cap(
+    tmp_path, monkeypatch, size
+) -> None:
+    monkeypatch.setattr(parse, "MAX_DOCX_XML_BYTES", 1000)
+    docx_path = tmp_path / "bomb.docx"
+    _write_docx_of_member_size(docx_path, size)
+
+    with pytest.raises(SystemExit) as exit_info:
+        parse.read_source(docx_path)
+
+    assert exit_info.value.code == _over_cap_message(docx_path, size)
+
+
+def test_checks_docx_member_size_before_inflating_it(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(parse, "MAX_DOCX_XML_BYTES", 1000)
+    docx_path = tmp_path / "bomb.docx"
+    _write_docx_of_member_size(docx_path, 2000)
+
+    def inflate(*args, **kwargs):
+        raise AssertionError("member inflated before the size check")
+
+    monkeypatch.setattr(zipfile.ZipFile, "read", inflate)
+    monkeypatch.setattr(zipfile.ZipFile, "open", inflate)
+
+    with pytest.raises(SystemExit) as exit_info:
+        parse.read_source(docx_path)
+
+    assert exit_info.value.code == _over_cap_message(docx_path, 2000)
+
+
+@pytest.mark.parametrize("size", [500, 1000])
+def test_reads_docx_member_exactly_at_size_cap(tmp_path, monkeypatch, size) -> None:
+    monkeypatch.setattr(parse, "MAX_DOCX_XML_BYTES", 1000)
+    docx_path = tmp_path / "fits.docx"
+    speech = _write_docx_of_member_size(docx_path, size)
+
+    assert parse.read_source(docx_path) == (f"{speech}\n", "docx")
+
+
+def test_docx_size_cap_allows_very_long_meetings() -> None:
+    assert parse.MAX_DOCX_XML_BYTES == 200_000_000
+
+
 def test_still_parses_valid_docx_zip_with_document_xml_present(tmp_path) -> None:
     xml = (
         "<w:p><w:r><w:t>Sam Okafor</w:t></w:r><w:tab/>"
