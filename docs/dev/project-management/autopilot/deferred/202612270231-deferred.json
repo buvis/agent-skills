@@ -1,0 +1,12 @@
+{
+  "batch_id": "202612270231",
+  "items": [
+    {
+      "type": "stall",
+      "site": "fast_track_blocked",
+      "detail": "fast-track/00218-debrief-docx-member-size-uncapped-v1-c1: stopped: gate 5 red (2 use-qwen runtime-budget tests under load avg 52-60; debrief tests 59 passed). Unreviewed commits dbc2cb47 b4791256 parked on that branch, working branch reset to 5f0a31e8. To resume: rerun on an idle machine; the fix is on the branch.",
+      "op_id": "10a2d5aa2eb5",
+      "prd": "00218-debrief-docx-member-size-uncapped-v1.md"
+    }
+  ]
+}
