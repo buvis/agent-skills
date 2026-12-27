@@ -67,13 +67,15 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 - [x] 00202-fixes-lack-changelog-entries-v1 (1 cycle, solo lane). Added 17
   missing changelog bullets. The review corrected two of them (glean, brush),
   and `b4c0c442` restored nine more lines outside the PRD.
+- [x] 00203-breaking-change-unreleased-under-020-v1 (1 cycle, solo lane).
+  Released 0.3.0 on 2026-12-27: tag `v0.3.0` at `83615d2e`, GitHub release
+  marked Latest. The review recorded four LOW text defects in the notes.
 
 Open PRDs, measured 2026-12-27:
-- [ ] 00203: the last of the 0.3.0 release group. It needs an `Operator go:`
-  line before its tag push.
 - [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
 - [ ] 00232: home-path test, repo scope.
-- [ ] 00218, 00219, 00220: owned by the worktree `bugfix-debrief-backlog`.
+- [ ] 00218, 00219, 00220: done on the branch `bugfix/debrief-backlog`, not
+  merged to `master`.
 - [ ] 00233, 00234: owned by the worktree `backlog-confluence`.
 
 Observations: `autopilot select` takes the lowest number and does not see lane
