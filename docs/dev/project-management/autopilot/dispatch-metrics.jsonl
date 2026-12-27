@@ -3974,3 +3974,4 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1798370556,"phase":"done","prd":"00219-debrief-full-name-shown-initial-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798370571,"phase":"done","prd":"00219-debrief-full-name-shown-initial-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798370600,"phase":"build","prd":"00219-debrief-full-name-shown-initial-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798370605,"phase":"build","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}
