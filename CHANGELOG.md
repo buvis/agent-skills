@@ -180,6 +180,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **debrief-meeting**: `parse.py` reports a damaged `.docx` as `<path> is not a readable .docx file: <reason>` before it creates the output directory, and `build.py` stops with a one-line message for a `transcript.json` that is not valid JSON or has no `turns`, an `extract.json` that is not an object, or a malformed `corrections` list, instead of a traceback.
 - **distil-memory**: `docket.py` refuses a review queue with an entry that lacks `id` or `decision`, or with a `cursor` or `session_decided` that is not an integer, with exit 2 and a message naming the queue file, instead of crashing or writing the damaged queue back.
 - **distil-memory**: `docket.py start`, `next` and `unpublished` print `warning: queue file <path> does not exist` on stderr when the queue file is missing.
+- **use-qwen**: when `mise env` fails, `qwen-run.sh` prints `WARNING: mise env failed; falling back to the original PATH.` on stderr and runs with the original PATH.
+- **sweep-fix**: the report's `Gaps:` section also lists registered repos that could not be scanned, each as `<path>: <reason>`, so a path no longer on disk reads apart from a path without `.git`.
+- **sweep-fix**: a `kind: rg` scan skips `docs/dev/project-management/audit-results/` in every repo, so a sweep no longer counts an earlier report as a source hit.
+- **audit-qwen**: when `gita freeze` returns no usable repo paths, the report card notes that it scanned the working directory instead, and `--output` creates missing parent directories.
+- **purge-devtmp**: when a repo's `docs/dev/tmp` is a symlink, live PRD numbers come from that repo, not from the directories around the link target, so files named for the repo's live PRDs are kept.
+- **review-deps-prs**: the discovery script fetches repositories 100 per page, so a large account needs fewer `gh api` calls.
 
 ### Changed
 
