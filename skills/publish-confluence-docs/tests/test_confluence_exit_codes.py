@@ -7,7 +7,6 @@ import io
 import json
 import os
 from pathlib import Path
-import re
 import runpy
 import shutil
 import subprocess
@@ -706,20 +705,23 @@ class InputCheckTests(unittest.TestCase):
 
 class EmbedMessageTests(unittest.TestCase):
     MAYBE = "; the update may have been applied, check the page before you run this again\n"
+    APPENDED = "Appended d.png at end of page\n"
     setUp, run_with_answers = EmbedTests.setUp, EmbedTests.run_with_answers
 
     def failures(self):
-        """Return fresh (answer, text) pairs; the text is None where it is not fixed."""
+        """Return fresh (answer, text) pairs."""
+        not_json = "Expecting value: line 1 column 1 (char 0)"
+        codes = ((409, "Conflict"), (500, "Broken"), (502, "Bad"))
         cut, slow = MagicMock(), MagicMock()
         cut.__enter__.return_value.read.side_effect = http.client.IncompleteRead(b"ab", 5)
         slow.__enter__.return_value.read.side_effect = TimeoutError("timed out")
         refused = [(urllib.error.HTTPError("https://x.invalid", code, why, {}, io.BytesIO()),
-                    f"HTTP Error {code}: {why}") for code, why in ((409, "Conflict"), (502, "Bad"))]
+                    f"HTTP Error {code}: {why}") for code, why in codes]
         return [*refused, (urllib.error.URLError("down"), "<urlopen error down>"),
                 (TimeoutError("timed out"), "timed out"), (slow, "timed out"),
                 (cut, "HTTP exchange failed: IncompleteRead(2 bytes read, 5 more expected)"),
                 (b"[" * 200000, "the answer is nested too deeply"),
-                (b"<html>login</html>", None), (b"", None)]
+                (b"<html>login</html>", not_json), (b"", not_json)]
 
     def fail_with(self, answers, methods):
         """Run main, check the failure and the requests made, and return the one stderr line."""
@@ -727,12 +729,14 @@ class EmbedMessageTests(unittest.TestCase):
         self.assertEqual([c.args[0].get_method() for c in opened.call_args_list], methods)
         self.assertIn("/rest/api/content/42", opened.call_args.args[0].full_url)
         self.assertEqual((code, len(err.splitlines())), (1, 1), err)
-        self.assertNotRegex(out, "Updated to version|may have been applied")
+        self.assertEqual(out, self.APPENDED if "PUT" in methods else "")
         return err
 
     def test_page_without_a_usable_title_body_or_version_names_all_three(self):
         pages = [{k: v for k, v in self.page.items() if k != gone} for gone in self.page]
-        pages += [{**self.page, "title": title} for title in (None, 5, 0, [], ["T"])]
+        pages += [{**self.page, "title": title} for title in (None, 5, 0, 1.5, [], ["T"], {})]
+        pages += [{**self.page, "body": {"storage": {"value": None}}},
+                  {**self.page, "version": {"number": None}}]
         pages += [{**pages[0], "titles": "T"}, {}, [], [self.page]]
         for page in pages:
             with self.subTest(page=page):
@@ -747,22 +751,30 @@ class EmbedMessageTests(unittest.TestCase):
         for answer, text in self.failures() + [(body, shape) for body in shapes]:
             with self.subTest(answer=str(answer)[:60], text=text):
                 err = self.fail_with([json.dumps(self.page).encode(), answer], ["GET", "PUT"])
-                pattern = "[^ ;].*" if text is None else re.escape(text)
-                self.assertRegex(err, rf"\AERROR: page update failed: {pattern}{self.MAYBE}\Z")
+                self.assertEqual(err, f"ERROR: page update failed: {text}{self.MAYBE}")
+
+    def test_failed_update_with_two_images_gives_the_same_warning(self):
+        answers, err = [response(self.page), urllib.error.URLError("down")], io.StringIO()
+        with patch("urllib.request.urlopen", side_effect=answers) as opened, \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = self.mod["main"](["1", "a.png", "b.png", "--token", "t"])
+        self.assertEqual((code, opened.call_count), (1, 2))
+        self.assertEqual(err.getvalue(),
+                         f"ERROR: page update failed: <urlopen error down>{self.MAYBE}")
 
     def test_failed_read_does_not_say_that_an_update_was_applied(self):
         for answer, text in self.failures():
             with self.subTest(answer=str(answer)[:60], text=text):
                 err = self.fail_with([answer, b'{"version": {"number": 2}}'], ["GET"])
-                self.assertRegex(err, r"\AERROR: could not read page: (?!.*may have been)\S")
+                self.assertEqual(err, f"ERROR: could not read page: {text}\n")
 
     def test_run_that_works_gives_no_warning(self):
         for title, number in (("T", 2), ("5", 42)):
             page = {**self.page, "title": title, "version": {"number": number - 1}}
             code, out, err, _ = self.run_with_answers(
                 json.dumps(page).encode(), json.dumps({"version": {"number": number}}).encode())
-            self.assertEqual((code, err, "may have been applied" in out), (0, "", False))
-            self.assertIn(f"Updated to version {number}", out)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(out, f"{self.APPENDED}Updated to version {number}\n")
 
 
 if __name__ == "__main__":

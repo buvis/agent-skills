@@ -21,6 +21,7 @@ LIST_PREFIX = "ERROR: could not list attachments: "
 LIST_BODY_PREFIX = LIST_PREFIX + "response is not Confluence JSON (a login or proxy page?): "
 READ_PREFIX = "ERROR: could not read page: "
 PUT_PREFIX = "ERROR: page update failed: "
+PUT_END = "; the update may have been applied, check the page before you run this again"
 MARKER = "zqx-marker"  # Made-up text, sent as the token to see where it ends up.
 PAGE = {"title": "T", "body": {"storage": {"value": "<p>x</p>"}}, "version": {"number": 1}}
 
@@ -82,11 +83,12 @@ class TransportCase(unittest.TestCase):
     def assert_stage_fails(self, stage, answer, text, body_failure=False):
         script, before, exchange_prefix, body_prefix = STAGES[stage]
         line = (body_prefix if body_failure else exchange_prefix) + text
+        if stage == "page update":
+            line += PUT_END
         with fake_urlopen([*before, answer]) as opened:
             run = call_main(script)
         self.assert_one_error_line(run, line)
-        if stage != "page update":  # Only the update line may go on after the text.
-            self.assertEqual(run.err, line + "\n")
+        self.assertEqual(run.err, line + "\n")
         self.assertEqual(opened.call_count, len(before) + 1)
 
 
@@ -172,6 +174,10 @@ class UnusableBodyTests(TransportCase):
                 run = call_main(script)
                 self.assert_one_error_line(run, body_prefix)
                 self.assertIn("can't decode byte", run.err)
+                if stage == "page update":
+                    self.assertEqual(run.err[-len(PUT_END) - 1:], PUT_END + "\n")
+                else:
+                    self.assertNotIn("may have been applied", run.err)
                 self.assertEqual(opened.call_count, len(before) + 1)
 
     def test_deeply_nested_body_is_one_error_line(self):
@@ -361,6 +367,7 @@ class RealSocketTests(TransportCase):
         page = http_answer(json.dumps(PAGE).encode())
         err, methods = self.run_on_server(EMBED, PUT_PREFIX, page, self.CUT)
         self.assertIn("HTTP exchange failed: IncompleteRead(", err)
+        self.assertEqual(err[-len(PUT_END) - 1:], PUT_END + "\n")
         self.assertEqual(methods, ["GET", "PUT"])
 
     def test_token_outside_latin_1_stays_out_of_the_error_line(self):
