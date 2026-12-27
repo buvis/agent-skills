@@ -3975,3 +3975,16 @@
 {"kind":"handoff","site":"done","edge":"resume","at":1798370571,"phase":"done","prd":"00219-debrief-full-name-shown-initial-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798370600,"phase":"build","prd":"00219-debrief-full-name-shown-initial-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798370605,"phase":"build","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}
+{"id":"ba2d4709","kind":"fast-track:fanout","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798371289,"prompt_bytes":6279}
+{"id":"3761ea08","kind":"fast-track:blake","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798371291,"prompt_bytes":8678}
+{"id":"1966acfe","kind":"fast-track:eve","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798371292,"prompt_bytes":17044}
+{"id":"42dec08a","kind":"fast-track:bob","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798371293,"prompt_bytes":41724}
+{"id":"ba2d4709","ended_at":1798371358,"elapsed_s":69,"outcome":"ok","detail":null}
+{"id":"42dec08a","ended_at":1798371359,"elapsed_s":66,"outcome":"ok","detail":null}
+{"id":"1966acfe","ended_at":1798371660,"elapsed_s":368,"outcome":"ok","detail":null}
+{"id":"3761ea08","ended_at":1798371976,"elapsed_s":685,"outcome":"ok","detail":null}
+{"id":"7dad2e85","kind":"fast-track:ivan","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798371999,"prompt_bytes":11726}
+{"id":"7dad2e85","ended_at":1798372045,"elapsed_s":46,"outcome":"ok","detail":null}
+{"id":"aadb64c9","kind":"fast-track:delta","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798372055,"prompt_bytes":8777}
+{"id":"aadb64c9","ended_at":1798372348,"elapsed_s":293,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798372749,"phase":"done","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}

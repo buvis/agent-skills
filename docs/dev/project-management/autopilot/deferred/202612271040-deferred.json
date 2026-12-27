@@ -11,6 +11,17 @@
       "issue": "debrief-meeting merges two people with crossed initials into one speaker: canonicalize(['J. Smith', 'S. Jones']) maps both to J. Smith.",
       "reason": "Reproduced. name_key sorts the tokens and _prefix_match pairs them by position, so j/smith matches jones/s. The defect is older than 00219, whose PRD freezes group matching. The full-scan oracle test depends on this matching.",
       "prd": "00219-debrief-full-name-shown-initial-v1.md"
+    },
+    {
+      "op_id": "00220-c1-1",
+      "type": "deferred_decision",
+      "status": "deferred",
+      "severity": "MEDIUM",
+      "cycle": 1,
+      "source": "eve",
+      "issue": "debrief-meeting parse.py writes transcript.json without encoding=\"utf-8\" (parse.py:487), so build.py refuses it when the locale is not UTF-8.",
+      "reason": "Eve reproduced it with a Latin-1 locale and UTF-8 mode off: parse exits 0, build exits 1. It needs Python 3.10 to 3.14, for example on Windows. The fix is encoding=\"utf-8\" at that line plus a test.",
+      "prd": "00220-debrief-build-unchecked-turn-shapes-v1.md"
     }
   ]
 }
