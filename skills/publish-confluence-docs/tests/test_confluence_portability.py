@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 import zipfile
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
@@ -371,6 +371,35 @@ class ConverterCliTests(unittest.TestCase):
             line = self.assert_conversion_error(result, "-")
             self.assertIn("Input/output error", line)
             self.assertFalse(target.exists())
+
+    def assert_encoding_error_keeps_output(self, result, source, target, old_text):
+        line = self.assert_conversion_error(result, source)
+        self.assertIn("surrogates not allowed", line)
+        self.assertEqual(target.read_text(encoding="utf-8"), old_text)
+
+    def test_confluence_importer_keeps_old_output_when_title_is_not_utf8(self):
+        name = "confluence_to_md.py"
+        with tempfile.TemporaryDirectory() as directory:
+            source = self.write_valid_input(directory, name)
+            target = Path(directory) / "output.md"
+            old_text = "Old page text\nsecond line\n"
+            target.write_text(old_text, encoding="utf-8")
+            result = self.run_converter(name, source, target, "--title=\udcff")
+            self.assert_encoding_error_keeps_output(result, source, target, old_text)
+
+    @NEEDS_DEPS
+    def test_word_and_pdf_importers_keep_old_output_when_file_name_is_not_utf8(self):
+        for name in ("docx_to_md.py", "pdf_to_md.py"):
+            with self.subTest(script=name), tempfile.TemporaryDirectory() as directory:
+                source = self.write_valid_input(directory, name)
+                target = Path(directory) / "output.md"
+                old_text = f"Old text for {name}\nsecond line\n"
+                target.write_text(old_text, encoding="utf-8")
+                bad_name = "caf\udce9" + source.suffix
+                main = load_script(name)["main"]
+                with patch("pathlib.Path.name", new_callable=PropertyMock, return_value=bad_name):
+                    result = self.run_main(main, source, target)
+                self.assert_encoding_error_keeps_output(result, source, target, old_text)
 
     def test_md_to_confluence_help_prints_usage(self):
         self.assert_cli_help(
