@@ -6,6 +6,7 @@ import random
 import string
 import subprocess
 import sys
+import tracemalloc
 import zipfile
 from pathlib import Path
 
@@ -67,6 +68,100 @@ def test_merges_comma_swapped_and_abbreviated_names() -> None:
     assert mapping["Rivera, Alex"] == mapping["Alex Rivera"] == mapping["A. Rivera"]
     assert mapping["Sam Okafor"] == "Sam Okafor"
     assert len(merges) == 1  # only the initial form needs a fuzzy merge
+
+
+def test_prefers_full_name_over_initial_form_when_variants_tie() -> None:
+    mapping, merges = parse.canonicalize(["Rivera, Alex", "A. Rivera"])
+    assert mapping == {"Rivera, Alex": "Alex Rivera", "A. Rivera": "Alex Rivera"}
+    assert merges == [{"kind": "speaker-merge", "from": "A. Rivera", "to": "Alex Rivera"}]
+
+
+def test_merge_record_names_the_replaced_label_when_plain_full_name_wins() -> None:
+    mapping, merges = parse.canonicalize(["A. Rivera", "Alex Rivera"])
+    assert mapping == {"A. Rivera": "Alex Rivera", "Alex Rivera": "Alex Rivera"}
+    assert merges == [{"kind": "speaker-merge", "from": "A. Rivera", "to": "Alex Rivera"}]
+
+
+def test_keeps_more_frequent_initial_form_over_rare_full_name() -> None:
+    mapping, merges = parse.canonicalize(
+        ["A. Rivera", "A. Rivera", "A. Rivera", "Alex Rivera"],
+    )
+    assert mapping == {"A. Rivera": "A. Rivera", "Alex Rivera": "A. Rivera"}
+    assert merges == [{"kind": "speaker-merge", "from": "Alex Rivera", "to": "A. Rivera"}]
+
+
+@pytest.mark.parametrize("cues", [1, 3])
+def test_role_suffix_does_not_help_an_initial_beat_the_full_name(cues) -> None:
+    mapping, _ = parse.canonicalize(["A. Rivera (Guest)", *["Alex Rivera"] * cues])
+    assert set(mapping.values()) == {"Alex Rivera"}
+
+
+@pytest.mark.parametrize(
+    ("short", "full"),
+    [("B. Baker", "Bob Baker"), ("Z. Adams", "Zoe Adams"), ("Rivera A.", "Alex Rivera")],
+)
+def test_initial_joins_its_full_name_whatever_the_alphabet_order(short, full) -> None:
+    mapping, merges = parse.canonicalize([short, full])
+    assert mapping == {short: full, full: full}
+    assert merges == [{"kind": "speaker-merge", "from": short, "to": full}]
+
+
+def test_keeps_two_people_with_crossed_initials_apart() -> None:
+    mapping, merges = parse.canonicalize(["J. Smith", "S. Jones"])
+    assert mapping == {"J. Smith": "J. Smith", "S. Jones": "S. Jones"}
+    assert merges == []
+
+
+@pytest.mark.parametrize("initial_cues", [1, 5])
+def test_shared_initial_never_joins_two_full_names(initial_cues) -> None:
+    names = ["A. Rivera"] * initial_cues + ["Alex Rivera", "Anna Rivera", "Anna Rivera"]
+    mapping, _ = parse.canonicalize(names)
+    assert mapping["Alex Rivera"] == "Alex Rivera"
+    assert mapping["A. Rivera"] == mapping["Anna Rivera"]
+
+
+def test_shared_initial_joins_the_person_with_more_cues_over_all_spellings() -> None:
+    names = ["Alex Rivera"] * 3 + ["Rivera, Alex"] * 3 + ["Anna Rivera"] * 4 + ["A. Rivera"]
+    mapping, _ = parse.canonicalize(names)
+    assert mapping["A. Rivera"] == "Alex Rivera"
+
+
+def test_merge_record_names_every_replaced_name_once() -> None:
+    _, merges = parse.canonicalize(["Rivera, Alex", "A. Rivera", "Rivera, A.", "Sam Okafor (Guest)"])
+    assert [(m["from"], m["to"]) for m in merges] == [
+        ("A. Rivera", "Alex Rivera"),
+        ("Rivera, A.", "Alex Rivera"),
+    ]
+
+
+def test_keeps_first_variant_when_display_ranks_tie_completely() -> None:
+    mapping, _ = parse.canonicalize(["alex rivera", "Alex Rivera"])
+    assert mapping == {"alex rivera": "Alex Rivera", "Alex Rivera": "Alex Rivera"}
+
+
+@pytest.mark.parametrize(
+    ("variant", "count", "rank"),
+    [
+        ("Rivera, Alex", 2, (2, 2, 0)),
+        ("A. Rivera", 3, (2, 3, -1)),
+        ("Speaker 1", 4, (2, 4, 0)),  # a digit token is never an initial
+        ("Sam Okafor (Guest)", 1, (2, 1, 0)),  # the role suffix is not shown
+        ("_ Rivera", 1, (2, 1, 0)),  # a non-letter is never an initial
+        ("ß. Rivera", 1, (2, 1, -1)),  # case folding would make "ß" two letters
+    ],
+)
+def test_display_rank_orders_words_then_count_then_fewest_initials(variant, count, rank) -> None:
+    assert parse._display_rank(variant, count) == rank
+
+
+def test_debrief_speaker_list_shows_full_name_when_variants_tie() -> None:
+    text = (
+        "WEBVTT\n\n"
+        "00:00:01.000 --> 00:00:04.000\n<v Rivera, Alex>Let us start.</v>\n\n"
+        "00:00:05.000 --> 00:00:08.000\n<v A. Rivera>Then we vote.</v>\n"
+    )
+    data = parse.normalize_text(text, "vtt")
+    assert [s["name"] for s in data["speakers"]] == ["Alex Rivera"]
 
 
 def test_keeps_distinct_people_apart() -> None:
@@ -274,8 +369,10 @@ def test_indexed_matching_picks_the_same_group_as_a_full_scan() -> None:
     for n in names:
         counts[n] = counts.get(n, 0) + 1
     groups: dict[tuple[str, ...], list[str]] = {}
-    scan_merges = []
-    for raw in sorted(counts, key=lambda n: (-counts[n], n)):
+    spoken: dict[tuple[str, ...], int] = {}
+    for n, count in counts.items():
+        spoken[parse.name_key(n)] = spoken.get(parse.name_key(n), 0) + count
+    for raw in sorted(counts, key=lambda n: (parse._initials(n), -spoken[parse.name_key(n)], n)):
         key = parse.name_key(raw)
         hit = key if key in groups else next(
             (k for k in groups if parse._prefix_match(k, key)), None
@@ -283,18 +380,15 @@ def test_indexed_matching_picks_the_same_group_as_a_full_scan() -> None:
         if hit is None:
             groups[key] = [raw]
             continue
-        if hit != key:
-            scan_merges.append((raw, groups[hit][0]))
         groups[hit].append(raw)
     expected = {}
     for variants in groups.values():
-        display = parse.display_form(max(variants, key=lambda v: (len(v.split()), counts[v])))
+        display = parse.display_form(
+            max(variants, key=lambda v: parse._display_rank(v, counts[v]))
+        )
         expected.update(dict.fromkeys(variants, display))
-    mapping, merges = parse.canonicalize(names)
+    mapping, _ = parse.canonicalize(names)
     assert mapping == expected
-    assert [(m["from"], m["to"]) for m in merges] == [
-        (raw, expected[to]) for raw, to in scan_merges
-    ]
     # the most frequent compatible group wins, as in the full scan
     assert mapping["A. Rivera"] == mapping["Rivera, A."] == mapping["Anna Rivera"]
     assert mapping["Alex Rivera"] != mapping["Anna Rivera"]
@@ -365,6 +459,85 @@ def test_exits_one_line_no_traceback_for_docx_zip_missing_document_xml(
     assert len(stderr_lines) == 1
     assert str(docx_path) in stderr_lines[0]
     assert not list(tmp_path.glob("*-debrief"))
+
+
+PARAGRAPH = "<w:p><w:r><w:t>{}</w:t></w:r></w:p>"
+
+
+def _write_docx_of_member_size(path: Path, size: int) -> str:
+    """Write a deflated DOCX whose document.xml unpacks to `size` bytes; return its speech."""
+    speech = "a" * (size - len(PARAGRAPH.format("")))
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("word/document.xml", PARAGRAPH.format(speech))
+    return speech
+
+
+def _over_cap_message(path: Path, size: int) -> str:
+    return f"{path}: word/document.xml unpacks to {size} bytes, over the 1000 byte limit"
+
+
+@pytest.mark.parametrize("size", [1001, 2000])
+def test_exits_one_line_for_docx_member_over_size_cap(
+    tmp_path, monkeypatch, size
+) -> None:
+    monkeypatch.setattr(parse, "MAX_DOCX_XML_BYTES", 1000)
+    docx_path = tmp_path / "bomb.docx"
+    _write_docx_of_member_size(docx_path, size)
+
+    with pytest.raises(SystemExit) as exit_info:
+        parse.read_source(docx_path)
+
+    assert exit_info.value.code == _over_cap_message(docx_path, size)
+
+
+def test_checks_docx_member_size_before_inflating_it(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(parse, "MAX_DOCX_XML_BYTES", 1000)
+    docx_path = tmp_path / "bomb.docx"
+    _write_docx_of_member_size(docx_path, 2000)
+
+    def inflate(*args, **kwargs):
+        raise AssertionError("member inflated before the size check")
+
+    monkeypatch.setattr(zipfile.ZipFile, "read", inflate)
+    monkeypatch.setattr(zipfile.ZipFile, "open", inflate)
+
+    with pytest.raises(SystemExit) as exit_info:
+        parse.read_source(docx_path)
+
+    assert exit_info.value.code == _over_cap_message(docx_path, 2000)
+
+
+def test_bounds_memory_for_docx_member_with_understated_size(tmp_path) -> None:
+    docx_path = tmp_path / "liar.docx"
+    _write_docx_of_member_size(docx_path, 5_000_000)
+    raw = bytearray(docx_path.read_bytes())
+    size_at = raw.rindex(b"PK\x01\x02") + 24
+    raw[size_at : size_at + 4] = (1000).to_bytes(4, "little")
+    docx_path.write_bytes(raw)
+
+    tracemalloc.start()
+    try:
+        with pytest.raises(SystemExit) as exit_info:
+            parse.read_source(docx_path)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert "is not a readable .docx file" in exit_info.value.code
+    assert peak < 1_000_000
+
+
+@pytest.mark.parametrize("size", [500, 1000])
+def test_reads_docx_member_exactly_at_size_cap(tmp_path, monkeypatch, size) -> None:
+    monkeypatch.setattr(parse, "MAX_DOCX_XML_BYTES", 1000)
+    docx_path = tmp_path / "fits.docx"
+    speech = _write_docx_of_member_size(docx_path, size)
+
+    assert parse.read_source(docx_path) == (f"{speech}\n", "docx")
+
+
+def test_docx_size_cap_allows_very_long_meetings() -> None:
+    assert parse.MAX_DOCX_XML_BYTES == 200_000_000
 
 
 def test_still_parses_valid_docx_zip_with_document_xml_present(tmp_path) -> None:

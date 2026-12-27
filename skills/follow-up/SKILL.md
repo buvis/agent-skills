@@ -269,7 +269,7 @@ Research each decision before you ask, so that the options are concrete. Ask one
 
 - Give the background first, in plain words: enough to decide without the session history.
 - Give three or more real options when they exist, each a different approach. When fewer exist, give them and say so. "Do nothing", "skip" and "you specify" are not options.
-- Give each option three lines and no other body. Each starts a new line and has a bold label: `**Good:**`, `**Bad:**`, `**Ugly:**` (the hidden cost or the long-term cost). One sentence each. Repeat the three lines in the option description of the picker.
+- Give each option three lines and no other body. Each starts a new line and has a bold label: `**Good:**`, `**Bad:**`, `**Ugly:**` (the hidden cost or the long-term cost). One sentence each. Repeat the card as plain text, without `**`, in the question text of the picker, each line on its own line. An option description breaks on a newline: keep it to one short line.
 - The recommended option is number 1, with its reason. Use the same numbers and the same order in the text and in the picker.
 - Say how many decisions remain.
 

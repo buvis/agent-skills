@@ -56,7 +56,7 @@ When a decision passes the gate, ask it once and prepared. A decision of the use
 
 - Give the background first, in plain words, for a reader who did not see the session or the code: enough to decide without them. Name the exact action, and what it deletes, sends, publishes or changes.
 - Give three or more real options when they exist, each a different approach. When fewer exist, give them and say so. Do not invent one, and do not hide one. "Do nothing", "skip" and "you specify" are not options.
-- Write every option in the exact shape below, the recommended one as number 1. Print it as Markdown, not inside a code block, so that the bold words show. Repeat the three lines in the option description of the input tool, with the same numbers in the same order.
+- Write every option in the exact shape below, the recommended one as number 1. Print it as Markdown, not inside a code block, so that the bold words show. Repeat the card as plain text, without `**`, in the question text of the input tool, each line on its own line. An option description breaks on a newline: keep it to one short line. Use the same numbers in the same order.
 
 ```markdown
 1. <name> (Recommended: <reason>)

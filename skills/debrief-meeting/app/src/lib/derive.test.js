@@ -2,8 +2,8 @@ import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
 import {
-  actionsCsv, actionsMarkdown, adrMarkdown, fmtDur, fmtTime, gini, highlight, loadPayload,
-  markers, nearestTurn, speakerIndex, topShare,
+  actionsCsv, actionsMarkdown, adrMarkdown, fingerprint, fmtDur, fmtTime, gini, highlight,
+  loadPayload, markers, nearestTurn, speakerIndex, topShare,
 } from './derive.js'
 
 const TURNS = [
@@ -215,4 +215,43 @@ test('collects timecoded findings of every kind as timeline markers', () => {
   })
   assert.deepEqual(found.map((m) => m.kind), ['question', 'action', 'decision'])
   assert.deepEqual(found.map((m) => m.t), [10, 50, 100])
+})
+
+test('the exports say when the owner of an action is a guess', () => {
+  const actions = [
+    { action: 'Ship it', assignee: 'Alex Rivera', assignee_confidence: 'low', t: 60 },
+    { action: 'Test it', assignee: 'Sam Okafor', assignee_confidence: 'high', t: 70 },
+    { action: 'Name it', assignee_confidence: 'low', t: 80 },
+  ]
+  assert.equal(
+    actionsMarkdown(actions),
+    [
+      '- [ ] Ship it — **Alex Rivera** (unsure) `1:00`',
+      '- [ ] Test it — **Sam Okafor** `1:10`',
+      '- [ ] Name it — _unassigned_ `1:20`',
+    ].join('\n'),
+  )
+  const [head, first] = actionsCsv(actions).split('\n')
+  assert.match(head, /,confidence,assignee_confidence$/)
+  assert.match(first, /,"","low"$/)
+})
+
+test('a fingerprint names the spoken words, not how they are cut or corrected', () => {
+  const whole = [{ t: 0, text: 'we start with postgres' }]
+  const cut = [{ t: 0, text: 'we start' }, { t: 60, text: 'with postgres' }]
+  const corrected = [{ t: 0, raw: 'we start with postgres', text: 'we start with Postgres' }]
+  assert.equal(fingerprint(cut), fingerprint(whole))
+  assert.equal(fingerprint(corrected), fingerprint(whole))
+  assert.notEqual(fingerprint([{ t: 0, text: 'we start with sqlite' }]), fingerprint(whole))
+})
+
+test('a timecode on the cut between two turns opens the turn that starts there', () => {
+  const cut = [{ i: 0, t: 0, end: 60 }, { i: 1, t: 60, end: 120 }]
+  assert.equal(nearestTurn(cut, 60), 1)
+  assert.equal(nearestTurn(cut, 120), 1)
+})
+
+test('a decision without a title is marked on the timeline by its text', () => {
+  const [mark] = markers({ decisions: [{ title: '', decision: 'Migrate to Postgres.', t: 5 }] })
+  assert.equal(mark.label, 'Migrate to Postgres.')
 })

@@ -1,0 +1,107 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612271040",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00218-debrief-docx-member-size-uncapped-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 3,
+        "escalated_decisions": 0,
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "lane": "fast-track",
+        "lane_reason": "card_sized",
+        "lane_effective": "fast-track",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00219-debrief-full-name-shown-initial-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 2,
+        "escalated_decisions": 0,
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "lane": "fast-track",
+        "lane_reason": "card_sized",
+        "lane_effective": "fast-track",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00220-debrief-build-unchecked-turn-shapes-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 2,
+        "escalated_decisions": 0,
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "lane": "fast-track",
+        "lane_reason": "card_sized",
+        "lane_effective": "fast-track",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "parks_consecutive": 0
+  },
+  "prd": "00220-debrief-build-unchecked-turn-shapes-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "fast-track",
+  "lane_reason": "card_sized",
+  "lane_effective": "fast-track",
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "phases_completed": [
+    "review"
+  ],
+  "cycle": 1,
+  "replan_count": 0,
+  "contract_card": "step: 00220 fast-track lane closed (lane_reviewed), next session runs the done gate\ninvariants: commit lifecycle moves (an uncommitted PRD move fails scripts/test_public_doc_paths.py); keep batch 202612271040; 00220 is the last PRD, so the batch drains after it\nnext: done gate (references/phase-done.md); review file is reviews/00220-debrief-build-unchecked-turn-shapes-v1-review-1.md",
+  "prd_budget_since": "2026-12-27T11:23:25Z",
+  "design_mode": "skip",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00220-debrief-build-unchecked-turn-shapes-v1.md",
+    "result": {
+      "stop": "lane",
+      "detail": "lane: fast-track (card_sized)",
+      "prd": "00220-debrief-build-unchecked-turn-shapes-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "fast-track",
+      "catchup": null,
+      "design": null,
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "work_start_sha": "2343509d58fe0b355f434e6819030ddba4f5d6aa",
+  "repo_root": "~/git/src/worktrees/agent-skills/bugfix-debrief-backlog",
+  "tasks": [],
+  "autonomous_decisions": [
+    {
+      "cycle": 1,
+      "issue": "The JSON read block stood twice, and two shape rules were not pinned by a test",
+      "severity": "medium",
+      "action": "fixed in 2649da80: one read_json helper and stricter tests",
+      "reason": "found by the consensus, Eve and Bob lenses; small and inside the PRD's files"
+    },
+    {
+      "cycle": 1,
+      "issue": "parse.py writes transcript.json in the locale encoding, which build.py now refuses when it is not UTF-8",
+      "severity": "medium",
+      "action": "deferred as 00220-c1-1",
+      "reason": "older than this PRD, and parse.py is not in its file list"
+    }
+  ]
+}

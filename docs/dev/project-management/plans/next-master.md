@@ -134,11 +134,13 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 
 ## Release group (hold ended 2026-12-27)
 
->>> - [ ] Run 00201, 00202, then 00203 (the 0.3.0 release)
+- [x] Run 00201, 00202, then 00203 (the 0.3.0 release)
   The hold ended 2026-12-27: lanes A, B and C are on `master`, and CI passes (run 52068558258).
   Run one PRD at a time, each in a fresh session, with its file name: `/autopilot:run-autopilot <prd-filename>`.
   00203 also needs an `Operator go:` line in the PRD before its tag push and GitHub release.
-  State 2026-12-27: 00201 is in `prds/done/` (`45976c02`, `cebf5fe0`, `0613f7f0`). 00202 is next, in a fresh session.
+  State 2026-12-27: 00201 is in `prds/done/` (`45976c02`, `cebf5fe0`, `0613f7f0`). 00202 is in `prds/done/` (`a44445ff` to `a0b18158`, fix `3e6e700b`). 00203 is in `prds/done/` (`83615d2e`, `...-review-1.md`). Published 2026-12-27: tag and release `v0.3.0`, marked Latest.
+  Nine more changelog lines that `master` lacked are restored in `b4c0c442`, so the 0.3.0 notes are complete (checked against the feat and fix commits up to `b855e5dc`).
+  After the cut, a lane that merges a `CHANGELOG.md` line (00218 to 00220, 00233, 00234) must check that the line is under `[Unreleased]`: git can place it under `[0.3.0]` without a conflict.
 
 ## Later
 
@@ -147,14 +149,16 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Check `docs/dev/tmp/` in the worktree first: the removal deletes it. Make sure that no session uses the worktree.
   Then run `git worktree remove` and `git branch -d bugfix/qwen-eval-evidence`.
   Done 2026-12-23: worktree and branch removed. Its temporary files are in `docs/dev/tmp/worktree-qwen-eval-evidence/` of the main checkout.
-- [ ] Run the use-qwen PRDs 00221, 00222, 00227
+>>> - [ ] Run the use-qwen PRDs 00221, 00222, 00227
   Order: after the release group. 00183 closed on 2026-12-27, so nothing else holds them.
 - [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.
   Its temporary files, with the review prompt and output that the audit document names, are in `docs/dev/tmp/worktree-debrief-dependency-audit/` of the main checkout.
-- [ ] Run the debrief-meeting PRDs 00218, 00219, 00220
-  State 2026-12-27: the worktree `bugfix-debrief-backlog` runs them. Do not start them on `master`.
+- [x] Run the debrief-meeting PRDs 00218, 00219, 00220
+  Done 2026-12-27: merged as af406db2, pushed as dce6268d, CI run 52130625746 is green.
+  The lane also decided the agoge report of 2026-12-27. New PRDs from it: 00237 to 00242 in `prds/backlog/`.
+  The cleanup of the worktree `bugfix-debrief-backlog` is step 7 of `next-bugfix-debrief-backlog.md`.
 - [ ] Qualify Qwen4-35B with its own eval
   Its registry line has no qualifying eval behind it. The 00183 rerun is the first evidence, and it is inconclusive (7 of 12 against 5 of 12).
 - [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch

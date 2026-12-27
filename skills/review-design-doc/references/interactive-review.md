@@ -59,7 +59,7 @@ Each finding gets a card with **three distinct solution approaches** (each justi
 
 **Ordering rule (load-bearing for UX)**: use the same labels in the card and the picker. AskUserQuestion auto-numbers its options — match that in the card. Identify the recommended approach **before** writing the card and put it in position **1**. List the next-best as **2**, third as **3**, no-edit last. Never write "3 (Recommended)" — the recommended is always 1. Do not reshuffle between surfaces and do not use a different labeling scheme (A/B/C/D); users see both and any mismatch destroys trust.
 
-A printed card gives every option the three lines `**Good:**`, `**Bad:**` and `**Ugly:**`, each on a new line. Print the card as Markdown, not inside a code block, so that the bold words show. Repeat the three lines in the option description of the picker.
+A printed card gives every option the three lines `**Good:**`, `**Bad:**` and `**Ugly:**`, each on a new line. Print the card as Markdown, not inside a code block, so that the bold words show. Repeat the card as plain text, without `**`, in the question text of the picker, each line on its own line. An option description breaks on a newline: keep it to one short line.
 
 Canonical card (`review-design-doc`'s one-paragraph body shown; severity levels, extra card fields, and the exact body shape are per-skill):
 

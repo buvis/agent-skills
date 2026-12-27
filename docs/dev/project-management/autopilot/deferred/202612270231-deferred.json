@@ -1,0 +1,26 @@
+{
+  "batch_id": "202612270231",
+  "items": [
+    {
+      "type": "stall",
+      "site": "fast_track_blocked",
+      "detail": "fast-track/00218-debrief-docx-member-size-uncapped-v1-c1: stopped: gate 5 red (2 use-qwen runtime-budget tests under load avg 52-60; debrief tests 59 passed). Unreviewed commits dbc2cb47 b4791256 parked on that branch, working branch reset to 5f0a31e8. To resume: rerun on an idle machine; the fix is on the branch.",
+      "op_id": "10a2d5aa2eb5",
+      "prd": "00218-debrief-docx-member-size-uncapped-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "blocking_escalation",
+      "detail": "unmet dependency: PRD says run after 00218 lands (same files), but 00218 is in hold/ (load-red gate, commits on branch fast-track/00218-debrief-docx-member-size-uncapped-v1-c1). No code written. To resume: land 00218 on an idle machine, then move 00219 from hold/ to backlog/.",
+      "op_id": "bffc19a0aea9",
+      "prd": "00219-debrief-full-name-shown-initial-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "fast_track_blocked",
+      "detail": "fast-track/00220-debrief-build-unchecked-turn-shapes-v1-c1: stopped: gate 4 (PASS 6279 FAIL 3 SKIP 19; use-qwen runtime-budget tests overrun at machine load 60-80, one path test fixed by 66c60648). Fix 062959ae+f62bf604 is committed on bugfix/debrief-backlog and UNREVIEWED: no reviewer lane ran. Resume on an idle machine: run gate 4 and the review roster, do not rebuild.",
+      "op_id": "5c4d775cdaef",
+      "prd": "00220-debrief-build-unchecked-turn-shapes-v1.md"
+    }
+  ]
+}

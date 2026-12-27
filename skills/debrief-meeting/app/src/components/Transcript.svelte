@@ -58,9 +58,8 @@
     <article id="turn-{turn.i}" class="turn" class:focused={turn.i === view.focus}>
       <div class="meta">
         <button class="cue" onclick={() => (view.focus = turn.i)}>{fmtTime(turn.t)}</button>
-        <span class="who" style="color: {speakers.get(turn.s)?.color ?? 'var(--ink-2)'}">
-          {speakers.get(turn.s)?.name ?? 'Unknown'}
-        </span>
+        <span class="dot" style="background: {speakers.get(turn.s)?.color ?? 'var(--ink-2)'}"></span>
+        <span class="who">{speakers.get(turn.s)?.name ?? 'Unknown'}</span>
         {#if turn.raw}<span class="lbl" title={turn.raw}>edited</span>{/if}
       </div>
       <p>

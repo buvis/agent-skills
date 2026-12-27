@@ -19,6 +19,11 @@
     question: { glyph: '?', color: 'var(--warning)' },
     risk: { glyph: '▲', color: 'var(--critical)' },
   }
+  // One row per kind: a decision and the actions it creates share a moment, and in one row
+  // the last mark would cover the others.
+  const pinRows = Object.keys(KIND)
+    .map((kind) => [kind, pins.filter((pin) => pin.kind === kind)])
+    .filter(([, marks]) => marks.length)
 
   const pct = (seconds) => `${Math.min(100, Math.max(0, (seconds / duration) * 100))}%`
   const span = (topic) => `${Math.max(0.6, (((topic.end ?? topic.t) - topic.t) / duration) * 100)}%`
@@ -30,18 +35,25 @@
   <section class="sec">
     <h2>Timeline</h2>
 
-    <div class="pins">
-      {#each pins as pin, i (i)}
-        <button
-          class="pin"
-          style="left: {pct(pin.t)}; color: {KIND[pin.kind].color}"
-          title="{pin.kind}: {pin.label} ({fmtTime(pin.t)})"
-          onclick={() => jump(pin.t)}
-        >{KIND[pin.kind].glyph}</button>
-      {/each}
-    </div>
+    {#each pinRows as [kind, marks] (kind)}
+      <div class="lane">
+        <div class="lane-name muted">{kind}s</div>
+        <div class="pins">
+          {#each marks as pin, i (i)}
+            {@const name = `${kind}: ${pin.label} (${fmtTime(pin.t)})`}
+            <button
+              class="pin"
+              style="left: {pct(pin.t)}; color: {KIND[kind].color}"
+              title={name}
+              aria-label={name}
+              onclick={() => jump(pin.t)}
+            >{KIND[kind].glyph}</button>
+          {/each}
+        </div>
+      </div>
+    {/each}
 
-    {#each topics as topic, i (topic.id ?? i)}
+    {#each topics as topic, i (i)}
       <div class="lane">
         <div class="lane-name" title={topic.title}>{topic.title}</div>
         <div class="track">
@@ -90,34 +102,31 @@
       {/each}
     </div>
   </section>
+{/if}
 
-  {#if topics.length}
-    <section class="sec">
-      <h2>What was discussed</h2>
-      {#each topics as topic, i (topic.id ?? i)}
-        <div class="card" style="border-left-color: {COLORS[i % COLORS.length]}">
-          <div class="spread">
-            <h3>{topic.title}</h3>
-            <Cue t={topic.t} label="{fmtTime(topic.t)} – {fmtTime(topic.end)}" />
-          </div>
-          {#if topic.summary}<p>{topic.summary}</p>{/if}
-          {#if topic.notes?.length}
-            <ul>
-              {#each topic.notes as note, ni (ni)}<li>{note}</li>{/each}
-            </ul>
-          {/if}
+<!-- Outside the timeline: the notes need no timecodes. -->
+{#if topics.length}
+  <section class="sec">
+    <h2>What was discussed</h2>
+    {#each topics as topic, i (i)}
+      <div class="card" style="border-left-color: {COLORS[i % COLORS.length]}">
+        <div class="spread">
+          <h3>{topic.title}</h3>
+          <Cue t={topic.t} label="{fmtTime(topic.t)} – {fmtTime(topic.end)}" />
         </div>
-      {/each}
-    </section>
-  {/if}
+        {#if topic.summary}<p>{topic.summary}</p>{/if}
+        {#if topic.notes?.length}
+          <ul>
+            {#each topic.notes as note, ni (ni)}<li>{note}</li>{/each}
+          </ul>
+        {/if}
+      </div>
+    {/each}
+  </section>
 {/if}
 
 <style>
-  .pins {
-    position: relative;
-    height: 1.25rem;
-    margin-left: 9rem;
-  }
+  .pins { position: relative; flex: 1; height: 1rem; }
   .pin {
     position: absolute;
     transform: translateX(-50%);

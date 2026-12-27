@@ -91,6 +91,12 @@ transcript.json written as UTF-16                        -> UnicodeDecodeError: 
 - [ ] Add `check_turns`, call it from `main`, catch the decode error on both reads, and add `"i": 0` to the three existing fixtures named in the requirements (depends on: previous task) - Acceptance: `uv run pytest skills/debrief-meeting/scripts/test_debrief_build.py` passes.
 - [ ] Add the CHANGELOG line (depends on: previous task) - Acceptance: `rg -n -F "is not a list of turns with an integer" CHANGELOG.md` matches.
 
+## Constraints
+
+- Resume 2026-12-27: the code is already on this branch and no reviewer has seen it: `062959ae` (tests) and `f62bf604` (fix, CHANGELOG line). Do not build it again and do not write the tests again.
+- Run the gates, then run every review lens on `2343509d..f62bf604`. The PRD is done only after that review.
+- The last gate stopped on `use-qwen` runtime-budget tests at a machine load of 60 to 80. The cause of the load is gone.
+
 ## Success Criteria
 
 - `uv run pytest skills/debrief-meeting/scripts` passes; the project's full test gate (`uv run python scripts/gate.py`) passes.

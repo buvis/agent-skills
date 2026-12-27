@@ -75,16 +75,33 @@ gate skips the Word and PDF tests: run them with the skill dependencies.
   review found a defect in the text that the PRD prescribed: a plain `sources:`
   in the machine-only braid file replaces the shared list. The note and the PRD
   text now name `sources+:` and `policies+:`.
+- [x] 00202-fixes-lack-changelog-entries-v1 (1 cycle, solo lane). Added 17
+  missing changelog bullets. The review corrected two of them (glean, brush),
+  and `b4c0c442` restored nine more lines outside the PRD.
+- [x] 00203-breaking-change-unreleased-under-020-v1 (1 cycle, solo lane).
+  Released 0.3.0 on 2026-12-27: tag `v0.3.0` at `83615d2e`, GitHub release
+  marked Latest. The review recorded four LOW text defects in the notes.
 
 Open PRDs, measured 2026-12-27:
-- [ ] 00202, 00203: the rest of the 0.3.0 release group, in this order. 00203
-  needs an `Operator go:` line before its tag push.
 - [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
 - [ ] 00232: home-path test, repo scope.
-- [ ] 00218, 00219, 00220: owned by the worktree `bugfix-debrief-backlog`.
+- [ ] 00237, 00238, 00239: publish-confluence-docs, free to run since 00234
+  closed.
+- [ ] 00240, 00241: brush. 00242: purge-devtmp. All free to run.
 
 Observations: `autopilot select` takes the lowest number and does not see lane
 ownership. Start each run on `master` with an explicit PRD file name.
+
+### Batch 202612271040 (branch bugfix/debrief-backlog)
+- [x] 00218-debrief-docx-member-size-uncapped-v1 (1 cycle, fast-track lane)
+- [x] 00219-debrief-full-name-shown-initial-v1 (1 cycle, fast-track lane)
+- [x] 00220-debrief-build-unchecked-turn-shapes-v1 (1 cycle, fast-track lane)
+
+Observations: known limit in 00218 - an understated bzip2 or LZMA member still
+inflates in full on a Python whose `zipfile` does not bound those methods.
+The two deferred items (00220-c1-1, 00219-c1-1) and the debrief findings of the
+agoge report of 2026-12-27 are fixed on the same branch. Dispositions:
+`docs/dev/project-management/reviews/agoge-2026-12-27-triage.md`.
 
 ### Batch 202612222100 (branch feature/backlog-brush)
 - [x] 00231-devtmp-store-containment-v1 (1 cycle, fast-track lane)
@@ -255,9 +272,8 @@ jobs green (Windows included), not yet merged to master.
 ## GitHub State
 
 - Measured 2026-12-27, later pass: v0.3.0 is published, 7 commits on master
-  since. The last finished master CI run is green. This branch still holds its
-  changelog lines in the section that master cut as `[0.3.0]`, so the merge
-  must move them to `[Unreleased]` (plan step 28).
+  since. The last finished master CI run is green. The 00233 and 00234
+  changelog lines are under `[Unreleased]` since the merge of this day.
 - Measured 2026-12-27: 1 open issue (#54); 4 open Renovate PRs (#55, #57, #60,
   #62). Master CI is green on its last two finished runs of the day. The last
   failure (`5bc865cf`, 2026-12-26) was the 308 redirect test on Python 3.10,
