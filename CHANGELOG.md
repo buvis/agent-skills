@@ -173,6 +173,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **glean**: a configured `public_ledger` that does not exist stops the run with `glean: public_ledger <path> does not exist`, instead of loading as an empty ledger and dropping its verdicts without a word.
 - **glean**: `check-staged` reads the staged list NUL-separated, so a staged file with a non-ASCII name, which git quotes in plain output, or a renamed file is checked under its real path.
 - **glean**: `scan` no longer crashes when a file inside an untracked directory disappears between the listing and its `stat`.
+- **brush**: `trash_untracked.py` refuses a directory that holds a tracked file, a protected path or a protected name, as it already refused each such file on its own.
+- **brush**: when `gh pr list` fails or returns anything but a list, `collect_facts.py` records `open_prs` as `null` with a warning naming the cause, and the hygiene rules treat unknown open PRs as blocking every branch deletion, instead of reading the failure as no open PRs.
 
 ### Changed
 
