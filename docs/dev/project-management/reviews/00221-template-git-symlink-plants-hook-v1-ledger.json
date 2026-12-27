@@ -1,0 +1,42 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The archive chain test accepts either link's name, so checking literal targets alone would pass. Add `outer -> INNER`, `inner -> .git` and require `outer` in the refusal for both chain cases. This pins raw and folded traversal.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_git_dir.py:121",
+    "reason": "single-voice; a wrong answer is not possible here: some link text of every refused chain names .git itself, so naming another link of the chain changes no refusal"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The sealing control checks committed names and working-tree symlinks separately. Assert mode `120000` for the committed links using `git ls-tree` so the test proves the sealed commit preserves them as symlinks.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_git_dir.py:173",
+    "reason": "single-voice; clones copy the published tree, not the commit, and the test reads each link of that tree with os.readlink"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The direct and symlink containment tests repeat the same refusal and hash assertions. Extract `_assert_git_path_refused(root, relpath)` and retain each test's setup and platform markers.",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_git_dir.py:194",
+    "reason": "single-voice; style in a test file, seven lines, two uses (same request refused in the build)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Inferred from Windows path rules, not run: the folded walk does not strip trailing dots or spaces (or resolve 8.3 names) when matching a link slot. `alias./hooks/post-commit` would therefore pass `_place`, while NTFS opens the `alias` link into `.git`. This needs a link already in the clone (legacy template or `canonical.patch`). On this macOS host the spelling does not follow the link.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:683",
+    "reason": "single-voice; inferred from Windows path rules and not run on any Windows host"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "[MECH] 21 touched test(s) pass against the pre-change code: test_archive_vetting_refuses_a_member_under_any_spelling_of_git +15 more",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_git_dir.py",
+    "reason": "single-voice mech-check; the 21 tests are 11 rows of the existing member-name rule and 10 controls that the PRD wants to pass before and after"
+  }
+]

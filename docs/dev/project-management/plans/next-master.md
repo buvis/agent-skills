@@ -151,6 +151,10 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Done 2026-12-23: worktree and branch removed. Its temporary files are in `docs/dev/tmp/worktree-qwen-eval-evidence/` of the main checkout.
 >>> - [ ] Run the use-qwen PRDs 00221, 00222, 00227
   Order: after the release group. 00183 closed on 2026-12-27, so nothing else holds them.
+  Run one PRD at a time, each in a fresh session, with its file name: `/autopilot:run-autopilot <prd-filename>`.
+  State 2026-12-27: 00221 is built, and the rework of review cycle 1 is done (`e5e9b20f`, gate `PASS 6424 FAIL 0 SKIP 19 EXIT 0`). Review cycle 2 of cap 2 is next.
+  Before the push of 00221, after its review converges: merge `origin/master` in a worktree. On 2026-12-27 local `master` was 10 commits ahead and 44 behind (`dce6268d`).
+  Conflicts: `CHANGELOG.md` (all new lines under `[Unreleased]`) and the two `dispatch-metrics.jsonl` files. Keep both sides. Run the full gate on the merged tree, then push.
 - [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.

@@ -21,3 +21,13 @@
 - Orchestrator: Devon broke the first test commit with eight wrong checks; Tess strengthened once.
 - Orchestrator: Pat (LOW) asks for one helper for the assertion block that two tests share. Not done: it is style in a test file, seven lines, two uses.
 - Orchestrator: the split-hygiene finding on `bare_ci` is the same false positive as in task 1.
+
+## 3: [D1] Refuse merged link names and oracle paths that are directories (review cycle 1 rework)
+
+- Tess: a refused archive with two members under one merged name keeps the message "differs from another member only in case"; the tests do not pin which member it names.
+- Tess: the member that climbs out through a merged spelling is a link, not a file. As a file it makes a directory that collides with the link on APFS, and that accident refuses the archive before the fix too.
+- Tess: with several oracle paths, the tests do not pin whether a path listed before the refused directory is written.
+- Orchestrator: the fold key is NFC(NFD(name).casefold()), not the NFC(casefold(name)) that the finding suggests. The first normalization keeps the order of combining marks right. Over 40,890 name pairs on an APFS disk it missed no merge and merged no name too many.
+- Orchestrator: an archive that holds both `straße` and `strasse` is now refused on every host, also on one that keeps them apart.
+- Orchestrator: Pat (LOW) asks the merged-spelling overlay test to reuse `_refusal_of` and `_assert_no_hook`. Not done: it is style in a test file.
+- Orchestrator: the split-hygiene finding on `bare_ci` is the same false positive as in task 1, now in two test files.

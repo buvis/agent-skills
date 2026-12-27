@@ -3970,3 +3970,17 @@
 {"id":"8e2690b4","kind":"pat","task":"2","queued_at":1798382334,"prompt_bytes":19302}
 {"id":"8e2690b4","ended_at":1798382367,"elapsed_s":33,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798384229,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798384273,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"id":"5b4c068d","kind":"bob","task":"review-00221-c1","queued_at":1798384340,"prompt_bytes":13488}
+{"id":"11f38d90","kind":"carl","task":"review-00221-c1","queued_at":1798384340,"prompt_bytes":6600}
+{"id":"11f38d90","ended_at":1798384386,"elapsed_s":46,"outcome":"error","detail":"exit 1"}
+{"id":"5b4c068d","ended_at":1798384437,"elapsed_s":97,"outcome":"ok","detail":null}
+{"id":"5b4c068d","ended_at":1798384725,"elapsed_s":385,"outcome":"ok","detail":null}
+{"id":"11f38d90","ended_at":1798384725,"elapsed_s":385,"outcome":"ok","detail":null}
+{"id":"e3e75ff1","kind":"tess","task":"3","queued_at":1798384914,"prompt_bytes":29513}
+{"id":"e3e75ff1","ended_at":1798385116,"elapsed_s":202,"outcome":"ok","detail":null}
+{"id":"83a28f2e","kind":"ivan","task":"3","queued_at":1798385161,"prompt_bytes":35816}
+{"id":"83a28f2e","ended_at":1798385214,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"14e8282b","kind":"pat","task":"3","queued_at":1798385282,"prompt_bytes":29384}
+{"id":"14e8282b","ended_at":1798385329,"elapsed_s":47,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798386264,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
