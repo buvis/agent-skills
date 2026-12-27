@@ -170,17 +170,25 @@ def main(argv=None):
     parser.add_argument("output", help="Markdown file to write")
     args = parser.parse_args(argv)
     source = Path(args.input)
-    if not source.is_file():
-        parser.error(f"input file not found: {args.input}")
+    try:
+        if source.is_file():
+            with pymupdf.open(args.input) as doc:
+                meta = extract_metadata(doc, source)
+                pages_md = [convert_page(page) for page in doc]
 
-    with pymupdf.open(args.input) as doc:
-        meta = extract_metadata(doc, source)
-        pages_md = [convert_page(page) for page in doc]
-
-    content = build_front_matter(meta) + "\n" + clean_markdown("\n\n".join(pages_md))
-    Path(args.output).write_text(content, encoding="utf-8")
-    print(f"Converted {len(pages_md)} pages → {args.output}", file=sys.stderr)
-    return 0
+            content = build_front_matter(meta) + "\n" + clean_markdown("\n\n".join(pages_md))
+            try:
+                Path(args.output).write_text(content, encoding="utf-8")
+            except OSError as exc:
+                exc.filename = args.output  # an error after the open, such as a full disk, has no path
+                raise
+            print(f"Converted {len(pages_md)} pages → {args.output}", file=sys.stderr)
+            return 0
+    except Exception as exc:
+        message = f"ERROR: cannot convert {args.input}: {exc}"
+        print(" ".join(message.splitlines()), file=sys.stderr)
+        return 1
+    parser.error(f"input file not found: {args.input}")
 
 
 if __name__ == "__main__":
