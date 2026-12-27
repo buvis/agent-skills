@@ -3988,3 +3988,4 @@
 {"id":"aadb64c9","kind":"fast-track:delta","task":"00220-debrief-build-unchecked-turn-shapes-v1-c1","queued_at":1798372055,"prompt_bytes":8777}
 {"id":"aadb64c9","ended_at":1798372348,"elapsed_s":293,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798372749,"phase":"done","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798372766,"phase":"done","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}

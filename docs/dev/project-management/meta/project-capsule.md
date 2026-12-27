@@ -57,9 +57,10 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 ### Batch 202612271040 (branch bugfix/debrief-backlog)
 - [x] 00218-debrief-docx-member-size-uncapped-v1 (1 cycle, fast-track lane)
 - [x] 00219-debrief-full-name-shown-initial-v1 (1 cycle, fast-track lane)
-- [ ] 00220-debrief-build-unchecked-turn-shapes-v1
+- [x] 00220-debrief-build-unchecked-turn-shapes-v1 (1 cycle, fast-track lane)
 
-Observations: known limit in 00218 - an understated bzip2 or LZMA member still
+Observations: 00220 deferred one MEDIUM (00220-c1-1): `parse.py` writes
+`transcript.json` without an explicit UTF-8 encoding. Known limit in 00218 - an understated bzip2 or LZMA member still
 inflates in full on a Python whose `zipfile` does not bound those methods.
 00219 deferred one MEDIUM (00219-c1-1): crossed initials (`J. Smith`,
 `S. Jones`) merge into one speaker; older than 00219, whose PRD froze group
