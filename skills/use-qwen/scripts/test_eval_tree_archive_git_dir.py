@@ -6,13 +6,16 @@ reinitializes the directory, it would survive into the sealed template: an
 executable `.git/hooks/post-checkout` then runs on the next checkout in any
 clone, and a planted `.git/config` steers every later git call. A symlink whose
 target lands in a git directory is refused too: sealed, `alias -> .git` hands
-every clone a second way to write there.
+every clone a second way to write there. The harness's own writes into a clone
+meet the same refusal: a path that a task names may not land in a git directory
+either, by its name or through links on disk.
 
 Split from test_eval_tree_archive_safety.py, which stands near the size this
 project caps a test file at; the seams and refusal helper are that module's.
 """
 import io
 import os
+import shlex
 import tarfile
 
 import pytest
@@ -181,3 +184,87 @@ def test_build_template_seals_a_link_to_a_name_that_only_resembles_git(
     assert (dest / "ignore").read_bytes() == ignored
     assert (dest / "mirror" / "config").read_bytes() == config
     assert (dest / "tilde").read_bytes() == short
+
+
+@pytest.mark.parametrize(
+    "relpath",
+    [".git/hooks/post-commit", ".GIT/config", "git~1/config", ".git./config",
+     ".git /config", "GIT~1/config", "pkg/.git/hooks/post-commit", ".git"],
+)
+def test_contained_refuses_a_path_that_names_the_git_directory(tmp_path, relpath):
+    with pytest.raises(trees.TreeError, match="lands in a git directory") as refused:
+        trees.contained(tmp_path, relpath)
+    assert str(refused.value).startswith(relpath + " ")
+
+    with pytest.raises(trees.TreeError) as unhashed:
+        trees.hash_paths(tmp_path, [relpath])
+    assert str(unhashed.value) == str(refused.value)
+
+
+@NEEDS_SYMLINKS
+@pytest.mark.parametrize(
+    "relpath",
+    ["alias/hooks/post-commit", "ALIAS/hooks/post-commit", "here/.git/hooks/post-commit"],
+)
+def test_contained_refuses_a_path_through_a_link_that_lands_in_the_git_directory(
+    tmp_path, relpath
+):
+    (tmp_path / ".git" / "hooks").mkdir(parents=True)
+    os.symlink(".git", tmp_path / "alias")
+    os.symlink(".", tmp_path / "here")
+
+    with pytest.raises(trees.TreeError, match="lands in a git directory") as refused:
+        trees.contained(tmp_path, relpath)
+    assert str(refused.value).startswith(relpath + " ")
+
+
+def test_place_refuses_a_path_that_only_the_raw_walk_lands_in_the_git_directory(tmp_path):
+    # Below `contained`, with a ready link map: a case-merging disk cannot hold
+    # both links, so no such host could lay this tree for `contained` to read.
+    links = {"A": ".git", "a": "pkg"}
+
+    with pytest.raises(trees.TreeError, match="lands in a git directory") as refused:
+        trees._place(tmp_path, "A/hooks/post-commit", links)
+    assert str(refused.value).startswith("A/hooks/post-commit ")
+
+
+@pytest.mark.parametrize(
+    "relpath",
+    [".github/workflows/ci.yml", ".gitignore", "pkg/.gitkeep", "repo.git/config", "legit~1"],
+)
+def test_contained_still_places_a_name_that_only_resembles_git(tmp_path, relpath):
+    # A control: it passes before and after paths into `.git` are refused, and
+    # fails if that refusal matches part of a name or a path not on disk yet.
+    assert trees.contained(tmp_path, relpath) == tmp_path / relpath
+
+
+@NEEDS_SYMLINKS
+def test_overlay_oracle_refuses_an_oracle_path_through_a_link_to_git(tmp_path):
+    relpath = "alias/hooks/post-commit"
+    marker = tmp_path / "hook-ran"
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    trees._git(clone, *trees.IDENTITY, "init")
+    # A global `core.hooksPath` on the host would hide a planted hook.
+    trees._git(clone, "config", "core.hooksPath", str(clone / ".git" / "hooks"))
+    os.symlink(".git", clone / "alias")
+    evidence = tmp_path / "evidence"
+    script = evidence / "oracle" / relpath
+    script.parent.mkdir(parents=True)
+    script.write_text(f"#!/bin/sh\n: > {shlex.quote(str(marker))}\n", encoding="utf-8")
+    script.chmod(0o755)
+
+    refusal = None
+    try:
+        trees.overlay_oracle(evidence, clone, [relpath])
+    except trees.TreeError as error:
+        refusal = error
+    trees.commit_all(clone, "overlay the oracle")
+
+    # One comparison, so a failure reports all three outcomes, raised or not.
+    outcome = {
+        "refused": "lands in a git directory" in str(refusal),
+        "hook planted": (clone / ".git" / "hooks" / "post-commit").exists(),
+        "hook ran": marker.exists(),
+    }
+    assert outcome == {"refused": True, "hook planted": False, "hook ran": False}, refusal
