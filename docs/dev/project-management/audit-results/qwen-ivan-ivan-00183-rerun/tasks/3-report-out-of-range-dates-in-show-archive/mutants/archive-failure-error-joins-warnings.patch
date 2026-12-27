@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/commands/archive_note/archive_note.py b/src/tools/bim/commands/archive_note/archive_note.py
+index 3c97e59..1c6c8a1 100644
+--- a/src/tools/bim/commands/archive_note/archive_note.py
++++ b/src/tools/bim/commands/archive_note/archive_note.py
+@@ -64,7 +64,7 @@ class CommandArchiveNote:
+             messages.append(f"{action} {path.name}")
+ 
+         if not messages and warnings:
+-            return CommandResult(success=False, error="\n".join(warnings), warnings=warnings)
++            return CommandResult(success=False, error="; ".join(warnings), warnings=warnings)
+ 
+         return CommandResult(
+             success=True,

@@ -1,0 +1,13 @@
+diff --git a/skills/publish-confluence-docs/scripts/confluence_attach.py b/skills/publish-confluence-docs/scripts/confluence_attach.py
+index 375a9b5..9a435fa 100644
+--- a/skills/publish-confluence-docs/scripts/confluence_attach.py
++++ b/skills/publish-confluence-docs/scripts/confluence_attach.py
+@@ -57,7 +57,7 @@ def upload(page_id, filepath, token, existing):
+         capture_output=True, text=True)
+ 
+     code = r.stdout.strip()
+-    ok = r.returncode == 0 and code.startswith("2")
++    ok = code.startswith("2")
+     print(f"{'OK' if ok else 'FAIL'}: {action} {filename} (HTTP {code})")
+     return ok
+ 

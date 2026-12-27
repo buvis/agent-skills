@@ -146,6 +146,14 @@ Review the survivors and proposals by hand. The five-stage pipeline stops at
 typed, evidenced proposals. Use the approval stage below to decide whether to
 write each one.
 
+A triage that failed to classify anything - the judge call itself failed, or
+every reply was unclassified - adds a `triage_error: <text>` line directly
+after `unclassified`, and replaces the closing `How to proceed:` paragraph
+with a failure note telling the reader the run holds no judged survivors and
+to fix the error and rerun. `<text>` is folded onto one line, has the
+operator's home directory masked as `~`, and is cut to 500 characters. A
+report with neither marker is a dry run or a run whose triage answered.
+
 ## Approval walkthrough (stage 6)
 
 This stage is invoked after a distil run has published a proposals directory.

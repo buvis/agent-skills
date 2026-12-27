@@ -8,6 +8,8 @@ from there.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -213,6 +215,49 @@ def test_load_ledgers_rejects_git_dir_outside_supported_home_layout(home):
     assert str(outside) in r.stderr
 
 
+def test_load_ledgers_rejects_git_dir_climbing_out_of_home_with_dotdot(home):
+    outside = home.parent / f"{home.name}-outside.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(outside)], check=True)
+    rel = os.path.relpath(outside, home)
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": rel},
+        "entries": [],
+    })
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert r.stdout == ""
+    assert "outside the supported home layout" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_load_ledgers_rejects_git_dir_symlink_resolving_outside_home(home):
+    outside = home.parent / f"{home.name}-outside.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(outside)], check=True)
+    link = home / "linked-outside.git"
+    link.symlink_to(outside)
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": "linked-outside.git"},
+        "entries": [],
+    })
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert r.stdout == ""
+    assert "outside the supported home layout" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_scan_accepts_git_dir_whose_dotdot_stays_inside_home(home):
+    ledger = write_raw(home / "ledger.json", {
+        "config": {"git_dir": ".config/../.dots"},
+        "entries": [],
+    })
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 0, r.stderr
+    assert "Traceback" not in r.stderr
+    body = json.loads(r.stdout)
+    assert not [c["path"] for c in body["candidates"] if c["path"].startswith(".dots")]
+
+
 def test_load_ledgers_rejects_list_root_in_public_ledger(home):
     public = write_raw(home / "public.json", [])
     ledger = write_ledger_with_public(home, public)
@@ -321,3 +366,67 @@ def test_load_ledgers_rejects_entry_missing_path_instead_of_crashing(home):
     assert r.returncode == 1, r.stdout
     assert "Traceback" not in r.stderr
     assert str(ledger) in r.stderr
+
+
+def test_scan_accepts_git_dir_inside_home_via_symlinked_home(home, isolate_home):
+    link = home.parent / f"{home.name}-link"
+    link.symlink_to(home)
+    isolate_home(link)
+    git_dir = home / ".dots"
+    ledger = write_raw(link / "ledger.json", {"config": {"git_dir": str(git_dir)}, "entries": []})
+    r = run_cli(link, ledger, "scan")
+    assert r.returncode == 0, r.stderr
+    assert "Traceback" not in r.stderr
+    body = json.loads(r.stdout)
+    assert not [c["path"] for c in body["candidates"] if c["path"].startswith(".dots")]
+
+
+def test_load_ledgers_rejects_git_dir_symlink_loop(home):
+    loop = home / "loop"
+    loop.symlink_to(loop)
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": str(loop)}, "entries": []})
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "outside the supported home layout" in r.stderr
+    assert str(loop) in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_load_ledgers_rejects_over_long_git_dir_without_a_traceback(home):
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "a" * 300}, "entries": []})
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "Traceback" not in r.stderr
+
+
+def test_load_ledgers_refuses_a_git_dir_that_the_system_cannot_resolve(home, monkeypatch):
+    # Windows raises WinError 206 for an over-long path where POSIX resolves it
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "too-long"}, "entries": []})
+    real_resolve = Path.resolve
+
+    def resolve(self, *args, **kwargs):
+        if self.name == "too-long":
+            raise OSError("The filename or extension is too long")
+        return real_resolve(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    with pytest.raises(SystemExit, match="outside the supported home layout"):
+        glean.load_ledgers(ledger)
+
+
+def test_load_ledgers_rejects_git_dir_of_an_unknown_user_naming_the_ledger(home):
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": "~nosuchuser-glean/x"}, "entries": []})
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 1, r.stdout
+    assert "Traceback" not in r.stderr
+    assert str(ledger) in r.stderr
+    assert "~nosuchuser-glean/x" in r.stderr
+
+
+def test_scan_accepts_git_dir_symlink_resolving_inside_home(home):
+    (home / ".linked.git").symlink_to(home / ".dots")
+    ledger = write_raw(home / "ledger.json", {"config": {"git_dir": ".linked.git"}, "entries": []})
+    r = run_cli(home, ledger, "scan")
+    assert r.returncode == 0, r.stderr
+    body = json.loads(r.stdout)
+    assert not [c["path"] for c in body["candidates"] if c["path"].startswith(".dots")]

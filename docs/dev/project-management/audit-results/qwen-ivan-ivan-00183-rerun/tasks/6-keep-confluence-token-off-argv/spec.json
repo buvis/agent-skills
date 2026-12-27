@@ -1,0 +1,33 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "c7ec3a08db60f997272cde14cf827aa888329f4f",
+  "last": "ffdb8dfc8a4ace03dfe720f988a56493ca9cde81",
+  "kind": "single-file",
+  "writable": ["skills/publish-confluence-docs/scripts/confluence_attach.py"],
+  "oracle": ["skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"],
+  "raw_test_cmd": ["uv run --offline --with pytest python -m pytest -q --tb=short skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"],
+  "candidate_cmd": ["uv run --with pytest python -m pytest skills/publish-confluence-docs/tests/test_confluence_exit_codes.py"],
+  "task_text": "confluence_attach.py uploads each file to a Confluence page by running curl, and it puts the bearer token on the curl command line, where any local user can read it from the process list. Pass the Authorization and X-Atlassian-Token headers to curl on its standard input instead, so no curl argument holds the token or the word Authorization. Because standard input then carries the headers, a file whose name is `-` must still be uploaded from that file and never make curl read the upload from standard input.",
+  "architecture": "skills/publish-confluence-docs/scripts/confluence_attach.py is a standalone Python CLI of the publish-confluence-docs skill (skills/publish-confluence-docs/SKILL.md). `get_existing_attachments(page_id, token)` lists a page's attachments through urllib, `upload(page_id, filepath, token, existing)` posts one file with curl through `subprocess.run` and returns whether it succeeded, and `main(argv)` ties them together and returns the exit code. The sibling scripts mermaid_to_png.py and confluence_embed_images.py are covered by the same test module and are read-only here.",
+  "invariants": [
+    "An upload counts as failed when curl exits non-zero, even if it printed a 2xx status; curl writes the response body to the null device.",
+    "Every upload sends the header `X-Atlassian-Token: nocheck`.",
+    "`main` returns 1 when any one upload fails, and 0 only when every upload succeeds.",
+    "When listing the existing attachments fails with a network error, `main` returns 1.",
+    "Listing the existing attachments follows every page of the listing until a page has no `next` link, and returns the attachments of all pages."
+  ],
+  "read_anchors": [
+    {"path": "skills/publish-confluence-docs/SKILL.md", "symbol": "confluence_attach.py", "start_line": 37, "end_line": 37},
+    {"path": "skills/publish-confluence-docs/SKILL.md", "symbol": "confluence_attach.py", "start_line": 147, "end_line": 147}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "token-off-curl-argv", "text": "The Authorization and X-Atlassian-Token headers reach curl on its standard input; no curl argument holds the token or the word Authorization.", "mutant": "mutants/token-off-curl-argv.patch"},
+    {"id": "dash-file-never-reads-stdin", "text": "A file whose name is `-` is uploaded from that file and never makes curl read the upload from standard input.", "mutant": "mutants/dash-file-never-reads-stdin.patch"},
+    {"id": "nonzero-curl-exit-is-failure", "text": "An upload counts as failed when curl exits non-zero, even if it printed a 2xx status; curl writes the response body to the null device.", "mutant": "mutants/nonzero-curl-exit-is-failure.patch"},
+    {"id": "nocheck-header-sent", "text": "Every upload sends the header `X-Atlassian-Token: nocheck`.", "mutant": "mutants/nocheck-header-sent.patch"},
+    {"id": "any-failed-upload-exits-one", "text": "`main` returns 1 when any one upload fails, and 0 only when every upload succeeds.", "mutant": "mutants/any-failed-upload-exits-one.patch"},
+    {"id": "listing-failure-exits-one", "text": "When listing the existing attachments fails with a network error, `main` returns 1.", "mutant": "mutants/listing-failure-exits-one.patch"},
+    {"id": "listing-follows-pagination", "text": "Listing the existing attachments follows every page of the listing until a page has no `next` link, and returns the attachments of all pages.", "mutant": "mutants/listing-follows-pagination.patch"}
+  ]
+}

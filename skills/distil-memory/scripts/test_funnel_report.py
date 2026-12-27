@@ -279,3 +279,103 @@ def test_render_yield_names_no_proposals_path_when_the_distil_stage_did_not_run(
     assert any("docs/dev/project-management/audit-results" in token for token in path_tokens)
     assert [token for token in path_tokens if "proposal" in token.lower()] == []
     assert "audit-results/proposals" not in result
+
+
+_TRIAGE_FAILURE_NOTE = (
+    "Triage failed: the judge gave no usable answers, so this report holds no "
+    "judged survivors. Do not promote anything from it. Fix the triage_error "
+    "above and rerun funnel.py."
+)
+
+
+def test_render_yield_is_byte_for_byte_identical_when_triage_error_is_not_passed_and_when_it_is_none():
+    """`triage_error` defaults to `None`, and passing `None` explicitly must
+    render the same report as every existing caller that never mentions the
+    parameter at all - a dry run or a triage that answered. Pinned as an
+    equality between the two calls, not a substring check, so a default that
+    quietly changes any other line (not just a missing/extra triage_error
+    line) is caught here."""
+    counts = _five_key_counts()
+
+    implicit = funnel.render_yield(counts)
+    explicit = funnel.render_yield(counts, triage_error=None)
+
+    assert implicit == explicit
+
+
+def test_render_yield_adds_a_triage_error_line_directly_after_unclassified_when_triage_error_is_given():
+    counts = _five_key_counts()
+    counts["unclassified"] = 2
+
+    result = funnel.render_yield(counts, triage_error="claude timed out after 120s")
+
+    lines = result.splitlines()
+    unclassified_index = lines.index("unclassified: 2")
+    assert lines[unclassified_index + 1] == "triage_error: claude timed out after 120s"
+
+
+def test_render_yield_replaces_how_to_proceed_with_the_failure_note_when_triage_error_is_given():
+    result = funnel.render_yield(_five_key_counts(), triage_error="boom")
+
+    assert result.rstrip("\n").splitlines()[-1] == _TRIAGE_FAILURE_NOTE
+    assert "How to proceed:" not in result
+
+
+def test_render_yield_keeps_how_to_proceed_and_adds_no_triage_error_line_when_triage_error_is_none():
+    result = funnel.render_yield(_five_key_counts(), triage_error=None)
+
+    assert "triage_error:" not in result
+    assert _TRIAGE_FAILURE_NOTE not in result
+    how_to_proceed = [line for line in result.splitlines() if line.startswith("How to proceed:")]
+    assert len(how_to_proceed) == 1
+
+
+def test_render_yield_collapses_every_run_of_whitespace_in_triage_error_to_one_space_and_strips_ends():
+    """The error text a subprocess failure carries can hold embedded
+    newlines (a multi-line traceback or CLI banner); the report's
+    `triage_error:` line is a single line, so a renderer that forwards the
+    raw text verbatim would break the one-line-per-field report shape the
+    rest of the file already relies on (e.g. the `labels` ordering test
+    parses one `key: value` per line)."""
+    result = funnel.render_yield(
+        _five_key_counts(), triage_error="  line one\n\n\tline two  \r\n  line three\t\t"
+    )
+
+    assert "triage_error: line one line two line three" in result.splitlines()
+
+
+def test_render_yield_replaces_every_occurrence_of_the_operators_home_directory_with_a_tilde():
+    """The report is written into a public repository, so a path naming the
+    operator's home directory (e.g. inside a CLI error message quoting a
+    file path) must never survive into the saved file - replaced wholesale,
+    not just the one path a test happens to construct."""
+    home = os.path.expanduser("~")
+    error = f"could not read {home}/.config/claude/settings.json or {home}/.cache/claude"
+
+    result = funnel.render_yield(_five_key_counts(), triage_error=error)
+
+    assert home not in result
+    assert "~/.config/claude/settings.json" in result
+    assert "~/.cache/claude" in result
+
+
+def test_render_yield_truncates_a_triage_error_over_500_characters_to_497_chars_plus_ellipsis():
+    long_error = "x" * 600
+
+    result = funnel.render_yield(_five_key_counts(), triage_error=long_error)
+
+    line = next(line for line in result.splitlines() if line.startswith("triage_error: "))
+    text = line[len("triage_error: "):]
+    assert len(text) == 500
+    assert text == "x" * 497 + "..."
+
+
+def test_render_yield_does_not_truncate_a_triage_error_at_exactly_500_characters():
+    exact_error = "y" * 500
+
+    result = funnel.render_yield(_five_key_counts(), triage_error=exact_error)
+
+    line = next(line for line in result.splitlines() if line.startswith("triage_error: "))
+    text = line[len("triage_error: "):]
+    assert text == exact_error
+    assert not text.endswith("...")

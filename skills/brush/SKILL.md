@@ -33,6 +33,7 @@ cleanup for a missing skill (especially purge-devtmp).
 - Optional: `gh` (PR-merge proof; absent = gone-branch deletes demote to
   ASK unless the squash probe proves the merge), a notifier script at
   `~/.claude/hooks/notify.py` (Claude Code installs only; absent = no ping).
+- Optional: `gitleaks` 8.19 or later for the full-mode history scan.
 
 ## Modes ($ARGUMENTS)
 
@@ -61,7 +62,11 @@ cleanup for a missing skill (especially purge-devtmp).
    re-collect facts, then act): execute every AUTO row; queue ASK rows as
    BR-items and MANUAL rows as section 3 items. Trash moves only via
    `python3 ~/.agents/skills/brush/scripts/trash_untracked.py --repo <root> --apply <paths>`
-   (it re-vetoes protected paths itself). For `docs/dev/tmp/`, invoke the
+   (it re-vetoes protected paths itself). A `refused-outward-store` refusal
+   (`docs/dev/tmp` links out of the repo) goes in the report; only the user
+   sets `DEVTMP_OUTWARD_STORES`, never this skill. A `refused-repo-root-store`,
+   `refused-outward-trash` or `refused-unusable-trash` refusal goes in the report
+   with its path; never remove or repair the link. For `docs/dev/tmp/`, invoke the
    `purge-devtmp` skill scoped to this repo: dry-run, sanity-check, apply.
    Commit tracked fixes as
    `chore(hygiene): ...`.
@@ -119,9 +124,8 @@ is present in an interactive session.
 
 ## Tests
 
-`python3 -m pytest ~/.agents/skills/brush/scripts/test_brush_scripts.py -q`
+`python3 -m pytest ~/.agents/skills/brush/scripts -q`
 
 ## Non-goals
 
-Remote branch/tag lifecycle, history rewriting, secret scanning depth, CI
-config, cross-repo sweeps (run brush per repo).
+Acting on remote branches and tags (brush reports them as MANUAL items, never pushes or deletes), history rewriting, secret remediation, CI config, cross-repo sweeps (run brush per repo).

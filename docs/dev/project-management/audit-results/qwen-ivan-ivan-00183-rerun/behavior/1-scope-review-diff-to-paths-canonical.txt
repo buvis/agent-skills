@@ -1,0 +1,11 @@
+$ set -o pipefail; bash skills/review-work-completion/scripts/test_gather_context_paths.sh 2>&1 | sed -e 's/^FAIL: /not ok - /' -e 's/^PASS: /ok - /' 
+ok - marker present: both context and diff files are created
+ok - marker present: scope line names the marker and path count
+ok - marker present: diff includes the listed path
+ok - marker present: diff excludes the unlisted path
+ok - no marker file: scope line stays unscoped full review
+ok - no marker file: diff stays unscoped (whole-repo diff)
+ok - empty marker file: scope line stays unscoped full review
+ok - empty marker file: diff stays unscoped (whole-repo diff)
+
+exit: 0

@@ -1,0 +1,17 @@
+Done. All 31 tests pass.
+
+**Changes:**
+
+1. `src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py`: set the default date to local time instead of UTC — `datetime.now().astimezone().replace(microsecond=0)` (was `datetime.now(timezone.utc).replace(microsecond=0)`). The test's `FixedDateTime.now()` returns a naive local moment, and `.astimezone()` binds it to the process time zone the test sets via `TZ`/`tzset`, preserving the moment's wall clock and utcoffset with no microseconds. Dropped the now-unused `timezone` import.
+
+2. `src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py`: format the date's own wall clock instead of converting to UTC — `metadata["date"].strftime("%Y%m%d%H%M%S")` (was `.astimezone(timezone.utc).strftime(...)`). Non-datetime values still raise `ValueError("Invalid date format")` via the existing `AttributeError` catch; non-numeric output still raises `ValueError("Invalid ID format")`. Dropped the unused `timezone` import.
+
+No changes needed in `zettel_consistency_service.py` or `apply_defaults`: `apply_defaults` already runs fixers only for missing/None keys, so existing dates and UTC-derived ids are preserved.
+
+Verification: `pytest tests/lib/zettel/entities/zettel/fixers/test_set_default_date.py tests/lib/zettel/entities/zettel/fixers/test_set_default_id.py tests/lib/zettel/entities/zettel/test_zettel_consistency_service.py -q --tb=line` → 31 passed, exit 0. (Note: `uv run pytest` failed via a mise shim conflict; ran `.venv/bin/python -m pytest` after `uv sync --all-groups --all-extras`.)
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+- src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_date.py
+- src/lib/buvis/pybase/zettel/domain/entities/zettel/fixers/set_default_id.py

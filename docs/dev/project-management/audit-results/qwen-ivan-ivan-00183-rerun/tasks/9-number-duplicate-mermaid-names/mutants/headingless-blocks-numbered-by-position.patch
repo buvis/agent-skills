@@ -1,0 +1,13 @@
+diff --git a/skills/publish-confluence-docs/scripts/mermaid_to_png.py b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+index 5eb45eb..3a1bca8 100644
+--- a/skills/publish-confluence-docs/scripts/mermaid_to_png.py
++++ b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+@@ -27,7 +27,7 @@ def extract_mermaid_blocks(md_path):
+     for m in re.finditer(r'```mermaid\n(.*?)```', content, re.DOTALL):
+         preceding = content[:m.start()]
+         headings = re.findall(r'#+\s+(.+)', preceding)
+-        name = headings[-1] if headings else f'diagram_{len(blocks)+1}'
++        name = headings[-1] if headings else f'diagram_{len(blocks)}'
+         # Sanitize name for filename
+         safe = re.sub(r'[^a-zA-Z0-9_-]', '_', name).strip('_')
+         unique, n = safe, 2

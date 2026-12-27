@@ -1,0 +1,19 @@
+diff --git a/skills/publish-confluence-docs/scripts/confluence_attach.py b/skills/publish-confluence-docs/scripts/confluence_attach.py
+index 4a14365..375a9b5 100644
+--- a/skills/publish-confluence-docs/scripts/confluence_attach.py
++++ b/skills/publish-confluence-docs/scripts/confluence_attach.py
+@@ -51,10 +51,10 @@ def upload(page_id, filepath, token, existing):
+ 
+     r = subprocess.run([
+         "curl", "-s", "-o", os.devnull, "-w", "%{http_code}",
+-        "-H", f"Authorization: Bearer {token}",
+-        "-H", "X-Atlassian-Token: nocheck",
+-        "-X", "POST", "-F", f"file=@{filepath}", url
+-    ], capture_output=True, text=True)
++        "-H", "@-",
++        "-X", "POST", "-F", f"file=@{os.path.abspath(filepath)}", url
++    ], input=f"Authorization: Bearer {token}\nX-Atlassian-Token: nocheck\n",
++        capture_output=True, text=True)
+ 
+     code = r.stdout.strip()
+     ok = r.returncode == 0 and code.startswith("2")

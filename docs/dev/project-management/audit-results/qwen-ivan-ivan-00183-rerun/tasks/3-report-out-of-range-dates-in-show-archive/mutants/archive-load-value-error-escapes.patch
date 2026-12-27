@@ -1,0 +1,17 @@
+diff --git a/src/tools/bim/commands/archive_note/archive_note.py b/src/tools/bim/commands/archive_note/archive_note.py
+index 3c97e59..1aa7146 100644
+--- a/src/tools/bim/commands/archive_note/archive_note.py
++++ b/src/tools/bim/commands/archive_note/archive_note.py
+@@ -38,7 +38,11 @@ class CommandArchiveNote:
+             if not path.is_file():
+                 warnings.append(f"{path} doesn't exist")
+                 continue
+-            zettel = self.repo.find_by_location(str(path))
++            try:
++                zettel = self.repo.find_by_location(str(path))
++            except ValueError as exc:
++                warnings.append(f"{path.name}: {exc}")
++                continue
+             data = zettel.get_data()
+ 
+             changes: dict[str, object] = {"processed": archive}

@@ -1,0 +1,15 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 31 tests in the two failing test files pass (date_range_cases.py is a shared helper module, exercised through them).
+
+The library already raises `ValueError` ("date ... is outside the calendar range of time zone ...") from `to_naive_timezone` during format and save. The commands now catch it per path:
+
+- `show_note.py`: `ValueError` from formatting adds warning `<path.name>: <message>` and skips the note; `ValueError` from loading and all other exceptions propagate.
+- `archive_note.py`: `ValueError` from saving restores the source file path, adds the same warning, and skips the note (no delete, note stays in place); `ValueError` from loading/deleting and all other exceptions propagate.
+
+Verification: `.venv/bin/python -m pytest tests/tools/bim/test_archive_note.py tests/tools/bim/test_show_note.py -q --tb=line` → 31 passed. (`uv run pytest` is blocked by a mise provider mismatch for python@3.15.3; ran the venv pytest directly after `uv sync --all-groups --all-extras`.)
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+src/tools/bim/commands/show_note/show_note.py
+src/tools/bim/commands/archive_note/archive_note.py

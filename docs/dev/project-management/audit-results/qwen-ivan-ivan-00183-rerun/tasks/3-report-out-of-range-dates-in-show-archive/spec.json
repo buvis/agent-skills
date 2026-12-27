@@ -1,0 +1,47 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "bb9d05805b19884416983dea55c1bbcaa7cb8fd6",
+  "last": "8a6d95e74c81d106c3d4e1ccd74c80cc0b24fd91",
+  "kind": "multi-file",
+  "writable": ["src/tools/bim/commands/archive_note/archive_note.py", "src/tools/bim/commands/show_note/show_note.py"],
+  "oracle": ["tests/tools/bim/date_range_cases.py", "tests/tools/bim/test_archive_note.py", "tests/tools/bim/test_show_note.py"],
+  "raw_test_cmd": ["uv run --offline --group test --extra bim python -m pytest -q --tb=short tests/tools/bim/test_archive_note.py tests/tools/bim/test_show_note.py"],
+  "candidate_cmd": ["uv run --group test --extra bim python -m pytest tests/tools/bim/test_archive_note.py tests/tools/bim/test_show_note.py"],
+  "task_text": "`bim show` and `bim archive` (also `bim archive --undo`) crash with a traceback when a note's date falls outside years 1-9999 in the configured time zone. Report such a note instead: add the warning `<file name>: <error message>` for it and go on with the remaining paths. `bim show` shows every other note. `bim archive` moves every other note and leaves the failing note where it was, unchanged, with nothing written to the destination folder and the note not counted as moved.",
+  "architecture": "src/tools/bim/commands/show_note/show_note.py holds `CommandShowNote`, which loads each path through the zettel repository (`find_by_location`) and formats it with `PrintZettelUseCase`. src/tools/bim/commands/archive_note/archive_note.py holds `CommandArchiveNote`, which loads each path, points the note's file path at the destination folder, saves it there with `UpdateZettelUseCase` (repository `save`) and then removes the source with `DeleteZettelUseCase` (repository `delete`). Both return a `buvis.pybase.result.CommandResult`. When a note's date cannot be represented in the configured zone, formatting and saving raise `ValueError` with a message naming the date and the zone. The use cases, the repository, the formatter and the time zone setting in src/lib/buvis/pybase are read-only collaborators.",
+  "invariants": [
+    "`bim archive`: a path that is not a file adds the warning `<path> doesn't exist` and is not loaded.",
+    "`bim show`: a path that is not a file adds the warning `<path> doesn't exist` and is not loaded.",
+    "`bim archive`: when no note was moved and there are warnings, the result fails with an error that joins the warnings, in path order, with newlines.",
+    "`bim show`: when no note was shown, the result fails with an error that joins the warnings, in path order, with newlines.",
+    "`bim archive --undo` sets `processed` to false and, for a note of type project, also `completed` to false.",
+    "`bim archive` removes a moved note from its source location after it is saved in the destination folder.",
+    "`bim archive`: an error other than `ValueError` raised while saving a note propagates unchanged.",
+    "`bim archive`: a `ValueError` raised while loading a note propagates unchanged.",
+    "`bim archive`: a `ValueError` raised while deleting the source of a moved note propagates unchanged.",
+    "`bim show`: an error other than `ValueError` raised while formatting a note propagates unchanged.",
+    "`bim show`: a `ValueError` raised while loading a note propagates unchanged."
+  ],
+  "read_anchors": [
+    {"path": "src/lib/buvis/pybase/zettel/application/use_cases/update_zettel_use_case.py", "symbol": "UpdateZettelUseCase", "start_line": 10, "end_line": 14},
+    {"path": "src/lib/buvis/pybase/zettel/application/use_cases/delete_zettel_use_case.py", "symbol": "DeleteZettelUseCase", "start_line": 10, "end_line": 14},
+    {"path": "src/lib/buvis/pybase/zettel/application/use_cases/print_zettel_use_case.py", "symbol": "PrintZettelUseCase", "start_line": 13, "end_line": 29}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "show-range-error-becomes-warning", "text": "`bim show` turns a note whose date falls outside years 1-9999 in the configured zone into the warning `<file name>: <error message>` and shows every other note.", "mutant": "mutants/show-range-error-becomes-warning.patch"},
+    {"id": "archive-range-error-becomes-warning", "text": "`bim archive` (and `--undo`) turns a note whose date falls outside years 1-9999 in the configured zone into the warning `<file name>: <error message>` and moves every other note.", "mutant": "mutants/archive-range-error-becomes-warning.patch"},
+    {"id": "archive-failed-note-stays-unmoved", "text": "`bim archive` leaves a note that failed that way where it was, unchanged, with nothing written to the destination folder and the note not counted as moved.", "mutant": "mutants/archive-failed-note-stays-unmoved.patch"},
+    {"id": "archive-missing-path-warning", "text": "`bim archive`: a path that is not a file adds the warning `<path> doesn't exist` and is not loaded.", "mutant": "mutants/archive-missing-path-warning.patch"},
+    {"id": "show-missing-path-warning", "text": "`bim show`: a path that is not a file adds the warning `<path> doesn't exist` and is not loaded.", "mutant": "mutants/show-missing-path-warning.patch"},
+    {"id": "archive-failure-error-joins-warnings", "text": "`bim archive`: when no note was moved and there are warnings, the result fails with an error that joins the warnings, in path order, with newlines.", "mutant": "mutants/archive-failure-error-joins-warnings.patch"},
+    {"id": "show-failure-error-joins-warnings", "text": "`bim show`: when no note was shown, the result fails with an error that joins the warnings, in path order, with newlines.", "mutant": "mutants/show-failure-error-joins-warnings.patch"},
+    {"id": "unarchive-clears-processed-and-completed", "text": "`bim archive --undo` sets `processed` to false and, for a note of type project, also `completed` to false.", "mutant": "mutants/unarchive-clears-processed-and-completed.patch"},
+    {"id": "archive-deletes-source-after-save", "text": "`bim archive` removes a moved note from its source location after it is saved in the destination folder.", "mutant": "mutants/archive-deletes-source-after-save.patch"},
+    {"id": "archive-other-save-errors-escape", "text": "`bim archive`: an error other than `ValueError` raised while saving a note propagates unchanged.", "mutant": "mutants/archive-other-save-errors-escape.patch"},
+    {"id": "archive-load-value-error-escapes", "text": "`bim archive`: a `ValueError` raised while loading a note propagates unchanged.", "mutant": "mutants/archive-load-value-error-escapes.patch"},
+    {"id": "archive-delete-value-error-escapes", "text": "`bim archive`: a `ValueError` raised while deleting the source of a moved note propagates unchanged.", "mutant": "mutants/archive-delete-value-error-escapes.patch"},
+    {"id": "show-other-format-errors-escape", "text": "`bim show`: an error other than `ValueError` raised while formatting a note propagates unchanged.", "mutant": "mutants/show-other-format-errors-escape.patch"},
+    {"id": "show-load-value-error-escapes", "text": "`bim show`: a `ValueError` raised while loading a note propagates unchanged.", "mutant": "mutants/show-load-value-error-escapes.patch"}
+  ]
+}

@@ -1,0 +1,18 @@
+Both test files pass (31 passed). I'm writing up the result now.
+
+**Done.** All 31 tests in `test_archive_note.py` and `test_show_note.py` pass. The changes are in the `main` working tree.
+
+- `archive_note.py`: a `ValueError` raised while saving a note now adds the warning `<name>: <message>`, and that note is skipped. The source file stays as it was, and its `file_path` is restored. A `ValueError` from loading or deleting, and any other save error, still propagates.
+- `show_note.py`: a `ValueError` raised while formatting a note now adds the same warning and skips that note. Other format errors and load errors still propagate.
+- The failure results already joined the warnings in path order, so I changed nothing there.
+
+Verification: I ran only the two named test files, which gave 31 passed with no skips. I did not run the full suite. I ran `uv sync --all-groups --all-extras` first because the venv had no pytest. Pyright flags unresolved `buvis.pybase` imports in both files; these look like a missing-environment artifact, not something my change caused. The tests import them fine.
+
+Nothing was committed.
+
+ASSUMPTIONS: none
+FILES_TOUCHED:
+src/tools/bim/commands/archive_note/archive_note.py
+src/tools/bim/commands/show_note/show_note.py
+
+Call to action: none

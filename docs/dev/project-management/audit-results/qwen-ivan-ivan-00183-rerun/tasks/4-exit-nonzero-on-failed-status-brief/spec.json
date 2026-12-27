@@ -1,0 +1,30 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/gems",
+  "first": "708a744d4cc6235ceb118e62c32adab322a94e3c",
+  "last": "afdaf718ff110a7208991dacd47176b8a06ee306",
+  "kind": "multi-file",
+  "writable": ["src/tools/dot/cli.py", "src/tools/postup/adapters/cli.py"],
+  "oracle": ["tests/tools/dot/test_status_exit_code.py", "tests/tools/postup/adapters/test_cli_brief_exit_code.py"],
+  "raw_test_cmd": ["uv run --offline --group test --extra dot python -m pytest -q --tb=short tests/tools/dot/test_status_exit_code.py tests/tools/postup/adapters/test_cli_brief_exit_code.py"],
+  "candidate_cmd": ["uv run --group test --extra dot python -m pytest tests/tools/dot/test_status_exit_code.py tests/tools/postup/adapters/test_cli_brief_exit_code.py"],
+  "task_text": "`dot status` and bare `postup` (no subcommand, which prints the text brief) report a failed result but still exit with code 0, so scripts and git hooks cannot see the failure. Make both exit non-zero when their command result fails. The exit decision depends only on whether the result succeeded, not on whether its error text is empty.",
+  "architecture": "src/tools/dot/cli.py is the click CLI of the `dot` tool; its `status` command runs `dot.commands.status.status.CommandStatus` and reports the result with a failure callback that prints the error and the `details` metadata. src/tools/postup/adapters/cli.py is the click CLI of `postup`; when no subcommand is given, the group callback runs `postup.commands.brief.brief.CommandBrief`, prints the brief text from the result metadata on success, and reports the result. Both render through `console.report_result` in `buvis.pybase.adapters.console` (src/lib/buvis/pybase/adapters/console/console.py), which is a read-only collaborator, as are the command classes.",
+  "invariants": [
+    "When `dot status` fails, its output includes the `details` metadata of the result.",
+    "`dot status` exits 0 when the result succeeds, even if the result carries a non-empty error text.",
+    "Bare `postup` prints the brief text from the result metadata when the result succeeds.",
+    "Bare `postup` exits 0 when the result succeeds, even if the result carries a non-empty error text."
+  ],
+  "read_anchors": [
+    {"path": "src/lib/buvis/pybase/adapters/console/console.py", "symbol": "report_result", "start_line": 262, "end_line": 306}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "dot-status-failure-exits-nonzero", "text": "`dot status` exits non-zero when its command result fails, whatever the error text.", "mutant": "mutants/dot-status-failure-exits-nonzero.patch"},
+    {"id": "postup-brief-failure-exits-nonzero", "text": "Bare `postup` exits non-zero when the brief result fails, whatever the error text.", "mutant": "mutants/postup-brief-failure-exits-nonzero.patch"},
+    {"id": "dot-status-failure-shows-details", "text": "When `dot status` fails, its output includes the `details` metadata of the result.", "mutant": "mutants/dot-status-failure-shows-details.patch"},
+    {"id": "dot-status-success-exits-zero", "text": "`dot status` exits 0 when the result succeeds, even if the result carries a non-empty error text.", "mutant": "mutants/dot-status-success-exits-zero.patch"},
+    {"id": "postup-brief-prints-text-on-success", "text": "Bare `postup` prints the brief text from the result metadata when the result succeeds.", "mutant": "mutants/postup-brief-prints-text-on-success.patch"},
+    {"id": "postup-brief-success-exits-zero", "text": "Bare `postup` exits 0 when the result succeeds, even if the result carries a non-empty error text.", "mutant": "mutants/postup-brief-success-exits-zero.patch"}
+  ]
+}

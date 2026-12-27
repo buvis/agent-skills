@@ -54,14 +54,95 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 
 ## Active Work
 
+### Batch 202612102227 (main checkout, `master`)
+- [x] 00183-qwen-ivan-capability-eval-v2 (3 cycles, full lane). Closed
+  inconclusive 2026-12-27: the rerun accepted Qwen4 on 7 of 12 tasks and Sonnet
+  on 5 of 12 (p = 0.625). The user waived the coverage metric. It qualifies no
+  model, and the default model does not change. Verdict:
+  `audit-results/qwen-ivan-ivan-00183-rerun/runs/ivan-00183/comparison.md`.
+- [x] 00201-upgrading-020-leaves-braid-broken-v1 (1 cycle, solo lane). The
+  review found a defect in the text that the PRD prescribed: a plain `sources:`
+  in the machine-only braid file replaces the shared list. The note and the PRD
+  text now name `sources+:` and `policies+:`.
+
+Open PRDs, measured 2026-12-27:
+- [ ] 00202, 00203: the rest of the 0.3.0 release group, in this order. 00203
+  needs an `Operator go:` line before its tag push.
+- [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
+- [ ] 00232: home-path test, repo scope.
+- [ ] 00218, 00219, 00220: owned by the worktree `bugfix-debrief-backlog`.
+- [ ] 00233, 00234: owned by the worktree `backlog-confluence`.
+
+Observations: `autopilot select` takes the lowest number and does not see lane
+ownership. Start each run on `master` with an explicit PRD file name.
+
+### Batch 202612222100 (branch feature/backlog-brush)
+- [x] 00231-devtmp-store-containment-v1 (1 cycle, fast-track lane)
+
+Observations: review residuals are in
+`intake/devtmp-containment-review-residuals.md` (plan step 22e).
+
+### Batch 202612132010 (branch feature/backlog-brush)
+- [x] 00225-outward-devtmp-link-leaves-repo-v1 (1 cycle, fast-track lane)
+- [x] 00226-trash-manifest-mixes-path-bases-v1 (1 cycle, fast-track lane)
+- [x] 00200-brush-remote-and-integrity-facts-v1 (1 cycle, fast-track lane)
+
+The [batch report](../autopilot/reports/202612132010-report.md) lists the
+00200 follow-ups for step 17. Check the branch name and configured remote
+before using a manual deletion suggestion.
+
+### Batch 202612131200 (branch feature/backlog-brush)
+- [x] 00223-brush-trash-path-case-differs-v1 (1 cycle, fast-track lane)
+- [x] 00224-brush-trash-symlink-trashes-target-v1 (1 cycle, fast-track lane)
+
+Observations: Bob (codex) failed twice with "sandbox failed to start" in the
+00223 review; counted as a failed lens.
+
+### Batch 202612261007 (worktree `backlog-small`)
+- [x] 00217-glean-git-dir-escapes-home-v1 (1 cycle, fast-track lane).
+  `glean` refuses a `git_dir` that escapes `$HOME`, without a traceback.
+- [x] 00229-check-review-treats-help-directory-v1 (1 cycle, fast-track lane).
+  `check_review.py` answers `-h`/`--help` and refuses a non-directory.
+
+Observations: one LOW deferred - confirm the over-long `git_dir` test in the
+Windows CI job after the push.
+
+### Batch 202612131945
+- [x] 00210-trust-check-passes-empty-directory-v1 (1 cycle, fast-track lane).
+  `review-abap-solution-documentation` trust check now refuses a directory
+  with no documentation files.
+- [x] 00211-abap-checkers-treat-help-directory-v1 (1 cycle, fast-track lane).
+  ABAP checkers answer `-h`/`--help` with usage instead of treating it as a
+  directory.
+- [x] 00213-sweep-out-limit-undocumented-v1 (1 cycle, solo lane). `sweep-fix`
+  now documents that `--out` must stay inside `--cwd`.
+- [x] 00212-rerun-sweep-scans-own-report-v1 (1 cycle, fast-track lane).
+  `sweep-fix` excludes its own report file from the sweep so a rerun does not
+  scan its own prior output.
+- [x] 00214-rich-copy-unescaped-html-files-v1 (1 cycle, fast-track lane).
+  `copy-rich-text` escapes markdown output and contains embedded images.
+- [x] 00215-list-dep-prs-errors-splitting-v1 (1 cycle, fast-track lane).
+  `list-dep-prs.sh` now surfaces gh's own error on `gh pr list` failure and
+  reads repo names one per line, never word-split or glob-expanded.
+- [x] 00216-failed-triage-report-looks-successful-v1 (1 cycle, fast-track
+  lane). `distil-memory`'s funnel report now marks a triage error as failed
+  instead of saving a report that looks successful.
+- [x] 00217-glean-git-dir-escapes-home-v1 (closed in batch 202612261007)
+
+Observations: Carl (gemini via copilot, gemini-3.8-flash) was unavailable
+this cycle after one retry. codex-run.sh is still sandbox-denied on every
+`cat` read in this environment; the general-purpose/Read-tool substitute
+keeps working. PRD 00215's backlog→wip move had been left uncommitted by a
+prior session; committing it before `scripts/gate.py` was required to clear
+a stale tracked-path test failure unrelated to this PRD's own diff.
+
 ### Batch 202612201200 (worktree `qwen-eval-evidence`)
 - [x] 00230-harden-eval-evidence-v1 (1 cycle, full lane, done). Prerequisite
   for an 00183 rerun: run.json schema 2 records a credential-free
   `provider_url`; `server-samples.json` holds `/props` and `/v1/models`
   samples before dispatch and after the final attempt; report.md shows
   server continuity; vet refuses uv-project candidates that bypass the
-  project and catches tracked writes from `uv sync`. 00183 stays in `wip/`
-  (batch 202612102227 paused) and must not change.
+  project and catches tracked writes from `uv sync`.
 
 Observations: codex and gemini wrappers refused nested dispatch (inherited
 `CODEX_SESSION_ID`), so cycle 1 ran Bob as the Claude fallback and Carl was
@@ -69,18 +150,11 @@ unavailable. A supplemental OpenAI review (`reviews/<prd>-supplement.md`)
 drove the follow-up fixes in `eb6a321`; gate PASS 5842 FAIL 0 SKIP 12. Commits
 are local on `bugfix/qwen-eval-evidence`, not pushed.
 
-### Batch 202612102227 (paused at cycle 2 cap)
-- [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
-  experiment PRD: twelve sealed tasks, 24 attempts (qwen vs sonnet), blind
-  review by a non-Anthropic, non-Qwen reviewer via `codex-run.sh`. Output is
-  an evidence bundle under `audit-results/qwen-ivan-ivan-00183/`, no code.
-
 ### Batch 202612080004 (prior)
 - [x] 00182-qwen-eval-vet-side-effects-v1 (2 cycles, full lane, design
   skipped by frontmatter). Merged to master in `a172a23` (2026-12-10). Adds
   `side_effects` and `coverage` vet checks plus `candidate_cmd`/`behaviors`
   spec keys to `skills/use-qwen/scripts/eval_harness/`.
-- [ ] 00200-brush-remote-and-integrity-facts-v1 (backlog)
 
 Observations: 00182 converged at cycle 2 with no CRITICAL/HIGH left; 16
 single-voice Medium/Low findings went to the settled-decisions ledger, none
@@ -168,6 +242,7 @@ jobs green (Windows included), not yet merged to master.
   Master CI failed at `8a38a19` (2026-12-14) only on
   `test_public_doc_paths` (the 00183 task 11 oracle placeholder home path,
   fixed locally in `71fcaf4`, not yet on origin). 654 commits since v0.2.0.
+  Re-run the test before exporting the 00183 bundle.
 - Measured 2026-12-10: 0 open issues; 1 open Renovate PR (#44
   debrief-meeting svelte/vite, CI failed 2026-12-08, rerun in progress; #53
   merged). Releases v0.1.0 and v0.2.0 (2026-11-10); 582 commits on master

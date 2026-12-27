@@ -1,0 +1,26 @@
+diff --git a/skills/publish-confluence-docs/scripts/confluence_attach.py b/skills/publish-confluence-docs/scripts/confluence_attach.py
+index 4a14365..557d558 100644
+--- a/skills/publish-confluence-docs/scripts/confluence_attach.py
++++ b/skills/publish-confluence-docs/scripts/confluence_attach.py
+@@ -40,6 +40,7 @@ def get_existing_attachments(page_id, token):
+         start += len(results)
+ 
+ def upload(page_id, filepath, token, existing):
++    filepath = os.path.abspath(filepath)  # a file named "-" must never mean stdin
+     filename = os.path.basename(filepath)
+     att_id = existing.get(filename)
+     if att_id:
+@@ -51,10 +52,10 @@ def upload(page_id, filepath, token, existing):
+ 
+     r = subprocess.run([
+         "curl", "-s", "-o", os.devnull, "-w", "%{http_code}",
+-        "-H", f"Authorization: Bearer {token}",
+-        "-H", "X-Atlassian-Token: nocheck",
++        "-H", "@-",  # headers come from stdin, keeping the token off argv
+         "-X", "POST", "-F", f"file=@{filepath}", url
+-    ], capture_output=True, text=True)
++    ], capture_output=True, text=True,
++       input=f"Authorization: Bearer {token}\nX-Atlassian-Token: nocheck\n")
+ 
+     code = r.stdout.strip()
+     ok = r.returncode == 0 and code.startswith("2")

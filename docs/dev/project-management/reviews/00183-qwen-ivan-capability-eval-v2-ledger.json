@@ -182,5 +182,109 @@
     "issue": "Both telemetry mirrors add two ok end rows each for Bob and Carl.",
     "file": "docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl:3468",
     "reason": "single-voice medium; telemetry append convention, not a PRD deliverable"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The task 12 requirement map is unfinished. One row stands for six kanban behaviors and the committed note says \"The protocol table must expand it to six rows.\" The brace form also yields wrong ids for the three failure behaviors (`...-error-toasts`, while spec.json has `...-error-toast`). Expand to six rows with the spec ids and delete the note.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/protocol.md:731",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "test_cancel_exits has no assertion: it only proves the code does not raise. It is sealed oracle text and must not be edited; protocol.md:774 already notes that no mutant can kill it alone.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/tasks/12-report-command-results-by-severity/oracle/tests/tools/bim/tui/test_edit_note.py:125",
+    "reason": "single-voice; sealed oracle; R19 and R23 of cycle 3 are the same defect"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "comparison.md omits two items of 00050's \"Rescue accounting and reproducible report\" feature: separating common preparation and evaluation overhead (vet time, review effort), and recommending next steps",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/runs/ivan-00183/comparison.md:161",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new protocol is 924 lines, above the 800-line limit. Several task sections repeat the prescreen, baseline and canonical counts. Keep the counts in one place per task and move scratch-generation details into a linked appendix.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/protocol.md:924",
+    "reason": "single-voice; dated evidence record, length alone is not a defect (cycle 1)"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Task 1's oracle specifies scoping both diff calls but checks only the scope label and diff file. An unrestricted `--stat` listing passes every assertion. Record this limitation in the task coverage table.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/tasks/1-scope-review-diff-to-paths/oracle/skills/review-work-completion/scripts/test_gather_context_paths.sh:53",
+    "reason": "single-voice; disclosed in protocol.md task 1 and comparison.md section 8"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Sonnet attributes task 2's single skip to running as root. The gate shows test 22 skipped, which is the non-UTF-8 path test. Root would skip three permission tests. Compare the archived Sonnet pytest output with the claim-truth audit for `2-sonnet-a1` and correct the recorded disposition if necessary.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/runs/ivan-00183/2-sonnet-a1/out.txt:1",
+    "reason": "single-voice; the attempt is blocked by the review, so no accepted count depends on it"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Task 9's sanitization invariant omits the canonical `.strip('_')`. Sonnet explicitly removed it to follow the invariant. Both implementations pass despite producing different filenames for `Flow!`. Record the conflicting instructions and their effect on comparison.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/tasks/9-number-duplicate-mermaid-names/spec.json:14",
+    "reason": "same defect as R8 of cycle 3; disclosed in comparison.md section 3"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The privacy record lists a full read of out.txt, wrapper.txt, gate.txt, comparison.md and report.md, but not of evidence.md, which the design and task 5 require. Read it, or record the departure.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/protocol.md:915",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`audit.jsonl` rows carry no reviewer backend or model, although the success metric says it is recorded per row. It appears only in a hand-written table in protocol.md",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/runs/ivan-00183/audit.jsonl:1",
+    "reason": "single-voice; protocol.md records it per label"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Review packets hold the implementer instructions and the full test files. The PRD lists only task text, candidate diff and gate result",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/protocol.md:858",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`candidate_cmd` uses `uv run --with pytest python -m pytest` or `uv run --group ... python -m pytest`, not the plain `uv run pytest <oracle files>` in the PRD example. The `side_effects` check therefore may not exercise the command an engine would type",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/tasks/5-exclude-audit-results-from-sweeps/spec.json:9",
+    "reason": "single-voice; no attempt of the rerun had a stray edit"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The archive is not the full private evidence directory. `.venv` is excluded, 36 `src/rust/target` directories were deleted from clones before archiving, and the restore test skipped clone contents. All three are recorded",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/protocol.md:890",
+    "reason": "single-voice; recorded in protocol.md, named in the final report"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The task 5 oracle contains 880 lines, exceeding the 800-line limit. Splitting the sealed historical test would invalidate its provenance.",
+    "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/tasks/5-exclude-audit-results-from-sweeps/oracle/skills/sweep-fix/scripts/test_sweep_main.py:880",
+    "reason": "single-voice; sealed oracle"
   }
 ]

@@ -1,0 +1,13 @@
+diff --git a/src/tools/bim/tui/edit_note.py b/src/tools/bim/tui/edit_note.py
+index 42b6d42..1e8cdb9 100644
+--- a/src/tools/bim/tui/edit_note.py
++++ b/src/tools/bim/tui/edit_note.py
+@@ -49,7 +49,7 @@ def _gather_changes(query_one: Any, original: dict[str, Any]) -> dict[str, Any]:
+     changes: dict[str, Any] = {}
+ 
+     title = query_one("#edit-title", Input).value
+-    if title != str(original.get("title", "")):
++    if title:
+         changes["title"] = title
+ 
+     type_sel = query_one("#edit-type", Select)

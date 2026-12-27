@@ -1,0 +1,12 @@
+Using provider 'llamacpp8002' model 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+Done. All 15 tests in `skills/publish-confluence-docs/tests/test_confluence_exit_codes.py` pass (was 13 passed, 2 failed).
+
+Changes in `skills/publish-confluence-docs/scripts/confluence_attach.py`, `upload()` only:
+
+1. **Token off argv**: replaced the two `-H` argv headers with a single `-H @-`; the `Authorization: Bearer <token>` and `X-Atlassian-Token: nocheck` headers now go through `subprocess.run(..., input=...)` on stdin. Satisfies `test_upload_keeps_token_off_curl_argv` and the real-curl test (server saw both headers).
+2. **Dash filename**: `filepath = os.path.abspath(filepath)` at the top of `upload`, so a file named `-` becomes a literal path and curl never reads stdin. Satisfies `test_upload_file_named_dash_never_reads_stdin`.
+
+Exit-code, pagination, and failure-invariant tests already passed and were untouched.
+
+ASSUMPTIONS: none
+FILES_TOUCHED: skills/publish-confluence-docs/scripts/confluence_attach.py

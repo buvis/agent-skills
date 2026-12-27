@@ -1,0 +1,9 @@
+{
+  "head_sha": "08a6f2155d877b39f6467eff8ad2380a5518e3e0",
+  "oracle": {
+    "skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py": "9c56cf33e7178378f28e05ab8702b0f3e9d6d0b28d2b6b732822b2303f3008af"
+  },
+  "writable": {
+    "skills/review-abap-solution-documentation/scripts/check_trust.py": "bbbd5be032bba6f2835c112d6b03c68037af01ad81209a3c3063becd07ac7932"
+  }
+}

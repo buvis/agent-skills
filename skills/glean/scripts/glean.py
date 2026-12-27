@@ -15,6 +15,7 @@ import argparse
 import fnmatch
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -107,9 +108,17 @@ def load_ledgers(local_path: Path) -> tuple[dict, list[dict]]:
         if not isinstance(r, str):
             sys.exit(f"glean: {local_path} has a non-string 'link_roots' element: {r!r}")
     try:
-        git_dir(cfg).relative_to(HOME)
-    except ValueError:
-        sys.exit(f"glean: git_dir {git_dir(cfg)} is outside the supported home layout ({HOME})")
+        configured = git_dir(cfg)
+    except RuntimeError:  # expanduser(): no such user
+        sys.exit(f"glean: {local_path} has a 'git_dir' with an unknown user: {cfg['git_dir']!r}")
+    try:
+        resolved = configured.resolve()
+        # Python 3.13 resolves a symlink loop without raising, so a link left over is refused too
+        supported = resolved.is_relative_to(HOME.resolve()) and not os.path.islink(resolved)
+    except (OSError, ValueError, RuntimeError):  # OSError: Windows refuses an over-long path
+        supported = False
+    if not supported:
+        sys.exit(f"glean: git_dir {configured} is outside the supported home layout ({HOME})")
     entries = BUILTIN + validate_entries(local, local_path)
     if cfg.get("public_ledger"):
         public_path = Path(cfg["public_ledger"]).expanduser()
@@ -261,7 +270,8 @@ def cmd_scan(cfg: dict, entries: list[dict]) -> dict:
     out = git(
         cfg, "ls-files", "-o", "--exclude-standard", "--directory", "--no-empty-directory", "--",
         ":(top,glob).*", ":(top,glob).*/**", ":(top,glob)bin/**",
-        ":(top,exclude).Trash/**", f":(top,exclude){git_dir(cfg).relative_to(HOME)}/**",
+        ":(top,exclude).Trash/**",
+        f":(top,exclude){git_dir(cfg).resolve().relative_to(HOME.resolve())}/**",
     )
     paths = sorted(set(out.splitlines()))
     link_roots = [Path(r).expanduser().resolve() for r in cfg.get("link_roots", [])]

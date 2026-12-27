@@ -1,0 +1,37 @@
+diff --git a/skills/review-work-completion/scripts/gather-context.sh b/skills/review-work-completion/scripts/gather-context.sh
+index 3b297c5..5e41c0b 100755
+--- a/skills/review-work-completion/scripts/gather-context.sh
++++ b/skills/review-work-completion/scripts/gather-context.sh
+@@ -103,16 +103,30 @@ CREATED_FILES+=("$CONTEXT_FILE")
+     DIFF_SCOPE="incremental review (changes since ${SINCE_REF})"
+   fi
+ 
++  # A non-empty review-paths marker scopes both git diff calls to its paths.
++  # Absent or empty: unscoped, as before.
++  REVIEW_PATHS_REL="docs/dev/project-management/autopilot/review-paths"
++  PATHSPEC=()
++  if [[ -f "$PROJECT_ROOT/$REVIEW_PATHS_REL" ]]; then
++    while IFS= read -r _p || [[ -n "$_p" ]]; do
++      [[ -n "$_p" ]] && PATHSPEC+=("$_p")
++    done < "$PROJECT_ROOT/$REVIEW_PATHS_REL"
++  fi
++  if [[ ${#PATHSPEC[@]} -gt 0 ]]; then
++    DIFF_SCOPE="path-scoped review (${#PATHSPEC[@]} paths from ${REVIEW_PATHS_REL})"
++    PATHSPEC=(-- "${PATHSPEC[@]}")
++  fi
++
+   if [[ -n "$DIFF_BASE" ]]; then
+     echo "### Changed Files"
+     echo "_Diff scope: ${DIFF_SCOPE}_"
+     echo
+     echo '```'
+-    git -C "$PROJECT_ROOT" diff "$DIFF_BASE" --stat 2>/dev/null || echo "_No diff available_"
++    git -C "$PROJECT_ROOT" diff "$DIFF_BASE" --stat ${PATHSPEC[@]+"${PATHSPEC[@]}"} 2>/dev/null || echo "_No diff available_"
+     echo '```'
+     echo
+     DIFF_FILE="$TMP_DIR/review-diff-${_ID}.diff"
+-    git -C "$PROJECT_ROOT" diff "$DIFF_BASE" > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
++    git -C "$PROJECT_ROOT" diff "$DIFF_BASE" ${PATHSPEC[@]+"${PATHSPEC[@]}"} > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
+     CREATED_FILES+=("$DIFF_FILE")
+     echo "### Diff Content"
+     echo "Full diff available at: $DIFF_FILE"

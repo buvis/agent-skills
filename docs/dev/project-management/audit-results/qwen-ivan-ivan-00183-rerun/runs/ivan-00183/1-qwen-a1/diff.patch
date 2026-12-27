@@ -1,0 +1,47 @@
+diff --git a/skills/review-work-completion/scripts/gather-context.sh b/skills/review-work-completion/scripts/gather-context.sh
+index 3b297c5..887daf8 100755
+--- a/skills/review-work-completion/scripts/gather-context.sh
++++ b/skills/review-work-completion/scripts/gather-context.sh
+@@ -103,16 +103,40 @@ CREATED_FILES+=("$CONTEXT_FILE")
+     DIFF_SCOPE="incremental review (changes since ${SINCE_REF})"
+   fi
+ 
++  # Path-scoped review: when the wave review wrote a non-empty
++  # review-paths marker, scope both diff calls to the listed paths.
++  # An absent or empty marker keeps the whole-repo diff.
++  REVIEW_PATHS_FILE="$PROJECT_ROOT/docs/dev/project-management/autopilot/review-paths"
++  REVIEW_PATHS=()
++  if [[ -f "$REVIEW_PATHS_FILE" ]]; then
++    while IFS= read -r _p || [[ -n "$_p" ]]; do
++      if [[ -n "$_p" ]]; then
++        REVIEW_PATHS+=("$_p")
++      fi
++    done < "$REVIEW_PATHS_FILE"
++  fi
++  if [[ ${#REVIEW_PATHS[@]} -gt 0 ]]; then
++    DIFF_SCOPE="path-scoped review (${#REVIEW_PATHS[@]} paths from docs/dev/project-management/autopilot/review-paths)"
++  fi
++
+   if [[ -n "$DIFF_BASE" ]]; then
+     echo "### Changed Files"
+     echo "_Diff scope: ${DIFF_SCOPE}_"
+     echo
+     echo '```'
+-    git -C "$PROJECT_ROOT" diff "$DIFF_BASE" --stat 2>/dev/null || echo "_No diff available_"
++    if [[ ${#REVIEW_PATHS[@]} -gt 0 ]]; then
++      git -C "$PROJECT_ROOT" diff "$DIFF_BASE" --stat -- "${REVIEW_PATHS[@]}" 2>/dev/null || echo "_No diff available_"
++    else
++      git -C "$PROJECT_ROOT" diff "$DIFF_BASE" --stat 2>/dev/null || echo "_No diff available_"
++    fi
+     echo '```'
+     echo
+     DIFF_FILE="$TMP_DIR/review-diff-${_ID}.diff"
+-    git -C "$PROJECT_ROOT" diff "$DIFF_BASE" > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
++    if [[ ${#REVIEW_PATHS[@]} -gt 0 ]]; then
++      git -C "$PROJECT_ROOT" diff "$DIFF_BASE" -- "${REVIEW_PATHS[@]}" > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
++    else
++      git -C "$PROJECT_ROOT" diff "$DIFF_BASE" > "$DIFF_FILE" 2>/dev/null || echo "_No diff available_" > "$DIFF_FILE"
++    fi
+     CREATED_FILES+=("$DIFF_FILE")
+     echo "### Diff Content"
+     echo "Full diff available at: $DIFF_FILE"

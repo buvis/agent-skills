@@ -1,0 +1,16 @@
+Done. All 32 tests in the three failing files pass.
+
+**Changes** (both in `src/tools/bim/tui/`):
+
+- `query.py`: replaced the hand-rolled `notify` loops in `QueryTuiApp` and `KanbanTuiApp` (`_on_archive_confirmed`, `_on_delete_confirmed`, `action_format` ×2 apps) with `notify_result(result, self.notify)` from `buvis.pybase.result`. The `Deleted <name>` / `Formatted <name>` toasts stay as bare `self.notify(...)` calls (no severity), per the invariants. Row/card removal logic unchanged.
+- `edit_note.py`: `EditScreen._save` now captures the `CommandEditNote` result and reports it via `notify_result(result, self.app.notify)`. It passes `self.app.notify` (not `self.notify`) because `Screen.notify` forwards extra `title`/`markup` kwargs to the app, which breaks the tests' exact-call assertions. Dismiss still happens with `{"file_path": str(self._path)}` regardless of result.
+
+**Verification**: `pytest tests/tools/bim/tui/test_edit_note.py tests/tools/bim/tui/test_kanban.py tests/tools/bim/tui/test_query.py -q` → 32 passed, exit 0.
+
+**Environment note**: initial runs failed at collection (`'anyio' not found in markers`) because the venv lacked test extras; `uv sync --all-groups --all-extras` fixed it (anyio arrives transitively). No repo config was touched.
+
+ASSUMPTIONS: none
+
+FILES_TOUCHED:
+src/tools/bim/tui/query.py
+src/tools/bim/tui/edit_note.py

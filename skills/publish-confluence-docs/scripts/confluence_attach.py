@@ -21,6 +21,9 @@ def origin(url):
 class SameOriginRedirect(urllib.request.HTTPRedirectHandler):
     """urllib copies Authorization to a redirect target, so refuse another origin."""
 
+    # Python 3.10 has no handler for 308, so the origin check would not run.
+    http_error_308 = urllib.request.HTTPRedirectHandler.http_error_302
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         netloc = urllib.parse.urlsplit(newurl).netloc
         # Userinfo passes the origin check but breaks http.client, so refuse it too.

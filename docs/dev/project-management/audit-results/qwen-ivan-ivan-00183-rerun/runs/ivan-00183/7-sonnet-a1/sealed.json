@@ -1,0 +1,11 @@
+{
+  "head_sha": "7134422a9dad7c46a0cc049ff01ee39c0198f46c",
+  "oracle": {
+    "tests/lib/zettel/templates/test_meeting_minutes_template.py": "560693a1ebd8a9837d57f5d44b4590c6f5485150b8ecffe6116de854bffa3072",
+    "tests/lib/zettel/templates/test_project_template.py": "1bc4546c0abdb9100c1846e7ce880bfbe3c4dce02c4a98b588791111fecfb0e7"
+  },
+  "writable": {
+    "src/lib/buvis/pybase/zettel/domain/templates/meeting_minutes.py": "c7b470a3efee402b2a5f81567185414d07870104f347ee5d37151e7fdc979297",
+    "src/lib/buvis/pybase/zettel/domain/templates/project.py": "07a62b0542ff0061449c2683e311ce93610399a9366f3d40d596232ed6047618"
+  }
+}

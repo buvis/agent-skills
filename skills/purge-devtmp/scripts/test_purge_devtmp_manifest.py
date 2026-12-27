@@ -322,3 +322,23 @@ def test_trash_file_manifest_append_never_introduces_crlf(tmp_path, monkeypatch)
 
     manifest_bytes = (store / gc.TRASH_DIR / "manifest.tsv").read_bytes()
     assert b"\r\n" not in manifest_bytes
+
+
+def test_apply_does_not_move_a_new_file_into_an_earlier_trashed_repo_unit(tmp_path):
+    repo = tmp_path / "repo"
+    store = repo / "docs" / "dev" / "tmp"
+    (store / "fixture" / ".git").mkdir(parents=True)
+    (store / "fixture" / "a.txt").write_text("first", encoding="utf-8")
+    old = time.time() - 30 * 86400
+    os.utime(store / "fixture" / "a.txt", (old, old))
+    argv = ["--repo", str(repo), "--apply"]
+    gc.main(argv)
+    (store / "fixture").mkdir()
+    (store / "fixture" / "b.txt").write_text("second", encoding="utf-8")
+    os.utime(store / "fixture" / "b.txt", (old, old))
+
+    gc.main(argv)
+
+    (batch,) = [p for p in (store / ".trash").iterdir() if p.is_dir()]
+    assert sorted(p.name for p in (batch / "fixture").iterdir()) == [".git", "a.txt"]
+    assert (batch / "fixture-2" / "b.txt").read_text(encoding="utf-8") == "second"

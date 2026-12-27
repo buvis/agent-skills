@@ -1,0 +1,32 @@
+Done. The agoge run on `feature/backlog-small` (repo `agent-skills`) is complete, and its findings wait for your walkthrough.
+
+**Result:** 26 findings: no CRITICAL or HIGH, 8 MEDIUM and 18 LOW. 7 are verified. The other 19 were seen only against test data or stand-in commands.
+
+The MEDIUM findings:
+- One unreadable Cricut project leaves an old list that still says `Public: yes`.
+- Cricut `compare` passes a different shape.
+- copy-rich-text breaks in three ways: inline code naming an HTML tag, Jira keys inside image tags, and parentheses in URLs.
+- distil-memory reports success when every distil call fails, and can save a blank error.
+- The eval runbook does not say enough to write a task.
+
+**Checks:** the target stayed unchanged while recon and the lanes ran. After that, I committed only the refreshed profile (`a47467a`, not pushed). The public-path test passed (25). judy did not run, because there is no browser driver.
+
+**Check before you push `master`:** merge commit `1e4fa1f` left out the PRD 00230 changes. They are still staged in the main checkout, so nothing is lost at present.
+
+**Side effects:** one lane ran your real `notify.py` twice by mistake, and nothing was sent. Another ran `git merge-tree`, which added only unreferenced objects to the repo.
+
+Report: `docs/dev/project-management/audit-results/agoge-2026-12-23.md` (and `.json`) in the `backlog-small` worktree.
+
+### Call to action
+**Required:** you, before any push of `master`:
+1. Make sure that no other session uses the main checkout `~/git/src/github.com/buvis/agent-skills`.
+2. Run `git status` there. Expect staged `use-qwen` files and PRD 00230 records.
+3. Run `git commit -m "fix(use-qwen): restore PRD 00230 changes left out of merge 1e4fa1f"`.
+4. Run `git diff --stat 5c19a0f HEAD -- skills/use-qwen`. Expect no output.
+
+**Follow-up:**
+- **Walk the findings:** run `/agoge:run-agoge --resume ~/git/src/worktrees/agent-skills/backlog-small/docs/dev/project-management/audit-results/agoge-2026-12-23.md`.
+- **Keep the report:** `.git/info/exclude` ignores it, so removing the worktree deletes it. Copy both files elsewhere first.
+- **Lane plan:** it still marks `5. Run 00213` as current, although the history shows later PRDs done. I did not change it. Update it before step 11.
+- **Changelog at step 11:** do not keep both versions of the backup-cricut line (finding 14).
+- **CI:** a lane saw the latest run on `renovate/lock-file-maintenance` fail. I did not examine it.

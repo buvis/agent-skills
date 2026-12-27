@@ -1,0 +1,12 @@
+diff --git a/skills/run-agoge/scripts/target_snapshot.py b/skills/run-agoge/scripts/target_snapshot.py
+index 4a83639..8d377c8 100644
+--- a/skills/run-agoge/scripts/target_snapshot.py
++++ b/skills/run-agoge/scripts/target_snapshot.py
+@@ -233,7 +233,6 @@ def _sha(data: bytes) -> str:
+     return hashlib.sha256(data).hexdigest()
+ 
+ 
+-@functools.lru_cache(maxsize=None)
+ def _external_symlink_dir(repo: str, rel_dir: str) -> bool:
+     """True when `rel_dir` or one of its ancestors is a symlink escaping `repo`.
+ 

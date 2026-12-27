@@ -1,0 +1,9 @@
+{
+  "head_sha": "44c96193162a669ab8095c81c3d4aaf256f5e2da",
+  "oracle": {
+    "skills/run-agoge/scripts/test_target_snapshot.py": "682b7e7379099d7f706b33d0d9059fd1f377974cb59a92a9b45afc9bdc01d42c"
+  },
+  "writable": {
+    "skills/run-agoge/scripts/target_snapshot.py": "24c1bdde4234e4ada4dc312abd9afa20e833fc2a345febffafbab6aa5e7866bc"
+  }
+}

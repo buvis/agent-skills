@@ -1,0 +1,9 @@
+Done. All 8 assertions in `test_gather_context_paths.sh` pass.
+
+Change in `skills/review-work-completion/scripts/gather-context.sh`: after resolving `DIFF_BASE`/`DIFF_SCOPE`, read `docs/dev/project-management/autopilot/review-paths` (one path per line, matching `wave_review.py`'s writer). When it has at least one non-empty line, set the scope line to `path-scoped review (N paths from docs/dev/project-management/autopilot/review-paths)` and pass the listed paths to both `git diff` calls (`--stat` and the diff file). Absent or empty marker: unchanged whole-repo diff and full-review scope line.
+
+Verification: `bash skills/review-work-completion/scripts/test_gather_context_paths.sh` → all PASS, exit 0.
+
+ASSUMPTIONS: The scope-line count uses the literal plural "paths" for all counts (the test expects "1 paths"); blank lines in the marker are skipped; a marker with only blank lines behaves as absent (consistent with the empty-marker invariant).
+
+FILES_TOUCHED: skills/review-work-completion/scripts/gather-context.sh

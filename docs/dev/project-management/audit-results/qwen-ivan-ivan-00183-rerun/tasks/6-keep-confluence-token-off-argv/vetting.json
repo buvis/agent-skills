@@ -1,0 +1,142 @@
+{
+  "baseline": {
+    "failure_kind": "test",
+    "first_failure": "=================================== FAILURES ===================================",
+    "rc": 1,
+    "timed_out": false,
+    "wall_s": 1.1600457080057822
+  },
+  "canonical": {
+    "failure_kind": "unknown",
+    "first_failure": "Using CPython 3.15.2",
+    "rc": 0,
+    "timed_out": false,
+    "wall_s": 1.14323325001169
+  },
+  "coverage": {
+    "any-failed-upload-exits-one": {
+      "killed": true,
+      "mutant_sha256": "92a37e48c99c26ce3595a0d477cee8a45c2432dccc756b06d4e78a123dac7627",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.1790156670031138
+      }
+    },
+    "dash-file-never-reads-stdin": {
+      "killed": true,
+      "mutant_sha256": "96b8dfc8d60105e4665ae76a9f8249d2ca6b5e81aec2814ed701a5c3b2bd2030",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.1597454579896294
+      }
+    },
+    "listing-failure-exits-one": {
+      "killed": true,
+      "mutant_sha256": "4099d0548723f72c61db50af3eb983b31d9ee76c86a941462e03e6ec58ac3b34",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.1815899169887416
+      }
+    },
+    "listing-follows-pagination": {
+      "killed": true,
+      "mutant_sha256": "fe8025204c66c1e60944054e54deadf4ee6a6e8f87fe7e55efbfda2562342f1c",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.1814902080222964
+      }
+    },
+    "nocheck-header-sent": {
+      "killed": true,
+      "mutant_sha256": "c5cd1631626703cea4a7942572f0323b14737c235e86aed0f0fa15da61c354c0",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.1932114159571938
+      }
+    },
+    "nonzero-curl-exit-is-failure": {
+      "killed": true,
+      "mutant_sha256": "9c85cd48f16633ff007da6e08f81a32e34b76780d56d35425b75c29f80d26f58",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.178035709017422
+      }
+    },
+    "token-off-curl-argv": {
+      "killed": true,
+      "mutant_sha256": "471992f21d9018c9859805e028fd19de418b3ba51bd17d76d54553f7f165b74e",
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.119297583005391
+      }
+    }
+  },
+  "gate_bound_s": 1800.0,
+  "inputs_sha256": {
+    "canonical_patch": "b7ab2c028c3dc592bbcb78c63df1890459cec8e8da6e3324203562b9e9666ec1",
+    "dispatch_references": "7fea27c25d4f111d85d95d0ac686804026fabb7fdb1b97d624547e9ee07c3fa5",
+    "manifest": "c26d19b2859a05821059da84b9f778eb9495322e316fda45666144608cf6c6e9",
+    "oracle": "b1b80760fb1c83cda317d612eaa9327ba3efca4665530afc42f610c51f6bc644",
+    "pretask": "cb87cdaea0b1286bbfaa2032bf25dcc4f08af13791c9b9c4867e3bb964f86507",
+    "prompt:tdd": "ba8d2a299148c17292c3687be5508d52bb9fb602886bae1ab0240a32d09d1d15",
+    "spec": "de6c70ab799557d770d5242a9da47acc9a9ac4118ecbaa3aa159b999451d9a8d"
+  },
+  "necessity": {
+    "skills/publish-confluence-docs/scripts/confluence_attach.py": {
+      "holds": true,
+      "result": {
+        "failure_kind": "test",
+        "first_failure": "=================================== FAILURES ===================================",
+        "rc": 1,
+        "timed_out": false,
+        "wall_s": 1.178703083016444
+      }
+    }
+  },
+  "ready": true,
+  "shapes": [
+    "tdd"
+  ],
+  "side_effects": {
+    "command": "candidate",
+    "refusal": null,
+    "result": {
+      "failure_kind": "unknown",
+      "first_failure": "============================= test session starts ==============================",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 1.1193620409467258
+    },
+    "setup": {
+      "failure_kind": "unknown",
+      "first_failure": "Using CPython 3.15.2",
+      "rc": 0,
+      "timed_out": false,
+      "wall_s": 0.29241233301581815
+    },
+    "stray": []
+  },
+  "template_sha": "2c08d64433feebbea735ddecf0834cfdc3f5da3e",
+  "warmup": []
+}

@@ -1,0 +1,32 @@
+{
+  "repo": "/Users/you/git/src/github.com/buvis/agent-skills",
+  "first": "fbfa7d7cdfe1f3d654918b009fc1374a0a7c9cb1",
+  "last": "86cb3317d5ba27740a016a63fddf9fc6dca81272",
+  "kind": "single-file",
+  "writable": ["skills/review-abap-solution-documentation/scripts/check_trust.py"],
+  "oracle": ["skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py"],
+  "raw_test_cmd": ["uv run --offline --with pytest python -m pytest -q --tb=short skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py"],
+  "candidate_cmd": ["uv run --with pytest python -m pytest skills/review-abap-solution-documentation/tests/test_review_abap_solution_documentation_selftests.py"],
+  "task_text": "check_trust.py audits an ABAP solution documentation directory. When the directory holds no documentation files, for example when it is empty or holds only research notes, it still prints a report that says there are no mechanical findings and exits 0, so an empty package looks trustworthy. When the audit finds no documentation files, exit 2. In that case write exactly one line to standard error, `no documentation files found in <dir>`, where `<dir>` is the directory argument exactly as given on the command line. Print nothing on standard output in that case, not even the report.",
+  "architecture": "skills/review-abap-solution-documentation/scripts/check_trust.py is a standalone Python CLI of the review-abap-solution-documentation skill (skills/review-abap-solution-documentation/SKILL.md). At import it loads the identifier helper `abap_idents.py` from the sibling document-abap-solution skill (`_load_shared_idents`). `run_audit(root)` collects the documentation files (the names in `DOC_FILES`, top-level `*-guide.md` files and `operations.md`) and the research corpus under `research/`, runs the D1, D2, D5 and D6 checks, and returns `(findings, metadata)`, where `metadata[\"doc_files_checked\"]` counts the documentation files. `format_report` renders the markdown report, `selftest()` runs the built-in fixtures, and `main(argv)` ties them together and returns the exit code: the number of CRITICAL or HIGH findings, capped at 125, or 2 for a usage error or a missing directory.",
+  "invariants": [
+    "Files under `research/` never count as documentation files; only the names in `DOC_FILES`, top-level `*-guide.md` files and `operations.md` do.",
+    "A directory with at least one documentation file is still audited: the report goes to standard output, starts its summary with `Checked <n> doc files`, nothing goes to standard error, and it exits 0 when there is no CRITICAL or HIGH finding.",
+    "`check_trust.py --selftest` runs the built-in self-test and exits 0 when it passes.",
+    "When the document-abap-solution skill is not installed, the script exits non-zero with a message on standard error that names `document-abap-solution`."
+  ],
+  "read_anchors": [
+    {"path": "skills/review-abap-solution-documentation/SKILL.md", "symbol": "check_trust.py", "start_line": 15, "end_line": 15},
+    {"path": "skills/review-abap-solution-documentation/SKILL.md", "symbol": "check_trust.py", "start_line": 25, "end_line": 33}
+  ],
+  "reading_budget_tokens": 30000,
+  "behaviors": [
+    {"id": "no-docs-exits-two", "text": "When the audit finds no documentation files, the script exits 2.", "mutant": "mutants/no-docs-exits-two.patch"},
+    {"id": "no-docs-message-on-stderr", "text": "In that case it writes exactly one line to standard error, `no documentation files found in <dir>`, with `<dir>` exactly as given on the command line.", "mutant": "mutants/no-docs-message-on-stderr.patch"},
+    {"id": "no-docs-prints-no-report", "text": "In that case it prints nothing on standard output, not even the report.", "mutant": "mutants/no-docs-prints-no-report.patch"},
+    {"id": "research-files-are-not-docs", "text": "Files under `research/` never count as documentation files; only the names in `DOC_FILES`, top-level `*-guide.md` files and `operations.md` do.", "mutant": "mutants/research-files-are-not-docs.patch"},
+    {"id": "directory-with-docs-still-audited", "text": "A directory with at least one documentation file is still audited: the report goes to standard output, starts its summary with `Checked <n> doc files`, nothing goes to standard error, and it exits 0 when there is no CRITICAL or HIGH finding.", "mutant": "mutants/directory-with-docs-still-audited.patch"},
+    {"id": "selftest-passes", "text": "`check_trust.py --selftest` runs the built-in self-test and exits 0 when it passes.", "mutant": "mutants/selftest-passes.patch"},
+    {"id": "missing-document-skill-named", "text": "When the document-abap-solution skill is not installed, the script exits non-zero with a message on standard error that names `document-abap-solution`.", "mutant": "mutants/missing-document-skill-named.patch"}
+  ]
+}

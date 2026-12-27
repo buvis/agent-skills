@@ -1,0 +1,308 @@
+$ uv run --offline --group test --extra bim --with anyio python -m pytest -q --tb=short tests/tools/bim/tui/test_edit_note.py tests/tools/bim/tui/test_kanban.py tests/tools/bim/tui/test_query.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/12-report-command-results-by-severity/run-baseline
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/12-report-command-results-by-severity/run-baseline
+Installed 81 packages in 133ms
+.....FFF.....FFFFFF.......FFFFFF                                         [100%]
+=================================== FAILURES ===================================
+______ TestEditScreen.test_save_failure_notifies_error_severity[asyncio] _______
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('No changes provided', severity='error') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_edit_note.py:179: in test_save_failure_notifies_error_severity
+    notify_mock.assert_any_call("No changes provided", severity="error")
+E   AssertionError: notify('No changes provided', severity='error') call not found
+___ TestEditScreen.test_save_success_notifies_information_severity[asyncio] ____
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Updated test.md', severity='information') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_edit_note.py:204: in test_save_success_notifies_information_severity
+    notify_mock.assert_any_call("Updated test.md", severity="information")
+E   AssertionError: notify('Updated test.md', severity='information') call not found
+_ TestEditScreen.test_save_success_with_warning_and_no_output_skips_information_call[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify("stale.md doesn't exist", severity='warning') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_edit_note.py:231: in test_save_success_with_warning_and_no_output_skips_information_call
+    notify_mock.assert_any_call("stale.md doesn't exist", severity="warning")
+E   AssertionError: notify("stale.md doesn't exist", severity='warning') call not found
+_ TestKanbanTuiAppNotifications.test_archive_failure_notifies_error_severity[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Archive failed', severity='error') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_kanban.py:125: in test_archive_failure_notifies_error_severity
+    notify_mock.assert_any_call("Archive failed", severity="error")
+E   AssertionError: notify('Archive failed', severity='error') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'error'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'error'}
+E     Use -v to get more diff
+_ TestKanbanTuiAppNotifications.test_archive_success_notifies_information_and_warning_severity_and_removes_row[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Archived a.md', severity='information') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_kanban.py:151: in test_archive_success_notifies_information_and_warning_severity_and_removes_row
+    notify_mock.assert_any_call("Archived a.md", severity="information")
+E   AssertionError: notify('Archived a.md', severity='information') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'information'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'information'}
+E     Use -v to get more diff
+_ TestKanbanTuiAppNotifications.test_delete_failure_notifies_error_severity[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Deletion failed', severity='error') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_kanban.py:169: in test_delete_failure_notifies_error_severity
+    notify_mock.assert_any_call("Deletion failed", severity="error")
+E   AssertionError: notify('Deletion failed', severity='error') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'error'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'error'}
+E     Use -v to get more diff
+_ TestKanbanTuiAppNotifications.test_delete_success_with_warning_notifies_warning_severity_and_deleted_toast[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify("ghost.md doesn't exist", severity='warning') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_kanban.py:190: in test_delete_success_with_warning_notifies_warning_severity_and_deleted_toast
+    notify_mock.assert_any_call("ghost.md doesn't exist", severity="warning")
+E   AssertionError: notify("ghost.md doesn't exist", severity='warning') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Args:
+E   assert ('Deleted a.md',) == ("ghost.md doesn't exist",)
+E     
+E     At index 0 diff: 'Deleted a.md' != "ghost.md doesn't exist"
+E     Use -v to get more diff
+E   Kwargs:
+E   assert {} == {'severity': 'warning'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'warning'}
+E     Use -v to get more diff
+_ TestKanbanTuiAppNotifications.test_format_failure_notifies_error_severity[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Formatting failed', severity='error') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_kanban.py:211: in test_format_failure_notifies_error_severity
+    notify_mock.assert_any_call("Formatting failed", severity="error")
+E   AssertionError: notify('Formatting failed', severity='error') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'error'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'error'}
+E     Use -v to get more diff
+_ TestKanbanTuiAppNotifications.test_format_success_with_warning_notifies_warning_severity_and_formatted_toast[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify("stray.md doesn't exist", severity='warning') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_kanban.py:234: in test_format_success_with_warning_notifies_warning_severity_and_formatted_toast
+    notify_mock.assert_any_call("stray.md doesn't exist", severity="warning")
+E   AssertionError: notify("stray.md doesn't exist", severity='warning') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Args:
+E   assert ('Formatted a.md',) == ("stray.md doesn't exist",)
+E     
+E     At index 0 diff: 'Formatted a.md' != "stray.md doesn't exist"
+E     Use -v to get more diff
+E   Kwargs:
+E   assert {} == {'severity': 'warning'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'warning'}
+E     Use -v to get more diff
+_ TestQueryTuiAppNotifications.test_archive_failure_notifies_error_severity[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Archive failed', severity='error') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_query.py:116: in test_archive_failure_notifies_error_severity
+    notify_mock.assert_any_call("Archive failed", severity="error")
+E   AssertionError: notify('Archive failed', severity='error') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'error'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'error'}
+E     Use -v to get more diff
+_ TestQueryTuiAppNotifications.test_archive_success_notifies_information_and_warning_severity_and_removes_row[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Archived alpha.md', severity='information') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_query.py:137: in test_archive_success_notifies_information_and_warning_severity_and_removes_row
+    notify_mock.assert_any_call("Archived alpha.md", severity="information")
+E   AssertionError: notify('Archived alpha.md', severity='information') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'information'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'information'}
+E     Use -v to get more diff
+_ TestQueryTuiAppNotifications.test_delete_failure_notifies_error_severity[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Deletion failed', severity='error') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_query.py:155: in test_delete_failure_notifies_error_severity
+    notify_mock.assert_any_call("Deletion failed", severity="error")
+E   AssertionError: notify('Deletion failed', severity='error') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'error'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'error'}
+E     Use -v to get more diff
+_ TestQueryTuiAppNotifications.test_delete_success_with_warning_notifies_warning_severity_and_deleted_toast[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify("ghost.md doesn't exist", severity='warning') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_query.py:176: in test_delete_success_with_warning_notifies_warning_severity_and_deleted_toast
+    notify_mock.assert_any_call("ghost.md doesn't exist", severity="warning")
+E   AssertionError: notify("ghost.md doesn't exist", severity='warning') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Args:
+E   assert ('Deleted alpha.md',) == ("ghost.md doesn't exist",)
+E     
+E     At index 0 diff: 'Deleted alpha.md' != "ghost.md doesn't exist"
+E     Use -v to get more diff
+E   Kwargs:
+E   assert {} == {'severity': 'warning'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'warning'}
+E     Use -v to get more diff
+_ TestQueryTuiAppNotifications.test_format_failure_notifies_error_severity[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify('Formatting failed', severity='error') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_query.py:197: in test_format_failure_notifies_error_severity
+    notify_mock.assert_any_call("Formatting failed", severity="error")
+E   AssertionError: notify('Formatting failed', severity='error') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Kwargs:
+E   assert {} == {'severity': 'error'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'error'}
+E     Use -v to get more diff
+_ TestQueryTuiAppNotifications.test_format_success_with_warning_notifies_warning_severity_and_formatted_toast[asyncio] _
+/Users/you/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/mock.py:1057: in assert_any_call
+    raise AssertionError(
+E   AssertionError: notify("stray.md doesn't exist", severity='warning') call not found
+
+During handling of the above exception, another exception occurred:
+tests/tools/bim/tui/test_query.py:220: in test_format_success_with_warning_notifies_warning_severity_and_formatted_toast
+    notify_mock.assert_any_call("stray.md doesn't exist", severity="warning")
+E   AssertionError: notify("stray.md doesn't exist", severity='warning') call not found
+E   
+E   pytest introspection follows:
+E   
+E   Args:
+E   assert ('Formatted alpha.md',) == ("stray.md doesn't exist",)
+E     
+E     At index 0 diff: 'Formatted alpha.md' != "stray.md doesn't exist"
+E     Use -v to get more diff
+E   Kwargs:
+E   assert {} == {'severity': 'warning'}
+E     
+E     Right contains 1 more item:
+E     {'severity': 'warning'}
+E     Use -v to get more diff
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tools/bim/tui/test_edit_note.py::TestGatherChanges::test_no_changes
+PASSED tests/tools/bim/tui/test_edit_note.py::TestGatherChanges::test_title_changed
+PASSED tests/tools/bim/tui/test_edit_note.py::TestEditNoteApp::test_form_renders_fields[asyncio]
+PASSED tests/tools/bim/tui/test_edit_note.py::TestEditNoteApp::test_cancel_exits[asyncio]
+PASSED tests/tools/bim/tui/test_edit_note.py::TestEditScreen::test_cancel_dismisses_none[asyncio]
+PASSED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiApp::test_lanes_grouped_on_mount[asyncio]
+PASSED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiApp::test_lane_card_counts[asyncio]
+PASSED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiApp::test_filter_rebuilds_lanes[asyncio]
+PASSED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiApp::test_clear_filter_restores_lanes[asyncio]
+PASSED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiApp::test_card_stores_row_data[asyncio]
+PASSED tests/tools/bim/tui/test_query.py::TestQueryTuiApp::test_table_populated_on_mount[asyncio]
+PASSED tests/tools/bim/tui/test_query.py::TestQueryTuiApp::test_display_columns_exclude_file_path[asyncio]
+PASSED tests/tools/bim/tui/test_query.py::TestQueryTuiApp::test_search_filters_rows[asyncio]
+PASSED tests/tools/bim/tui/test_query.py::TestQueryTuiApp::test_clear_search_restores_all_rows[asyncio]
+PASSED tests/tools/bim/tui/test_query.py::TestQueryTuiApp::test_search_by_type[asyncio]
+PASSED tests/tools/bim/tui/test_query.py::TestQueryTuiApp::test_search_case_insensitive[asyncio]
+PASSED tests/tools/bim/tui/test_query.py::TestQueryTuiApp::test_no_archive_without_dir[asyncio]
+FAILED tests/tools/bim/tui/test_edit_note.py::TestEditScreen::test_save_failure_notifies_error_severity[asyncio]
+FAILED tests/tools/bim/tui/test_edit_note.py::TestEditScreen::test_save_success_notifies_information_severity[asyncio]
+FAILED tests/tools/bim/tui/test_edit_note.py::TestEditScreen::test_save_success_with_warning_and_no_output_skips_information_call[asyncio]
+FAILED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiAppNotifications::test_archive_failure_notifies_error_severity[asyncio]
+FAILED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiAppNotifications::test_archive_success_notifies_information_and_warning_severity_and_removes_row[asyncio]
+FAILED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiAppNotifications::test_delete_failure_notifies_error_severity[asyncio]
+FAILED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiAppNotifications::test_delete_success_with_warning_notifies_warning_severity_and_deleted_toast[asyncio]
+FAILED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiAppNotifications::test_format_failure_notifies_error_severity[asyncio]
+FAILED tests/tools/bim/tui/test_kanban.py::TestKanbanTuiAppNotifications::test_format_success_with_warning_notifies_warning_severity_and_formatted_toast[asyncio]
+FAILED tests/tools/bim/tui/test_query.py::TestQueryTuiAppNotifications::test_archive_failure_notifies_error_severity[asyncio]
+FAILED tests/tools/bim/tui/test_query.py::TestQueryTuiAppNotifications::test_archive_success_notifies_information_and_warning_severity_and_removes_row[asyncio]
+FAILED tests/tools/bim/tui/test_query.py::TestQueryTuiAppNotifications::test_delete_failure_notifies_error_severity[asyncio]
+FAILED tests/tools/bim/tui/test_query.py::TestQueryTuiAppNotifications::test_delete_success_with_warning_notifies_warning_severity_and_deleted_toast[asyncio]
+FAILED tests/tools/bim/tui/test_query.py::TestQueryTuiAppNotifications::test_format_failure_notifies_error_severity[asyncio]
+FAILED tests/tools/bim/tui/test_query.py::TestQueryTuiAppNotifications::test_format_success_with_warning_notifies_warning_severity_and_formatted_toast[asyncio]
+15 failed, 17 passed in 5.49s
+
+exit: 1

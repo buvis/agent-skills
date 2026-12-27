@@ -738,3 +738,37 @@ def test_mise_trust_does_not_raise_when_mise_is_absent_from_the_path(tmp_path, m
     # A host without mise still has to be able to run the whole suite, so an
     # absent tool is not an error: the call answers with nothing at all.
     assert trees.mise_trust(root) is None
+
+
+def test_harness_commits_do_not_use_the_operators_commit_signing(tmp_path, monkeypatch):
+    (tmp_path / "repo").mkdir()
+    info = eval_harness_fixtures.build_fixture_repo(tmp_path / "repo")
+    # Variables, not a config file: a launcher may set some, and they outrank files.
+    signing = {
+        "commit.gpgsign": "true",
+        "gpg.format": "openpgp",
+        "gpg.program": "/nonexistent/locked-signer",
+    }
+    monkeypatch.setenv("GIT_CONFIG_COUNT", str(len(signing)))
+    for index, (key, value) in enumerate(signing.items()):
+        monkeypatch.setenv(f"GIT_CONFIG_KEY_{index}", key)
+        monkeypatch.setenv(f"GIT_CONFIG_VALUE_{index}", value)
+
+    template = tmp_path / "template"
+    trees.build_template(info["repo"], info["last"], template)
+    trees.commit_all(template, "unchanged tree")
+
+
+def test_a_failed_seal_shows_gits_own_error(tmp_path, monkeypatch):
+    (tmp_path / "repo").mkdir()
+    info = eval_harness_fixtures.build_fixture_repo(tmp_path / "repo")
+    config = tmp_path / "gitconfig"
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
+    config.write_text("[core]\n\thooksPath = %s\n" % (tmp_path / "hooks").as_posix(), encoding="utf-8")
+    (tmp_path / "hooks").mkdir()
+    hook = tmp_path / "hooks" / "pre-commit"
+    hook.write_text("#!/bin/sh\necho refused by hook >&2\nexit 1\n", encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+
+    with pytest.raises(trees.TreeError, match="refused by hook"):
+        trees.build_template(info["repo"], info["last"], tmp_path / "template")

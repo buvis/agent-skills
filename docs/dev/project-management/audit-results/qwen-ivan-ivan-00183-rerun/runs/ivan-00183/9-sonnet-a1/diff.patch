@@ -1,0 +1,28 @@
+diff --git a/skills/publish-confluence-docs/scripts/mermaid_to_png.py b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+index 0241445..5eea878 100644
+--- a/skills/publish-confluence-docs/scripts/mermaid_to_png.py
++++ b/skills/publish-confluence-docs/scripts/mermaid_to_png.py
+@@ -20,14 +20,21 @@ def extract_mermaid_blocks(md_path):
+     with open(md_path, 'r') as f:
+         content = f.read()
+     blocks = []
++    used = set()
+     # Find each mermaid block with the nearest preceding heading
+     for m in re.finditer(r'```mermaid\n(.*?)```', content, re.DOTALL):
+         preceding = content[:m.start()]
+         headings = re.findall(r'#+\s+(.+)', preceding)
+         name = headings[-1] if headings else f'diagram_{len(blocks)+1}'
+         # Sanitize name for filename
+-        safe = re.sub(r'[^a-zA-Z0-9_-]', '_', name).strip('_')
+-        blocks.append((safe, m.group(1).strip()))
++        safe = re.sub(r'[^a-zA-Z0-9_-]', '_', name)
++        # Case-insensitive uniqueness: filesystems may fold case
++        unique, k = safe, 1
++        while unique.lower() in used:
++            k += 1
++            unique = f'{safe}_{k}'
++        used.add(unique.lower())
++        blocks.append((unique, m.group(1).strip()))
+     return blocks
+ 
+ def render(blocks, output_dir, width, scale):

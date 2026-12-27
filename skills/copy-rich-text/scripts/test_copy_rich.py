@@ -2,11 +2,15 @@
 
 """Tests for copy_rich.py. Run from the skill folder: python3 -m unittest discover -s scripts -v"""
 
+import base64
 import io
+import os
 import re
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 
@@ -162,6 +166,34 @@ class MarkdownCodeBlockTests(unittest.TestCase):
             linked,
         )
 
+    def test_jira_auto_linker_does_not_rewrite_attributes(self):
+        sources = [
+            "![PROJ-1 shot](https://example.com/PROJ-1/a.png) for PROJ-2",
+            '<img alt="PROJ-1 > x" src="PROJ-1.png"> for PROJ-2',
+        ]
+        for source in sources:
+            with self.subTest(source=source):
+                html = (
+                    source
+                    if copy_rich.is_html(source)
+                    else copy_rich.markdown_to_html(source)
+                )
+                before = _RenderedHtml(html).attrs_of("img")
+                with patch.object(
+                    copy_rich, "JIRA_BASE_URL", "https://jira.example.com/browse"
+                ):
+                    linked = _RenderedHtml(copy_rich.auto_link_jira_keys(html))
+
+                self.assertEqual(linked.attrs_of("img"), before)
+                self.assertEqual(
+                    linked.attrs_of("a"),
+                    [[("href", "https://jira.example.com/browse/PROJ-2")]],
+                )
+
+    def test_html_tag_named_in_inline_code_is_markdown(self):
+        self.assertFalse(copy_rich.is_html("Use `<br>` and `</p>` here"))
+        self.assertTrue(copy_rich.is_html("Use `<br>` <b>here</b>"))
+
     def test_code_block_requires_html_clipboard_support(self):
         rendered = copy_rich.markdown_to_html("```python\nprint('ok')\n```")
 
@@ -170,6 +202,294 @@ class MarkdownCodeBlockTests(unittest.TestCase):
                 RuntimeError, "PyObjC/AppKit is required.*Teams-native code blocks"
             ):
                 copy_rich.copy_html_as_rich_text(rendered)
+
+
+class _RenderedHtml(HTMLParser):
+    """Collect start tags, their decoded attributes and the visible text."""
+
+    def __init__(self, html):
+        super().__init__(convert_charrefs=True)
+        self.tags = []
+        self.text = ""
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, attrs))
+
+    def handle_data(self, data):
+        self.text += data
+
+    def attrs_of(self, name):
+        return [attrs for tag, attrs in self.tags if tag == name]
+
+
+class MarkdownEscapingTests(unittest.TestCase):
+    def test_link_url_cannot_break_out_of_href_attribute(self):
+        urls = [
+            'https://example.com/"onmouseover="alert',
+            'http://example.org/"><script>alert</script>',
+        ]
+        rendered = _RenderedHtml(
+            copy_rich.markdown_to_html(
+                " and ".join(f"[link]({url})" for url in urls)
+            )
+        )
+
+        self.assertEqual(
+            rendered.attrs_of("a"), [[("href", url)] for url in urls]
+        )
+        self.assertEqual(rendered.attrs_of("script"), [])
+
+    def test_link_with_disallowed_scheme_renders_as_plain_text(self):
+        for url in (
+            "javascript:alert",
+            "JavaScript:alert",
+            " javascript:alert",
+            "java\tscript:alert",
+            "data:text/html,hello",
+            "file:///etc/hosts",
+            "httpsx://example.com",
+            "xhttp://example.com",
+            "mailtox:me@example.com",
+            "javascript:https://example.com",
+            "docs/page.html",
+        ):
+            with self.subTest(url=url):
+                rendered = _RenderedHtml(
+                    copy_rich.markdown_to_html(
+                        f"see [label]({url}) or [ok](https://example.com/ok)"
+                    )
+                )
+
+                self.assertEqual(
+                    rendered.attrs_of("a"),
+                    [[("href", "https://example.com/ok")]],
+                )
+                self.assertIn("label", rendered.text)
+
+    def test_link_with_allowed_scheme_keeps_url_verbatim(self):
+        urls = [
+            "https://example.com/a__b__c?x=1&y=2",
+            "http://example.org/*one*/~~two~~/_three_",
+            "mailto:first__last__@example.com?subject=hi",
+        ]
+        markdown = " then ".join(
+            f"[site {index}]({url})" for index, url in enumerate(urls)
+        )
+        rendered = _RenderedHtml(copy_rich.markdown_to_html(markdown))
+
+        self.assertEqual(
+            rendered.attrs_of("a"), [[("href", url)] for url in urls]
+        )
+        self.assertEqual(
+            rendered.text.strip(), "site 0 then site 1 then site 2"
+        )
+
+    def test_url_keeps_balanced_parentheses(self):
+        url = "https://example.com/wiki/Foo_(bar)"
+        rendered = _RenderedHtml(
+            copy_rich.markdown_to_html(
+                f"([wiki]({url})) ![pic]({url}.png) [odd](https://example.com/a(b)"
+            )
+        )
+
+        self.assertEqual(
+            rendered.attrs_of("a"),
+            [[("href", url)], [("href", "https://example.com/a(b")]],
+        )
+        self.assertEqual(
+            rendered.attrs_of("img"), [[("src", f"{url}.png"), ("alt", "pic")]]
+        )
+        self.assertEqual(rendered.text.split(), ["(wiki)", "odd"])
+
+    def test_pipe_makes_a_table_only_above_a_separator(self):
+        html = copy_rich.markdown_to_html(
+            "## Use a | b\n- run `ps | grep x` now\nyes | no\n\n"
+            "| h | i |\n|---|---|\n| c | d |"
+        )
+
+        self.assertIn("<li>run <code>ps | grep x</code> now", html)
+        self.assertIn(">Use a | b</span></b>", html)
+        self.assertIn("yes | no<br>", html)
+        self.assertEqual(html.count("<table"), 1)
+        self.assertIn("<th>h</th><th>i</th></tr><tr><td>c</td><td>d</td>", html)
+
+    def test_raw_html_in_markdown_text_is_escaped(self):
+        script = "<script>alert(1)</script>"
+        iframe = '<iframe src="https://example.com"></iframe>'
+        for raw in (script, iframe):
+            for markdown in (
+                raw,
+                f"# {raw}",
+                f"- {raw}",
+                f"1. {raw}",
+                f"> {raw}",
+                f"| {raw} | b |\n|---|---|\n| c | {raw} |",
+                f"[{raw}](https://example.com)",
+                f"**bold** {raw} & more",
+            ):
+                with self.subTest(markdown=markdown):
+                    rendered = _RenderedHtml(
+                        copy_rich.markdown_to_html(markdown)
+                    )
+                    names = [tag for tag, _ in rendered.tags]
+                    self.assertNotIn("script", names)
+                    self.assertNotIn("iframe", names)
+                    self.assertIn(raw, rendered.text)
+
+        mixed = copy_rich.markdown_to_html("**bold** a < b & c `x < y`")
+        self.assertIn("<b>bold</b> a &lt; b &amp; c", mixed)
+        self.assertIn("<code>x &lt; y</code>", mixed)
+        self.assertEqual(copy_rich.markdown_to_html(""), "")
+
+    def test_image_alt_and_remote_src_are_attribute_escaped(self):
+        images = [
+            ('a"onerror="alert', 'https://example.com/a__b__.png?x="y&z=1'),
+            ("<b>two</b>", 'http://example.org/b.png"onload="alert'),
+        ]
+        rendered = _RenderedHtml(
+            copy_rich.markdown_to_html(
+                " ".join(f"![{alt}]({src})" for alt, src in images)
+            )
+        )
+
+        self.assertEqual(
+            [sorted(attrs) for attrs in rendered.attrs_of("img")],
+            [[("alt", alt), ("src", src)] for alt, src in images],
+        )
+        self.assertEqual(rendered.attrs_of("b"), [])
+
+
+class LocalImageEmbeddingTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.root = self.base / "input"
+        self.root.mkdir()
+
+    def write(self, relative, data):
+        path = self.base / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        return path
+
+    def render(self, *paths, **kwargs):
+        """Render one image per path; return (html, stderr text)."""
+        stderr = io.StringIO()
+        markdown = "\n".join(f"![pic]({Path(p).as_posix()})" for p in paths)
+        with redirect_stderr(stderr):
+            html = copy_rich.markdown_to_html(markdown, **kwargs)
+        return html, stderr.getvalue()
+
+    def run_main(self, *argv, stdin=""):
+        """Run the CLI; return (html sent to the clipboard, stderr text)."""
+        stderr = io.StringIO()
+        with (
+            patch.object(copy_rich.sys, "argv", ["copy_rich.py", *argv]),
+            patch.object(copy_rich.sys, "stdin", io.StringIO(stdin)),
+            patch.object(copy_rich, "copy_html_as_rich_text") as copy,
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(stderr),
+        ):
+            copy_rich.main()
+        return copy.call_args.args[0], stderr.getvalue()
+
+    def assert_not_embedded(self, html, stderr, count=1):
+        self.assertEqual(_RenderedHtml(html).attrs_of("img"), [])
+        self.assertNotIn("base64", html)
+        self.assertEqual(html.count("image not embedded"), count)
+        self.assertNotEqual(stderr.strip(), "")
+
+    def assert_embedded(self, html, *expected):
+        self.assertEqual(
+            [dict(attrs)["src"] for attrs in _RenderedHtml(html).attrs_of("img")],
+            [
+                f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+                for mime, data in expected
+            ],
+        )
+
+    def test_image_outside_input_directory_is_not_embedded(self):
+        outside = self.write("outside.png", b"outside")
+        # Shares the root's name as a prefix, so a string prefix check fails.
+        sibling = self.write("input-other/pic.png", b"sibling")
+        traversal = self.root / ".." / "outside.png"
+
+        for path in (outside, sibling, traversal):
+            with self.subTest(path=path):
+                self.assert_not_embedded(
+                    *self.render(path, image_root=self.root)
+                )
+
+    def test_non_image_file_inside_input_directory_is_not_embedded(self):
+        for name in ("notes.txt", "secret", "pic.png.txt", "png", "page.html"):
+            with self.subTest(name=name):
+                path = self.write(f"input/{name}", b"secret")
+                self.assert_not_embedded(
+                    *self.render(path, image_root=self.root)
+                )
+
+    def test_image_symlink_escaping_input_directory_is_not_embedded(self):
+        outside = self.write("outside/pic.png", b"outside")
+        file_link = self.root / "link.png"
+        file_link.symlink_to(outside)
+        directory_link = self.root / "linked"
+        directory_link.symlink_to(outside.parent, target_is_directory=True)
+
+        for path in (file_link, directory_link / "pic.png"):
+            with self.subTest(path=path):
+                self.assert_not_embedded(
+                    *self.render(path, image_root=self.root)
+                )
+
+    def test_image_under_input_directory_is_embedded(self):
+        png = self.write("input/one.png", b"first image")
+        jpeg = self.write("input/nested/deep/two.jpg", b"second image")
+
+        html, stderr = self.render(png, jpeg, image_root=self.root)
+
+        self.assert_embedded(
+            html, ("image/png", b"first image"), ("image/jpeg", b"second image")
+        )
+        self.assertNotIn("image not embedded", html)
+        self.assertEqual(stderr, "")
+
+    def test_local_image_without_input_file_is_not_embedded(self):
+        one = self.write("input/one.png", b"one")
+        two = self.write("input/two.jpg", b"two")
+
+        self.assert_not_embedded(*self.render(one, two), count=2)
+
+    def test_file_input_embeds_images_from_its_own_directory(self):
+        images = {
+            name: self.write(f"{name}/pic.png", name.encode())
+            for name in ("first", "second")
+        }
+        markdown = "\n".join(f"![pic]({p.as_posix()})" for p in images.values())
+
+        for name in images:
+            with self.subTest(input_directory=name):
+                source = self.write(f"{name}/content.md", markdown.encode())
+                html, stderr = self.run_main("-f", str(source))
+
+                self.assert_embedded(html, ("image/png", name.encode()))
+                self.assertEqual(html.count("image not embedded"), 1)
+                self.assertNotEqual(stderr.strip(), "")
+
+    def test_argument_input_never_embeds_local_images(self):
+        image = self.write("input/pic.png", b"local")
+        # The image sits in the cwd, so a cwd fallback as image root fails.
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.root)
+
+        for src in (image.as_posix(), "pic.png"):
+            markdown = f"![pic]({src})"
+            with self.subTest(src=src, source="argument"):
+                self.assert_not_embedded(*self.run_main(markdown))
+            with self.subTest(src=src, source="stdin"):
+                self.assert_not_embedded(*self.run_main("-", stdin=markdown))
 
 
 if __name__ == "__main__":

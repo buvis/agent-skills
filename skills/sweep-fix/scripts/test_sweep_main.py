@@ -696,6 +696,92 @@ def test_main_report_retains_missing_and_non_repo_registered_rows_as_distinct_ga
     assert all(str(non_repo_path) not in line for line in hit_lines)
 
 
+# -- main: the run's own --out report is never scanned ---
+
+
+def _skip_without_rg():
+    try:
+        sweep.resolve_rg()
+    except RuntimeError:
+        pytest.skip("rg is not available in this environment")
+
+
+def test_a_rerun_with_an_explicit_out_ignores_its_previous_report(
+    tmp_path, monkeypatch
+):
+    _skip_without_rg()
+    argv, (repo_a, _repo_b, _repo_c), out_path = _build_sweep_main_scaffold(
+        tmp_path, monkeypatch, "EXPLICITRERUNMARKER", _make_repo
+    )
+    assert out_path == repo_a / "report.md"
+
+    assert sweep.main(argv) == 0
+    assert "Hits (3):" in out_path.read_text()
+
+    assert sweep.main(argv) == 0
+    second = out_path.read_text()
+
+    assert "Hits (3):" in second
+    hit_lines = re.findall(r"^- .+:\d+: .*EXPLICITRERUNMARKER.*$", second, re.MULTILINE)
+    assert len(hit_lines) == 3
+    assert not any("report.md:" in line for line in hit_lines)
+
+
+def test_the_out_exclusion_keeps_a_same_named_file_elsewhere_in_the_repo(
+    tmp_path, monkeypatch
+):
+    _skip_without_rg()
+    argv, (repo_a, _repo_b, _repo_c), out_path = _build_sweep_main_scaffold(
+        tmp_path, monkeypatch, "SAMENAMEMARKER", _make_repo
+    )
+    (repo_a / "sub").mkdir()
+    (repo_a / "sub" / "report.md").write_text("SAMENAMEMARKER planted\n")
+
+    assert sweep.main(argv) == 0
+    assert sweep.main(argv) == 0
+    second = out_path.read_text()
+
+    assert "Hits (4):" in second
+    hit_lines = re.findall(r"^- .+:\d+: .*SAMENAMEMARKER.*$", second, re.MULTILINE)
+    assert len(hit_lines) == 4
+    same_named = [line for line in hit_lines if re.search(r"sub[/\\]report\.md:", line)]
+    assert len(same_named) == 1
+
+
+def test_a_rerun_does_not_read_its_previous_report_as_a_present_control_term(
+    tmp_path, monkeypatch
+):
+    _skip_without_rg()
+    empty_portfolio_root = tmp_path / "empty_portfolio_root"
+    empty_portfolio_root.mkdir()
+    monkeypatch.setattr(sweep, "PORTFOLIO_ROOT", empty_portfolio_root)
+
+    repo_a = _make_repo(tmp_path / "org" / "repo-a")
+    registry = tmp_path / "repos.csv"
+    _write_registry(registry, [str(repo_a)])
+    argv = [
+        "--kind", "rg",
+        "--pattern", "RERUNPATTERN\\(",
+        "--reason", "the RERUNTERM call was the bug",
+        "--control-term", "RERUNTERM",
+        "--control-repo", str(repo_a),
+        "--registry", str(registry),
+        "--cwd", str(repo_a),
+        "--out", "sweep.md",
+    ]
+    report = repo_a / "sweep.md"
+
+    assert sweep.main(argv) == 1
+    assert "Unverified: control term not found" in report.read_text()
+
+    rerun_reason = "the RERUNTERM call was the bug on this rerun"
+    argv[argv.index("--reason") + 1] = rerun_reason
+    assert sweep.main(argv) == 1
+    rerun_report = report.read_text()
+    assert f"Reason: {rerun_reason}\n" in rerun_report
+    assert "Unverified: control term not found" in rerun_report
+
+
 # -- main as a real CLI process, deadline-bounded: moved to
 # test_sweep_main_deadline.py (00104 rework T3, split-hygiene finding R4)
 # -- main: setup failures: moved to test_sweep_main_setup_errors.py (the file

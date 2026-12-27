@@ -1,0 +1,41 @@
+$ uv run --offline --group test --extra bim python -m pytest -q --tb=short tests/tools/bim/tui/test_unreadable_note_edit.py -rA
+Using CPython 3.15.2
+Creating virtual environment at: .venv
+   Building buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/11-report-unreadable-note-in-edit-tuis/run-canonical
+      Built buvis-gems @ file:///Users/you/.local/state/agent-evidence/00183/ivan-rerun/work-1c/11-report-unreadable-note-in-edit-tuis/run-canonical
+Installed 82 packages in 72ms
+.............................                                            [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback[rust]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_bad_bytes_note_exits_1_with_failure_and_no_traceback[python]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_good_note_with_failing_read_exits_1_with_failure[oserror]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_good_note_with_failing_read_exits_1_with_failure[unicode]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_failure_text_with_markup_brackets_reaches_console_verbatim
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestEditCliUnreadableNote::test_edit_never_runs_the_app_when_note_is_unreadable
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-rust]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-python]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_on_readable_note_opens_screen_without_error[asyncio]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_surfaces_each_read_error_kind[asyncio-oserror]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_surfaces_each_read_error_kind[asyncio-unicode]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row[asyncio-rust]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_row[asyncio-python]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_surfaces_each_read_error_kind[asyncio-oserror]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_surfaces_each_read_error_kind[asyncio-unicode]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestQueryTuiEditUnreadableNote::test_query_tui_edit_done_with_none_result_does_not_notify[asyncio]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-rust]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_on_unreadable_note_notifies_error_and_opens_no_screen[asyncio-python]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_on_readable_note_opens_screen_without_error[asyncio]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_surfaces_each_read_error_kind[asyncio-oserror]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_surfaces_each_read_error_kind[asyncio-unicode]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card[asyncio-rust]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_on_unreadable_note_notifies_error_and_keeps_card[asyncio-python]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_surfaces_each_read_error_kind[asyncio-oserror]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_surfaces_each_read_error_kind[asyncio-unicode]
+PASSED tests/tools/bim/tui/test_unreadable_note_edit.py::TestKanbanTuiEditUnreadableNote::test_kanban_tui_edit_done_toast_with_markup_brackets_raises_nothing_with_real_notify[asyncio]
+29 passed in 5.16s
+
+exit: 0

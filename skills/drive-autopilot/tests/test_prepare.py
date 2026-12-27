@@ -309,6 +309,22 @@ def test_real_cap_pause_leads_to_the_recovery_handler(runtime):
     assert json.loads(prepare("resume"))["phase"] == "review"
 
 
+def test_real_stall_abandons_a_capped_prd_and_admits_the_next_one(runtime):
+    start_build(runtime)
+    ctl = shlex.split(runtime["statectl"])
+    run(*ctl, "set", "cap_pause_reason", '{"cycle":2,"cap":2,"unresolved_findings":[]}')
+    run(*ctl, "set", "phase", '"paused"')
+    run(*ctl, "set", "next_phase", '"paused"')
+    cli = shlex.split(json.loads(prepare("resume"))["autopilot"])
+    site = "escalation_exhausted"
+    run(*cli, "stall", "--prd", NAME, "--site", site, "--detail", "abandoned at the review cap")
+    assert (PROJECT / "prds/hold" / NAME).is_file()
+    upcoming = "00043-import.md"
+    write_file(PROJECT / "prds/backlog" / upcoming, SPEC)
+    entry = json.loads(prepare(upcoming))
+    assert json.loads(run(*shlex.split(entry["enter"])))["stop"] is None
+
+
 def test_real_pending_custody_is_reported_and_unreadable_custody_stops(runtime):
     assert runtime["custody_pending"] == 0
     marker = STATE.parent / "critical-on-master"

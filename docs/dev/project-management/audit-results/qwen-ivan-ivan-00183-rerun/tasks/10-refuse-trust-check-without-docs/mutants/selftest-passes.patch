@@ -1,0 +1,13 @@
+diff --git a/skills/review-abap-solution-documentation/scripts/check_trust.py b/skills/review-abap-solution-documentation/scripts/check_trust.py
+index 7bf2c52..abbbe30 100644
+--- a/skills/review-abap-solution-documentation/scripts/check_trust.py
++++ b/skills/review-abap-solution-documentation/scripts/check_trust.py
+@@ -715,7 +715,7 @@ def selftest() -> int:
+         assert d2, "expected D2 count inconsistency finding"
+ 
+     print("selftest OK")
+-    return 0
++    return 1
+ 
+ 
+ # ─── Main ──────────────────────────────────────────────────────────────────────

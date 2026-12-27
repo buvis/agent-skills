@@ -20,6 +20,7 @@ marker green.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -514,15 +515,19 @@ def selftest() -> int:
 
 
 def main(argv: list[str]) -> int:
-    args = argv[1:]
-    research_only = "--research-only" in args
-    args = [a for a in args if a != "--research-only"]
-    if len(args) != 1:
-        print(__doc__)
-        return 2
-    if args[0] == "--selftest":
+    parser = argparse.ArgumentParser(
+        prog="check_run.py", description=__doc__, allow_abbrev=False,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("output_dir", nargs="?")
+    parser.add_argument("--research-only", action="store_true")
+    parser.add_argument("--selftest", action="store_true")
+    args = parser.parse_args(argv[1:])
+    if (args.output_dir is None) == (not args.selftest):
+        parser.error("give exactly one of <output_dir> or --selftest")
+    if args.selftest:
         return selftest()
-    root = Path(args[0])
+    research_only = args.research_only
+    root = Path(args.output_dir)
     if not root.is_dir():
         print("not a directory: %s" % root)
         return 2
