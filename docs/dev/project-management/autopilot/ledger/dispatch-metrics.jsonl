@@ -3952,3 +3952,5 @@
 {"id":"387d2c06","kind":"fast-track:delta","task":"00218-debrief-docx-member-size-uncapped-v1-c1","queued_at":1798367729,"prompt_bytes":16219}
 {"id":"387d2c06","ended_at":1798368396,"elapsed_s":667,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798368443,"phase":"done","prd":"00218-debrief-docx-member-size-uncapped-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798368464,"phase":"done","prd":"00218-debrief-docx-member-size-uncapped-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798368487,"phase":"build","prd":"00218-debrief-docx-member-size-uncapped-v1.md"}

@@ -54,6 +54,14 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 
 ## Active Work
 
+### Batch 202612271040 (branch bugfix/debrief-backlog)
+- [x] 00218-debrief-docx-member-size-uncapped-v1 (1 cycle, fast-track lane)
+- [ ] 00219-debrief-full-name-shown-initial-v1
+- [ ] 00220-debrief-build-unchecked-turn-shapes-v1
+
+Observations: known limit in 00218 - an understated bzip2 or LZMA member still
+inflates in full on a Python whose `zipfile` does not bound those methods.
+
 ### Batch 202612222100 (branch feature/backlog-brush)
 - [x] 00231-devtmp-store-containment-v1 (1 cycle, fast-track lane)
 
