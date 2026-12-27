@@ -1,0 +1,25 @@
+**Partly done.** The agoge run on `bugfix/debrief-backlog` (agent-skills) finished and the report is written, but the run failed its integrity check. While the lanes ran, `master`, `origin/master` and the HEAD of the `verify-00202` worktree moved.
+
+**Integrity:** the evidence points to another session, not a lane.
+- The two new commits (`3e6e700b`, `96fd9334`) carry your agent identity and match two live sessions, "Autopilot 00202 changelog entries" and "Lazy skill report improvements".
+- No lane ran a push or a ref-writing git command against the repo. This branch's HEAD did not move.
+
+**Result:** 49 findings: 4 HIGH, 18 MEDIUM, 27 LOW. 42 are verified, 5 mocked and 2 unverified. All six lanes ran, including the browser lane for the first time. I re-ran the four HIGH findings myself, and all four hold:
+1. A new debrief opens with its actions already ticked off when an earlier meeting had the same title.
+2. Confluence to Markdown or Word empties every code block and reports success.
+3. The same script drops the rest of the page after a panel that contains a code block.
+4. Word to Markdown deletes hyperlinks together with their text.
+
+**Tests:** 6304 passed, 19 skipped, 0 failed. Ten of the skips pass once the missing extras are installed.
+
+**Not covered:** real Teams, Zoom and Webex exports, a real Confluence server, Safari, Firefox and Windows.
+
+**Decisions**
+- Decided: authored no tests and wrote no PRDs. Why: the integrity check failed, the tree was already dirty, and an unattended run may not approve its own findings.
+- Decided: left the refreshed `agoge-profile.md` uncommitted. Why: an unattended run does not commit. Undo: commit it.
+
+**Left behind:** about 1.8 GB of `agoge-*` folders in `$TMPDIR`. Warden blocked my delete, so I left them.
+
+**Call to action**
+- **Required:** you decide on the three restore commands in the report, before the next push of this repo. I recommend rejecting them: the commits are already on `origin`, and restoring would move local `master` behind it.
+- **Follow-up:** the 49 findings are undecided. Run `/run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-27.md`. Git ignores this report, so it exists only in this worktree. Walk it or copy it before you remove the worktree.
