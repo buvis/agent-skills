@@ -3940,3 +3940,4 @@
 {"kind":"handoff","site":"done","edge":"resume","at":1798375317,"phase":"done","prd":"00202-fixes-lack-changelog-entries-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798375378,"phase":"build","prd":"00202-fixes-lack-changelog-entries-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798375425,"phase":"build","prd":"00203-breaking-change-unreleased-under-020-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798378807,"phase":"done","prd":"00203-breaking-change-unreleased-under-020-v1.md"}
