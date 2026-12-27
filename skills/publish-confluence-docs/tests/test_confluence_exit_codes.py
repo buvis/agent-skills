@@ -1,11 +1,13 @@
 """Exit codes, attachment pagination, and curl uploads to a local test server."""
 
 import contextlib
+import http.client
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import shutil
 import subprocess
@@ -700,6 +702,67 @@ class InputCheckTests(unittest.TestCase):
                     with self.subTest(script=script, token=token, via=via):
                         result = self.run_main(script, token, via, "example.invalid")
                         self.assert_refused(result, self.BAD_BASE)
+
+
+class EmbedMessageTests(unittest.TestCase):
+    MAYBE = "; the update may have been applied, check the page before you run this again\n"
+    setUp, run_with_answers = EmbedTests.setUp, EmbedTests.run_with_answers
+
+    def failures(self):
+        """Return fresh (answer, text) pairs; the text is None where it is not fixed."""
+        cut, slow = MagicMock(), MagicMock()
+        cut.__enter__.return_value.read.side_effect = http.client.IncompleteRead(b"ab", 5)
+        slow.__enter__.return_value.read.side_effect = TimeoutError("timed out")
+        refused = [(urllib.error.HTTPError("https://x.invalid", code, why, {}, io.BytesIO()),
+                    f"HTTP Error {code}: {why}") for code, why in ((409, "Conflict"), (502, "Bad"))]
+        return [*refused, (urllib.error.URLError("down"), "<urlopen error down>"),
+                (TimeoutError("timed out"), "timed out"), (slow, "timed out"),
+                (cut, "HTTP exchange failed: IncompleteRead(2 bytes read, 5 more expected)"),
+                (b"[" * 200000, "the answer is nested too deeply"),
+                (b"<html>login</html>", None), (b"", None)]
+
+    def fail_with(self, answers, methods):
+        """Run main, check the failure and the requests made, and return the one stderr line."""
+        code, out, err, opened = self.run_with_answers(*answers, page_id="42")
+        self.assertEqual([c.args[0].get_method() for c in opened.call_args_list], methods)
+        self.assertIn("/rest/api/content/42", opened.call_args.args[0].full_url)
+        self.assertEqual((code, len(err.splitlines())), (1, 1), err)
+        self.assertNotRegex(out, "Updated to version|may have been applied")
+        return err
+
+    def test_page_without_a_usable_title_body_or_version_names_all_three(self):
+        pages = [{k: v for k, v in self.page.items() if k != gone} for gone in self.page]
+        pages += [{**self.page, "title": title} for title in (None, 5, 0, [], ["T"])]
+        pages += [{**pages[0], "titles": "T"}, {}, [], [self.page]]
+        for page in pages:
+            with self.subTest(page=page):
+                err = self.fail_with([json.dumps(page).encode(), b'{"version": {"number": 2}}'],
+                                     ["GET"])
+                self.assertEqual(err, "ERROR: could not read page: expected a page object with "
+                                 "body.storage.value and version.number, and a string title\n")
+
+    def test_failed_update_says_that_it_may_have_been_applied(self):
+        shapes = (b"{}", b"[]", b'{"version": {}}', b'{"version": {"number": "2"}}')
+        shape = "expected a page object with version.number"
+        for answer, text in self.failures() + [(body, shape) for body in shapes]:
+            with self.subTest(answer=str(answer)[:60], text=text):
+                err = self.fail_with([json.dumps(self.page).encode(), answer], ["GET", "PUT"])
+                pattern = "[^ ;].*" if text is None else re.escape(text)
+                self.assertRegex(err, rf"\AERROR: page update failed: {pattern}{self.MAYBE}\Z")
+
+    def test_failed_read_does_not_say_that_an_update_was_applied(self):
+        for answer, text in self.failures():
+            with self.subTest(answer=str(answer)[:60], text=text):
+                err = self.fail_with([answer, b'{"version": {"number": 2}}'], ["GET"])
+                self.assertRegex(err, r"\AERROR: could not read page: (?!.*may have been)\S")
+
+    def test_run_that_works_gives_no_warning(self):
+        for title, number in (("T", 2), ("5", 42)):
+            page = {**self.page, "title": title, "version": {"number": number - 1}}
+            code, out, err, _ = self.run_with_answers(
+                json.dumps(page).encode(), json.dumps({"version": {"number": number}}).encode())
+            self.assertEqual((code, err, "may have been applied" in out), (0, "", False))
+            self.assertIn(f"Updated to version {number}", out)
 
 
 if __name__ == "__main__":
