@@ -89,6 +89,8 @@ def load_extract(extract_file: Path, transcript: dict) -> tuple[dict, bool]:
     if extract_ran:
         try:
             extract = json.loads(extract_file.read_text(encoding="utf-8"))
+        except UnicodeDecodeError as exc:
+            sys.exit(f"{extract_file} is not UTF-8 text: {exc}")
         except json.JSONDecodeError as exc:
             sys.exit(f"{extract_file} is not valid JSON: {exc}")
         if not isinstance(extract, dict):
@@ -109,6 +111,24 @@ def load_extract(extract_file: Path, transcript: dict) -> tuple[dict, bool]:
     return extract, extract_ran
 
 
+def check_turns(turns: object, source: Path) -> None:
+    if not isinstance(turns, list):
+        sys.exit(
+            f"{source} has a malformed 'turns' value: expected a list of turn objects"
+        )
+    for position, turn in enumerate(turns):
+        # type() rather than isinstance(): a boolean is not a turn index
+        if (
+            not isinstance(turn, dict)
+            or type(turn.get("i")) is not int
+            or not isinstance(turn.get("text"), str)
+        ):
+            sys.exit(
+                f"{source} has a malformed turn at position {position}: "
+                "each turn needs an integer 'i' and a string 'text'"
+            )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("dir", help="debrief dir holding transcript.json and extract.json")
@@ -121,10 +141,13 @@ def main() -> None:
         sys.exit(f"missing {source} — run parse.py first")
     try:
         transcript = json.loads(source.read_text(encoding="utf-8"))
+    except UnicodeDecodeError as exc:
+        sys.exit(f"{source} is not UTF-8 text: {exc}")
     except json.JSONDecodeError as exc:
         sys.exit(f"{source} is not valid JSON: {exc}")
     if not isinstance(transcript, dict) or "turns" not in transcript:
         sys.exit(f"{source} is missing a 'turns' key")
+    check_turns(transcript["turns"], source)
 
     extract, extract_ran = load_extract(workdir / "extract.json", transcript)
 
