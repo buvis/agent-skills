@@ -12,7 +12,7 @@ end of the page.
 Set CONFLUENCE_BASE_URL and CONFLUENCE_SPACE_KEY explicitly.
 Token resolution: --token arg > CONFLUENCE_TOKEN environment variable.
 """
-import argparse, html, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, html, http.client, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").strip().rstrip("/")
 SPACE_KEY = os.environ.get("CONFLUENCE_SPACE_KEY", "")
@@ -41,13 +41,30 @@ def get_token(explicit=None):
         return explicit
     return os.environ.get("CONFLUENCE_TOKEN")
 
+TIMEOUT = 30  # seconds without an answer, for every urlopen call
+
+def fetch_json(req):
+    """Return the decoded answer. A failed exchange is a one-line OSError, a bad body a ValueError."""
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            body = resp.read()
+    except (OSError, ValueError) as exc:
+        # A redirect loop has a three-line text. str, because the repr can hold the token.
+        raise OSError(" ".join(str(exc).split())) from exc
+    except http.client.HTTPException as exc:
+        # IncompleteRead and BadStatusLine. repr names the type and escapes line breaks.
+        raise OSError(f"HTTP exchange failed: {exc!r}") from exc
+    try:
+        return json.loads(body)
+    except RecursionError as exc:
+        raise ValueError("the answer is nested too deeply") from exc
+
 def get_page(page_id, token):
     req = urllib.request.Request(
         f"{BASE_URL}/rest/api/content/{page_id}?expand=body.storage,version",
         headers={"Authorization": f"Bearer {token}"}
     )
-    with urllib.request.urlopen(req) as resp:
-        page = json.load(resp)
+    page = fetch_json(req)
     try:
         valid = (isinstance(page["body"]["storage"]["value"], str)
                  and isinstance(page["version"]["number"], int)
@@ -70,8 +87,7 @@ def update_page(page_id, title, content, version, token):
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         method="PUT"
     )
-    with urllib.request.urlopen(req) as resp:
-        result = json.load(resp)
+    result = fetch_json(req)
     try:
         valid = isinstance(result["version"]["number"], int)
     except (KeyError, TypeError):

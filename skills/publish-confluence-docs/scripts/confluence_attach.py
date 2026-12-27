@@ -10,7 +10,7 @@ exists, it updates the existing attachment data.
 Set CONFLUENCE_BASE_URL explicitly. Token comes from --token or CONFLUENCE_TOKEN.
 No agent configuration files are read.
 """
-import argparse, json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import argparse, http.client, json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").strip().rstrip("/")
 
@@ -40,6 +40,24 @@ def get_token(explicit=None):
 
 PAGE_SIZE = 100
 
+TIMEOUT = 30  # seconds without an answer, for every urlopen call
+
+def fetch_json(req):
+    """Return the decoded answer. A failed exchange is a one-line OSError, a bad body a ValueError."""
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            body = resp.read()
+    except (OSError, ValueError) as exc:
+        # A redirect loop has a three-line text. str, because the repr can hold the token.
+        raise OSError(" ".join(str(exc).split())) from exc
+    except http.client.HTTPException as exc:
+        # IncompleteRead and BadStatusLine. repr names the type and escapes line breaks.
+        raise OSError(f"HTTP exchange failed: {exc!r}") from exc
+    try:
+        return json.loads(body)
+    except RecursionError as exc:
+        raise ValueError("the answer is nested too deeply") from exc
+
 def get_existing_attachments(page_id, token):
     """Map attachment title to id, following every page of the listing."""
     existing = {}
@@ -50,14 +68,22 @@ def get_existing_attachments(page_id, token):
             f"?start={start}&limit={PAGE_SIZE}",
             headers={"Authorization": f"Bearer {token}"}
         )
-        with urllib.request.urlopen(req) as resp:
-            data = json.load(resp)
+        data = fetch_json(req)
         results = data.get("results", []) if isinstance(data, dict) else None
         if not isinstance(results, list):
             raise ValueError("expected a JSON object with a results list")
+        if not all(isinstance(a, dict) and isinstance(a.get("title"), str)
+                   and isinstance(a.get("id"), (str, int)) for a in results):
+            raise ValueError("expected a title and an id in every listing item")
+        links = data.get("_links", {})
+        if not isinstance(links, dict):
+            raise ValueError("expected _links to be a JSON object")
+        known = len(existing)
         existing.update({a["title"]: a["id"] for a in results})
-        if not results or "next" not in data.get("_links", {}):
+        if not results or "next" not in links:
             return existing
+        if len(existing) == known:
+            raise ValueError("a listing page repeats earlier attachments")
         start += len(results)
 
 def upload(page_id, filepath, token, existing):
