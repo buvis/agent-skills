@@ -690,6 +690,8 @@ def overlay_oracle(evidence_dir: Path, clone: Path, oracle: Sequence[str]) -> No
     """Copy the recorded oracle over the clone: the listed paths and no others.
 
     The copies write regular files only, never links, so one walk serves them all.
+    A destination that is a directory is refused: `copy2` would copy into it, to
+    a path `_place` never judged, and follow a link waiting there.
     """
     if not oracle:
         return
@@ -697,6 +699,8 @@ def overlay_oracle(evidence_dir: Path, clone: Path, oracle: Sequence[str]) -> No
     links = _links(clone)
     for relpath in oracle:
         destination = _place(clone, relpath, links)
+        if destination.is_dir():
+            raise TreeError("%s is a directory in the clone" % relpath)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(Path(evidence_dir) / "oracle" / relpath, destination)
 

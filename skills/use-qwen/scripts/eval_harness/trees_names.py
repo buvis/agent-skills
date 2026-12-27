@@ -12,16 +12,18 @@ def _fold(name: str) -> str:
     that `A` and `a` are one place on macOS and Windows, and normalization form,
     so that the composed and decomposed spellings of `é` are one place on APFS.
 
-    `str.lower`, not `str.casefold`: real filesystems do simple case folding,
-    and APFS and NTFS both keep `straße.txt` and `strasse.txt` as two files,
-    which full Unicode folding would merge. NFC rather than NFD because it is
-    the composed form most sources already emit; either direction works as long
-    as one is chosen and used on both sides of every comparison.
+    The rule judges for the host that merges the most, APFS: measured there, it
+    does full Unicode case folding on canonically equivalent names, so `straße`
+    and `strasse` are one file. NTFS keeps them apart; the cost is that an
+    archive holding both names is refused. The key is Unicode's canonical
+    caseless match. NFD comes first because `casefold` turns U+0345 into a
+    letter, which would fix the order of the marks around it too early.
 
     Comparison only: no separator handling and no `.`/`..` walking. Never write
     or store the result.
     """
-    return unicodedata.normalize("NFC", name).lower()
+    decomposed = unicodedata.normalize("NFD", name)
+    return unicodedata.normalize("NFC", decomposed.casefold())
 
 
 def _archive_name_escapes(text: str) -> bool:
