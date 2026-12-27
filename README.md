@@ -8,6 +8,8 @@ source. A skill is a directory containing `SKILL.md`; supporting `scripts/`,
 
 ## Install
 
+If braid came from this repository (0.2.0 or earlier), first follow the upgrade steps under the braid entry in CHANGELOG.md. Without them, `braid` fails with `ModuleNotFoundError` and `uv tool install buvis-gems` fails with `Executable already exists: braid`.
+
 If ~/.config/buvis/buvis-braid.yaml already exists, add - ~/git/src/github.com/buvis/agent-skills to its existing sources list before you run the commands below; appending a second sources: key makes the YAML invalid.
 
 ```bash
@@ -38,7 +40,7 @@ each ownership/security domain in its own normal checkout and compose them into
 └── ...
 ```
 
-braid reads source repositories from the sources list in ~/.config/buvis/buvis-braid.yaml; machine-only sources go in ~/.local/.config/buvis/buvis-braid.yaml.
+braid reads source repositories from the sources list in ~/.config/buvis/buvis-braid.yaml; machine-only sources go in ~/.local/.config/buvis/buvis-braid.yaml. Use the key `sources+:` there; a plain `sources:` replaces the shared list.
 
 The dotfiles repository should track only bootstrap/composition configuration,
 not a submodule gitlink for `~/.agents`. This avoids a second parent commit

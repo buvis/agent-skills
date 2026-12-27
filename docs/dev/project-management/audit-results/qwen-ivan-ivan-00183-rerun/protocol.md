@@ -792,7 +792,20 @@ Formal vet. A first formal vet (2026-12-20 23:34 to 2026-12-21 00:02 +0100) ende
 
 ## Deviations from 00050
 
-Use 12 tasks and cross-family review. Use D3, D4 and D5 as documented above. Opus workers prepared the input tasks. Approval of the Qwen4 Q4 registry entry preceded qualification. Neither the prior raw outcomes nor a registry entry establish model qualification.
+Use 12 tasks and cross-family review. Use D3, D4 and D5 as listed below. Opus workers prepared the input tasks. Approval of the Qwen4 Q4 registry entry preceded qualification. Neither the prior raw outcomes nor a registry entry establish model qualification.
+
+Added 2026-12-27, after PRD review cycle 3 found this section incomplete. The list changes no task input, test, mutant, attempt or score. It is in this public copy only, not in the private archive.
+
+- D3 (from the first run's `protocol.md`): Textual TUI code counts as backend. It applies to tasks 11 and 12.
+- D4 (from the first run's `protocol.md`): an earlier tests-only commit can sit directly before `first`. `first` is the later one, and the earlier one is part of the template. It applies to tasks 7 and 11.
+- D5: effort `high` replaces `medium` (see "Calibration").
+- Adjudication (design Q4): the 00050 adjudication layer is dropped. The blind verdicts are the score.
+- Gate gaps (design Q5): the PRD test strategy says "strengthen the oracle or replace the task". The design allows only replacement, because the test bytes come from Git.
+- Task 6 (departs from design Q2): a pagination mutant survived the scratch check, and the invariant was narrowed before the vet. Q2 allows only a replaced task or a named existing test. The 7 killed mutants do not cover the page offset.
+- Task 1 (departs from the PRD replacement rule): two behaviors of the reference were left out of the brief, because a mutant would survive.
+- Task 3 (departs from the design's one-behavior rule for mutants): `archive-range-error-becomes-warning` and `show-range-error-becomes-warning` change `except ValueError` to `except KeyError`. Each one also breaks the invariant that other errors propagate.
+- Briefs: where the task notes say "PRD text not read", the brief comes from the reference diff and the tests.
+- Coverage: `vet` checks only the listed behaviors, so it passed tasks 1, 2, 5, 9, 10, 11 and 12, although each has a requirement or a reference behavior without its own killed mutant (`comparison.md`, section 8). The PRD metric is not met. The user waived it on 2026-12-27 and closed the PRD as an inconclusive record.
 
 ## Scoring rules
 

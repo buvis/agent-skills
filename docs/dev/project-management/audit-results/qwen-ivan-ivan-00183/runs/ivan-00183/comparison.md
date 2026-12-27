@@ -8,7 +8,9 @@ only). The 00050 figures in section 7 come from that run's committed bundle. Tim
 
 ## 1. Verdict
 
-**The design invalidates all 12 Qwen4 attempts because server continuity is unverified. PRD 00183 remains unfinished.**
+**The design invalidates all 12 Qwen4 attempts because server continuity is unverified. This run did not finish PRD 00183.**
+
+The rerun replaces it as the evidence of the PRD: `docs/dev/project-management/audit-results/qwen-ivan-ivan-00183-rerun/`.
 
 The figures below preserve the original run evidence. The recorded scoring gave Qwen4
 4 of 12 and Sonnet 2 of 12, with two discordant task pairs. Use these figures as

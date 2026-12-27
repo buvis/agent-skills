@@ -94,6 +94,19 @@ Read against the files after consolidation. No row was refuted.
 
 - [BLAKE] ⚪ `approved-models.txt` gained a comment block as well as the model line. The acceptance text says it differs only by the one added Qwen4 line | File: skills/use-qwen/scripts/approved-models.txt:36 — PRD 00183 line 171 allows the one added Qwen4 line; the comment lines belong to it, default-model.txt unchanged
 
+### Dispositions (2026-12-27)
+
+The user chose to waive the PRD metric "a killed mutant per `task_text` requirement and per invariant" and to disclose the gaps. No fourth review cycle runs, and no reviewer lens read the disclosures below.
+
+- R2, R3, R7, R8 (critical): waived by the user. The gaps stay in the sealed tests. They are disclosed in the rerun `comparison.md` sections 1, 3 and 8.
+- R12: waived with the metric. The missing mutant is disclosed. The task 2 test counts the stats of all files (at most 218 for 200 files), so a second stat per file fails it.
+- R1: fixed. Section 7 marks the first run as invalid for Qwen4, gives the adjudicated 00050 headline and says that "Accepted" is not one measure.
+- R4, R5, R10, R13: fixed. The rerun `protocol.md`, "Deviations from 00050", lists them.
+- R9, R11, R14, R15: fixed. `comparison.md` section 8 lists the gaps per task.
+- R6: fixed. The first bundle points to the rerun.
+- R24 is the same defect as R8, and R21 is covered by the task 1 line in `comparison.md`.
+- R16 to R20, R22, R23 and R25 to R30: discarded as single-voice medium or low findings (ledger).
+
 ## Verification-check queue
 
 No queue file written this cycle. Bob's one check request (R22) names no exact runnable command. No prior-cycle queue file exists to carry forward.

@@ -31,9 +31,11 @@ Leave the existing braid bullet line byte-identical (`test_changelog_records_the
 
 ```markdown
   - Upgrading from 0.2.0: after you pull, the old `braid` fails with `ModuleNotFoundError: No module named 'agent_skills_braid.cli'`, and `uv tool install buvis-gems` fails with `Executable already exists: braid`. Run `uv tool uninstall agent-skills-braid` first, then `uv tool install buvis-gems`.
-  - Move every source path from the files in `~/.config/agent-skills/sources.d/` (or `$AGENT_SKILLS_CONFIG/sources.d/`) to the `sources:` list in `~/.config/buvis/buvis-braid.yaml`. Machine-only sources go in `~/.local/.config/buvis/buvis-braid.yaml`. A `.braidignore` in the old config directory goes in the `policies:` list of the same file.
+  - Move every source path from the files in `~/.config/agent-skills/sources.d/` (or `$AGENT_SKILLS_CONFIG/sources.d/`) to the `sources:` list in `~/.config/buvis/buvis-braid.yaml`. Add the path of this checkout too: 0.2.0 used it without an entry. Machine-only sources go in `~/.local/.config/buvis/buvis-braid.yaml` under `sources+:`; a plain `sources:` there replaces the shared list, and `braid` then removes the shared skills. Add the path of a `.braidignore` from the old config directory under `policies:` in `~/.config/buvis/buvis-braid.yaml`, or under `policies+:` in the machine-only file.
   - The new braid has no `--config-root` and does not read `AGENT_SKILLS_CONFIG`. The 0.2.0 variables `AGENTS_ROOT`, `CLAUDE_ROOT` and `KIRO_ROOT` are renamed; `braid --help` names the variables it reads. Run `braid --check` to confirm the move.
 ```
+
+Amended 2026-12-27 after the review: the first text of the second line named only the plain `sources:` and `policies:` keys. The buvis-gems loader replaces a list on a plain key and appends only on `sources+:` and `policies+:`, so a user with shared and machine-only sources lost the shared skills. The line also missed that 0.2.0 used its own checkout as a source without an entry. README.md gets one more sentence with the same key rule after its sources sentence.
 
 Insert this sentence as the first paragraph under `## Install` in README.md, followed by one blank line, so it sits above the sentence that starts `If ~/.config/buvis/buvis-braid.yaml already exists`:
 

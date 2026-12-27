@@ -54,17 +54,43 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 
 ## Active Work
 
+### Batch 202612102227 (main checkout, `master`)
+- [x] 00183-qwen-ivan-capability-eval-v2 (3 cycles, full lane). Closed
+  inconclusive 2026-12-27: the rerun accepted Qwen4 on 7 of 12 tasks and Sonnet
+  on 5 of 12 (p = 0.625). The user waived the coverage metric. It qualifies no
+  model, and the default model does not change. Verdict:
+  `audit-results/qwen-ivan-ivan-00183-rerun/runs/ivan-00183/comparison.md`.
+- [x] 00201-upgrading-020-leaves-braid-broken-v1 (1 cycle, solo lane). The
+  review found a defect in the text that the PRD prescribed: a plain `sources:`
+  in the machine-only braid file replaces the shared list. The note and the PRD
+  text now name `sources+:` and `policies+:`.
+- [x] 00202-fixes-lack-changelog-entries-v1 (1 cycle, solo lane). Added 17
+  missing changelog bullets. The review corrected two of them (glean, brush),
+  and `b4c0c442` restored nine more lines outside the PRD.
+- [x] 00203-breaking-change-unreleased-under-020-v1 (1 cycle, solo lane).
+  Released 0.3.0 on 2026-12-27: tag `v0.3.0` at `83615d2e`, GitHub release
+  marked Latest. The review recorded four LOW text defects in the notes.
+
+Open PRDs, measured 2026-12-27:
+- [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
+- [ ] 00232: home-path test, repo scope.
+- [ ] 00233, 00234: owned by the worktree `backlog-confluence`.
+- [ ] 00237, 00238, 00239: publish-confluence-docs, wait for 00234.
+- [ ] 00240, 00241: brush. 00242: purge-devtmp. All free to run.
+
+Observations: `autopilot select` takes the lowest number and does not see lane
+ownership. Start each run on `master` with an explicit PRD file name.
+
 ### Batch 202612271040 (branch bugfix/debrief-backlog)
 - [x] 00218-debrief-docx-member-size-uncapped-v1 (1 cycle, fast-track lane)
 - [x] 00219-debrief-full-name-shown-initial-v1 (1 cycle, fast-track lane)
 - [x] 00220-debrief-build-unchecked-turn-shapes-v1 (1 cycle, fast-track lane)
 
-Observations: 00220 deferred one MEDIUM (00220-c1-1): `parse.py` writes
-`transcript.json` without an explicit UTF-8 encoding. Known limit in 00218 - an understated bzip2 or LZMA member still
+Observations: known limit in 00218 - an understated bzip2 or LZMA member still
 inflates in full on a Python whose `zipfile` does not bound those methods.
-00219 deferred one MEDIUM (00219-c1-1): crossed initials (`J. Smith`,
-`S. Jones`) merge into one speaker; older than 00219, whose PRD froze group
-matching.
+The two deferred items (00220-c1-1, 00219-c1-1) and the debrief findings of the
+agoge report of 2026-12-27 are fixed on the same branch. Dispositions:
+`docs/dev/project-management/reviews/agoge-2026-12-27-triage.md`.
 
 ### Batch 202612222100 (branch feature/backlog-brush)
 - [x] 00231-devtmp-store-containment-v1 (1 cycle, fast-track lane)
@@ -126,55 +152,19 @@ keeps working. PRD 00215's backlog→wip move had been left uncommitted by a
 prior session; committing it before `scripts/gate.py` was required to clear
 a stale tracked-path test failure unrelated to this PRD's own diff.
 
-Observations: 00183-qwen-ivan-capability-eval-v2 stays in `prds/wip/`
-(operator rerun, harness PRD 00230 landed on master) - not an active batch item.
-
 ### Batch 202612201200 (worktree `qwen-eval-evidence`)
 - [x] 00230-harden-eval-evidence-v1 (1 cycle, full lane, done). Prerequisite
   for an 00183 rerun: run.json schema 2 records a credential-free
   `provider_url`; `server-samples.json` holds `/props` and `/v1/models`
   samples before dispatch and after the final attempt; report.md shows
   server continuity; vet refuses uv-project candidates that bypass the
-  project and catches tracked writes from `uv sync`. 00183 stays in `wip/`
-  (batch 202612102227 paused) and must not change.
+  project and catches tracked writes from `uv sync`.
 
 Observations: codex and gemini wrappers refused nested dispatch (inherited
 `CODEX_SESSION_ID`), so cycle 1 ran Bob as the Claude fallback and Carl was
 unavailable. A supplemental OpenAI review (`reviews/<prd>-supplement.md`)
 drove the follow-up fixes in `eb6a321`; gate PASS 5842 FAIL 0 SKIP 12. Commits
 are local on `bugfix/qwen-eval-evidence`, not pushed.
-
-### Batch 202612102227 (paused at cycle 2 cap)
-- [ ] 00183-qwen-ivan-capability-eval-v2 (wip, full lane, design run). An
-  experiment PRD: twelve sealed tasks, 24 attempts (qwen vs sonnet), blind
-  review by a non-Anthropic, non-Qwen reviewer via `codex-run.sh`. Output is
-  an evidence bundle under `audit-results/qwen-ivan-ivan-00183/`, no code.
-
-### Backlog in this worktree (2026-12-18)
-- [ ] 00201-upgrading-020-leaves-braid-broken-v1
-- [ ] 00202-fixes-lack-changelog-entries-v1
-- [ ] 00203-breaking-change-unreleased-under-020-v1
-- [ ] 00204-mermaid-cli-fix-never-rendered-v1
-- [ ] 00205-confluence-token-on-curl-argv-v1
-- [ ] 00206-attach-crashes-on-non-json-v1
-- [ ] 00207-attach-misreads-semicolon-file-names-v1
-- [ ] 00208-two-mermaid-diagrams-lose-first-v1
-- [ ] 00209-converters-traceback-on-help-v1
-- [ ] 00210-trust-check-passes-empty-directory-v1
-- [ ] 00211-abap-checkers-treat-help-directory-v1
-- [ ] 00212-rerun-sweep-scans-own-report-v1
-- [ ] 00213-sweep-out-limit-undocumented-v1
-- [ ] 00214-rich-copy-unescaped-html-files-v1
-- [ ] 00215-list-dep-prs-errors-splitting-v1
-- [ ] 00216-failed-triage-report-looks-successful-v1
-- [ ] 00217-glean-git-dir-escapes-home-v1
-- [ ] 00218-debrief-docx-member-size-uncapped-v1
-- [ ] 00219-debrief-full-name-shown-initial-v1
-- [ ] 00220-debrief-build-unchecked-turn-shapes-v1
-- [ ] 00221-template-git-symlink-plants-hook-v1
-- [ ] 00222-template-build-grows-with-symlinks-v1
-- [ ] 00227-use-qwen-tests-dominate-suite-v1
-- [ ] 00228-embed-images-crashes-and-unvalidated-page-id-v1
 
 ### Batch 202612080004 (prior)
 - [x] 00182-qwen-eval-vet-side-effects-v1 (2 cycles, full lane, design

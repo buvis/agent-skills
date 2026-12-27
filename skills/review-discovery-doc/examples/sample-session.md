@@ -100,11 +100,20 @@ an untestable success criterion and "done" becomes a matter of opinion.
 Options:
 1. (Recommended) Tie to the Problem metric - Edit: replace with "Global mute
    rate drops by at least 30% within 60 days of launch."
+   - **Good:** It measures the outcome that the Problem names.
+   - **Bad:** The result arrives only 60 days after launch.
+   - **Ugly:** Other changes can move the mute rate and hide the effect of the digest.
 2. Use an engagement metric - Edit: replace with "Digest open rate is at
    least 40%."
+   - **Good:** The open rate is visible soon after launch.
+   - **Bad:** An opened digest does not show that users like it.
+   - **Ugly:** The team can tune subject lines and still lose users to muting.
 3. Open question - Edit: replace with "Global mute rate drops by a target
    that is not set yet."; add under Open Questions "What is the target
    mute-rate reduction? Set the number before PRD."
+   - **Good:** No number is invented today.
+   - **Bad:** The criterion cannot be tested yet.
+   - **Ugly:** The PRD can ship with the gap if nobody returns to it.
 ```
 
 **Who resolves:** the user. The options set the target of a Success Criterion, and the Discovery Log holds no number. The card is printed with the line "This is the only question of this review."
