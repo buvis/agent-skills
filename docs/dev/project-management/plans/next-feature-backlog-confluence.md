@@ -56,12 +56,12 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Do: confirm the `windows-latest` jobs (`skill-integrations` and `windows`) pass.
    Check: they do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
 17. Check that the attach upload hides the token (waiting for the user)
-   Wait check: false
+   Wait check: ask: Run "confluence_attach.py <test page id> <large file>" with CONFLUENCE_TOKEN set. During the upload, run "pgrep -fl curl" in a second terminal. The curl line must show "-H @-" and no token.
    Why: operator check for 00205. It needs credentials and a test page. The agent sandbox denies `ps`.
    Do: run `confluence_attach.py <test page id> <large file>` with `CONFLUENCE_TOKEN` set, and run `pgrep -fl curl` during the upload.
    Check: the curl line shows `-H @-` and no token.
 18. Check embed images on an SSO Confluence (waiting for the user)
-   Wait check: false
+   Wait check: ask: Run "confluence_embed_images.py <test page id> <attached image>" with a valid token: the page must change. Then run it with an expired token: it must print one "ERROR:" line and no traceback.
    Why: the 00228 fix ran against fakes only (00228 review, Eve).
    Do: run `confluence_embed_images.py <test page id> <attached image>` once with a valid token, then once with an expired one.
    Check: the first run updates the page. The second prints one `ERROR:` line and no traceback.
