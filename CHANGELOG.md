@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **purge-devtmp**, **brush**: a `docs/dev/tmp` that holds the repo or sits in its `.git` is refused as `refused-repo-root-store`, and a `.trash`, today's batch or manifest path that leads out of the store as `refused-outward-trash`; `DEVTMP_OUTWARD_STORES` lifts neither.
 - **purge-devtmp**, **brush**: a `.trash`, today's batch or a manifest path that is a link inside its store, or has the wrong type, is refused as `refused-unusable-trash`; before, a cloned repo could use such a link to make purge-devtmp delete files in the run that trashed them, delete live scratch directories, or overwrite a live file.
 - **purge-devtmp**: one store that cannot be read or written no longer stops an `--all` run; it is reported as `failed` and the exit code is 1.
+- **purge-devtmp**: a trash batch named for a date that the system clock cannot represent, such as `0001-01-01`, is kept, instead of stopping the run with an `OverflowError` traceback.
 - **purge-devtmp**, **brush**: a trash manifest or a file name that is not UTF-8 no longer crashes the run.
 - **brush**: `trash_untracked.py` reads tracked file names as UTF-8 on Windows too, so a tracked file with an accented name keeps its protection.
 - **purge-devtmp**: control characters in a link target or file name are escaped in the output, so a cloned repo cannot forge report lines.
@@ -88,6 +89,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-sonnet**: `sonnet-run.sh -d DIR` without `-S` passes the prompt to claude again; it was read as one more directory.
 - **publish-confluence-docs**: `confluence_attach.py` and `confluence_embed_images.py` refuse a redirect to another origin, so the Confluence token is no longer sent to another host, such as an SSO login page.
 - **publish-confluence-docs**: on Python 3.10, a 308 redirect to another origin is refused with the message that names the target, not with a bare `HTTP Error 308`.
+- **publish-confluence-docs**: `confluence_embed_images.py` prints a one-line error and exits 1, not a traceback, when Confluence answers with a login or proxy page, and refuses a page id that is not all ASCII digits before it sends any request.
+- **publish-confluence-docs**: the Confluence, Word and PDF importers show help with `--help` and report missing input files and invalid arguments without a traceback.
+- **publish-confluence-docs**: `md_to_confluence.py` and `md_to_docx.py` print usage for `--help` and a one-line error for a missing input file, instead of a traceback.
+- **publish-confluence-docs**: `mermaid_to_png.py` names a second diagram under the same heading `<heading>_2.png` (then `_3`, ...), instead of overwriting the first.
+- **publish-confluence-docs**: `confluence_attach.py` hands the Confluence token to curl on stdin, so it no longer shows in the process list during an upload. Uploads need curl 7.55 or newer.
+- **publish-confluence-docs**: `confluence_attach.py` prints a one-line error and exits 1, not a traceback, when the attachment listing answers 200 with a login or proxy page instead of Confluence JSON.
+- **publish-confluence-docs**: Confluence attachment uploads preserve parent directory components and handle commas and semicolons in file and directory names. The command rejects page IDs that contain anything other than ASCII digits.
 - **drive-autopilot**: a named PRD starts after a finished batch. Before, the helper answered "batch drained" to every request once one batch had ended.
 - **drive-autopilot**: the helper refuses an Autopilot release it was not tested with, reports pending custody as `custody_pending`, and no longer stops when aegis or warden updates.
 - **drive-autopilot**: the skill says how to stamp the implementor by provider, where a Claude fallback must run, when to leave a build session, and how to replace the plugin-root placeholder.
@@ -155,6 +163,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **sweep-fix**: `sweep.py` terminates every search process tree (and its descendants) still running when the `--deadline` expires, instead of merely stopping to wait for it; the deadline now also bounds the final control-verification check, so an expired zero-hit sweep refuses as unverified (`sweep unverified: ...` on stderr, exit 1, no report written) instead of running an unbounded fresh verification.
 - **review-deps-prs**: the discovery script now reports each repo whose PR lookup failed on stderr and exits 2, so a partial or empty scan is not mistaken for a clean one.
 - **create-prd**: `ground_prd.py` exits 2 with a clear message for an invalid `--root` or unreadable input; relative PRD paths are excluded relative to cwd.
+- **create-prd**: `ground_prd.py` accepts a bold `New symbols:` line, finds names that exist only in a hidden directory such as `.github`, and lets `(unverified library claim)` waive an external name that the repo does not hold, instead of blocking the save.
 - **review-prd-backlog**: `check_links.py` no longer misreads UUID/dispatch-id fragments, quoted prior-run diagnostics, or backtick-wrapped `[[...]]` syntax examples and fenced "observed evidence" transcripts as dangling PRD or memory references.
 - **review-prd-backlog**: `check_links.py` scans a repository's home auto-memory files only when the root resolves to `~/.claude`, so broken references in external memory files no longer fail a clean repository check.
 - **use-qwen**: `render` refuses a `run.json` with a missing or mistyped task field, `config`, `versions`, `server` block or engine id with a one-line message instead of a Python traceback.
