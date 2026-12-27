@@ -3930,3 +3930,4 @@
 {"id":"9df9192b","kind":"fast-track:ivan","task":"00218-debrief-docx-member-size-uncapped-v1-c1","queued_at":1798335237,"prompt_bytes":28551}
 {"id":"9df9192b","ended_at":1798335277,"elapsed_s":40,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798344238,"phase":"build","prd":"00218-debrief-docx-member-size-uncapped-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798344248,"phase":"build","prd":"00219-debrief-full-name-shown-initial-v1.md"}
