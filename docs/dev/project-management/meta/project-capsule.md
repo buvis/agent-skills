@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Invariants and Architecture unchanged)
+Generated: 2026-12-27 (catchup on `master` for 00221; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -51,6 +51,10 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
 - Qwen evaluation templates are extracted from Git archives
   (`use-qwen/scripts/eval_harness/trees.py`). PRDs 00156/00158 on its
   containment risk are no longer in the store; status unverified this pass.
+  Two seams guard it: archive vetting (`_refuse_duplicate_or_crossing_members`)
+  and the write point (`_place`, behind `contained`, `hash_paths` and
+  `overlay_oracle`). Both walk links with `_land`, raw and folded, because a
+  tree vetted on one host can be opened on a host that merges names.
 
 ## Active Work
 
@@ -71,8 +75,12 @@ Generated: 2026-12-20 (catchup on `bugfix/qwen-eval-evidence` for 00230; Key Inv
   Released 0.3.0 on 2026-12-27: tag `v0.3.0` at `83615d2e`, GitHub release
   marked Latest. The review recorded four LOW text defects in the notes.
 
+- [ ] 00221-template-git-symlink-plants-hook-v1 (full lane, design skipped by
+  frontmatter). In `wip/` since 2026-12-27.
+
 Open PRDs, measured 2026-12-27:
-- [ ] 00221, 00222, 00227: use-qwen, free to run since 00183 closed.
+- [ ] 00222, 00227: use-qwen, free to run since 00183 closed. 00222 lands after
+  00221, because it builds the link index that both walks share.
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00218, 00219, 00220: done on the branch `bugfix/debrief-backlog`, not
   merged to `master`.
@@ -222,6 +230,11 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-27, topic "template git symlink plants hook" (00221): repo and
+  portfolio both return only PRD 00221 itself (0.015-0.016) and
+  `test_eval_tree_state.py:122-132` (`_commit_symlink`, 0.016, a fixture
+  helper). `engram status --scope portfolio` exits 1: stale rows in memory
+  (19), prd (12), code (166), decision (1).
 - 2026-12-20, topic "qwen eval evidence Harden evaluation evidence before
   rerunning 00183": repo hits are weak (0.015-0.016) reviews of 00086 and
   00051 (the harness core). The direct context is the 00183 review 1 ledger
@@ -242,6 +255,12 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
+- Measured 2026-12-27: 1 open issue (#54 sweep-fix skips hidden files); 4 open
+  Renovate PRs (#55, #57, #60, #62). Release v0.3.0 is out (2026-12-27), 7
+  commits on master since. The last completed master CI failure is
+  `5bc865cf` (2026-12-26, the Python 3.10 status 308 subtests, since fixed);
+  run 52068558258 (`5a483a99`) passed all 9 jobs, and a newer run was in
+  progress at catchup.
 - Measured 2026-12-20: 1 open issue (#54 sweep-fix skips hidden files);
   5 open Renovate PRs (#55, #57-#60), CI failing on all their branches.
   Master CI failed at `8a38a19` (2026-12-14) only on
@@ -258,5 +277,5 @@ jobs green (Windows included), not yet merged to master.
 
 ## Project Health
 
-- CI green on master as of 2026-12-06; Windows green since 2026-11-16.
-- Release cadence lags: 579 unreleased commits.
+- CI green on master as of 2026-12-27 (run 52068558258, Windows and Python 3.10
+  included).
