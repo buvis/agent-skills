@@ -3943,3 +3943,30 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1798378807,"phase":"done","prd":"00203-breaking-change-unreleased-under-020-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798378859,"phase":"done","prd":"00203-breaking-change-unreleased-under-020-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798378954,"phase":"build","prd":"00203-breaking-change-unreleased-under-020-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798379011,"phase":"build","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"id":"2841bb50","kind":"tess","task":"1","queued_at":1798379362,"prompt_bytes":14388}
+{"id":"2841bb50","ended_at":1798379415,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"8da6809e","kind":"tess","task":"1","queued_at":1798379435,"prompt_bytes":8512}
+{"id":"8da6809e","ended_at":1798379490,"elapsed_s":55,"outcome":"ok","detail":null}
+{"id":"89daaa30","kind":"devon","task":"1","queued_at":1798379526,"prompt_bytes":10264}
+{"id":"89daaa30","ended_at":1798381084,"elapsed_s":1558,"outcome":"timeout","detail":"no output for 24 minutes, two checks without progress"}
+{"id":"89daaa30","ended_at":1798381303,"elapsed_s":1777,"outcome":"ok","detail":null}
+{"id":"406687c8","kind":"tess","task":"1","queued_at":1798381325,"prompt_bytes":12373}
+{"id":"406687c8","ended_at":1798381521,"elapsed_s":196,"outcome":"ok","detail":null}
+{"id":"46523da2","kind":"ivan","task":"1","queued_at":1798381547,"prompt_bytes":14709}
+{"id":"46523da2","ended_at":1798381625,"elapsed_s":78,"outcome":"ok","detail":null}
+{"id":"ab8cf783","kind":"pat","task":"1","queued_at":1798381661,"prompt_bytes":18617}
+{"id":"ab8cf783","ended_at":1798381681,"elapsed_s":20,"outcome":"error","detail":"claude CLI login failed in the tool shell"}
+{"id":"ba27a738","kind":"pat","task":"1","queued_at":1798381692,"prompt_bytes":18617}
+{"id":"ba27a738","ended_at":1798381740,"elapsed_s":48,"outcome":"ok","detail":null}
+{"id":"4d2afcb4","kind":"tess","task":"2","queued_at":1798381762,"prompt_bytes":20810}
+{"id":"4d2afcb4","ended_at":1798381817,"elapsed_s":55,"outcome":"ok","detail":null}
+{"id":"5c017c2b","kind":"devon","task":"2","queued_at":1798381839,"prompt_bytes":16394}
+{"id":"5c017c2b","ended_at":1798382089,"elapsed_s":250,"outcome":"ok","detail":null}
+{"id":"4029f9dd","kind":"tess","task":"2","queued_at":1798382104,"prompt_bytes":13294}
+{"id":"4029f9dd","ended_at":1798382203,"elapsed_s":99,"outcome":"ok","detail":null}
+{"id":"81ab890b","kind":"ivan","task":"2","queued_at":1798382214,"prompt_bytes":20778}
+{"id":"81ab890b","ended_at":1798382305,"elapsed_s":91,"outcome":"ok","detail":null}
+{"id":"8e2690b4","kind":"pat","task":"2","queued_at":1798382334,"prompt_bytes":19302}
+{"id":"8e2690b4","ended_at":1798382367,"elapsed_s":33,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798384229,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
