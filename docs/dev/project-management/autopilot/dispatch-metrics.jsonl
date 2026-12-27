@@ -3986,3 +3986,4 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798381501,"phase":"done","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798381528,"phase":"done","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798381638,"phase":"build","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798381693,"phase":"build","prd":"00234-importers-traceback-on-conversion-errors-v1.md"}

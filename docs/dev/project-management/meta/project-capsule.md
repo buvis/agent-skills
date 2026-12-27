@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-27 (catchup on `feature/backlog-confluence` for 00233; Key Invariants and Architecture unchanged)
+Generated: 2026-12-27 (catchup on `feature/backlog-confluence` for 00234; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -57,7 +57,9 @@ Generated: 2026-12-27 (catchup on `feature/backlog-confluence` for 00233; Key In
 ### Batch 202612271335 (worktree `backlog-confluence`)
 - [x] 00233-confluence-scripts-crash-or-hang-on-bad-answers-v1 (1 cycle, full
   lane)
-- [ ] 00234-importers-traceback-on-conversion-errors-v1, next in this worktree
+- [ ] 00234-importers-traceback-on-conversion-errors-v1, in `wip/`, full lane.
+  The importers have no code consumers: `write-abap-specs` names two of them in
+  prose, and only their own tests import them
 
 Observations: the fail-first replay counts a test whose `subTest` failed as
 passed. Compare its numbers with a `unittest` run on the old scripts.
@@ -225,6 +227,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-27, topic "backlog confluence Markdown importers traceback on
+  unreadable input or a missing output folder": engram skipped (the catchup
+  probe reported it unavailable). Direct context: review of 00209 and commit
+  `159194d` (argument errors of the same importers).
 - 2026-12-27, topic "backlog confluence Confluence scripts crash, hang or
   mislead on bad input and answers": engram skipped (the catchup probe reported
   it unavailable). Direct context: reviews of 00206 and 00228, PRD 00235.
@@ -248,6 +254,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
+- Measured 2026-12-27, later pass: v0.3.0 is published, 7 commits on master
+  since. The last finished master CI run is green. This branch still holds its
+  changelog lines in the section that master cut as `[0.3.0]`, so the merge
+  must move them to `[Unreleased]` (plan step 28).
 - Measured 2026-12-27: 1 open issue (#54); 4 open Renovate PRs (#55, #57, #60,
   #62). Master CI is green on its last two finished runs of the day. The last
   failure (`5bc865cf`, 2026-12-26) was the 308 redirect test on Python 3.10,

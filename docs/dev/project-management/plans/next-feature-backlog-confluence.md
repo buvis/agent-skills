@@ -41,6 +41,7 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Done: 1 review cycle, no critical or high finding. Full gate at `1527e713`: 6297 passed, 0 failed, 19 skipped. Step 28 holds the merge check.
 >>> 14. Run PRD 00234 importers-traceback-on-conversion-errors
    PRD 00234 covers the converter tracebacks noted in step 25.
+   Started 2026-12-27: batch 202612271335, full lane, one task. Design: `designs/00234-importers-traceback-on-conversion-errors-v1-design.md`.
 15. Write the redirect fix PRD (waiting for the branch to reach master) DONE 2026-12-25.
    Done: PRD 00235 is in `prds/done/`; the branch reached `master` at `f52f191a`.
    Why: the user's decision of 2026-12-25: publish the PRD with the fix, not before it.
