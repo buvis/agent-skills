@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **use-qwen**: `vetting.json` records gain `side_effects` and `coverage` keys; a record vetted before them still validates.
 - **design-cricut**: create and check true-size Maker 5 cut, pen, and score designs, measure exported SVG geometry, and generate a cardstock test coupon.
 - **lazy**: new skill. Three gates stand before a question, a hand-off and a follow-up item. The user decides only what is irreversible or changes direction, gets a step only when the agent cannot do it, and an item gets work only when it is real and its harm is larger than the work. `/lazy` sweeps the open questions, steps and follow-ups of a session, decides and does what it can, and reports the short list that is left.
+- **survey**, **review-design-doc**: `run.py` and the `adversarial_signal_scan.py`, `claim_ladder_scan.py` and `section_weight_audit.py` scans print a one-line usage and exit 0 on `-h` or `--help`, instead of running the survey or failing with `error: not a file: --help`.
 
 ### Fixed
 
