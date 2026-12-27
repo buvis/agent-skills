@@ -178,6 +178,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **debrief-meeting**: `parse.py` merges two speaker labels only when every word matches or is the initial of the other (`A. Rivera` and `Alex Rivera`), so similar names such as `Jon Smith` and `John Smith`, and numbered speakers such as `Speaker 1` and `Speaker 10`, stay apart.
 - **debrief-meeting**: a speaker label that ends in a role in parentheses, such as `Jane Doe (host)`, is read as a speaker instead of as part of the spoken text.
 - **debrief-meeting**: `parse.py` reports a damaged `.docx` as `<path> is not a readable .docx file: <reason>` before it creates the output directory, and `build.py` stops with a one-line message for a `transcript.json` that is not valid JSON or has no `turns`, an `extract.json` that is not an object, or a malformed `corrections` list, instead of a traceback.
+- **distil-memory**: `docket.py` refuses a review queue with an entry that lacks `id` or `decision`, or with a `cursor` or `session_decided` that is not an integer, with exit 2 and a message naming the queue file, instead of crashing or writing the damaged queue back.
+- **distil-memory**: `docket.py start`, `next` and `unpublished` print `warning: queue file <path> does not exist` on stderr when the queue file is missing.
 
 ### Changed
 
