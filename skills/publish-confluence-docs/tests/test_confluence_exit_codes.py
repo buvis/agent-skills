@@ -593,13 +593,17 @@ class InputCheckTests(unittest.TestCase):
     BAD_BASE = "ERROR: CONFLUENCE_BASE_URL must start with http:// or https://."
 
     def run_main(self, script, token, via, base="https://example.invalid"):
-        """Run main on two files; return (code, stdout, stderr, urlopen mock, curl mock)."""
+        """Run main on two files; return (code, stdout, stderr, urlopen mock, curl mock).
+
+        `via` is "flag", "env", "absent", or "both" (the flag, with "envtok" in the environment).
+        """
         with patch.dict(ENV, {"CONFLUENCE_BASE_URL": base}):
             main = load(script)["main"]
         answer = {"results": [], "title": "T", "body": {"storage": {"value": "<p>x</p>"}},
                   "version": {"number": 1}}
-        args = ["1", "a.png", "b.png"] + (["--token", token] if via == "flag" else [])
-        env = {"CONFLUENCE_TOKEN": token} if via == "env" else {}
+        args = ["1", "a.png", "b.png"] + (["--token", token] if via in ("flag", "both") else [])
+        env = {"env": {"CONFLUENCE_TOKEN": token},
+               "both": {"CONFLUENCE_TOKEN": "envtok"}}.get(via, {})
         out, err = io.StringIO(), io.StringIO()
         with patch.dict(os.environ, env, clear=True), \
                 patch("urllib.request.urlopen",
@@ -609,22 +613,34 @@ class InputCheckTests(unittest.TestCase):
             code = main(args)
         return code, out.getvalue(), err.getvalue(), opened, invoked
 
-    def assert_refused(self, result, line, *private):
+    def assert_refused(self, result, line):
         code, out, err, opened, invoked = result
         self.assertEqual(err, line + "\n")
+        self.assertEqual(out, "")
         self.assertEqual(code, 1)
-        for text in private:
-            self.assertNotIn(text, out)
         opened.assert_not_called()
         invoked.assert_not_called()
 
+    def assert_sent(self, script, token, via, sent):
+        """Run main; every request and curl input holds `sent`, and no output line does."""
+        code, out, err, opened, invoked = self.run_main(script, token, via)
+        self.assertEqual(code, 0)
+        attach = script == "confluence_attach.py"
+        self.assertEqual([c.args[0].get_header("Authorization") for c in opened.call_args_list],
+                         [f"Bearer {sent}"] * (1 if attach else 2))
+        self.assertEqual([c.kwargs["input"] for c in invoked.call_args_list],
+                         [f"Authorization: Bearer {sent}\nX-Atlassian-Token: nocheck\n"]
+                         * (2 if attach else 0))
+        for part in (sent[:4], sent[-4:]):
+            self.assertNotIn(part, out + err)
+
     def test_token_with_line_break_is_refused(self):
         for script in self.NO_TOKEN:
-            for middle in ("\n", "\r", "\r\n", "\n "):
+            for token in ("headmark\ntailmark", "headmark\rtailmark", "headmark\r\ntailmark",
+                          "headmark\n tailmark", "Tok1\nX-Evil: 1", "a\nb\nc", "a.b\n\n\tc-d"):
                 for via in ("flag", "env"):
-                    with self.subTest(script=script, middle=middle, via=via):
-                        result = self.run_main(script, f"headmark{middle}tailmark", via)
-                        self.assert_refused(result, self.LINE_BREAK, "headmark", "tailmark")
+                    with self.subTest(script=script, token=token, via=via):
+                        self.assert_refused(self.run_main(script, token, via), self.LINE_BREAK)
 
     def test_schemeless_base_url_is_named(self):
         for script in self.NO_TOKEN:
@@ -635,24 +651,22 @@ class InputCheckTests(unittest.TestCase):
                 with self.subTest(script=script, base=base):
                     result = self.run_main(script, "tok", "flag", base)
                     self.assertNotIn("not Confluence JSON", result[2])
-                    self.assert_refused(result, self.BAD_BASE, base)
+                    self.assert_refused(result, self.BAD_BASE)
 
     def test_whitespace_around_token_is_not_sent(self):
         # The second token holds a backslash and an "n", which is not a line break.
         for script in self.NO_TOKEN:
-            for token, sent in ((" tok\n", "tok"), ("\r\n\tkey\\n2 \r", "key\\n2")):
+            for token, sent in ((" tokmark\n", "tokmark"), ("\r\n\tkey\\n2 \r", "key\\n2"),
+                                (" AbC123+/xyzLONG== \n", "AbC123+/xyzLONG=="),
+                                ("a b\tc", "a b\tc")):
                 for via in ("flag", "env"):
                     with self.subTest(script=script, token=token, via=via):
-                        code, _, _, opened, invoked = self.run_main(script, token, via)
-                        self.assertEqual(code, 0)
-                        attach = script == "confluence_attach.py"
-                        self.assertEqual(
-                            [c.args[0].get_header("Authorization") for c in opened.call_args_list],
-                            [f"Bearer {sent}"] * (1 if attach else 2))
-                        self.assertEqual(
-                            [c.kwargs["input"] for c in invoked.call_args_list],
-                            [f"Authorization: Bearer {sent}\nX-Atlassian-Token: nocheck\n"]
-                            * (2 if attach else 0))
+                        self.assert_sent(script, token, via, sent)
+
+    def test_token_flag_wins_over_the_environment_token(self):
+        for script in self.NO_TOKEN:
+            with self.subTest(script=script):
+                self.assert_sent(script, "flagtok", "both", "flagtok")
 
     def test_blank_or_missing_token_gives_the_no_token_line(self):
         for script, line in self.NO_TOKEN.items():
@@ -665,14 +679,19 @@ class InputCheckTests(unittest.TestCase):
         for script in self.NO_TOKEN:
             for base, trimmed in (("HTTPS://example.invalid", "HTTPS://example.invalid"),
                                   (" https://example.invalid/ ", "https://example.invalid"),
-                                  ("\thttp://other.invalid//\n", "http://other.invalid")):
+                                  ("\thttp://other.invalid//\n", "http://other.invalid"),
+                                  (" https://example.invalid:8443/wiki/ ",
+                                   "https://example.invalid:8443/wiki")):
                 with self.subTest(script=script, base=base):
-                    code, _, _, opened, _ = self.run_main(script, "tok", "flag", base)
+                    code, _, _, opened, invoked = self.run_main(script, "tok", "flag", base)
                     self.assertEqual(code, 0)
                     for call in opened.call_args_list:
                         url = call.args[0].full_url
                         self.assertTrue(url.startswith(trimmed + "/rest/api/content/1"), url)
                     opened.assert_called()
+                    uploads = 2 if script == "confluence_attach.py" else 0
+                    self.assertEqual([c.args[0][-1] for c in invoked.call_args_list],
+                                     [trimmed + "/rest/api/content/1/child/attachment"] * uploads)
 
     def test_bad_base_url_is_reported_before_a_bad_token(self):
         for script in self.NO_TOKEN:
@@ -680,7 +699,7 @@ class InputCheckTests(unittest.TestCase):
                 for via in ("flag", "env"):
                     with self.subTest(script=script, token=token, via=via):
                         result = self.run_main(script, token, via, "example.invalid")
-                        self.assert_refused(result, self.BAD_BASE, "headmark", "example.invalid")
+                        self.assert_refused(result, self.BAD_BASE)
 
 
 if __name__ == "__main__":
