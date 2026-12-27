@@ -83,6 +83,24 @@ def update_page(page_id, title, content, version, token):
 def image_tag(filename, width):
     return f'<p><ac:image ac:width="{width}"><ri:attachment ri:filename="{html.escape(filename, quote=True)}" /></ac:image></p>'
 
+def place_image(content, img, width):
+    """Return the page content with img in place of its note macro, or at the end."""
+    tag = image_tag(img, width)
+    stem = os.path.splitext(img)[0]
+    # Bound each candidate to one leaf macro; nested notes are preserved.
+    pattern = (r'<ac:structured-macro\b(?=[^>]*\bac:name=[\'"]note[\'"])[^>]*>'
+               r'(?P<body>(?:(?!</?ac:structured-macro\b).)*)</ac:structured-macro>')
+    match = next((m for m in re.finditer(pattern, content, re.DOTALL)
+                  if re.search(rf'(?<!\w){re.escape(stem)}(?!\w)',
+                               html.unescape(re.sub(r'<[^>]*>', '', m.group("body"))))), None)
+    if match:
+        content = content[:match.start()] + tag + content[match.end():]
+        print(f"Replaced placeholder for {img}")
+    else:
+        content += f"\n{tag}"
+        print(f"Appended {img} at end of page")
+    return content
+
 def input_error(token):
     """Return the text for a bad base URL or token, or None. It never quotes either value."""
     if not BASE_URL.lower().startswith(("http://", "https://")):
@@ -125,20 +143,7 @@ def main(argv=None):
     ver = page["version"]["number"]
 
     for img in args.images:
-        tag = image_tag(img, args.width)
-        stem = os.path.splitext(img)[0]
-        # Bound each candidate to one leaf macro; nested notes are preserved.
-        pattern = (r'<ac:structured-macro\b(?=[^>]*\bac:name=[\'"]note[\'"])[^>]*>'
-                   r'(?P<body>(?:(?!</?ac:structured-macro\b).)*)</ac:structured-macro>')
-        match = next((m for m in re.finditer(pattern, content, re.DOTALL)
-                      if re.search(rf'(?<!\w){re.escape(stem)}(?!\w)',
-                                   html.unescape(re.sub(r'<[^>]*>', '', m.group("body"))))), None)
-        if match:
-            content = content[:match.start()] + tag + content[match.end():]
-            print(f"Replaced placeholder for {img}")
-        else:
-            content += f"\n{tag}"
-            print(f"Appended {img} at end of page")
+        content = place_image(content, img, args.width)
 
     try:
         result = update_page(args.page_id, page["title"], content, ver + 1, token)
