@@ -1,0 +1,33 @@
+{
+  "batch_id": "202612102227",
+  "items": [
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "`side_effects` did not do its job on the same failure mode PRD 00182 targeted. The spec defines `candidate_cmd` as \"the plain test command an engine would type in that repo\", for example `uv run pytest <oracle>` for a uv project. The three gems tasks (4, 8, 12) use `uv run --offline --no-project --with ... python -m pytest`. Both engines on task 12 typed `uv run pytest` and `uv sync`, which rewrote 46 tracked build files each. Both attempts ended `FAIL:stray-edit`, and `vetting.json` still says stray `[]`. This is the 00050 task 4 failure again, so the gate-gap fix did not hold. The recurrence is documented in comparison.md:47 and comparison.md:169.",
+      "severity": "\ud83d\udfe0",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/tasks/12-show-host-link-problems-in-tui/spec.json",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "resolved": {
+        "at": "2026-12-20",
+        "by": "PRD 00230 (e1eecfd5): vet refuses a uv-project candidate that bypasses the project, for example with --no-project"
+      },
+      "prd": "00183-qwen-ivan-capability-eval-v2.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "Task 12 passed vet with a `--no-project` command. Both engines used the project setup, regenerated tracked frontend files, and failed for stray edits. The candidate command missed the same environment failure that motivated PRD 00182.",
+      "severity": "\ud83d\udfe0",
+      "file": "docs/dev/project-management/audit-results/qwen-ivan-ivan-00183/runs/ivan-00183/comparison.md:47",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "resolved": {
+        "at": "2026-12-20",
+        "by": "PRD 00230 (e1eecfd5): vet refuses a uv-project candidate that bypasses the project, for example with --no-project"
+      },
+      "prd": "00183-qwen-ivan-capability-eval-v2.md"
+    }
+  ]
+}
