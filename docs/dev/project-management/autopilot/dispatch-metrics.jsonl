@@ -3970,3 +3970,17 @@
 {"id":"e8989d55","kind":"pat","task":"3","queued_at":1798378979,"prompt_bytes":18601}
 {"id":"e8989d55","ended_at":1798378999,"elapsed_s":20,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798379995,"phase":"review","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798380026,"phase":"review","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
+{"id":"26844bb0","kind":"bob","task":"review-00233-c1-202612271500","queued_at":1798380098,"prompt_bytes":13303}
+{"id":"cf6e383d","kind":"carl","task":"review-00233-c1-202612271500","queued_at":1798380098,"prompt_bytes":6675}
+{"id":"cf6e383d","ended_at":1798380147,"elapsed_s":49,"outcome":"error","detail":"exit 1"}
+{"id":"47c776b4","kind":"carl","task":"review-00233-c1-202612271500","queued_at":1798380148,"detail":"retry of cf6e383d"}
+{"id":"47c776b4","ended_at":1798380197,"elapsed_s":49,"outcome":"error","detail":"retry: exit 1"}
+{"id":"26844bb0","ended_at":1798380203,"elapsed_s":105,"outcome":"ok","detail":null}
+{"id":"26844bb0","ended_at":1798380379,"elapsed_s":281,"outcome":"ok","detail":null}
+{"id":"47c776b4","ended_at":1798380379,"elapsed_s":231,"outcome":"error","detail":null}
+{"id":"9e4ecb75","kind":"pat","task":"4","queued_at":1798380485,"prompt_bytes":6975}
+{"id":"9e4ecb75","ended_at":1798380500,"elapsed_s":15,"outcome":"error","detail":"exit 1: nested claude has no login in the sandbox"}
+{"id":"1b82da7d","kind":"pat","task":"4","queued_at":1798380501,"detail":"retry of 9e4ecb75"}
+{"id":"1b82da7d","ended_at":1798380583,"elapsed_s":82,"outcome":"ok","detail":"retry"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798381501,"phase":"done","prd":"00233-confluence-scripts-crash-or-hang-on-bad-answers-v1.md"}
