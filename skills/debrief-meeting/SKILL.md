@@ -32,6 +32,7 @@ python3 ~/.agents/skills/debrief-meeting/scripts/parse.py /path/to/transcript.vt
 Reads `.vtt`, `.srt`, `.docx` and plain text (including the Teams "copy
 transcript" layout and `[00:12:34] Name: text`). Writes
 `<transcript>-debrief/transcript.json`. Override the location with `--out DIR`.
+A `.docx` whose document part unpacks to more than 200 MB is refused.
 
 It canonicalises speaker names (`Rivera, Alex` / `A. Rivera` / `Alex Rivera
 (Guest)` collapse into one person), drops the growing duplicate lines live

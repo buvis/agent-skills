@@ -34,6 +34,7 @@ FILLERS = re.compile(
     r"\b(um+|uh+|erm|uhm|mhm|hmm+|you know|i mean|sort of|kind of)\b",
     re.IGNORECASE,
 )
+MAX_DOCX_XML_BYTES = 200_000_000
 
 
 def to_seconds(stamp: str) -> float:
@@ -52,6 +53,12 @@ def read_source(path: Path) -> tuple[str, str]:
     if suffix == ".docx":
         try:
             with zipfile.ZipFile(path) as archive:
+                size = archive.getinfo("word/document.xml").file_size
+                if size > MAX_DOCX_XML_BYTES:
+                    sys.exit(
+                        f"{path}: word/document.xml unpacks to {size} bytes, "
+                        f"over the {MAX_DOCX_XML_BYTES} byte limit"
+                    )
                 xml = archive.read("word/document.xml").decode("utf-8", "replace")
         except (zipfile.BadZipFile, KeyError) as exc:
             sys.exit(f"{path} is not a readable .docx file: {exc}")
