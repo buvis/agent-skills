@@ -23,7 +23,7 @@ where `<path>` is the transcript path and both numbers are plain integers. The e
 
 Why 200 MB. This is an estimate, not a measurement of real exports. A meeting produces about 1 KB of spoken text a minute. Word markup per transcript cue (paragraph, run, speaker and timestamp) adds roughly 0.5 to 1 KB, at about ten cues a minute, so a document grows by about 10 KB a minute, or 0.6 MB an hour. 200 MB then covers hundreds of hours, and still covers about 30 hours if the markup is ten times heavier than assumed. Memory stays bounded: the finding measured a peak RSS of about 4.3 times the member size (1,285,177,344 bytes for 300 MB), so the cap holds the peak near 860 MB.
 
-A zip directory that understates the size does not get around the cap: the standard library stops inflating at the stated size and the CRC check then fails. That raises the bad-zip error, which `read_source` already turns into its `is not a readable .docx file` exit (checked on 2026-12-10 with a member whose stated size was cut from 10,000,000 to 1,000 bytes).
+A zip directory that understates the size must not get around the cap. An unbounded `archive.read` does not help: it inflates the whole member and only then cuts the result to the stated size (measured in review on 2026-12-27: 600 MB inflated for a stated size of 1,000 bytes, peak RSS 624 MB). So `read_source` opens the member and reads exactly the size it checked, which bounds the inflation. The CRC check then fails and raises the bad-zip error, which `read_source` already turns into its `is not a readable .docx file` exit.
 
 ## Requirements
 

@@ -6,6 +6,7 @@ import random
 import string
 import subprocess
 import sys
+import tracemalloc
 import zipfile
 from pathlib import Path
 
@@ -411,6 +412,26 @@ def test_checks_docx_member_size_before_inflating_it(tmp_path, monkeypatch) -> N
         parse.read_source(docx_path)
 
     assert exit_info.value.code == _over_cap_message(docx_path, 2000)
+
+
+def test_bounds_memory_for_docx_member_with_understated_size(tmp_path) -> None:
+    docx_path = tmp_path / "liar.docx"
+    _write_docx_of_member_size(docx_path, 5_000_000)
+    raw = bytearray(docx_path.read_bytes())
+    size_at = raw.rindex(b"PK\x01\x02") + 24
+    raw[size_at : size_at + 4] = (1000).to_bytes(4, "little")
+    docx_path.write_bytes(raw)
+
+    tracemalloc.start()
+    try:
+        with pytest.raises(SystemExit) as exit_info:
+            parse.read_source(docx_path)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert "is not a readable .docx file" in exit_info.value.code
+    assert peak < 1_000_000
 
 
 @pytest.mark.parametrize("size", [500, 1000])
