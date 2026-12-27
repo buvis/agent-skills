@@ -10,11 +10,12 @@ Python floor: CI runs the tests on 3.10 and 3.13, on Linux and Windows.
 
 ## Module placement
 
-Edits only, no new file:
+Edits, and one new test file:
 
 - `skills/publish-confluence-docs/scripts/confluence_attach.py`
 - `skills/publish-confluence-docs/scripts/confluence_embed_images.py`
-- `skills/publish-confluence-docs/tests/test_confluence_exit_codes.py`
+- `skills/publish-confluence-docs/tests/test_confluence_exit_codes.py`: input checks and messages
+- `skills/publish-confluence-docs/tests/test_confluence_transport.py` (new): timeouts, transport errors and listing shapes. The first file would pass the limit of 800 lines with them. It imports the helper functions from the first file, as other test files in this repo do.
 - `CHANGELOG.md` (one entry under `[Unreleased]`, `### Fixed`)
 
 ## Interfaces & contracts
@@ -172,7 +173,7 @@ A folded line break (`\n` and then a space) passes the `http.client` header chec
 
 ## Test strategy outline
 
-All tests go into `test_confluence_exit_codes.py`. A failure case runs `main` and asserts exit 1, exactly one stderr line, and the text. An accept case asserts the request that was made. Unless noted, a test runs against both scripts with `subTest`.
+The tests go into the two files named in "Module placement". A failure case runs `main` and asserts exit 1, exactly one stderr line, and the text. An accept case asserts the request that was made. Unless noted, a test runs against both scripts with `subTest`.
 
 - `test_token_with_line_break_is_refused`: `a\nb`, `a\rb`, `a\r\nb` and `a\n b`, through `--token` and through `CONFLUENCE_TOKEN`. The line is exact, no request is made and no upload starts.
 - Surrounding whitespace: a token ` tok\n` is sent as `Bearer tok`. A token of only whitespace gives the no-token line.
