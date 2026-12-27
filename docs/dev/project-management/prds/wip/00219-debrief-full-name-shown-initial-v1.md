@@ -35,6 +35,7 @@ Group matching does not change: which labels merge, and into which group, stays 
 - `canonicalize(["Rivera, Alex", "A. Rivera"])` maps both labels to `Alex Rivera`, and its one merge record has `to` equal to `Alex Rivera`.
 - `canonicalize(["A. Rivera", "A. Rivera", "A. Rivera", "Alex Rivera"])` maps both labels to `A. Rivera` (frequency still ranks before initials).
 - A VTT transcript whose speakers are `Rivera, Alex` and `A. Rivera`, one cue each, normalizes to one speaker named `Alex Rivera`.
+- `canonicalize(["A. Rivera", "Alex Rivera"])` gives the one merge record `from` `A. Rivera` `to` `Alex Rivera` (added in review: the display name was the record's own label, so Insights read `Merged speaker Alex Rivera into Alex Rivera`). `test_merge_record_names_the_replaced_label_when_plain_full_name_wins` pins it, and the full-scan oracle builds its expected records by the same rule.
 - `test_indexed_matching_picks_the_same_group_as_a_full_scan` builds its expected display names with `_display_rank` instead of the old inline key. Its purpose (indexed matching equals a full scan) does not change; only the shared display rule does.
 - All other speaker tests in `skills/debrief-meeting/scripts/test_parse.py` pass unchanged.
 - CHANGELOG.md gets this line under `## [Unreleased]`, `### Fixed`:

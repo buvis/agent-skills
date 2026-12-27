@@ -225,7 +225,8 @@ def _candidate_signature(key: tuple[str, ...]) -> tuple[str, ...]:
 def _display_rank(variant: str, count: int) -> tuple[int, int, int]:
     """Richest spelling wins: most words, then most frequent, then most full
     (non-initial) tokens."""
-    full = sum(len(t) > 1 or t.isdigit() for t in name_key(variant))
+    tokens = re.findall(r"\w+", display_form(variant))
+    full = sum(not (len(t) == 1 and t.isalpha()) for t in tokens)
     return len(variant.split()), count, full
 
 
@@ -263,7 +264,11 @@ def canonicalize(names: list[str]) -> tuple[dict[str, str], list[dict]]:
         for variant in variants:
             mapping[variant] = display
     for merge in merges:
-        merge["to"] = mapping[merge["to"]]
+        first = merge["to"]
+        merge["to"] = mapping[first]
+        # The display name is this record's own label: the group's first one was replaced.
+        if merge["from"] == merge["to"]:
+            merge["from"] = first
     return mapping, merges
 
 

@@ -76,6 +76,12 @@ def test_prefers_full_name_over_initial_form_when_variants_tie() -> None:
     assert merges == [{"kind": "speaker-merge", "from": "Rivera, Alex", "to": "Alex Rivera"}]
 
 
+def test_merge_record_names_the_replaced_label_when_plain_full_name_wins() -> None:
+    mapping, merges = parse.canonicalize(["A. Rivera", "Alex Rivera"])
+    assert mapping == {"A. Rivera": "Alex Rivera", "Alex Rivera": "Alex Rivera"}
+    assert merges == [{"kind": "speaker-merge", "from": "A. Rivera", "to": "Alex Rivera"}]
+
+
 def test_keeps_more_frequent_initial_form_over_rare_full_name() -> None:
     mapping, merges = parse.canonicalize(
         ["A. Rivera", "A. Rivera", "A. Rivera", "Alex Rivera"],
@@ -96,6 +102,8 @@ def test_keeps_first_variant_when_display_ranks_tie_completely() -> None:
         ("A. Rivera", 3, (2, 3, 1)),
         ("Speaker 1", 4, (2, 4, 2)),  # a digit token is never an initial
         ("Sam Okafor (Guest)", 1, (3, 1, 2)),  # raw words, display-form tokens
+        ("_ Rivera", 1, (2, 1, 2)),  # a non-letter is never an initial
+        ("ß. Rivera", 1, (2, 1, 1)),  # case folding would make "ß" two letters
     ],
 )
 def test_display_rank_orders_words_then_count_then_full_tokens(variant, count, rank) -> None:
@@ -338,7 +346,7 @@ def test_indexed_matching_picks_the_same_group_as_a_full_scan() -> None:
     mapping, merges = parse.canonicalize(names)
     assert mapping == expected
     assert [(m["from"], m["to"]) for m in merges] == [
-        (raw, expected[to]) for raw, to in scan_merges
+        (to if raw == expected[to] else raw, expected[to]) for raw, to in scan_merges
     ]
     # the most frequent compatible group wins, as in the full scan
     assert mapping["A. Rivera"] == mapping["Rivera, A."] == mapping["Anna Rivera"]
