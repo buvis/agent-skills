@@ -399,5 +399,6 @@ def test_template_build_work_stays_linear_as_files_links_and_chains_grow(
         assert not list(staging.iterdir()), name
 
     assert work["folds"][-1] <= MAX_FOLDS_PER_MEMBER * len(crafted), work
-    for kind, (small, middle, large) in work.items():
+    assert all(work["steps"]), work
+    for kind,(small, middle, large) in work.items():
         assert (large - middle) - (middle - small) <= len(crafted), (kind, work)
