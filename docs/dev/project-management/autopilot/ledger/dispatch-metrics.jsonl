@@ -4208,3 +4208,5 @@
 {"id":"b720da4f","ended_at":1798480196,"elapsed_s":292,"outcome":"ok","detail":null}
 {"id":"9172e5fb","ended_at":1798480196,"elapsed_s":250,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798480210,"phase":"done","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798480234,"phase":"done","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798480275,"phase":"build","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}

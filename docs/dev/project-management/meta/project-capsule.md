@@ -92,10 +92,11 @@ gate skips the Word and PDF tests: run them with the skill dependencies.
 - [x] 00222-template-build-grows-with-symlinks-v1 (1 cycle, full lane). The
   template build now walks a link index, so its work no longer grows with the
   number of symlinks.
+- [x] 00227-use-qwen-tests-dominate-suite-v1 (1 cycle, full lane, design
+  skipped by frontmatter). Closed 2026-12-28. The real-clock hang and timeout
+  cases are marked `slow`; CI passes `--run-slow`.
 
 Open PRDs, measured 2026-12-28:
-- [ ] 00227: use-qwen test suite time, in `wip/` (full lane, design skipped by
-  frontmatter).
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00237, 00238, 00239: publish-confluence-docs, free to run since 00234
   closed.
