@@ -4148,3 +4148,16 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1798372749,"phase":"done","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798372766,"phase":"done","prd":"00220-debrief-build-unchecked-turn-shapes-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798473143,"phase":"build","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798473169,"phase":"build","prd":"00222-template-build-grows-with-symlinks-v1.md"}
+{"id":"efdc0622","kind":"tess","task":"1","queued_at":1798473281,"prompt_bytes":19105}
+{"id":"efdc0622","ended_at":1798473331,"elapsed_s":50,"outcome":"ok","detail":null}
+{"id":"ef914df7","kind":"devon","task":"1","queued_at":1798473357,"prompt_bytes":2279}
+{"id":"ef914df7","ended_at":1798473474,"elapsed_s":117,"outcome":"ok","detail":null}
+{"id":"d6eea7f1","kind":"ivan","task":"1","queued_at":1798473613,"prompt_bytes":20654}
+{"id":"d6eea7f1","ended_at":1798473661,"elapsed_s":48,"outcome":"ok","detail":null}
+{"id":"143f5344","kind":"deslop","task":"1","queued_at":1798473679,"prompt_bytes":2250}
+{"id":"143f5344","ended_at":1798473692,"elapsed_s":13,"outcome":"ok","detail":null}
+{"id":"49c200ea","kind":"ivan","task":"1","queued_at":1798473713,"prompt_bytes":6839}
+{"id":"49c200ea","ended_at":1798474002,"elapsed_s":289,"outcome":"ok","detail":null}
+{"id":"8affb479","kind":"pat","task":"1","queued_at":1798474417,"prompt_bytes":28157}
+{"id":"8affb479","ended_at":1798474475,"elapsed_s":58,"outcome":"ok","detail":"Keychain auth failed; ran as native sonnet agent"}

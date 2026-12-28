@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-27 (catchups on `master` for 00221 and on `feature/backlog-confluence` for 00234; Key Invariants and Architecture unchanged)
+Generated: 2026-12-28 (catchup on `master` for 00222; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -253,6 +253,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-28, topic "template build folds grow with symlinks link index"
+  (00222): portfolio returns PRD 00222 itself (0.015-0.016) and an unrelated
+  gems PRD. `engram status --scope portfolio` exits 1: stale rows in memory
+  (21), transcripts (1), prd (5), code (180).
 - 2026-12-27, topic "template git symlink plants hook" (00221): repo and
   portfolio both return only PRD 00221 itself (0.015-0.016) and
   `test_eval_tree_state.py:122-132` (`_commit_symlink`, 0.016, a fixture
@@ -285,6 +289,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## GitHub State
 
+- Measured 2026-12-28: 1 open issue (#54); 5 open Renovate PRs (#55, #57, #60,
+  #62 lock merged, #64). Master CI green on the latest run; the Windows path
+  separator failure of `a5c4d4f2` is fixed in `9ccfd390`. 106 commits since
+  v0.3.0.
 - Measured 2026-12-27: 1 open issue (#54 sweep-fix skips hidden files); 4 open
   Renovate PRs (#55, #57, #60, #62). Release v0.3.0 is out (2026-12-27), 7
   commits on master since. The last completed master CI failure is
