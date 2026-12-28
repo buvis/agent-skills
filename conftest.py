@@ -20,6 +20,23 @@ import pytest
 IS_WINDOWS: bool = os.name == "nt"
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--run-slow",
+        action="store_true",
+        help="also run tests marked slow (real-clock hang and timeout cases); CI always passes it",
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--run-slow"):
+        return
+    slow = [item for item in items if item.get_closest_marker("slow")]
+    if slow:
+        items[:] = [item for item in items if not item.get_closest_marker("slow")]
+        config.hook.pytest_deselected(items=slow)
+
+
 @pytest.fixture
 def write_executable_stub():
     """Write a runnable stub and hand back the path the name resolver reports.

@@ -203,6 +203,7 @@ def test_retry_discarded_none_never_retries_and_exit1_is_final_under_either_poli
     assert _record(rounds("exit1"), "1-cmd1-a1")["validity"] == "DISCARDED:exit-1"
 
 
+@pytest.mark.slow
 def test_two_hanging_engines_share_one_bound_and_leave_no_survivors(rounds, scratch):
     round_ = rounds("hang")
     beat = scratch / "beat.txt"
@@ -222,6 +223,7 @@ def test_two_hanging_engines_share_one_bound_and_leave_no_survivors(rounds, scra
     assert _stopped_growing(beat)
 
 
+@pytest.mark.slow
 def test_every_stamp_is_read_from_the_clock_at_its_own_step(rounds):
     round_ = rounds("hang")
     first, second = _record(round_, "1-cmd1-a1"), _record(round_, "1-cmd2-a1")
@@ -273,6 +275,7 @@ def test_alternate_reverses_the_engine_order_on_odd_tasks(rounds, shim):
     assert len(_attempts(round_)) == 4
 
 
+@pytest.mark.slow
 def test_baseline_and_gate_timeouts_are_suspect(rounds, slow):
     slow_base, slow_gate = rounds("basetimeout"), rounds("gatetimeout")
     base_dir, gate_dir = slow_base.run / "1-cmd1-a1", slow_gate.run / "1-cmd1-a1"
