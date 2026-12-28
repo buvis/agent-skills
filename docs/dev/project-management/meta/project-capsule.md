@@ -75,10 +75,11 @@ Generated: 2026-12-27 (catchup on `master` for 00221; Key Invariants and Archite
   Released 0.3.0 on 2026-12-27: tag `v0.3.0` at `83615d2e`, GitHub release
   marked Latest. The review recorded four LOW text defects in the notes.
 
-- [ ] 00221-template-git-symlink-plants-hook-v1 (full lane, design skipped by
-  frontmatter). In `wip/` since 2026-12-27.
+- [x] 00221-template-git-symlink-plants-hook-v1 (3 cycles, full lane, design
+  skipped by frontmatter). Closed 2026-12-28. Template extraction and
+  `contained()` now refuse a path that lands in `.git`.
 
-Open PRDs, measured 2026-12-27:
+Open PRDs, measured 2026-12-28:
 - [ ] 00222, 00227: use-qwen, free to run since 00183 closed. 00222 lands after
   00221, because it builds the link index that both walks share.
 - [ ] 00232: home-path test, repo scope.
