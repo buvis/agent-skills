@@ -4161,3 +4161,4 @@
 {"id":"49c200ea","ended_at":1798474002,"elapsed_s":289,"outcome":"ok","detail":null}
 {"id":"8affb479","kind":"pat","task":"1","queued_at":1798474417,"prompt_bytes":28157}
 {"id":"8affb479","ended_at":1798474475,"elapsed_s":58,"outcome":"ok","detail":"Keychain auth failed; ran as native sonnet agent"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798475570,"phase":"review","prd":"00222-template-build-grows-with-symlinks-v1.md"}
