@@ -454,7 +454,9 @@ def test_overlay_oracle_refuses_the_directory_a_candidate_patch_leaves(tmp_path)
     applied = trees.apply_patch(clone, patch, exclude=("x",))
 
     assert applied.rc == 0
-    assert os.readlink(clone / "x" / "x") == "../.git/hooks/post-commit"
+    # Windows reports the link target with backslashes.
+    target = os.readlink(clone / "x" / "x").replace("\\", "/")
+    assert target == "../.git/hooks/post-commit"
     refusal = _refusal_of(evidence, clone, ["x"])
     _assert_no_hook(refusal, "x", clone, marker)
 
