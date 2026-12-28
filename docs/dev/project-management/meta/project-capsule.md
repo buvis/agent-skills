@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-28 (catchup on `master` for 00222; Key Invariants and Architecture unchanged)
+Generated: 2026-12-28 (catchup on `master` for 00227; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -94,7 +94,8 @@ gate skips the Word and PDF tests: run them with the skill dependencies.
   number of symlinks.
 
 Open PRDs, measured 2026-12-28:
-- [ ] 00227: use-qwen test suite time, next in line.
+- [ ] 00227: use-qwen test suite time, in `wip/` (full lane, design skipped by
+  frontmatter).
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00237, 00238, 00239: publish-confluence-docs, free to run since 00234
   closed.
@@ -255,6 +256,11 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-28, topic "use-qwen tests slow marker" (00227): repo scope returns
+  PRD 00227 itself,
+  `done/00086-use-qwen-budgets-survive-load-v1.md:60-68` (0.016, test time
+  budgets that survive a loaded machine) and
+  `test_eval_record_domains.py:473-486` (0.016, weak). Portfolio not queried.
 - 2026-12-28, topic "template build folds grow with symlinks link index"
   (00222): portfolio returns PRD 00222 itself (0.015-0.016) and an unrelated
   gems PRD. `engram status --scope portfolio` exits 1: stale rows in memory

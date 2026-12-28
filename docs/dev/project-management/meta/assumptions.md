@@ -1,10 +1,15 @@
-# Assumptions: PRD 00222 (template build grows with symlinks)
+# Assumptions: PRD 00227 (slow use-qwen tests deselected by default)
 
-## 1: Build the archive link index and directory set once in use-qwen trees.py
+## 2: Mark the remaining hang and timeout cases slow
 
-- Tess: the failing test goes in `test_eval_tree_links_typed.py`; it counts `_fold` calls and `eval_harness` steps with `sys.settrace`.
-- Tess: a directory walk done wholly in C counts as one step, so the tests cannot see it. Loop-pass counting was confirmed on Python 3.13 only; CI also runs 3.10 and Windows.
-- Ivan: the new parameters of the private helpers are positional and required; `### Changed` goes before `### Fixed` in the changelog.
-- Ivan (style fix): `_git`, `_git_bytes`, `_changes` and `_GIT_TIMEOUT_S` moved to `trees_git.py`; a patch of `trees._GIT_TIMEOUT_S` no longer changes the timeout, and no test does that.
-- Orchestrator: the split-hygiene finding on `bare_ci` is a false positive; `built_repo` needs that fixture import.
-- Orchestrator: the per-task review ran as a native Sonnet agent, because the CLI runner could not refresh its login inside the sandbox. It returned two LOW naming findings; neither is fixed.
+- Orchestrator: the split-hygiene UNUSED findings are fixture imports and older bindings; none was added by this task, none was changed.
+
+## 3: Pass --run-slow in both CI suite steps and pin it
+
+- Tess: a flag inside a shell comment does not count; each step named `Run the suite` in a job must carry the flag.
+- Ivan: `--run-slow` goes after `-ra` on the Windows command.
+- Orchestrator: the per-task review ran as a native agent, because the CLI runner cannot authenticate inside the sandbox. One LOW finding (needless f prefix in an assert message) is not fixed.
+
+## 4: Document --run-slow in AGENTS.md
+
+- Orchestrator: the local model server was down and codex cannot nest inside the sandbox, so Claude Sonnet implemented it.

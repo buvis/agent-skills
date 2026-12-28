@@ -4177,3 +4177,23 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1798476973,"phase":"build","prd":"00222-template-build-grows-with-symlinks-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798476981,"phase":"done","prd":"00222-template-build-grows-with-symlinks-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798477014,"phase":"build","prd":"00222-template-build-grows-with-symlinks-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798477091,"phase":"build","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}
+{"id":"24eec32c","kind":"tess","task":"1","queued_at":1798477212,"prompt_bytes":23307}
+{"id":"24eec32c","ended_at":1798477246,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"9d024545","kind":"ivan","task":"1","queued_at":1798477263,"prompt_bytes":20631}
+{"id":"9d024545","ended_at":1798477309,"elapsed_s":46,"outcome":"ok","detail":null}
+{"id":"3f70678b","kind":"pat","task":"1","queued_at":1798477342,"prompt_bytes":9717}
+{"id":"3f70678b","ended_at":1798477372,"elapsed_s":30,"outcome":"ok","detail":"CLI runner could not log in; ran as native agent"}
+{"id":"03f0a159","kind":"ivan","task":"2","queued_at":1798477391,"prompt_bytes":7919}
+{"id":"03f0a159","ended_at":1798477746,"elapsed_s":355,"outcome":"ok","detail":null}
+{"id":"e43a7574","kind":"ivan","task":"2","queued_at":1798477918,"prompt_bytes":5175}
+{"id":"e43a7574","ended_at":1798477979,"elapsed_s":61,"outcome":"ok","detail":null}
+{"id":"5c7ad66f","kind":"tess","task":"3","queued_at":1798478001,"prompt_bytes":34621}
+{"id":"5c7ad66f","ended_at":1798478032,"elapsed_s":31,"outcome":"ok","detail":null}
+{"id":"afe43734","kind":"ivan","task":"3","queued_at":1798478051,"prompt_bytes":21028}
+{"id":"afe43734","ended_at":1798478079,"elapsed_s":28,"outcome":"ok","detail":null}
+{"id":"0934b52c","kind":"pat","task":"3","queued_at":1798478094,"prompt_bytes":6375}
+{"id":"0934b52c","ended_at":1798478109,"elapsed_s":15,"outcome":"ok","detail":null}
+{"id":"1da03408","kind":"ivan","task":"4","queued_at":1798478204,"prompt_bytes":5008}
+{"id":"1da03408","ended_at":1798478221,"elapsed_s":17,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798479820,"phase":"review","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}
