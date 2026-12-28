@@ -158,7 +158,8 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Done 2026-12-28: 00221 is in `prds/done/` and pushed (merge `a5c4d4f2`, gate `PASS 6575 FAIL 0 SKIP 25 EXIT 0`).
   State 2026-12-28: 00222 is built (`104419ac`, `d0ac0d38`, gate `PASS 6577 FAIL 0 SKIP 25 EXIT 0`) and waits for its review in a fresh session.
   State 2026-12-28: 00222 review cycle 1 converged (`...-review-1.md`, gate `PASS 6577 FAIL 0 SKIP 25` at `d8c73ea3`). Carl failed (model not available).
-  Next: done gate of 00222 in a fresh session, then 00227.
+  Done 2026-12-28: 00222 is in `prds/done/` (store commit `c143325c`).
+  Next: 00227 in a fresh session.
 - [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.
