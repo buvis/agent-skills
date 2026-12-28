@@ -480,6 +480,7 @@ def test_splits_cmd_captures_by_stream_not_by_line_shape(tmp_path, monkeypatch):
     assert run["identity"] is None
 
 
+@pytest.mark.slow
 def test_stops_a_hung_fake_run_at_the_bound_and_reaps_what_it_spawned(tmp_path, monkeypatch):
     # The hang mode announces itself, starts a heartbeat child and sleeps for
     # ten minutes. The bound fires long before that: the run is marked timed

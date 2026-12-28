@@ -480,7 +480,9 @@ def _recount(round_) -> dict:
     return by_engine
 
 
-@pytest.mark.parametrize("run_id", ["hang", "retry", "tdd", "r1"])
+@pytest.mark.parametrize(
+    "run_id", [pytest.param("hang", marks=pytest.mark.slow), "retry", "tdd", "r1"]
+)
 def test_count_tallies_every_engine_from_the_records_in_engine_order(rounds, run_id):
     round_ = rounds(run_id)
     expected = _recount(round_)
@@ -555,6 +557,7 @@ def test_count_reports_f_pending_with_k_of_n_until_every_valid_attempt_is_audite
     assert (full["f"], full["f_audited"], full["f_total"]) == (1, n, n)
 
 
+@pytest.mark.slow
 def test_count_reports_f_as_zero_of_zero_when_no_attempt_is_valid(rounds):
     round_ = rounds("hang")
     assert not _valid_ids(round_)

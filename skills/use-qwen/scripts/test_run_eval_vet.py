@@ -333,6 +333,7 @@ def _fake_warmup_clock(monkeypatch):
     return deadlines
 
 
+@pytest.mark.slow
 def test_one_deadline_covers_the_ordered_warmup_list(scratch, capsys, monkeypatch):
     bundle = _new_bundle(scratch, "warm-budget", {"1-calc": {"warmup": MIDDLE_OVERRUN_WARMUP}})
     task = bundle.root / "tasks" / "1-calc"

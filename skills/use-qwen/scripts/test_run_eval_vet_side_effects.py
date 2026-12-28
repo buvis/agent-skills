@@ -700,6 +700,7 @@ def test_vet_does_not_fail_the_check_on_a_nonzero_exit_that_touches_no_file(scra
     assert record["side_effects"]["stray"] == []
 
 
+@pytest.mark.slow
 def test_vet_fails_the_side_effects_check_when_the_command_times_out(scratch, capsys):
     rc, task, record = _vet_one(scratch, "se-timeout", bound=3.0, candidate_cmd=["sleep 60"])
 

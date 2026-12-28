@@ -258,6 +258,7 @@ def test_run_segments_reports_how_long_the_segments_actually_took(tmp_path):
 
 
 @POSIX_ONLY
+@pytest.mark.slow
 def test_run_segments_bounds_the_whole_list_with_one_deadline(tmp_path):
     started = time.monotonic()
 
@@ -384,6 +385,7 @@ def test_the_fallback_takes_the_whole_output_when_it_is_shorter_than_forty_lines
 
 
 @POSIX_ONLY
+@pytest.mark.slow
 def test_the_group_kill_is_what_stops_the_heartbeat_a_parent_only_kill_does_not(tmp_path):
     loose = tmp_path / "loose" / "hb.log"
     loose.parent.mkdir(parents=True)
@@ -444,6 +446,7 @@ def _signals_seen(signals: Path) -> list:
 
 
 @POSIX_ONLY
+@pytest.mark.slow
 def test_a_sigterm_ignoring_child_is_killed_only_after_the_escalation_window(tmp_path):
     result, tree, signals, elapsed = _bound_a_recording_child(tmp_path, SURVIVES_SIGTERM)
 
@@ -460,6 +463,7 @@ def test_a_sigterm_ignoring_child_is_killed_only_after_the_escalation_window(tmp
 
 
 @POSIX_ONLY
+@pytest.mark.slow
 def test_the_escalation_window_is_the_one_the_caller_asked_for(tmp_path):
     # The same SIGTERM-surviving child, escalated four times sooner. The case
     # above waits out a one-second window; this one has to come back well before
@@ -479,6 +483,7 @@ def test_the_escalation_window_is_the_one_the_caller_asked_for(tmp_path):
 
 
 @POSIX_ONLY
+@pytest.mark.slow
 def test_a_child_that_dies_on_sigterm_is_not_held_for_the_escalation_window(tmp_path):
     result, tree, signals, elapsed = _bound_a_recording_child(tmp_path, DIES_ON_SIGTERM)
 

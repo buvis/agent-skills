@@ -155,6 +155,7 @@ def test_silent_edit_mode_fixes_the_impl_with_no_identity_and_no_final_message(
 # -- fake_engine: the child that outlives its parent -----------------------
 
 
+@pytest.mark.slow
 def test_hang_mode_keeps_its_child_beating_until_the_process_group_is_killed(
     pre_task_repo, tmp_path
 ):

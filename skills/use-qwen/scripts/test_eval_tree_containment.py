@@ -272,6 +272,7 @@ def _drive_windows_branch(monkeypatch, tmp_path) -> tuple:
     return fake, [sys.executable, str(child), str(gate), str(mark)], mark
 
 
+@pytest.mark.slow
 def test_a_child_that_outlives_the_bound_is_killed_with_the_tree_on_every_platform(
     tmp_path,
 ):

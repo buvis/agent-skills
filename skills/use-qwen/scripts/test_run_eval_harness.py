@@ -340,7 +340,15 @@ def test_each_gate_runs_in_its_own_tree_and_the_own_gate_in_the_dispatch_clone(r
 # -- run: every completed round against the record contract -----------------
 
 
-@pytest.mark.parametrize("run_id", list(ROUNDS))
+ROUND_IDS = [
+    pytest.param(run_id, marks=pytest.mark.slow)
+    if run_id in ("hang", "gatetimeout", "basetimeout")
+    else run_id
+    for run_id in ROUNDS
+]
+
+
+@pytest.mark.parametrize("run_id", ROUND_IDS)
 def test_every_record_of_a_completed_round_matches_its_contract(rounds, run_id, capsys):
     round_ = rounds(run_id)
     attempts = _attempts(round_)
@@ -363,7 +371,7 @@ def test_every_record_of_a_completed_round_matches_its_contract(rounds, run_id, 
     _assert_verify_reports_only_the_template_drift(round_, run_id, capsys)
 
 
-@pytest.mark.parametrize("run_id", list(ROUNDS))
+@pytest.mark.parametrize("run_id", ROUND_IDS)
 def test_every_stamp_of_a_completed_round_is_a_live_clock_reading(rounds, run_id):
     round_ = rounds(run_id)
     attempts = _attempts(round_)
@@ -383,7 +391,7 @@ def test_every_stamp_of_a_completed_round_is_a_live_clock_reading(rounds, run_id
         previous = ended
 
 
-@pytest.mark.parametrize("run_id", list(ROUNDS))
+@pytest.mark.parametrize("run_id", ROUND_IDS)
 def test_every_round_probes_versions_once_and_never_the_server_without_qwen(rounds, run_id):
     round_ = rounds(run_id)
     versions = _read_json(round_.run / "run.json")["versions"]

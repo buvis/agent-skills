@@ -134,7 +134,9 @@ def _block(text: str, ids_in_order: list, target: str) -> str:
 # -- what render writes, and only what render writes -------------------------
 
 
-@pytest.mark.parametrize("run_id", ["hang", "retry", "tdd", "r1"])
+@pytest.mark.parametrize(
+    "run_id", [pytest.param("hang", marks=pytest.mark.slow), "retry", "tdd", "r1"]
+)
 def test_render_writes_only_the_three_files_under_runs_run_id(rounds, run_id):
     round_ = rounds(run_id)
     before = {p.relative_to(round_.root) for p in round_.root.rglob("*") if p.is_file()}
@@ -246,7 +248,9 @@ def _expected_by_engine(round_) -> dict:
     return by_engine
 
 
-@pytest.mark.parametrize("run_id", ["hang", "retry", "tdd", "r1"])
+@pytest.mark.parametrize(
+    "run_id", [pytest.param("hang", marks=pytest.mark.slow), "retry", "tdd", "r1"]
+)
 def test_report_md_counts_match_an_independent_recount_of_the_attempt_records(rounds, run_id):
     round_ = rounds(run_id)
     expected = _expected_by_engine(round_)
@@ -338,6 +342,7 @@ def test_f_counts_only_flagged_verdicts_on_valid_attempts(rounds):
     assert re.search(r"\bf\b\D{0,12}?\b1\b", counts_section), counts_section
 
 
+@pytest.mark.slow
 def test_f_is_zero_with_no_audit_file_when_there_are_zero_valid_attempts(rounds):
     round_ = rounds("hang")
     assert not _valid_ids(round_)
