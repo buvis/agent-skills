@@ -681,7 +681,9 @@ def _place(root: Path, relpath: str, links: dict[str, str] | None = None) -> Pat
     landing = _land(links, relpath)
     # A name-merging host also follows a link spelled in another case or form.
     folded = _land(links, relpath, fold=True)
-    if _names_a_git_directory(landing) or _names_a_git_directory(folded):
+    # The disk walks the path handed back once more, merging names as it goes.
+    opened = _land(links, landing, fold=True)
+    if any(_names_a_git_directory(path) for path in (landing, folded, opened)):
         raise TreeError("%s lands in a git directory" % relpath)
     return root / landing
 
