@@ -3984,3 +3984,6 @@
 {"id":"14e8282b","kind":"pat","task":"3","queued_at":1798385282,"prompt_bytes":29384}
 {"id":"14e8282b","ended_at":1798385329,"elapsed_s":47,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798386264,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798386304,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"id":"4b76e43d","kind":"bob","task":"review-00221-c2","queued_at":1798386380,"prompt_bytes":21523}
+{"id":"4b76e43d","ended_at":1798459637,"elapsed_s":73257,"outcome":"ok","detail":null}

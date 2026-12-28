@@ -152,7 +152,9 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 >>> - [ ] Run the use-qwen PRDs 00221, 00222, 00227
   Order: after the release group. 00183 closed on 2026-12-27, so nothing else holds them.
   Run one PRD at a time, each in a fresh session, with its file name: `/autopilot:run-autopilot <prd-filename>`.
-  State 2026-12-27: 00221 is built, and the rework of review cycle 1 is done (`e5e9b20f`, gate `PASS 6424 FAIL 0 SKIP 19 EXIT 0`). Review cycle 2 of cap 2 is next.
+  State 2026-12-28: 00221 is built, and the rework of review cycle 1 is done (`e5e9b20f`, gate `PASS 6424 FAIL 0 SKIP 19 EXIT 0`). Review cycle 2 did not converge: cap pause at cycle 2 of 2, state `phase: paused`.
+  Open: R1 (high) in `docs/dev/project-management/reviews/00221-template-git-symlink-plants-hook-v1-review-2.md`. A third route still plants a git hook. The file holds the tested fix.
+  The user decides: resume with `rework_cap` 3, or abandon. Resume fixes R1 and runs review cycle 3.
   Before the push of 00221, after its review converges: merge `origin/master` in a worktree. On 2026-12-27 local `master` was 10 commits ahead and 44 behind (`dce6268d`).
   Conflicts: `CHANGELOG.md` (all new lines under `[Unreleased]`) and the two `dispatch-metrics.jsonl` files. Keep both sides. Run the full gate on the merged tree, then push.
 - [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)
