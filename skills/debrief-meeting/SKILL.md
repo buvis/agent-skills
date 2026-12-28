@@ -29,22 +29,37 @@ from, and clicking it jumps to that moment in the transcript.
 python3 ~/.agents/skills/debrief-meeting/scripts/parse.py /path/to/transcript.vtt
 ```
 
-Reads `.vtt`, `.srt`, `.docx` and plain text (including the Teams "copy
+Reads `.vtt` (also Webex, which names the speaker above the time), `.srt`,
+`.docx` (both Teams Word exports) and plain text (including the Teams "copy
 transcript" layout and `[00:12:34] Name: text`). Writes
 `<transcript>-debrief/transcript.json`. Override the location with `--out DIR`.
+A `.docx` whose document part unpacks to more than 200 MB is refused, and so is
+text that is neither UTF-8 nor UTF-16 with a byte order mark: convert it first.
 
 It canonicalises speaker names (`Rivera, Alex` / `A. Rivera` / `Alex Rivera
 (Guest)` collapse into one person), drops the growing duplicate lines live
 captions emit, merges cues into turns, and computes speaking stats, the
-turn-taking matrix and per-slot participation. Report any `WARN` lines to the
-user verbatim - "no timecodes", "only one speaker" and "unattributed speech"
+turn-taking matrix and per-slot participation. One person who keeps talking gets
+a new turn about every minute, so that a timecode lands near its words; the
+speaking stats still count that speech as one turn. Report any `WARN` lines to
+the user verbatim - "no timecodes", "only one speaker" and "unattributed speech"
 all mean the page will be thinner than usual.
+
+- An initial joins a full name only when the rest of the name is equal:
+  `J. Smith` and `S. Jones` stay two people. With two full names that fit,
+  `A. Rivera` joins the one who speaks more often. Check the `speaker-merge`
+  entries in `corrections` when a meeting has such names.
+- A Teams Word export opens with the meeting title and date. They arrive as a
+  first turn by `Unknown`: use them for `meta`, and tell the user that this is
+  the unattributed speech.
 
 ### 2. Correct and extract (model step)
 
 Read `transcript.json` - not the raw file; it is smaller and already cleaned -
 and write `extract.json` next to it. Every field is optional: the page hides
-sections it has no data for. **Omit a key rather than inventing content.**
+sections it has no data for. **Omit a key rather than inventing content.** An
+empty text or `null` also reads as "no data". Keep the types shown here: `build.py`
+refuses a list, number or `true`/`false` that is written as something else.
 
 ```json
 {
@@ -101,8 +116,9 @@ Rules for everything else:
   an open question or a risk.
 - **Resolve relative dates** against `meta.date` and put the result in `due`,
   keeping the words actually spoken in `due_raw`.
-- **Say when you are unsure.** `confidence: "low"` renders as an "unsure" badge.
-  That is far better than a confident wrong assignee.
+- **Say when you are unsure.** `confidence: "low"` renders as an "unsure" badge on
+  the item, and `assignee_confidence: "low"` as one beside the owner, also in the
+  Markdown and CSV copies. That is far better than a confident wrong assignee.
 - **A decision needs a decider or an explicit non-decision.** If the room drifted
   without concluding, that is `status: "deferred"`, not a made decision.
 - **Alternatives are what makes an ADR worth having.** Record the option that
@@ -128,27 +144,35 @@ open /path/to/transcript-debrief/debrief.html   # attended only
 into the template and writes `debrief.html` beside the JSON (`--out FILE` to
 redirect).
 It works without `extract.json` - you get the transcript view only, and it says
-so. It also warns about unknown top-level keys in `extract.json`, which is how a
-typo like `action_items` gets caught instead of silently rendering nothing.
+so. It also warns about unknown keys in `extract.json` at every level, which is
+how a typo like `action_items` or `actions[].task` gets caught instead of silently
+rendering nothing. A value of the wrong type stops the build with one line that
+names it (`actions[2].t`): correct `extract.json` and build again. A failed build
+leaves an earlier `debrief.html` as it was.
 
 `open` needs a desktop session. In an unattended run (`CLAUDE_UNATTENDED=1`),
 skip it and report the written path.
 
 ## What the page shows
 
-Brief (glance tiles, TL;DR, notes, agenda coverage, open questions, follow-up
-email) · Timeline (topic gantt, decision/action/question/risk pins, who-is-talking
-strip) · Actions (filter by owner, tick off, copy markdown or CSV) · Decisions
+Brief (glance tiles, TL;DR, notes, agenda coverage, open and answered questions,
+follow-up email) · Timeline (one row of pins each for decisions, actions, questions
+and risks, topic gantt, who-is-talking strip, topic notes) · Actions (filter by
+owner, tick off, copy markdown or CSV) · Decisions
 (each expandable into a copyable ADR) · People (speaking share, pace, questions,
 interruptions, turn-taking matrix) · Transcript (search, filter by speaker,
 original-wording toggle) · Insights (risks, blockers, assumptions, disagreements,
 quotes, numbers, jargon, cleanup log).
 
+The browser remembers the ticked actions per transcript, so they survive a rebuild
+with a new `extract.json`. An action whose wording or owner changed starts without
+a tick.
+
 ## Tests
 
 ```bash
 npm --prefix ~/.agents/skills/debrief-meeting/app install
-python3 -m pytest ~/.agents/skills/debrief-meeting/scripts/test_parse.py ~/.agents/skills/debrief-meeting/scripts/test_debrief_build.py -q
+python3 -m pytest ~/.agents/skills/debrief-meeting/scripts -q
 npm --prefix ~/.agents/skills/debrief-meeting/app test
 ```
 

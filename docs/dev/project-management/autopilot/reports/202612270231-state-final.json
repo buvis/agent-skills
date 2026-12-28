@@ -1,0 +1,46 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612270231",
+    "mode": "autopilot",
+    "completed_prds": [],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "parks_consecutive": 0
+  },
+  "prd": "00220-debrief-build-unchecked-turn-shapes-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "fast-track",
+  "lane_reason": "card_sized",
+  "lane_effective": "fast-track",
+  "tasks_total": 0,
+  "phases_completed": [],
+  "cycle": 1,
+  "tasks_completed": 0,
+  "replan_count": 0,
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": null,
+    "result": {
+      "stop": "drained",
+      "detail": "no selectable PRD in wip/ or backlog/",
+      "prd": null,
+      "source": null,
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": null,
+      "catchup": null,
+      "design": null,
+      "resume_target": "build: catchup then planning",
+      "batch": null
+    }
+  }
+}

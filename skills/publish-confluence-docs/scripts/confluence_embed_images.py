@@ -12,9 +12,9 @@ end of the page.
 Set CONFLUENCE_BASE_URL and CONFLUENCE_SPACE_KEY explicitly.
 Token resolution: --token arg > CONFLUENCE_TOKEN environment variable.
 """
-import argparse, html, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, html, http.client, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
-BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").rstrip("/")
+BASE_URL = os.environ.get("CONFLUENCE_BASE_URL", "").strip().rstrip("/")
 SPACE_KEY = os.environ.get("CONFLUENCE_SPACE_KEY", "")
 
 def origin(url):
@@ -41,13 +41,30 @@ def get_token(explicit=None):
         return explicit
     return os.environ.get("CONFLUENCE_TOKEN")
 
+TIMEOUT = 30  # seconds without an answer, for every urlopen call
+
+def fetch_json(req):
+    """Return the decoded answer. A failed exchange is a one-line OSError, a bad body a ValueError."""
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            body = resp.read()
+    except (OSError, ValueError) as exc:
+        # A redirect loop has a three-line text. str, because the repr can hold the token.
+        raise OSError(" ".join(str(exc).split())) from exc
+    except http.client.HTTPException as exc:
+        # IncompleteRead and BadStatusLine. repr names the type and escapes line breaks.
+        raise OSError(f"HTTP exchange failed: {exc!r}") from exc
+    try:
+        return json.loads(body)
+    except RecursionError as exc:
+        raise ValueError("the answer is nested too deeply") from exc
+
 def get_page(page_id, token):
     req = urllib.request.Request(
         f"{BASE_URL}/rest/api/content/{page_id}?expand=body.storage,version",
         headers={"Authorization": f"Bearer {token}"}
     )
-    with urllib.request.urlopen(req) as resp:
-        page = json.load(resp)
+    page = fetch_json(req)
     try:
         valid = (isinstance(page["body"]["storage"]["value"], str)
                  and isinstance(page["version"]["number"], int)
@@ -55,7 +72,8 @@ def get_page(page_id, token):
     except (KeyError, TypeError):
         valid = False
     if not valid:
-        raise ValueError("expected a page object with body.storage.value and version.number")
+        raise ValueError("expected a page object with body.storage.value and version.number, "
+                         "and a string title")
     return page
 
 def update_page(page_id, title, content, version, token):
@@ -70,8 +88,7 @@ def update_page(page_id, title, content, version, token):
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         method="PUT"
     )
-    with urllib.request.urlopen(req) as resp:
-        result = json.load(resp)
+    result = fetch_json(req)
     try:
         valid = isinstance(result["version"]["number"], int)
     except (KeyError, TypeError):
@@ -82,6 +99,34 @@ def update_page(page_id, title, content, version, token):
 
 def image_tag(filename, width):
     return f'<p><ac:image ac:width="{width}"><ri:attachment ri:filename="{html.escape(filename, quote=True)}" /></ac:image></p>'
+
+def place_image(content, img, width):
+    """Return the page content with img in place of its note macro, or at the end."""
+    tag = image_tag(img, width)
+    stem = os.path.splitext(img)[0]
+    # Bound each candidate to one leaf macro; nested notes are preserved.
+    pattern = (r'<ac:structured-macro\b(?=[^>]*\bac:name=[\'"]note[\'"])[^>]*>'
+               r'(?P<body>(?:(?!</?ac:structured-macro\b).)*)</ac:structured-macro>')
+    match = next((m for m in re.finditer(pattern, content, re.DOTALL)
+                  if re.search(rf'(?<!\w){re.escape(stem)}(?!\w)',
+                               html.unescape(re.sub(r'<[^>]*>', '', m.group("body"))))), None)
+    if match:
+        content = content[:match.start()] + tag + content[match.end():]
+        print(f"Replaced placeholder for {img}")
+    else:
+        content += f"\n{tag}"
+        print(f"Appended {img} at end of page")
+    return content
+
+def input_error(token):
+    """Return the text for a bad base URL or token, or None. It never quotes either value."""
+    if not BASE_URL.lower().startswith(("http://", "https://")):
+        return "CONFLUENCE_BASE_URL must start with http:// or https://."
+    if not token:
+        return "No token."
+    if "\r" in token or "\n" in token:
+        return "the token contains a line break."
+    return None
 
 def main(argv=None):
     """Return 0 only when the page was read and updated."""
@@ -99,9 +144,10 @@ def main(argv=None):
     if not SPACE_KEY:
         p.error("Set CONFLUENCE_SPACE_KEY to the page's existing space.")
 
-    token = get_token(args.token)
-    if not token:
-        print("ERROR: No token.", file=sys.stderr)
+    token = (get_token(args.token) or "").strip()
+    problem = input_error(token)
+    if problem:
+        print(f"ERROR: {problem}", file=sys.stderr)
         return 1
 
     urllib.request.install_opener(urllib.request.build_opener(SameOriginRedirect))
@@ -114,25 +160,13 @@ def main(argv=None):
     ver = page["version"]["number"]
 
     for img in args.images:
-        tag = image_tag(img, args.width)
-        stem = os.path.splitext(img)[0]
-        # Bound each candidate to one leaf macro; nested notes are preserved.
-        pattern = (r'<ac:structured-macro\b(?=[^>]*\bac:name=[\'"]note[\'"])[^>]*>'
-                   r'(?P<body>(?:(?!</?ac:structured-macro\b).)*)</ac:structured-macro>')
-        match = next((m for m in re.finditer(pattern, content, re.DOTALL)
-                      if re.search(rf'(?<!\w){re.escape(stem)}(?!\w)',
-                                   html.unescape(re.sub(r'<[^>]*>', '', m.group("body"))))), None)
-        if match:
-            content = content[:match.start()] + tag + content[match.end():]
-            print(f"Replaced placeholder for {img}")
-        else:
-            content += f"\n{tag}"
-            print(f"Appended {img} at end of page")
+        content = place_image(content, img, args.width)
 
     try:
         result = update_page(args.page_id, page["title"], content, ver + 1, token)
     except (OSError, ValueError) as exc:
-        print(f"ERROR: page update failed: {exc}", file=sys.stderr)
+        print(f"ERROR: page update failed: {exc}; the update may have been applied, "
+              "check the page before you run this again", file=sys.stderr)
         return 1
     print(f"Updated to version {result['version']['number']}")
     return 0

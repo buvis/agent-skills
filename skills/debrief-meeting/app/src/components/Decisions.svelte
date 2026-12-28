@@ -7,7 +7,7 @@
   const { extract, meta, extractRan } = getContext('meeting')
   const decisions = extract.decisions ?? []
 
-  let openId = $state(null)
+  let openIndex = $state(null)
 
   const STATUS = {
     made: 'sev-good',
@@ -29,13 +29,12 @@
       <CopyButton text={allAdrs} label="Copy all ADRs" />
     </div>
 
-    {#each decisions as decision, i (decision.id ?? i)}
-      {@const id = decision.id ?? `d${i}`}
+    {#each decisions as decision, i (i)}
       <div class="card">
         <div class="spread">
-          <h3>{decision.title ?? decision.decision}</h3>
+          <h3>{decision.title || decision.decision}</h3>
           <div class="row">
-            <span class="lbl {STATUS[decision.status] ?? ''}">{decision.status ?? 'made'}</span>
+            <span class="lbl {STATUS[decision.status] ?? ''}">{decision.status || 'made'}</span>
             {#if decision.confidence === 'low'}<span class="lbl sev-warning">unsure</span>{/if}
             <Cue t={decision.t} />
           </div>
@@ -49,13 +48,13 @@
         </div>
 
         <div class="row" style="margin-top: 0.5rem">
-          <button class="chip" onclick={() => (openId = openId === id ? null : id)}>
-            {openId === id ? 'Hide ADR' : 'Show ADR'}
+          <button class="chip" onclick={() => (openIndex = openIndex === i ? null : i)}>
+            {openIndex === i ? 'Hide ADR' : 'Show ADR'}
           </button>
           <CopyButton text={() => adrMarkdown(decision, meta)} label="Copy ADR" />
         </div>
 
-        {#if openId === id}
+        {#if openIndex === i}
           <pre class="adr mono">{adrMarkdown(decision, meta)}</pre>
         {/if}
       </div>

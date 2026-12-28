@@ -9,9 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **follow-up**: a wait that only a person can check gets instructions (`Wait check: ask: <instructions>`), so the Plan panel shows what to do and takes the answer. The skill no longer writes `Wait check: false`, which `plan.mjs` now refuses.
 - **skills**: a question of `follow-up`, `lazy`, `review-design-doc`, `review-discovery-doc` or `review-prd-backlog` shows Good, Bad and Ugly on separate lines in the picker, not as one line with broken characters.
 - **use-qwen**: template extraction refuses a symlink that lands in `.git` (any case, NTFS trailing dots or spaces, `git~1`), and `contained()` refuses any path that lands there, so an eval task's oracle overlay can no longer plant a git hook that runs on the next commit.
 - **use-qwen**: an eval task's oracle overlay refuses an oracle path that is a directory in the clone, and names that a disk merges by full case folding (`ß` and `ss`, `ſ` and `s`) count as one name, so neither route can plant a git hook or overwrite a file outside the clone; the refusal also judges the path the disk really opens, so a climb after a link spelled in another case cannot escape it.
+- **debrief-meeting**: `build.py` refuses a `transcript.json` whose `turns` is not a list of turns with an integer `i` and a string `text`, and a `transcript.json` or `extract.json` that is not UTF-8, with a one-line error and exit 1, instead of a traceback or an empty-looking page.
+- **debrief-meeting**: `parse.py` refuses a DOCX whose `word/document.xml` unpacks to more than 200 MB, with a one-line error and exit 1, instead of inflating it into memory.
+- **debrief-meeting**: when spellings of one speaker merge, the debrief names them by the fullest form (`Rivera, Alex` shows as Alex Rivera), not by an initial such as `A. Rivera`, when both forms occur equally often.
+- **debrief-meeting**: the cleanup list names each speaker label that was replaced by another name (`Merged speaker A. Rivera into Alex Rivera`), instead of naming the kept name twice or leaving a label out.
+- **debrief-meeting**: Teams transcripts exported to Word are read with their speakers, times and line breaks; before, the whole meeting became one block of text by `Unknown`.
+- **debrief-meeting**: Webex VTT transcripts show their speakers, which Webex writes on the line above the time.
+- **debrief-meeting**: two people with crossed initials (`J. Smith`, `S. Jones`) stay two speakers, and an initial such as `A. Rivera` no longer joins Alex Rivera and Anna Rivera into one.
+- **debrief-meeting**: a role such as `(Guest)` after an initial no longer makes the initial win over the full name.
+- **debrief-meeting**: a timecode lands near its words when one person talks for a long time, because a long speech is cut into turns of about a minute.
+- **debrief-meeting**: escaped characters in DOCX, VTT and SRT files read as typed (`R&D`, not `R&amp;D`).
+- **debrief-meeting**: UTF-16 transcripts and UTF-8 files with a byte order mark keep their first speaker; text in an older encoding is refused with a one-line error instead of showing broken names.
+- **debrief-meeting**: a damaged or password-protected DOCX is refused with a one-line error instead of a traceback.
+- **debrief-meeting**: `transcript.json` is written as UTF-8 on every system, so `build.py` can read names with accents on Windows.
+- **debrief-meeting**: a new debrief no longer opens with the ticks of an earlier meeting that had the same title. Ticks now belong to the transcript, so ticks made before this version are empty in a rebuilt page.
+- **debrief-meeting**: `build.py` refuses an `extract.json` value that the page cannot show, with one line that names it (`actions[2].t`), and warns about unknown keys at every level; before, the page broke or left the item out without a word.
+- **debrief-meeting**: a build that fails keeps the `debrief.html` that exists.
+- **debrief-meeting**: an owner that is only a guess is marked "unsure" in the actions table and in the Markdown and CSV copies (new last CSV column `assignee_confidence`), and the spoken due date shows below the exact one.
+- **debrief-meeting**: an empty text in `extract.json` reads as "no data", so an empty due date shows the spoken one, and a missing on-topic ratio no longer reads as 0%.
+- **debrief-meeting**: questions that the meeting answered are listed on the Brief tab with their answers.
+- **debrief-meeting**: the topic notes also show for a transcript without timecodes.
+- **debrief-meeting**: the timeline has one row each for decisions, actions, questions and risks, so an action no longer covers the decision of the same moment, and a screen reader reads out each mark.
+- **debrief-meeting**: speaker names, headings, side text and labels have a readable contrast.
+- **debrief-meeting**: items that share an id no longer stop the Actions, Decisions or Timeline tab from opening.
+- **publish-confluence-docs**: a token with a line break is refused before any request and is no longer printed, whitespace around the token and the base URL is ignored, and a base URL without `http://` or `https://` is named as the cause.
+- **publish-confluence-docs**: an attachment listing, a page read or a page update that gets no answer ends after 30 seconds instead of waiting forever; a cut-short or malformed answer, or a listed attachment without a title or an id, gives one `ERROR:` line instead of a traceback; and an attachment listing that repeats the same page ends with an error instead of running forever.
+- **publish-confluence-docs**: when a page update fails, the error says that the update may have been applied, so check the page before a second run; the error for a page answer without a title now names `title`.
+- **publish-confluence-docs**: `confluence_to_md.py`, `docx_to_md.py` and `pdf_to_md.py` print one `ERROR:` line that names the input, and exit 1, when the input cannot be read or converted or the output cannot be written, such as into a missing folder; before, they ended with a traceback.
+- **publish-confluence-docs**: `confluence_to_md.py`, `docx_to_md.py` and `pdf_to_md.py` keep an existing output file when a page title, a file name or piped input holds a byte that is not valid UTF-8; before, the file was left empty.
 
 ## [0.3.0] - 2026-12-27
 

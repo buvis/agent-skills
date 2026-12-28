@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 import zipfile
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
@@ -252,6 +252,154 @@ class ConverterCliTests(unittest.TestCase):
             text = target.read_text(encoding="utf-8")
             self.assertIn('title: "report"', text)
             self.assertIn('source_file: "report.pdf"', text)
+
+    def assert_conversion_error(self, result, source):
+        self.assertEqual(result.returncode, 1, result.stderr)
+        lines = [line for line in result.stderr.splitlines() if line.startswith("ERROR:")]
+        self.assertEqual(len(lines), 1, result.stderr)
+        prefix = f"ERROR: cannot convert {source}: "
+        self.assertTrue(lines[0].startswith(prefix), result.stderr)
+        self.assertTrue(lines[0][len(prefix):].strip(), result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(result.stdout, "")
+        return lines[0]
+
+    def write_valid_input(self, directory, name):
+        if name == "confluence_to_md.py":
+            source = Path(directory) / "page.html"
+            source.write_text("<p>Body</p>", encoding="utf-8")
+        elif name == "docx_to_md.py":
+            import docx
+
+            source = Path(directory) / "letter.docx"
+            document = docx.Document()
+            document.add_paragraph("Body")
+            document.save(source)
+        else:
+            import pymupdf
+
+            source = Path(directory) / "scan.pdf"
+            with pymupdf.open() as document:
+                document.new_page().insert_text((72, 72), "Body")
+                document.save(source)
+        return source
+
+    def check_corrupt_input(self, name, suffix):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / f"corrupt{suffix}"
+            source.write_bytes(b"\xff\xfe\x00 not a document \x80\x81")
+            target = Path(directory) / "output.md"
+            self.assert_conversion_error(self.run_converter(name, source, target), source)
+            self.assertFalse(target.exists())
+
+    def test_confluence_importer_reports_corrupt_input_in_one_line(self):
+        self.check_corrupt_input("confluence_to_md.py", ".html")
+
+    @NEEDS_DEPS
+    def test_word_importer_reports_corrupt_input_in_one_line(self):
+        self.check_corrupt_input("docx_to_md.py", ".docx")
+
+    @NEEDS_DEPS
+    def test_pdf_importer_reports_corrupt_input_in_one_line(self):
+        self.check_corrupt_input("pdf_to_md.py", ".pdf")
+
+    def check_missing_output_folder(self, name):
+        with tempfile.TemporaryDirectory() as directory:
+            source = self.write_valid_input(directory, name)
+            folder = Path(directory) / "absent"
+            target = folder / "output.md"
+            result = self.run_converter(name, source, target)
+            line = self.assert_conversion_error(result, source)
+            self.assertIn(repr(str(target)), line)
+            self.assertFalse(folder.exists())
+
+    def test_confluence_importer_does_not_create_a_missing_output_folder(self):
+        self.check_missing_output_folder("confluence_to_md.py")
+
+    @NEEDS_DEPS
+    def test_word_importer_does_not_create_a_missing_output_folder(self):
+        self.check_missing_output_folder("docx_to_md.py")
+
+    @NEEDS_DEPS
+    def test_pdf_importer_does_not_create_a_missing_output_folder(self):
+        self.check_missing_output_folder("pdf_to_md.py")
+
+    def run_main(self, main, source, target):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = main([str(source), str(target)])
+        return subprocess.CompletedProcess(
+            args=[], returncode=code, stdout=stdout.getvalue(), stderr=stderr.getvalue()
+        )
+
+    def check_filesystem_errors(self, name):
+        with tempfile.TemporaryDirectory() as directory:
+            source = self.write_valid_input(directory, name)
+            target = Path(directory) / "output.md"
+            main = load_script(name)["main"]
+            denied = PermissionError(13, "Permission denied", str(source))
+            with patch("pathlib.Path.is_file", side_effect=denied):
+                result = self.run_main(main, source, target)
+            line = self.assert_conversion_error(result, source)
+            self.assertIn("Permission denied", line)
+            full = OSError(28, "No space left\non device")
+            with patch("pathlib.Path.write_text", side_effect=full):
+                result = self.run_main(main, source, target)
+            line = self.assert_conversion_error(result, source)
+            self.assertIn("No space left on device", line)
+            self.assertIn(repr(str(target)), line)
+
+    def test_confluence_importer_reports_denied_access_and_full_disk(self):
+        self.check_filesystem_errors("confluence_to_md.py")
+
+    @NEEDS_DEPS
+    def test_word_and_pdf_importers_report_denied_access_and_full_disk(self):
+        for name in ("docx_to_md.py", "pdf_to_md.py"):
+            with self.subTest(script=name):
+                self.check_filesystem_errors(name)
+
+    def test_confluence_importer_reports_a_failed_stdin_read(self):
+        class BrokenStdin(io.StringIO):
+            def read(self, *args):
+                raise OSError(5, "Input/output error")
+
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "output.md"
+            main = load_script("confluence_to_md.py")["main"]
+            with patch("sys.stdin", BrokenStdin()):
+                result = self.run_main(main, "-", target)
+            line = self.assert_conversion_error(result, "-")
+            self.assertIn("Input/output error", line)
+            self.assertFalse(target.exists())
+
+    def assert_encoding_error_keeps_output(self, result, source, target, old_text):
+        line = self.assert_conversion_error(result, source)
+        self.assertIn("surrogates not allowed", line)
+        self.assertEqual(target.read_text(encoding="utf-8"), old_text)
+
+    def test_confluence_importer_keeps_old_output_when_title_is_not_utf8(self):
+        name = "confluence_to_md.py"
+        with tempfile.TemporaryDirectory() as directory:
+            source = self.write_valid_input(directory, name)
+            target = Path(directory) / "output.md"
+            old_text = "Old page text\nsecond line\n"
+            target.write_text(old_text, encoding="utf-8")
+            result = self.run_converter(name, source, target, "--title=\udcff")
+            self.assert_encoding_error_keeps_output(result, source, target, old_text)
+
+    @NEEDS_DEPS
+    def test_word_and_pdf_importers_keep_old_output_when_file_name_is_not_utf8(self):
+        for name in ("docx_to_md.py", "pdf_to_md.py"):
+            with self.subTest(script=name), tempfile.TemporaryDirectory() as directory:
+                source = self.write_valid_input(directory, name)
+                target = Path(directory) / "output.md"
+                old_text = f"Old text for {name}\nsecond line\n"
+                target.write_text(old_text, encoding="utf-8")
+                bad_name = "caf\udce9" + source.suffix
+                main = load_script(name)["main"]
+                with patch("pathlib.Path.name", new_callable=PropertyMock, return_value=bad_name):
+                    result = self.run_main(main, source, target)
+                self.assert_encoding_error_keeps_output(result, source, target, old_text)
 
     def test_md_to_confluence_help_prints_usage(self):
         self.assert_cli_help(

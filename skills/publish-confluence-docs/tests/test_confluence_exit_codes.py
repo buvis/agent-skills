@@ -1,6 +1,7 @@
 """Exit codes, attachment pagination, and curl uploads to a local test server."""
 
 import contextlib
+import http.client
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
@@ -582,6 +583,198 @@ class RedirectTests(unittest.TestCase):
             code, _ = self.run_main("confluence_attach.py", ["1", "a.png", "--token", "tok"], base)
         self.assertEqual(code, 0)
         self.assertEqual(seen, ["Bearer tok", "Bearer tok"])
+
+
+class InputCheckTests(unittest.TestCase):
+    NO_TOKEN = {
+        "confluence_attach.py": "ERROR: No token found. Set CONFLUENCE_TOKEN or pass --token.",
+        "confluence_embed_images.py": "ERROR: No token.",
+    }
+    LINE_BREAK = "ERROR: the token contains a line break."
+    BAD_BASE = "ERROR: CONFLUENCE_BASE_URL must start with http:// or https://."
+
+    def run_main(self, script, token, via, base="https://example.invalid"):
+        """Run main on two files; return (code, stdout, stderr, urlopen mock, curl mock).
+
+        `via` is "flag", "env", "absent", or "both" (the flag, with "envtok" in the environment).
+        """
+        with patch.dict(ENV, {"CONFLUENCE_BASE_URL": base}):
+            main = load(script)["main"]
+        answer = {"results": [], "title": "T", "body": {"storage": {"value": "<p>x</p>"}},
+                  "version": {"number": 1}}
+        args = ["1", "a.png", "b.png"] + (["--token", token] if via in ("flag", "both") else [])
+        env = {"env": {"CONFLUENCE_TOKEN": token},
+               "both": {"CONFLUENCE_TOKEN": "envtok"}}.get(via, {})
+        out, err = io.StringIO(), io.StringIO()
+        with patch.dict(os.environ, env, clear=True), \
+                patch("urllib.request.urlopen",
+                      side_effect=lambda *a, **kw: response(answer)) as opened, \
+                patch("subprocess.run", return_value=curl("200")) as invoked, \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(args)
+        return code, out.getvalue(), err.getvalue(), opened, invoked
+
+    def assert_refused(self, result, line):
+        code, out, err, opened, invoked = result
+        self.assertEqual(err, line + "\n")
+        self.assertEqual(out, "")
+        self.assertEqual(code, 1)
+        opened.assert_not_called()
+        invoked.assert_not_called()
+
+    def assert_sent(self, script, token, via, sent):
+        """Run main; every request and curl input holds `sent`, and no output line does."""
+        code, out, err, opened, invoked = self.run_main(script, token, via)
+        self.assertEqual(code, 0)
+        attach = script == "confluence_attach.py"
+        self.assertEqual([c.args[0].get_header("Authorization") for c in opened.call_args_list],
+                         [f"Bearer {sent}"] * (1 if attach else 2))
+        self.assertEqual([c.kwargs["input"] for c in invoked.call_args_list],
+                         [f"Authorization: Bearer {sent}\nX-Atlassian-Token: nocheck\n"]
+                         * (2 if attach else 0))
+        for part in (sent[:4], sent[-4:]):
+            self.assertNotIn(part, out + err)
+
+    def test_token_with_line_break_is_refused(self):
+        for script in self.NO_TOKEN:
+            for token in ("headmark\ntailmark", "headmark\rtailmark", "headmark\r\ntailmark",
+                          "headmark\n tailmark", "Tok1\nX-Evil: 1", "a\nb\nc", "a.b\n\n\tc-d"):
+                for via in ("flag", "env"):
+                    with self.subTest(script=script, token=token, via=via):
+                        self.assert_refused(self.run_main(script, token, via), self.LINE_BREAK)
+
+    def test_schemeless_base_url_is_named(self):
+        for script in self.NO_TOKEN:
+            for base in ("example.invalid", "localhost:8080", "ftp://example.invalid",
+                         "httpx://example.invalid", "https:/example.invalid",
+                         "http:example.invalid", "//example.invalid",
+                         "example.invalid/https://example.invalid"):
+                with self.subTest(script=script, base=base):
+                    result = self.run_main(script, "tok", "flag", base)
+                    self.assertNotIn("not Confluence JSON", result[2])
+                    self.assert_refused(result, self.BAD_BASE)
+
+    def test_whitespace_around_token_is_not_sent(self):
+        # The second token holds a backslash and an "n", which is not a line break.
+        for script in self.NO_TOKEN:
+            for token, sent in ((" tokmark\n", "tokmark"), ("\r\n\tkey\\n2 \r", "key\\n2"),
+                                (" AbC123+/xyzLONG== \n", "AbC123+/xyzLONG=="),
+                                ("a b\tc", "a b\tc")):
+                for via in ("flag", "env"):
+                    with self.subTest(script=script, token=token, via=via):
+                        self.assert_sent(script, token, via, sent)
+
+    def test_token_flag_wins_over_the_environment_token(self):
+        for script in self.NO_TOKEN:
+            with self.subTest(script=script):
+                self.assert_sent(script, "flagtok", "both", "flagtok")
+
+    def test_blank_or_missing_token_gives_the_no_token_line(self):
+        for script, line in self.NO_TOKEN.items():
+            for token, via in ((" \t\n", "flag"), ("\r\n ", "env"), ("", "flag"), ("", "env"),
+                               (None, "absent")):
+                with self.subTest(script=script, token=token, via=via):
+                    self.assert_refused(self.run_main(script, token, via), line)
+
+    def test_base_url_is_trimmed_and_its_scheme_may_be_upper_case(self):
+        for script in self.NO_TOKEN:
+            for base, trimmed in (("HTTPS://example.invalid", "HTTPS://example.invalid"),
+                                  (" https://example.invalid/ ", "https://example.invalid"),
+                                  ("\thttp://other.invalid//\n", "http://other.invalid"),
+                                  (" https://example.invalid:8443/wiki/ ",
+                                   "https://example.invalid:8443/wiki")):
+                with self.subTest(script=script, base=base):
+                    code, _, _, opened, invoked = self.run_main(script, "tok", "flag", base)
+                    self.assertEqual(code, 0)
+                    for call in opened.call_args_list:
+                        url = call.args[0].full_url
+                        self.assertTrue(url.startswith(trimmed + "/rest/api/content/1"), url)
+                    opened.assert_called()
+                    uploads = 2 if script == "confluence_attach.py" else 0
+                    self.assertEqual([c.args[0][-1] for c in invoked.call_args_list],
+                                     [trimmed + "/rest/api/content/1/child/attachment"] * uploads)
+
+    def test_bad_base_url_is_reported_before_a_bad_token(self):
+        for script in self.NO_TOKEN:
+            for token in ("headmark\ntailmark", " \n"):
+                for via in ("flag", "env"):
+                    with self.subTest(script=script, token=token, via=via):
+                        result = self.run_main(script, token, via, "example.invalid")
+                        self.assert_refused(result, self.BAD_BASE)
+
+
+class EmbedMessageTests(unittest.TestCase):
+    MAYBE = "; the update may have been applied, check the page before you run this again\n"
+    APPENDED = "Appended d.png at end of page\n"
+    setUp, run_with_answers = EmbedTests.setUp, EmbedTests.run_with_answers
+
+    def failures(self):
+        """Return fresh (answer, text) pairs."""
+        not_json = "Expecting value: line 1 column 1 (char 0)"
+        codes = ((409, "Conflict"), (500, "Broken"), (502, "Bad"))
+        cut, slow = MagicMock(), MagicMock()
+        cut.__enter__.return_value.read.side_effect = http.client.IncompleteRead(b"ab", 5)
+        slow.__enter__.return_value.read.side_effect = TimeoutError("timed out")
+        refused = [(urllib.error.HTTPError("https://x.invalid", code, why, {}, io.BytesIO()),
+                    f"HTTP Error {code}: {why}") for code, why in codes]
+        return [*refused, (urllib.error.URLError("down"), "<urlopen error down>"),
+                (TimeoutError("timed out"), "timed out"), (slow, "timed out"),
+                (cut, "HTTP exchange failed: IncompleteRead(2 bytes read, 5 more expected)"),
+                (b"[" * 200000, "the answer is nested too deeply"),
+                (b"<html>login</html>", not_json), (b"", not_json)]
+
+    def fail_with(self, answers, methods):
+        """Run main, check the failure and the requests made, and return the one stderr line."""
+        code, out, err, opened = self.run_with_answers(*answers, page_id="42")
+        self.assertEqual([c.args[0].get_method() for c in opened.call_args_list], methods)
+        self.assertIn("/rest/api/content/42", opened.call_args.args[0].full_url)
+        self.assertEqual((code, len(err.splitlines())), (1, 1), err)
+        self.assertEqual(out, self.APPENDED if "PUT" in methods else "")
+        return err
+
+    def test_page_without_a_usable_title_body_or_version_names_all_three(self):
+        pages = [{k: v for k, v in self.page.items() if k != gone} for gone in self.page]
+        pages += [{**self.page, "title": title} for title in (None, 5, 0, 1.5, [], ["T"], {})]
+        pages += [{**self.page, "body": {"storage": {"value": None}}},
+                  {**self.page, "version": {"number": None}}]
+        pages += [{**pages[0], "titles": "T"}, {}, [], [self.page]]
+        for page in pages:
+            with self.subTest(page=page):
+                err = self.fail_with([json.dumps(page).encode(), b'{"version": {"number": 2}}'],
+                                     ["GET"])
+                self.assertEqual(err, "ERROR: could not read page: expected a page object with "
+                                 "body.storage.value and version.number, and a string title\n")
+
+    def test_failed_update_says_that_it_may_have_been_applied(self):
+        shapes = (b"{}", b"[]", b'{"version": {}}', b'{"version": {"number": "2"}}')
+        shape = "expected a page object with version.number"
+        for answer, text in self.failures() + [(body, shape) for body in shapes]:
+            with self.subTest(answer=str(answer)[:60], text=text):
+                err = self.fail_with([json.dumps(self.page).encode(), answer], ["GET", "PUT"])
+                self.assertEqual(err, f"ERROR: page update failed: {text}{self.MAYBE}")
+
+    def test_failed_update_with_two_images_gives_the_same_warning(self):
+        answers, err = [response(self.page), urllib.error.URLError("down")], io.StringIO()
+        with patch("urllib.request.urlopen", side_effect=answers) as opened, \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = self.mod["main"](["1", "a.png", "b.png", "--token", "t"])
+        self.assertEqual((code, opened.call_count), (1, 2))
+        self.assertEqual(err.getvalue(),
+                         f"ERROR: page update failed: <urlopen error down>{self.MAYBE}")
+
+    def test_failed_read_does_not_say_that_an_update_was_applied(self):
+        for answer, text in self.failures():
+            with self.subTest(answer=str(answer)[:60], text=text):
+                err = self.fail_with([answer, b'{"version": {"number": 2}}'], ["GET"])
+                self.assertEqual(err, f"ERROR: could not read page: {text}\n")
+
+    def test_run_that_works_gives_no_warning(self):
+        for title, number in (("T", 2), ("5", 42)):
+            page = {**self.page, "title": title, "version": {"number": number - 1}}
+            code, out, err, _ = self.run_with_answers(
+                json.dumps(page).encode(), json.dumps({"version": {"number": number}}).encode())
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(out, f"{self.APPENDED}Updated to version {number}\n")
 
 
 if __name__ == "__main__":

@@ -93,7 +93,7 @@ function mount(page, { storage } = {}) {
     node.click()
     await flush()
   }
-  return { doc, flush, openTab, clickText }
+  return { doc, flush, openTab, clickText, storage: dom.window.localStorage }
 }
 
 function render(payload = PAYLOAD, { storage } = {}) {
@@ -182,19 +182,224 @@ test('builds an ADR from a decision on demand', async () => {
   assert.match(adr, /\*\*SQL Server\*\* — not chosen: cost/)
 })
 
+// The ticks of one mounted page, as a second page would find them in the same browser.
+async function tickFirstAction(payload) {
+  const { doc, flush, openTab, storage } = render(payload)
+  await openTab('Actions')
+  doc.querySelector('main tbody input[type=checkbox]').click()
+  await flush()
+  assert.match(doc.querySelector('main h2').textContent, /\(1\/\d+ done\)/)
+  return Object.fromEntries(Object.entries(storage))
+}
+
+async function tickedActions(payload, storage) {
+  const { doc, openTab } = render(payload, { storage })
+  await openTab('Actions')
+  return {
+    head: doc.querySelector('main h2').textContent.replace(/\s+/g, ' ').trim(),
+    ticked: [...doc.querySelectorAll('main tbody tr')]
+      .filter((tr) => tr.querySelector('input[type=checkbox]').checked)
+      .map((tr) => tr.querySelector('.linkish').textContent.trim()),
+  }
+}
+
+test('a new meeting with the same title and action ids starts without ticks', async () => {
+  const storage = await tickFirstAction(PAYLOAD)
+  const next = structuredClone(PAYLOAD)
+  next.transcript.turns[0].text = 'Agenda today is the release window.'
+  assert.deepEqual(await tickedActions(next, storage), { head: 'Actions (0/1 done)', ticked: [] })
+})
+
+test('a rebuilt debrief of the same meeting keeps its ticks', async () => {
+  const storage = await tickFirstAction(PAYLOAD)
+  const rebuilt = structuredClone(PAYLOAD)
+  rebuilt.extract.meta = { title: 'Another title', date: '2026-08-07' }
+  assert.deepEqual(await tickedActions(rebuilt, storage), {
+    head: 'Actions (1/1 done)',
+    ticked: ['Talk to reporting'],
+  })
+})
+
+test('an action keeps its tick when a new extract gives it another id', async () => {
+  const storage = await tickFirstAction(PAYLOAD)
+  const rebuilt = structuredClone(PAYLOAD)
+  const [action] = rebuilt.extract.actions
+  rebuilt.extract.actions = [{ ...action, id: 'a1', action: 'Found later' }, { ...action, id: 'a2' }]
+  assert.deepEqual((await tickedActions(rebuilt, storage)).ticked, ['Talk to reporting'])
+})
+
+test('the same action of another owner has its own tick', async () => {
+  const payload = structuredClone(PAYLOAD)
+  const [action] = payload.extract.actions
+  payload.extract.actions.push({ ...action, id: 'a2', assignee: 'Sam Okafor' })
+  const storage = await tickFirstAction(payload)
+  assert.equal((await tickedActions(payload, storage)).head, 'Actions (1/2 done)')
+})
+
+test('an action with other words under the same id is not ticked and not counted', async () => {
+  const storage = await tickFirstAction(PAYLOAD)
+  const rebuilt = structuredClone(PAYLOAD)
+  rebuilt.extract.actions[0].action = 'Book the release window'
+  assert.deepEqual(await tickedActions(rebuilt, storage), { head: 'Actions (0/1 done)', ticked: [] })
+})
+
 test('an action with no id stays ticked by its own text, not its position in the list', async () => {
   const payload = structuredClone(PAYLOAD)
-  const text = 'Draft the migration runbook'
-  payload.extract.actions = [{ action: text, assignee: 'Sam Okafor', due: '2026-08-20', t: 30 }]
-  const { doc, openTab } = render(payload, {
-    storage: { 'debrief-done:Store migration sync': JSON.stringify([text]) },
-  })
+  payload.extract.actions = [{ action: 'Draft the runbook', t: 30 }, { action: 'Order cake', t: 31 }]
+  const storage = await tickFirstAction(payload)
+  payload.extract.actions.reverse()
+  assert.deepEqual((await tickedActions(payload, storage)).ticked, ['Draft the runbook'])
+})
+
+test('an uncertain owner is marked in the actions table', async () => {
+  const payload = structuredClone(PAYLOAD)
+  payload.extract.actions = [
+    { action: 'Ask finance', assignee: 'Alex Rivera', assignee_confidence: 'low', t: 12 },
+    { action: 'Ask legal', assignee: 'Sam Okafor', assignee_confidence: 'high', t: 13 },
+  ]
+  const { doc, openTab } = render(payload)
   await openTab('Actions')
-  const row = [...doc.querySelectorAll('main tbody tr')].find((tr) => tr.textContent.includes(text))
-  assert.ok(row, 'missing the row for the seeded action')
-  const checkbox = row.querySelector('input[type=checkbox]')
-  assert.ok(checkbox, 'missing the row checkbox')
-  assert.equal(checkbox.checked, true, 'a ticked action with no id should stay checked after rebuild')
+  const owners = [...doc.querySelectorAll('main tbody tr')].map((tr) =>
+    tr.cells[2].textContent.replace(/\s+/g, ' ').trim(),
+  )
+  assert.deepEqual(owners, ['Alex Rivera unsure', 'Sam Okafor'])
+})
+
+test('the due column shows the spoken date, also when the exact one is empty', async () => {
+  const payload = structuredClone(PAYLOAD)
+  payload.extract.actions = [
+    { action: 'One', due: '', due_raw: 'next Friday', assignee: '', t: 1 },
+    { action: 'Two', due: '2026-08-14', due_raw: 'end of the sprint', t: 2 },
+    { action: 'Three', due: '', due_raw: '', t: 3 },
+  ]
+  const { doc, openTab } = render(payload)
+  await openTab('Actions')
+  const rows = [...doc.querySelectorAll('main tbody tr')].map((tr) =>
+    [2, 3].map((n) => tr.cells[n].textContent.replace(/\s+/g, ' ').trim()),
+  )
+  assert.deepEqual(rows, [['—', 'next Friday'], ['—', '2026-08-14 “end of the sprint”'], ['—', '—']])
+  assert.ok([...doc.querySelectorAll('.chip')].some((c) => c.textContent.trim() === 'unassigned'))
+})
+
+test('empty text reads as no data on every tab', async () => {
+  const payload = structuredClone(PAYLOAD)
+  payload.extract.meta.title = ''
+  payload.extract.agenda[0].coverage = ''
+  payload.extract.questions[0].asked_by = ''
+  payload.extract.decisions = [{ title: '', decision: 'Migrate to Postgres.', status: '', t: 5 }]
+  payload.extract.risks[0].raised_by = ''
+  payload.extract.glossary = [{ term: 'WAL', expansion: '', definition: '', t: 5 }]
+  const { doc, openTab } = render(payload)
+  const main = () => doc.querySelector('main').textContent.replace(/\s+/g, ' ')
+  assert.equal(doc.querySelector('h1').textContent.trim(), 'Meeting Debrief')
+  assert.match(main(), /Store migration covered/)
+  assert.match(main(), /asked by someone/)
+  await openTab('Decisions')
+  assert.equal(doc.querySelector('main .card h3').textContent.trim(), 'Migrate to Postgres.')
+  assert.equal(doc.querySelector('main .card .lbl').textContent.trim(), 'made')
+  await openTab('Insights')
+  assert.match(main(), /raised by someone/)
+  assert.match(main(), /WAL——/)
+})
+
+for (const ratio of [null, undefined]) {
+  test(`an on-topic ratio of ${ratio} prints no percentage`, async () => {
+    const payload = structuredClone(PAYLOAD)
+    payload.extract.quality = { on_topic_ratio: ratio, notes: ['closed every item'] }
+    const { doc, openTab } = render(payload)
+    await openTab('Insights')
+    assert.match(doc.querySelector('main').textContent, /closed every item/)
+    assert.doesNotMatch(doc.querySelector('main').textContent, /stayed on topic/)
+  })
+}
+
+test('an entity given as a number is shown', async () => {
+  const payload = structuredClone(PAYLOAD)
+  payload.extract.entities = { tickets: [4711] }
+  const { doc, openTab } = render(payload)
+  await openTab('Insights')
+  assert.match(doc.querySelector('main').textContent, /4711/)
+})
+
+test('a question answered in the meeting is shown with its answer', () => {
+  const payload = structuredClone(PAYLOAD)
+  payload.extract.questions.push(
+    { q: 'Is the nightly export enough?', answered: true, answer: 'Yes, says reporting.', t: 52.5 },
+  )
+  const { doc } = render(payload)
+  const section = [...doc.querySelectorAll('main section.sec')].find(
+    (s) => s.querySelector('h2')?.textContent.trim() === 'Answered',
+  )
+  assert.ok(section, 'missing the Answered section')
+  assert.match(section.textContent, /Is the nightly export enough\?/)
+  assert.match(section.textContent, /Yes, says reporting\./)
+  assert.equal(section.querySelector('.cue').textContent.trim(), '0:53')
+  assert.doesNotMatch(section.textContent, /Can reporting move/)
+})
+
+test('topic notes are shown for a transcript without timecodes', async () => {
+  const payload = structuredClone(PAYLOAD)
+  payload.transcript.meta.duration = 0
+  payload.extract.topics = [{ title: 'Store migration', summary: 'Picked Postgres.', notes: ['42k licence'] }]
+  const { doc, openTab } = render(payload)
+  await openTab('Timeline')
+  const main = doc.querySelector('main').textContent
+  assert.match(main, /no timecodes, so there is no timeline/)
+  assert.match(main, /Picked Postgres\./)
+  assert.match(main, /42k licence/)
+})
+
+test('findings of one moment sit in a row per kind, each mark with a spoken name', async () => {
+  const payload = structuredClone(PAYLOAD)
+  payload.extract.decisions[0].t = 12
+  const { doc, openTab } = render(payload)
+  await openTab('Timeline')
+  const rows = [...doc.querySelectorAll('main .lane')]
+    .filter((lane) => lane.querySelector('.pin'))
+    .map((lane) => [
+      lane.querySelector('.lane-name').textContent.trim(),
+      [...lane.querySelectorAll('.pin')].map((pin) => pin.getAttribute('aria-label')),
+    ])
+  assert.deepEqual(rows, [
+    ['decisions', ['decision: Use Postgres (0:12)']],
+    ['actions', ['action: Talk to reporting (0:12)']],
+    ['questions', ['question: Can reporting move? (0:12)']],
+    ['risks', ['risk: Reporting reads the old store (0:12)']],
+  ])
+})
+
+test('speaker names in the transcript use the text colour, with the speaker colour as a dot', async () => {
+  const { doc, openTab } = render()
+  await openTab('Transcript')
+  const meta = doc.querySelector('.turn .meta')
+  assert.equal(meta.querySelector('.who').getAttribute('style'), null)
+  assert.match(meta.querySelector('.dot').getAttribute('style'), /--cat1/)
+})
+
+// WCAG AA asks 4.5 for text of normal size.
+test('text colours keep a readable contrast on every ground they are used on', () => {
+  const css = readFileSync(new URL('./src/app.css', import.meta.url), 'utf8')
+  const colour = (name) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))[1]
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (text, ground) =>
+    (luminance(colour(ground)) + 0.05) / (luminance(colour(text)) + 0.05)
+  const pairs = [
+    ...['ink', 'ink-2', 'muted', 'accent'].flatMap((text) =>
+      ['plane', 'surface', 'raised'].map((ground) => [text, ground]),
+    ),
+    ...['good', 'warning', 'serious', 'critical'].map((text) => [text, 'raised']),
+  ]
+  const weak = pairs
+    .filter(([text, ground]) => contrast(text, ground) < 4.5)
+    .map(([text, ground]) => `${text} on ${ground}: ${contrast(text, ground).toFixed(2)}`)
+  assert.deepEqual(weak, [])
+  // the status colours are only used in labels, which bring their own ground
+  assert.match(css.match(/\.lbl \{[^}]*\}/)[0], /background: var\(--raised\)/)
 })
 
 test('brief tiles show numeric counts and no not-run note when extract_ran is absent from the payload', async () => {
@@ -464,6 +669,35 @@ const DUPLICATE_CASES = [
     tab: 'Timeline',
     text: 'Duplicate topic note.',
     count: 2,
+  },
+  {
+    name: 'renders two actions sharing an id instead of crashing',
+    mutate: (payload) => {
+      payload.extract.actions = [{ id: 'a1', action: 'Same id.' }, { id: 'a1', action: 'Same id.' }]
+    },
+    tab: 'Actions',
+    text: 'Same id.',
+    count: 2,
+  },
+  {
+    name: 'renders two decisions sharing an id instead of crashing',
+    mutate: (payload) => {
+      payload.extract.decisions = [{ id: 'd1', title: 'Same id.' }, { id: 'd1', title: 'Same id.' }]
+    },
+    tab: 'Decisions',
+    text: 'Same id.',
+    count: 2,
+  },
+  {
+    name: 'renders two topics sharing an id instead of crashing',
+    mutate: (payload) => {
+      payload.extract.topics = [
+        { id: 't1', title: 'Same id.', t: 1, end: 2 }, { id: 't1', title: 'Same id.', t: 3, end: 4 },
+      ]
+    },
+    tab: 'Timeline',
+    text: 'Same id.',
+    count: 4, // lane and card, as above
   },
 ]
 

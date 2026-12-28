@@ -6,7 +6,9 @@
 
   const { transcript, extract, extractRan } = getContext('meeting')
 
-  const open = (extract.questions ?? []).filter((q) => !q.answered)
+  const questions = extract.questions ?? []
+  const open = questions.filter((q) => !q.answered)
+  const answered = questions.filter((q) => q.answered)
   const unresolvedRisks = (extract.risks ?? []).filter((r) => !r.addressed)
   const paragraphs = (extract.summary ?? '').split(/\n\s*\n/).filter(Boolean)
   const na = '—'
@@ -61,7 +63,7 @@
                   ? 'sev-warning'
                   : 'sev-good'}"
             >
-              {item.coverage ?? 'covered'}
+              {item.coverage || 'covered'}
             </span>
             {#if item.planned === false}<span class="lbl">unplanned</span>{/if}
             <Cue t={item.t} />
@@ -80,8 +82,20 @@
       <div class="card" style="border-left-color: var(--warning)">
         <div class="spread"><h3>{item.q}</h3><Cue t={item.t} /></div>
         <div class="muted">
-          asked by {item.asked_by ?? 'someone'}{item.owner ? ` · owner ${item.owner}` : ''}
+          asked by {item.asked_by || 'someone'}{item.owner ? ` · owner ${item.owner}` : ''}
         </div>
+      </div>
+    {/each}
+  </section>
+{/if}
+
+{#if answered.length}
+  <section class="sec">
+    <h2>Answered</h2>
+    {#each answered as item, i (i)}
+      <div class="card" style="border-left-color: var(--good)">
+        <div class="spread"><h3>{item.q}</h3><Cue t={item.t} /></div>
+        <div>{item.answer || 'The answer was not recorded.'}</div>
       </div>
     {/each}
   </section>

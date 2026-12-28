@@ -122,7 +122,13 @@ def convert(input_path: str, output_path: str):
             lines.append(extract_tables(tbl))
             lines.append("")
 
-    Path(output_path).write_text("\n".join(lines), encoding="utf-8")
+    text = "\n".join(lines)
+    text.encode("utf-8")  # fails before the write can empty an existing output file
+    try:
+        Path(output_path).write_text(text, encoding="utf-8")
+    except OSError as exc:
+        exc.filename = output_path  # an error after the open, such as a full disk, has no path
+        raise
     print(f"Created: {output_path}")
 
 
@@ -133,10 +139,15 @@ def main(argv=None):
     parser.add_argument("input", help="Word file to convert")
     parser.add_argument("output", help="Markdown file to write")
     args = parser.parse_args(argv)
-    if not Path(args.input).is_file():
-        parser.error(f"input file not found: {args.input}")
-    convert(args.input, args.output)
-    return 0
+    try:
+        if Path(args.input).is_file():
+            convert(args.input, args.output)
+            return 0
+    except Exception as exc:
+        message = f"ERROR: cannot convert {args.input}: {exc}"
+        print(" ".join(message.splitlines()), file=sys.stderr)
+        return 1
+    parser.error(f"input file not found: {args.input}")
 
 
 if __name__ == "__main__":

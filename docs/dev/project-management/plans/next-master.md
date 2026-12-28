@@ -107,7 +107,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [x] **Lane B, `feature/backlog-confluence`:** run 00204 to 00209, then 00228
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-confluence`. 00207 needs 00205 and 00206 done first.
   Done 2026-12-25: 00204 to 00209, 00228 and 00235 (redirect fix) are in `prds/done/` on `master` (merge `f52f191a`). Keep `refs/private/backlog-confluence/02e2099` private.
-  State 2026-12-26: the worktree stays for its follow-up PRDs 00233 (current lane step) and 00234, and for the operator checks. Its own plan holds them.
+  State 2026-12-27: 00233 and 00234 are in `prds/done/` too (merge `f284b53f`). The worktree stays for the operator checks and small follow-ups in its own plan.
 - [x] **Lane C, `feature/backlog-brush`:** run 00223 to 00226, then 00200
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-brush`.
   Done 2026-12-27: 00223 to 00226, 00200 and 00231 are in `prds/done/` on `master` (pull request 63, merge `9bc934b0`).
@@ -162,8 +162,12 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   The commit adds 4 `CHANGELOG.md` lines and an audit resolution document dated 2026-11-18. The worktree also holds `docs/dev/tmp/` content.
   Done 2026-12-23: the commit is on `master` as `8f2d0db` (cherry-pick, no conflict). Worktree and branch removed.
   Its temporary files, with the review prompt and output that the audit document names, are in `docs/dev/tmp/worktree-debrief-dependency-audit/` of the main checkout.
-- [ ] Run the debrief-meeting PRDs 00218, 00219, 00220
-  State 2026-12-27: the worktree `bugfix-debrief-backlog` runs them. Do not start them on `master`.
+- [x] Run the debrief-meeting PRDs 00218, 00219, 00220
+  Done 2026-12-27: merged as af406db2, pushed as dce6268d, CI run 52130625746 is green.
+  The lane also decided the agoge report of 2026-12-27. New PRDs from it: 00237 to 00242 in `prds/backlog/`.
+  Lane closed 2026-12-28: its plan is removed. Its temporary files are in `docs/dev/tmp/worktree-bugfix-debrief-backlog/` of the main checkout.
+  The agoge report is `docs/dev/project-management/audit-results/agoge-2026-12-27.md` of the main checkout. Git ignores it.
+  PRDs 00237, 00238 and 00239 waited for 00234, which is in `prds/done/` since 2026-12-27. Nothing holds them now.
 - [ ] Qualify Qwen4-35B with its own eval
   Its registry line has no qualifying eval behind it. The 00183 rerun is the first evidence, and it is inconclusive (7 of 12 against 5 of 12).
 - [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch

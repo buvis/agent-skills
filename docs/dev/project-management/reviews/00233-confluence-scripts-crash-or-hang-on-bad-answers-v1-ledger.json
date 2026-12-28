@@ -1,0 +1,90 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Attachment uploads can still wait forever. The curl POST has no `--max-time` or `--connect-timeout` and `subprocess.run` has no `timeout`; against a silent local server `upload()` was still blocked after 45 s. The PRD limits `timeout=30` to `urlopen`, but its problem statement names \"wait forever\"",
+    "file": "skills/publish-confluence-docs/scripts/confluence_attach.py:102",
+    "reason": "single-voice; settled in the design (Risks: the PRD limits the timeout to urlopen, and a large upload can take longer than 30 seconds). R1 makes the changelog say so."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Whitespace-only base URLs now produce an argument error, but no test pins this change. Add a case for both scripts asserting exit 2, the missing-base message and zero requests.",
+    "file": "skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:679",
+    "reason": "single-voice; both halves are pinned: the trim by test_base_url_is_trimmed_and_its_scheme_may_be_upper_case, the argument error for a missing URL by test_confluence_portability.py:58"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The test server catches every OSError from accept, request reading and response writing. Catch the expected socket timeout separately and propagate unexpected server errors to the test thread.",
+    "file": "skills/publish-confluence-docs/tests/test_confluence_transport.py:321",
+    "reason": "single-voice; a server failure cannot make these tests pass, because each one asserts the exact error name and the methods that the server received"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The negative JSON-message assertion duplicates the exact stderr comparison in assert_refused. Remove the negative assertion.",
+    "file": "skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:654",
+    "reason": "single-voice; the PRD asks for this wording check by name, and it costs one line"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Two tests manually calculate the warning suffix length and slice stderr. Replace both comparisons with `self.assertTrue(err.endswith(PUT_END + \"\\n\"), err)` using the applicable error string.",
+    "file": "skills/publish-confluence-docs/tests/test_confluence_transport.py:178",
+    "reason": "single-voice; style of a correct assertion"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Mechanical replay reports 11 touched tests passing against the base, including both named acceptance tests. On the base overlay, run `uv run python -m unittest discover -s skills/publish-confluence-docs/tests -p test_confluence_exit_codes.py -k InputCheckTests -k EmbedMessageTests -v` and compare individual subtest failures with the replay classifications.",
+    "file": "skills/publish-confluence-docs/tests/test_confluence_exit_codes.py:638",
+    "reason": "contradicted by measurement: the replay script does not count SUBFAILED; 24 of 33 new tests fail on the old code and the other 9 pin behavior that must stay"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Mechanical replay reports 19 touched tests passing against the base, including the timeout assertion. On the base overlay, run `uv run python -m unittest discover -s skills/publish-confluence-docs/tests -p test_confluence_transport.py -v` and distinguish preservation tests from missed subtest failures.",
+    "file": "skills/publish-confluence-docs/tests/test_confluence_transport.py:96",
+    "reason": "contradicted by measurement: the replay script does not count SUBFAILED; 24 of 33 new tests fail on the old code and the other 9 pin behavior that must stay"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Stale design note: it says `main` in the embed script has 53 lines and \"Splitting it is not part of this fix\", but 5c3dbfd1 extracted `place_image` and `main` is now 42 lines. Update or drop the bullet.",
+    "file": "docs/dev/project-management/designs/00233-confluence-scripts-crash-or-hang-on-bad-answers-v1-design.md:170",
+    "reason": "single-voice; a line count in the design record of this PRD, with no effect on the code"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "No code change needed: both [MECH] fail-first lines (\"11\" and \"19 touched tests pass against the pre-change code\") are false positives. The replay counted parent tests as passed while their subTests failed. I reran the new test classes with `unittest` against a scratch copy of 329a82ab: 24 of 33 fail there. The 9 that pass are accept-path or preservation tests.",
+    "file": "N/A",
+    "reason": "single-voice; no change asked for, it confirms the measurement in R7 and R8"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "With `curl` missing from PATH, `confluence_attach.py` ends in a `FileNotFoundError` traceback (reproduced) instead of one `ERROR:` line. This is outside the cases the PRD lists",
+    "file": "skills/publish-confluence-docs/scripts/confluence_attach.py:102",
+    "reason": "single-voice; older than this PRD and not in its list; SKILL.md names curl as a prerequisite to check first"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "A base URL with `user:password@` passes the new check, and the transport error then prints the password: `InvalidURL(\"nonnumeric port: 'made-up-pass@example.invalid'\")` (reproduced with the attach script; the embed script uses the same code path)",
+    "file": "skills/publish-confluence-docs/scripts/confluence_attach.py:116",
+    "reason": "single-voice; settled in the design (Not covered: a base URL that holds user:password@)"
+  }
+]

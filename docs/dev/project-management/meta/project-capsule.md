@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-27 (catchup on `master` for 00221; Key Invariants and Architecture unchanged)
+Generated: 2026-12-27 (catchups on `master` for 00221 and on `feature/backlog-confluence` for 00234; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -58,6 +58,17 @@ Generated: 2026-12-27 (catchup on `master` for 00221; Key Invariants and Archite
 
 ## Active Work
 
+### Batch 202612271335 (worktree `backlog-confluence`)
+- [x] 00233-confluence-scripts-crash-or-hang-on-bad-answers-v1 (1 cycle, full
+  lane)
+- [x] 00234-importers-traceback-on-conversion-errors-v1 (1 cycle, full lane).
+  The importers have no code consumers: `write-abap-specs` names two of them in
+  prose, and only their own tests import them
+
+Observations: the fail-first replay counts a test whose `subTest` failed as
+passed. Compare its numbers with a `unittest` run on the old scripts. The full
+gate skips the Word and PDF tests: run them with the skill dependencies.
+
 ### Batch 202612102227 (main checkout, `master`)
 - [x] 00183-qwen-ivan-capability-eval-v2 (3 cycles, full lane). Closed
   inconclusive 2026-12-27: the rerun accepted Qwen4 on 7 of 12 tasks and Sonnet
@@ -83,12 +94,23 @@ Open PRDs, measured 2026-12-28:
 - [ ] 00222, 00227: use-qwen, free to run since 00183 closed. 00222 lands after
   00221, because it builds the link index that both walks share.
 - [ ] 00232: home-path test, repo scope.
-- [ ] 00218, 00219, 00220: done on the branch `bugfix/debrief-backlog`, not
-  merged to `master`.
-- [ ] 00233, 00234: owned by the worktree `backlog-confluence`.
+- [ ] 00237, 00238, 00239: publish-confluence-docs, free to run since 00234
+  closed.
+- [ ] 00240, 00241: brush. 00242: purge-devtmp. All free to run.
 
 Observations: `autopilot select` takes the lowest number and does not see lane
 ownership. Start each run on `master` with an explicit PRD file name.
+
+### Batch 202612271040 (branch bugfix/debrief-backlog)
+- [x] 00218-debrief-docx-member-size-uncapped-v1 (1 cycle, fast-track lane)
+- [x] 00219-debrief-full-name-shown-initial-v1 (1 cycle, fast-track lane)
+- [x] 00220-debrief-build-unchecked-turn-shapes-v1 (1 cycle, fast-track lane)
+
+Observations: known limit in 00218 - an understated bzip2 or LZMA member still
+inflates in full on a Python whose `zipfile` does not bound those methods.
+The two deferred items (00220-c1-1, 00219-c1-1) and the debrief findings of the
+agoge report of 2026-12-27 are fixed on the same branch. Dispositions:
+`docs/dev/project-management/reviews/agoge-2026-12-27-triage.md`.
 
 ### Batch 202612222100 (branch feature/backlog-brush)
 - [x] 00231-devtmp-store-containment-v1 (1 cycle, fast-track lane)
@@ -236,6 +258,13 @@ jobs green (Windows included), not yet merged to master.
   `test_eval_tree_state.py:122-132` (`_commit_symlink`, 0.016, a fixture
   helper). `engram status --scope portfolio` exits 1: stale rows in memory
   (19), prd (12), code (166), decision (1).
+- 2026-12-27, topic "backlog confluence Markdown importers traceback on
+  unreadable input or a missing output folder": engram skipped (the catchup
+  probe reported it unavailable). Direct context: review of 00209 and commit
+  `159194d` (argument errors of the same importers).
+- 2026-12-27, topic "backlog confluence Confluence scripts crash, hang or
+  mislead on bad input and answers": engram skipped (the catchup probe reported
+  it unavailable). Direct context: reviews of 00206 and 00228, PRD 00235.
 - 2026-12-20, topic "qwen eval evidence Harden evaluation evidence before
   rerunning 00183": repo hits are weak (0.015-0.016) reviews of 00086 and
   00051 (the harness core). The direct context is the 00183 review 1 ledger
@@ -262,6 +291,13 @@ jobs green (Windows included), not yet merged to master.
   `5bc865cf` (2026-12-26, the Python 3.10 status 308 subtests, since fixed);
   run 52068558258 (`5a483a99`) passed all 9 jobs, and a newer run was in
   progress at catchup.
+- Measured 2026-12-27, later pass: v0.3.0 is published, 7 commits on master
+  since. The last finished master CI run is green. The 00233 and 00234
+  changelog lines are under `[Unreleased]` since the merge of this day.
+- Measured 2026-12-27: 1 open issue (#54); 4 open Renovate PRs (#55, #57, #60,
+  #62). Master CI is green on its last two finished runs of the day. The last
+  failure (`5bc865cf`, 2026-12-26) was the 308 redirect test on Python 3.10,
+  fixed in `1a5d97e4`. 961 commits since v0.2.0.
 - Measured 2026-12-20: 1 open issue (#54 sweep-fix skips hidden files);
   5 open Renovate PRs (#55, #57-#60), CI failing on all their branches.
   Master CI failed at `8a38a19` (2026-12-14) only on

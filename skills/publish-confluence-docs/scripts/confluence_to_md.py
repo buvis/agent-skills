@@ -219,7 +219,13 @@ def convert(input_text: str, output_path: str, title: str = ""):
         "---",
         "",
     ])
-    Path(output_path).write_text(front_matter + md + "\n", encoding="utf-8")
+    text = front_matter + md + "\n"
+    text.encode("utf-8")  # fails before the write can empty an existing output file
+    try:
+        Path(output_path).write_text(text, encoding="utf-8")
+    except OSError as exc:
+        exc.filename = output_path  # an error after the open, such as a full disk, has no path
+        raise
     print(f"Created: {output_path}")
 
 
@@ -234,15 +240,17 @@ def main(argv=None):
         help="Page title for the Markdown front matter. Use --title=-x for a title starting with -.",
     )
     args = parser.parse_args(argv)
-    if args.input == "-":
-        text = sys.stdin.read()
-    else:
-        source = Path(args.input)
-        if not source.is_file():
-            parser.error(f"input file not found: {args.input}")
-        text = source.read_text(encoding="utf-8")
-    convert(text, args.output, args.title)
-    return 0
+    from_stdin = args.input == "-"
+    try:
+        if from_stdin or Path(args.input).is_file():
+            text = sys.stdin.read() if from_stdin else Path(args.input).read_text(encoding="utf-8")
+            convert(text, args.output, args.title)
+            return 0
+    except Exception as exc:
+        message = f"ERROR: cannot convert {args.input}: {exc}"
+        print(" ".join(message.splitlines()), file=sys.stderr)
+        return 1
+    parser.error(f"input file not found: {args.input}")
 
 
 if __name__ == "__main__":
