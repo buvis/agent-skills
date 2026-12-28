@@ -473,5 +473,180 @@ class ConverterCliTests(unittest.TestCase):
             self.assertIn("Report", [paragraph.text for paragraph in document.paragraphs])
 
 
+def storage_macro(name, body=None, **settings):
+    parameters = "".join(
+        f'<ac:parameter ac:name="{key}">{value}</ac:parameter>' for key, value in settings.items()
+    )
+    rich = "" if body is None else f"<ac:rich-text-body>{body}</ac:rich-text-body>"
+    return f'<ac:structured-macro ac:name="{name}">{parameters}{rich}</ac:structured-macro>'
+
+
+def storage_code(text, **settings):
+    opened = storage_macro("code", **settings).removesuffix("</ac:structured-macro>")
+    body = f"<ac:plain-text-body><![CDATA[{text}]]></ac:plain-text-body>"
+    return f"{opened}{body}</ac:structured-macro>"
+
+
+class ImporterContentTests(unittest.TestCase):
+    def to_markdown(self, storage):
+        parser = load_script("confluence_to_md.py")["ConfluenceToMd"]()
+        parser.feed(storage)
+        return parser.get_markdown()
+
+    def test_code_blocks_keep_cdata_lines_and_angle_brackets(self):
+        storage = (
+            storage_code("if a < b:\n    print(a > c)", language="python")
+            + "<p>Between</p>"
+            + storage_code("cat <in >out\necho ]] done", language="bash")
+        )
+        self.assertEqual(
+            self.to_markdown(storage),
+            "```python\nif a < b:\n    print(a > c)\n```\n\n"
+            "Between\n\n```bash\ncat <in >out\necho ]] done\n```",
+        )
+
+    def test_link_text_in_cdata_is_kept(self):
+        storage = (
+            '<p><a href="https://example.invalid/x"><![CDATA[Docs <v2>]]></a></p>'
+            '<p><ac:link><ri:page ri:content-title="Target" />'
+            "<ac:plain-text-link-body><![CDATA[Read me]]></ac:plain-text-link-body>"
+            "</ac:link></p>"
+        )
+        self.assertEqual(
+            self.to_markdown(storage),
+            "[Docs <v2>](https://example.invalid/x)\n\nRead me",
+        )
+
+    def test_text_after_a_panel_holding_a_macro_is_kept(self):
+        inner = (
+            ("code", storage_code("ls", language="bash"), "ls"),
+            ("status", storage_macro("status", title="DONE"), "DONE"),
+        )
+        for label, macro, kept in inner:
+            with self.subTest(inner=label):
+                markdown = self.to_markdown(
+                    storage_macro("info", f"<p>Inside</p>{macro}")
+                    + "<h2>After</h2><p>Last words</p>"
+                )
+                self.assertTrue(markdown.startswith("> **Info:** Inside"), markdown)
+                self.assertIn(kept, markdown.split("## After")[0])
+                self.assertTrue(markdown.endswith("\n\n## After\nLast words"), markdown)
+
+    def test_exported_code_blocks_import_with_their_language_not_the_theme(self):
+        source_text = (
+            "```bash\nsort <in >out && echo ok\nwc -l out\n```\n\n"
+            "```python\nif 1 < 2:\n    print('>')\n```"
+        )
+        exporter = load_script("md_to_confluence.py")
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.md"
+            source.write_text(source_text + "\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                storage = exporter["convert"](str(source))
+        self.assertEqual(self.to_markdown(storage), source_text)
+
+    def test_status_macro_becomes_its_title_only(self):
+        storage = (
+            "<p>Build: "
+            + storage_macro("status", colour="Green", title="DONE")
+            + " Deploy: "
+            + storage_macro("status", title="BLOCKED", colour="Red")
+            + " end</p>"
+        )
+        self.assertEqual(self.to_markdown(storage), "Build: DONE Deploy: BLOCKED end")
+
+    def test_other_macro_settings_are_dropped_and_toc_gives_no_output(self):
+        storage = (
+            "<p>Top</p>"
+            + storage_macro("toc", maxLevel="3")
+            + storage_macro("jira", server="Tracker", key="ABC-1")
+            + storage_macro("expand", "<p>Hidden text</p>", title="Click me")
+            + storage_code("one", theme="Midnight", title="Sample", linenumbers="true")
+            + storage_code("two", theme="Confluence", language="sql", collapse="true")
+        )
+        self.assertEqual(
+            self.to_markdown(storage),
+            "Top\n\nHidden text\n\n```\none\n```\n\n```sql\ntwo\n```",
+        )
+
+    def test_titled_warning_with_list_and_code_becomes_a_quote(self):
+        body = (
+            "<p>Never run this.</p><ul><li>one</li><li>two</li></ul>"
+            + storage_code("rm -rf x\nls", language="bash")
+        )
+        storage = storage_macro("warning", body, title="Careful") + "<p>After</p>"
+        self.assertEqual(
+            self.to_markdown(storage),
+            "> **Warning:** **Careful** Never run this.\n>\n> - one\n> - two\n>\n"
+            "> ```bash\n> rm -rf x\n> ls\n> ```\n\nAfter",
+        )
+
+    def test_each_panel_kind_is_quoted_and_other_macros_are_not(self):
+        for name, kind in (("info", "Info"), ("note", "Note"), ("tip", "Tip")):
+            with self.subTest(panel=name):
+                storage = (
+                    "<p>Before</p>"
+                    + storage_macro(name, f"<p>{kind} body</p>")
+                    + storage_macro(f"{name}s", "<p>Plain words</p>")
+                )
+                self.assertEqual(
+                    self.to_markdown(storage),
+                    f"Before\n\n> **{kind}:** {kind} body\n\nPlain words",
+                )
+
+    def test_empty_panel_gives_no_output(self):
+        for body in (None, "", "<p> </p>"):
+            with self.subTest(body=body):
+                storage = (
+                    "<p>Before</p>"
+                    + storage_macro("note", body)
+                    + "<p>Middle</p>"
+                    + storage_macro("tip", "<p>Real</p>")
+                )
+                self.assertEqual(
+                    self.to_markdown(storage), "Before\n\nMiddle\n\n> **Tip:** Real"
+                )
+
+    def test_panel_in_a_table_cell_leaves_plain_text_in_the_cell(self):
+        storage = (
+            "<table><tr><th>Name</th><th>Note</th></tr>"
+            f"<tr><td>first</td><td>{storage_macro('info', '<p>Keep me</p>')}</td></tr>"
+            f"<tr><td>{storage_macro('warning', '<p>Me too</p>')}</td>"
+            f"<td>{storage_macro('status', colour='Blue', title='OPEN')}</td></tr>"
+            "</table><p>After</p>"
+        )
+        self.assertEqual(
+            self.to_markdown(storage),
+            "| Name | Note |\n| --- | --- |\n| first | Keep me |\n| Me too | OPEN |\n\nAfter",
+        )
+
+    def test_images_become_placeholders_naming_the_attachment_or_url(self):
+        storage = (
+            '<p>See <ac:image ac:width="300"><ri:attachment ri:filename="Wide.png" />'
+            '</ac:image> and <ac:image><ri:url ri:value="https://example.invalid/a.png" />'
+            "</ac:image> here</p>"
+            '<p><ac:link><ri:attachment ri:filename="spec.pdf" />'
+            "<ac:plain-text-link-body><![CDATA[Spec]]></ac:plain-text-link-body></ac:link></p>"
+            "<table><tr><th>Shot</th></tr><tr><td>"
+            '<ac:image><ri:attachment ri:filename="Tall.jpg" /></ac:image>'
+            "</td></tr></table>"
+        )
+        self.assertEqual(
+            self.to_markdown(storage),
+            "See [Image: Wide.png] and [Image: https://example.invalid/a.png] here\n\n"
+            "Spec\n\n| Shot |\n| --- |\n| [Image: Tall.jpg] |",
+        )
+
+    def test_pipes_are_escaped_in_table_cells_only(self):
+        storage = (
+            "<p>x | y</p><table><tr><th>A|B</th><th>Plain</th></tr>"
+            "<tr><td>a | b || c</td><td><![CDATA[d|e]]></td></tr></table>"
+        )
+        self.assertEqual(
+            self.to_markdown(storage),
+            "x | y\n\n| A\\|B | Plain |\n| --- | --- |\n| a \\| b \\|\\| c | d\\|e |",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
