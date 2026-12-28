@@ -131,6 +131,11 @@ adds tests is picked up with no config change. One of them, the `create-skill`
 validator's acceptance test, runs every skill in this repo through the
 live-profile bash lint.
 
+Tests marked `slow` (real-clock hang and timeout cases) are deselected unless
+you pass `--run-slow`; CI passes it on every lane. Add `--run-slow` to
+`uv run pytest` or `scripts/gate.py` when a change touches process bounds,
+kills or timeouts under `skills/use-qwen/scripts/eval_harness/`.
+
 This repository is public. Keep personal paths, usernames, hostnames,
 employer names, and private project names out of it, including inside
 examples and sample output. Write examples as `/Users/you/...` with generic
