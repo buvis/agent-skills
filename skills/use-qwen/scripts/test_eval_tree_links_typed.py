@@ -6,11 +6,12 @@ a test file at. The archive builders, the template builders and the fixtures
 stay spelled there and are imported here, so there is one spelling of each.
 """
 import os
+import sys
 from pathlib import Path
 
 import pytest
 
-from eval_harness import trees
+from eval_harness import trees, trees_names
 
 # `bare_ci` and `built_repo` are fixtures: pytest resolves them from this
 # module's own namespace, so they have to be imported even though nothing here
@@ -266,35 +267,137 @@ def test_fresh_clone_writes_chain_link_text_in_host_separator_form(
 # -- cost of typing the links --------------------------------------------------
 
 
+# Folds per member no build that indexes an archive once comes near, and any
+# build that folds the archive again for each link or file goes far past.
+MAX_FOLDS_PER_MEMBER = 40
+
+
+def _count_folds(monkeypatch) -> list:
+    """Record every name folded, under either module name `_fold` goes by."""
+    folded = []
+    real = trees_names._fold
+
+    def counting(name):
+        folded.append(name)
+        return real(name)
+
+    monkeypatch.setattr(trees, "_fold", counting)
+    monkeypatch.setattr(trees_names, "_fold", counting)
+    return folded
+
+
+def _extract_counting_steps(bundle: bytes, staging: Path) -> tuple:
+    """`_extract_bundle`'s members, and the lines eval_harness ran to get them.
+
+    A loop's every pass is a line run, so a walk is counted even where it
+    folds nothing.
+    """
+    package = os.path.dirname(trees.__file__)
+    steps = 0
+
+    def tracer(frame, event, arg):
+        nonlocal steps
+        if os.path.dirname(frame.f_code.co_filename) != package:
+            return None
+        steps += 1
+        return tracer
+
+    staging.mkdir()
+    previous = sys.gettrace()
+    sys.settrace(tracer)
+    try:
+        members = trees._extract_bundle(bundle, staging)
+    finally:
+        sys.settrace(previous)
+    return members, steps
+
+
+def _numbered_files(count: int) -> list:
+    """`count` files under `pkg/`, no two with the same content."""
+    return [(f"pkg/f{i}.txt", ("file", b"%d\n" % i)) for i in range(count)]
+
+
+def _assert_laid(staging: Path, crafted: list, members: list, calls: list) -> None:
+    """Every crafted member is there; `d` and `e` links alone are directory links."""
+    assert [m.name for m in members] == [name for name, _ in crafted]
+    links = [(name, data) for name, (kind, data) in crafted if kind == "sym"]
+    assert calls == [(name, _host_form(to), name[0] in "de") for name, to in links]
+    for name, (kind, data) in crafted:
+        if kind == "file":
+            assert (staging / name).read_bytes() == data, name
+    for name, _ in links:
+        assert (staging / name).is_symlink(), name
+        if name[0] in "de":
+            assert (staging / name / "f1.txt").read_bytes() == b"1\n", name
+        else:
+            assert (staging / name).read_bytes() == b"%d\n" % int(name[1:]), name
+
+
 @NEEDS_SYMLINKS
 def test_template_build_folds_grow_linearly_with_links(tmp_path, monkeypatch):
     # Counts name folds, not wall time: a build that walks every member again
     # for each link folds more per member the more links the archive holds.
-    folds = 0
-    real = trees._fold
-
-    def counting(*args, **kwargs):
-        nonlocal folds
-        folds += 1
-        return real(*args, **kwargs)
-
-    monkeypatch.setattr(trees, "_fold", counting)
-    files = [(f"pkg/f{i}.txt", ("file", b"%d\n" % i)) for i in range(200)]
-    folds_per_member = {}
+    folded = _count_folds(monkeypatch)
+    calls = _record_symlinks(monkeypatch)
+    per_member = {}
     for link_count in (20, 160):
         links = [(f"l{i}", ("sym", f"pkg/f{i}.txt")) for i in range(link_count)]
-        bundle = _crafted_tar([("pkg", DIRECTORY), *files, *links])
+        crafted = [("pkg", DIRECTORY), *_numbered_files(200), *links]
         staging = tmp_path / f"links-{link_count}"
         staging.mkdir()
-        folds = 0
+        folded.clear()
+        calls.clear()
 
-        members = trees._extract_bundle(bundle, staging)
+        members = trees._extract_bundle(_crafted_tar(crafted), staging)
 
-        folds_per_member[link_count] = folds / len(members)
-        # The saving may not come from dropping members or links.
-        assert len(members) == 1 + len(files) + link_count
-        for i in range(link_count):
-            assert (staging / f"l{i}").is_symlink(), i
-            assert (staging / f"l{i}").read_bytes() == b"%d\n" % i
+        per_member[link_count] = len(folded) / len(members)
+        # The saving may not come from dropping, or mistyping, what is laid.
+        _assert_laid(staging, crafted, members, calls)
 
-    assert folds_per_member[160] < 2 * folds_per_member[20], folds_per_member
+    assert per_member[160] < 2 * per_member[20], per_member
+    # Folding out of the counter's sight, or padding both sizes, is no saving.
+    for folds in per_member.values():
+        assert 1 <= folds <= MAX_FOLDS_PER_MEMBER, per_member
+
+
+@NEEDS_SYMLINKS
+def test_template_build_work_stays_linear_as_files_links_and_chains_grow(
+    tmp_path, monkeypatch
+):
+    # Files, links and two-hop chains grow together in equal steps, so linear
+    # work grows by the same amount each time, whatever it costs per member.
+    # Any product of two of them grows by more the second time.
+    folded = _count_folds(monkeypatch)
+    calls = _record_symlinks(monkeypatch)
+    work = {"folds": [], "steps": []}
+    for count in (20, 40, 60):
+        crafted = [("pkg", DIRECTORY), *_numbered_files(count)]
+        for i in range(count):
+            crafted += [
+                (f"l{i}", ("sym", f"pkg/f{i}.txt")),
+                (f"a{i}", ("sym", f"b{i}")),
+                (f"b{i}", ("sym", f"pkg/f{i}.txt")),
+                (f"e{i}", ("sym", f"d{i}")),
+                (f"d{i}", ("sym", "pkg")),
+            ]
+        staging = tmp_path / f"grown-{count}"
+        folded.clear()
+        calls.clear()
+
+        members, steps = _extract_counting_steps(_crafted_tar(crafted), staging)
+
+        work["folds"].append(len(folded))
+        work["steps"].append(steps)
+        _assert_laid(staging, crafted, members, calls)
+
+    # An archive this size is still vetted: a second `l0`, a write through `d0`.
+    for i, name in enumerate(("l0", "d0/planted.txt")):
+        staging = tmp_path / f"refused-{i}"
+        staging.mkdir()
+        with pytest.raises(trees.TreeError):
+            trees._extract_bundle(_crafted_tar([*crafted, (name, PAYLOAD)]), staging)
+        assert not list(staging.iterdir()), name
+
+    assert work["folds"][-1] <= MAX_FOLDS_PER_MEMBER * len(crafted), work
+    for kind, (small, middle, large) in work.items():
+        assert (large - middle) - (middle - small) <= len(crafted), (kind, work)
