@@ -10,7 +10,7 @@ import os
 import pytest
 
 from eval_harness import trees
-from test_eval_tree_archive_git_dir import _hooked_clone, _marker_evidence
+from test_eval_tree_archive_git_dir import _hooked_clone, _marker_evidence, _refusal_of
 from test_eval_tree_links import NEEDS_SYMLINKS
 
 HOOK_PATH = "entry/hooks/post-commit"
@@ -78,14 +78,6 @@ def _parting_clone(tmp_path, last):
     for name, target in _parting_links(last).items():
         os.symlink(target, clone / name)
     return clone
-
-
-def _refusal_of(evidence, clone, oracle):
-    try:
-        trees.overlay_oracle(evidence, clone, oracle)
-    except trees.TreeError as error:
-        return error
-    return None
 
 
 @NEEDS_SYMLINKS
