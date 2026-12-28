@@ -94,6 +94,11 @@ def _walk(root: Path) -> Iterator[tuple[str, Path]]:
             yield path.relative_to(root).as_posix(), path
 
 
+def _link_index(links: dict[str, str], *, fold: bool) -> dict[str, str]:
+    """The key `_land` looks a hop up by, mapped to the raw key in `links`."""
+    return {(_fold(key) if fold else key): key for key in links}
+
+
 def _land(
     links: dict[str, str],
     path: str,
@@ -101,6 +106,7 @@ def _land(
     *,
     fold: bool = False,
     crossed: set[str] | None = None,
+    index: dict[str, str] | None = None,
 ) -> str:
     """Where `path` lands in a tree whose symlinks are `links` (relpath -> text).
 
@@ -116,8 +122,11 @@ def _land(
     spelling either way - a folded value is a lookup key, never a path.
     `crossed`, when given, collects the folded slot of every symlink the walk
     passes through, at any depth and inside a link target's own resolution.
+    `index` saves rebuilding `_link_index` on every call: a caller that passes
+    it built it from the same `links` with the same `fold`.
     """
-    keyed = {(_fold(key) if fold else key): key for key in links}
+    if index is None:
+        index = _link_index(links, fold=fold)
     landing = ""
     for name in Path(path).as_posix().split("/"):
         if name == ".":
@@ -129,28 +138,31 @@ def _land(
             continue
         landing = posixpath.join(landing, name)
         probe = _fold(landing) if fold else landing
-        if probe not in keyed:
+        if probe not in index:
             continue
         if crossed is not None:
             crossed.add(probe)
         if probe in active:
             raise TreeError("%s is a link cycle" % landing)
-        target = links[keyed[probe]]
+        target = links[index[probe]]
         if os.path.isabs(target) or _archive_name_escapes(target):
             raise TreeError("%s leaves the tree: %s" % (landing, target))
         landing = _land(
             links, posixpath.join(posixpath.dirname(landing), target),
-            active | {probe}, fold=fold, crossed=crossed,
+            active | {probe}, fold=fold, crossed=crossed, index=index,
         )
     return landing
 
 
-def _ancestor_crossing(members: Sequence[tarfile.TarInfo], links: dict[str, str]) -> None:
+def _ancestor_crossing(
+    members: Sequence[tarfile.TarInfo], links: dict[str, str], index: dict[str, str]
+) -> None:
     """Refuse any member whose path has an archive symlink as a proper
     ancestor, judged on where that symlink itself *lands* - not on whether
     its raw name textually prefixes the member's name.
 
-    `links` is the `{normalized member name: linkname}` map. Each symlink's own
+    `links` is the `{normalized member name: linkname}` map and `index` its
+    folded `_link_index`. Each symlink's own
     location is its raw name with every segment but the last resolved through
     `_land`, folded, so a chain of links earlier in its path redirects it in
     full. Every proper prefix of every member's raw name is then landed the same
@@ -165,7 +177,8 @@ def _ancestor_crossing(members: Sequence[tarfile.TarInfo], links: dict[str, str]
             symlink_landings.add(
                 _fold(
                     posixpath.join(
-                        _land(links, "/".join(segments[:-1]), fold=True), segments[-1]
+                        _land(links, "/".join(segments[:-1]), fold=True, index=index),
+                        segments[-1],
                     )
                 )
             )
@@ -173,7 +186,7 @@ def _ancestor_crossing(members: Sequence[tarfile.TarInfo], links: dict[str, str]
         segments = member.name.split("/")
         for end in range(1, len(segments)):
             crossed: set[str] = set()
-            _land(links, "/".join(segments[:end]), fold=True, crossed=crossed)
+            _land(links, "/".join(segments[:end]), fold=True, crossed=crossed, index=index)
             if crossed & symlink_landings:
                 raise TreeError("%s is beneath an archive symlink" % member.name)
 
@@ -196,8 +209,9 @@ def _refuse_escaping_links(root: Path) -> None:
     write through it would reach the operator's own repository.
     """
     links = {relpath: _read_link(path) for relpath, path in _walk(root) if path.is_symlink()}
+    index = _link_index(links, fold=False)
     for relpath in links:
-        _land(links, relpath)
+        _land(links, relpath, index=index)
 
 
 def _refuse_duplicate_or_crossing_members(members: Sequence[tarfile.TarInfo]) -> None:
@@ -235,23 +249,30 @@ def _refuse_duplicate_or_crossing_members(members: Sequence[tarfile.TarInfo]) ->
         names.add(name)
         folded.add(_fold(name))
     links = {posixpath.normpath(m.name): m.linkname for m in members if m.issym()}
-    _refuse_colliding_landings(members, links)
-    _ancestor_crossing(members, links)
-    _refuse_links_into_git(members, links)
+    folded_index = _link_index(links, fold=True)
+    raw_index = _link_index(links, fold=False)
+    _refuse_colliding_landings(members, links, folded_index)
+    _ancestor_crossing(members, links, folded_index)
+    _refuse_links_into_git(members, links, raw_index, folded_index)
 
 
-def _refuse_colliding_landings(members: Sequence[tarfile.TarInfo], links: dict[str, str]) -> None:
-    """Refuse two members that land in one place, or one beneath a file member."""
+def _refuse_colliding_landings(
+    members: Sequence[tarfile.TarInfo], links: dict[str, str], index: dict[str, str]
+) -> None:
+    """Refuse two members that land in one place, or one beneath a file member.
+
+    `index` is the folded `_link_index` of `links`.
+    """
     landings: set[str] = set()
     files: set[str] = set()
     for member in members:
         original = member.name
-        landing = _land(links, original, fold=True)
+        landing = _land(links, original, fold=True, index=index)
         # Walked whole, a symlink lands wherever it points; the place it takes
         # up itself is its own name, with only its parent walked.
         if member.issym():
             parent, _, last = original.rpartition("/")
-            landing = posixpath.join(_land(links, parent, fold=True), last)
+            landing = posixpath.join(_land(links, parent, fold=True, index=index), last)
         if landing in landings:
             raise TreeError("%s is a duplicate member" % original)
         landings.add(landing)
@@ -267,18 +288,24 @@ def _refuse_colliding_landings(members: Sequence[tarfile.TarInfo], links: dict[s
             ancestor = posixpath.dirname(ancestor)
 
 
-def _refuse_links_into_git(members: Sequence[tarfile.TarInfo], links: dict[str, str]) -> None:
+def _refuse_links_into_git(
+    members: Sequence[tarfile.TarInfo],
+    links: dict[str, str],
+    raw_index: dict[str, str],
+    folded_index: dict[str, str],
+) -> None:
     """Refuse a symlink that lands in a git directory: sealed, it would hand
     every clone a second way to write into its own `.git`.
 
-    Walked raw and folded, since a chain can end in `.git` on only one kind of host.
+    Walked raw and folded, since a chain can end in `.git` on only one kind of
+    host; each walk gets the `_link_index` of its own fold mode.
     """
     for member in members:
         if not member.issym():
             continue
         target = posixpath.join(posixpath.dirname(member.name), member.linkname)
-        for fold in (False, True):
-            if _names_a_git_directory(_land(links, target, fold=fold)):
+        for fold, index in ((False, raw_index), (True, folded_index)):
+            if _names_a_git_directory(_land(links, target, fold=fold, index=index)):
                 raise TreeError("%s points into a git directory" % member.name)
 
 
@@ -294,12 +321,9 @@ def _safe_mode(mode: int) -> int:
     return safe
 
 
-def _symlink_targets_a_directory(member: tarfile.TarInfo, members: Sequence[tarfile.TarInfo]) -> bool:
-    """`os.symlink`'s `target_is_directory` only matters on Windows, where a
-    link's reparse-point type is fixed at creation; the archive's own member
-    graph is the only sound source for it, never the link text alone.
-    """
-    links = {posixpath.normpath(m.name): m.linkname for m in members if m.issym()}
+def _archive_directories(members: Sequence[tarfile.TarInfo]) -> set[str]:
+    """Every directory the archive holds, folded: each directory member, the
+    root, and each proper ancestor of any member."""
     directories = {_fold(posixpath.normpath(m.name)) for m in members if m.isdir()}
     directories.add(".")
     for candidate in members:
@@ -307,8 +331,21 @@ def _symlink_targets_a_directory(member: tarfile.TarInfo, members: Sequence[tarf
         while parent:
             directories.add(_fold(parent))
             parent = posixpath.dirname(parent)
+    return directories
+
+
+def _symlink_targets_a_directory(
+    member: tarfile.TarInfo, links: dict[str, str], index: dict[str, str], directories: set[str]
+) -> bool:
+    """`os.symlink`'s `target_is_directory` only matters on Windows, where a
+    link's reparse-point type is fixed at creation; the archive's own member
+    graph is the only sound source for it, never the link text alone.
+
+    `index` is the folded `_link_index` of `links`, and `directories` the
+    archive's `_archive_directories`.
+    """
     parent = posixpath.dirname(member.name)
-    landing = _land(links, posixpath.join(parent, member.linkname), fold=True)
+    landing = _land(links, posixpath.join(parent, member.linkname), fold=True, index=index)
     return _fold(posixpath.normpath(landing)) in directories
 
 
@@ -398,6 +435,9 @@ def _lay_links_typed(dest: Path, members: Sequence[tarfile.TarInfo]) -> None:
     leaves the link unreadable, so the text is written in host-separator form:
     separators only, every hop preserved.
     """
+    links = {posixpath.normpath(m.name): m.linkname for m in members if m.issym()}
+    index = _link_index(links, fold=True)
+    directories = _archive_directories(members)
     for member in members:
         if not member.issym():
             continue
@@ -406,7 +446,7 @@ def _lay_links_typed(dest: Path, members: Sequence[tarfile.TarInfo]) -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             os.symlink(
                 member.linkname.replace("/", os.sep), path,
-                target_is_directory=_symlink_targets_a_directory(member, members),
+                target_is_directory=_symlink_targets_a_directory(member, links, index, directories),
             )
         except OSError as cause:
             raise TreeError(f"{member.name}: {cause}") from cause

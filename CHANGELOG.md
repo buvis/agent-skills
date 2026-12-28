@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **use-qwen**: a template build checks archive links against one link index and one directory set per archive, so its cost grows with members plus links instead of members times links.
+
 ### Fixed
 
 - **follow-up**: a wait that only a person can check gets instructions (`Wait check: ask: <instructions>`), so the Plan panel shows what to do and takes the answer. The skill no longer writes `Wait check: false`, which `plan.mjs` now refuses.
