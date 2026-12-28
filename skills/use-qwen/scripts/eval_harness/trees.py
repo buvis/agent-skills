@@ -20,6 +20,7 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 from eval_harness.runner import CommandResult, run_bounded
+from eval_harness.trees_git import _GIT_TIMEOUT_S, _changes, _git, _git_bytes
 from eval_harness.trees_names import _archive_name_escapes, _fold, _names_a_git_directory
 
 # Identity and branch name on every invocation that writes history: a CI runner
@@ -39,7 +40,6 @@ SEAL_DATE = "2000-01-01T00:00:00+00:00"
 # Files that say a tree declares its own toolchain.
 MISE_MARKERS = (".mise.toml", "mise.toml", ".tool-versions")
 
-_GIT_TIMEOUT_S = 120
 _APPLY_TIMEOUT_S = 120.0
 
 # The separator in link text this host reads back from disk. A module constant,
@@ -51,34 +51,6 @@ _HOST_SEP = os.sep
 
 class TreeError(RuntimeError):
     """Raised when a tree, or a path inside one, is not one the harness may use."""
-
-
-def _git(root: Path, *args: str, env: dict[str, str] | None = None) -> str:
-    """Git's stdout in `root`, trailing newlines only: porcelain's leading space stays."""
-    done = subprocess.run(
-        ["git", "-C", str(root), *args],
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=_GIT_TIMEOUT_S,
-        env=env,
-    )
-    return done.stdout.rstrip("\n")
-
-
-def _git_bytes(root: Path, *args: str, input: bytes | None = None) -> bytes:
-    """Git's stdout in `root`, byte for byte: a patch is not a re-encoded string.
-
-    `input`, when given, is written to git's stdin.
-    """
-    done = subprocess.run(
-        ["git", "-C", str(root), *args],
-        input=input,
-        capture_output=True,
-        check=True,
-        timeout=_GIT_TIMEOUT_S,
-    )
-    return done.stdout
 
 
 def _walk(root: Path) -> Iterator[tuple[str, Path]]:
@@ -121,9 +93,8 @@ def _land(
     alias of itself is a cycle on that host. The landing returned keeps its raw
     spelling either way - a folded value is a lookup key, never a path.
     `crossed`, when given, collects the folded slot of every symlink the walk
-    passes through, at any depth and inside a link target's own resolution.
-    `index` saves rebuilding `_link_index` on every call: a caller that passes
-    it built it from the same `links` with the same `fold`.
+    passes through, at any depth and inside a link target's own resolution. A
+    caller that passes `index` built it from the same `links` with the same `fold`.
     """
     if index is None:
         index = _link_index(links, fold=fold)
@@ -147,10 +118,8 @@ def _land(
         target = links[index[probe]]
         if os.path.isabs(target) or _archive_name_escapes(target):
             raise TreeError("%s leaves the tree: %s" % (landing, target))
-        landing = _land(
-            links, posixpath.join(posixpath.dirname(landing), target),
-            active | {probe}, fold=fold, crossed=crossed, index=index,
-        )
+        onward = posixpath.join(posixpath.dirname(landing), target)
+        landing = _land(links, onward, active | {probe}, fold=fold, crossed=crossed, index=index)
     return landing
 
 
@@ -756,20 +725,6 @@ def commit_all(clone: Path, message: str) -> str:
     _git(clone, "add", "-A")
     _git(clone, *IDENTITY, "commit", "--allow-empty", "-m", message)
     return head_sha(clone)
-
-
-def _changes(tokens: Iterator[str]) -> Iterator[dict]:
-    """The records in a `git diff --name-status -z` stream, each status as git wrote it.
-
-    An edit, addition or deletion is `<status> <path>`; a rename or copy is
-    `<status> <old> <new>`, filed under the name the tree holds now.
-    """
-    for status in tokens:
-        if status[0] in "RC":
-            old_path = next(tokens)
-            yield {"status": status, "path": next(tokens), "old_path": old_path}
-        else:
-            yield {"status": status, "path": next(tokens), "old_path": None}
 
 
 def snapshot(clone: Path, sealed_sha: str) -> tuple[list[dict], str]:
