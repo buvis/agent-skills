@@ -261,3 +261,40 @@ def test_fresh_clone_writes_chain_link_text_in_host_separator_form(
     # The rest of the template survives the clone.
     assert (dest / "calc.py").read_bytes() == b"inside\n"
     assert (dest / "pkg" / "nested.txt").read_bytes() == b"nested\n"
+
+
+# -- cost of typing the links --------------------------------------------------
+
+
+@NEEDS_SYMLINKS
+def test_template_build_folds_grow_linearly_with_links(tmp_path, monkeypatch):
+    # Counts name folds, not wall time: a build that walks every member again
+    # for each link folds more per member the more links the archive holds.
+    folds = 0
+    real = trees._fold
+
+    def counting(*args, **kwargs):
+        nonlocal folds
+        folds += 1
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(trees, "_fold", counting)
+    files = [(f"pkg/f{i}.txt", ("file", b"%d\n" % i)) for i in range(200)]
+    folds_per_member = {}
+    for link_count in (20, 160):
+        links = [(f"l{i}", ("sym", f"pkg/f{i}.txt")) for i in range(link_count)]
+        bundle = _crafted_tar([("pkg", DIRECTORY), *files, *links])
+        staging = tmp_path / f"links-{link_count}"
+        staging.mkdir()
+        folds = 0
+
+        members = trees._extract_bundle(bundle, staging)
+
+        folds_per_member[link_count] = folds / len(members)
+        # The saving may not come from dropping members or links.
+        assert len(members) == 1 + len(files) + link_count
+        for i in range(link_count):
+            assert (staging / f"l{i}").is_symlink(), i
+            assert (staging / f"l{i}").read_bytes() == b"%d\n" % i
+
+    assert folds_per_member[160] < 2 * folds_per_member[20], folds_per_member
