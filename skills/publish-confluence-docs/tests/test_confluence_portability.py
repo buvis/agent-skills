@@ -647,6 +647,44 @@ class ImporterContentTests(unittest.TestCase):
             "x | y\n\n| A\\|B | Plain |\n| --- | --- |\n| a \\| b \\|\\| c | d\\|e |",
         )
 
+    def test_macro_setting_with_an_empty_name_is_dropped(self):
+        storage = "<p>Top " + storage_macro("anchor", **{"": "my-anchor"}) + "end</p>"
+        self.assertEqual(self.to_markdown(storage), "Top end")
+
+    def test_code_keeps_blank_lines_and_trailing_spaces_on_the_page_and_in_a_panel(self):
+        code = storage_code("a  \n\n\n\nb")
+        self.assertEqual(self.to_markdown(code), "```\na  \n\n\n\nb\n```")
+        self.assertEqual(
+            self.to_markdown(storage_macro("info", code)),
+            "> **Info:**\n>\n> ```\n> a  \n>\n>\n>\n> b\n> ```",
+        )
+
+    def test_block_content_starting_a_panel_gets_its_own_quoted_line(self):
+        blocks = (
+            (storage_code("ls", language="bash"), "> ```bash\n> ls\n> ```"),
+            ("<ul><li>one</li></ul>", "> - one"),
+            ("<ol><li>one</li></ol>", "> 1. one"),
+            ("<h2>Head</h2>", "> ## Head"),
+            ("<table><tr><th>A</th></tr></table>", "> | A |\n> | --- |"),
+        )
+        for body, quoted in blocks:
+            with self.subTest(body=body):
+                self.assertEqual(
+                    self.to_markdown(storage_macro("info", body, title="T")),
+                    f"> **Info:** **T**\n>\n{quoted}",
+                )
+
+    def test_code_in_a_panel_in_a_table_cell_stays_in_the_cell(self):
+        panel = storage_macro("info", storage_code("ls -l\nwc | sort", language="bash"))
+        storage = f"<table><tr><th>Cmd</th></tr><tr><td>{panel}</td></tr></table>"
+        self.assertEqual(
+            self.to_markdown(storage), "| Cmd |\n| --- |\n| ls -l wc \\| sort |"
+        )
+
+    def test_code_split_over_two_cdata_sections_gets_no_newline(self):
+        storage = storage_code("x[a[0]]]]]><![CDATA[>1")
+        self.assertEqual(self.to_markdown(storage), "```\nx[a[0]]]>1\n```")
+
 
 if __name__ == "__main__":
     unittest.main()

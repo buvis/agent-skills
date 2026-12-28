@@ -10,9 +10,22 @@ import re
 from pathlib import Path
 from datetime import date
 from html.parser import HTMLParser
+from itertools import groupby
 
 
 PANELS = ("info", "note", "warning", "tip")
+BLOCK_START = re.compile(r"```|- |1\. |#{1,6} |\| |---|> ")  # needs a line of its own
+
+
+class Verbatim(str):
+    """Markdown that the blank-line cleanup leaves as it is."""
+
+
+def join_markdown(chunks):
+    return "".join(
+        "".join(group) if verbatim else re.sub(r"\n{3,}", "\n\n", "".join(group))
+        for verbatim, group in groupby(chunks, lambda chunk: isinstance(chunk, Verbatim))
+    )
 
 
 class ConfluenceToMd(HTMLParser):
@@ -32,7 +45,7 @@ class ConfluenceToMd(HTMLParser):
         self.inline_buf = []
         self.href_stack = []  # one entry per open <a>; "" when it has no href
         self.macros = []  # open macros, innermost last: [name, start in md, title]
-        self.parameter = ""  # ac:name of the open ac:parameter
+        self.parameter = None  # ac:name of the open ac:parameter, which may be empty
 
     def handle_starttag(self, tag, attrs):
         attrs_d = dict(attrs)
@@ -112,7 +125,7 @@ class ConfluenceToMd(HTMLParser):
             self._end_macro()
             return
         if tag == "ac:parameter":
-            self.parameter = ""
+            self.parameter = None
             return
 
         self._flush_inline()  # close inline markers before block separators
@@ -150,19 +163,24 @@ class ConfluenceToMd(HTMLParser):
         name, start, title = self.macros.pop()
         if name == "code":
             self.in_code_macro = False
-            self.md.append(f"\n```{self.code_lang}\n")
-            self.md.append("\n".join(self.code_body))
-            self.md.append("\n```\n\n")
+            code = "".join(self.code_body)  # "]]>" is stored as two CDATA sections
+            if self.in_table:  # a fence would break the row
+                self._emit(" ".join(code.splitlines()))
+            else:
+                self.md.extend([f"\n```{self.code_lang}\n", Verbatim(code), "\n```\n\n"])
         elif name == "status":
             self._emit(title)
             self._flush_inline()
         elif name in PANELS and not self.in_table:  # in a cell, the text stays as it is
-            body = re.sub(r"\n{3,}", "\n\n", "".join(self.md[start:])).strip()
+            body = join_markdown(self.md[start:]).strip()
             del self.md[start:]
             if body or title:
                 label = f"**{name.title()}:** " + (f"**{title}** " if title else "")
-                quoted = "\n".join(f"> {line}".rstrip() for line in (label + body).split("\n"))
-                self.md.append(f"\n\n{quoted}\n\n")
+                if BLOCK_START.match(body):
+                    label = label.rstrip() + "\n\n"
+                lines = (label + body).rstrip().split("\n")
+                quoted = "\n".join(f"> {line}" if line else ">" for line in lines)
+                self.md.extend(["\n\n", Verbatim(quoted), "\n\n"])
 
     def unknown_decl(self, data):
         # Confluence keeps code and link text in <![CDATA[...]]>
@@ -170,7 +188,7 @@ class ConfluenceToMd(HTMLParser):
             self.handle_data(data[len("CDATA["):])
 
     def handle_data(self, data):
-        if self.parameter:
+        if self.parameter is not None:
             if self.parameter == "language" and self.in_code_macro:
                 self.code_lang = data.strip()
             elif self.parameter == "title":
@@ -223,10 +241,7 @@ class ConfluenceToMd(HTMLParser):
 
     def get_markdown(self) -> str:
         self._flush_inline()
-        text = "".join(self.md)
-        # Clean up excessive newlines
-        text = re.sub(r"\n{3,}", "\n\n", text)
-        return text.strip()
+        return join_markdown(self.md).strip()
 
 
 def convert(input_text: str, output_path: str, title: str = ""):
