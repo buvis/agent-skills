@@ -1,6 +1,6 @@
 # Project Capsule: agent-skills
 
-Generated: 2026-12-28 (catchup on `master` for 00227; Key Invariants and Architecture unchanged)
+Generated: 2026-12-28 (catchup on `master` for 00232; Key Invariants and Architecture unchanged)
 
 ## Key Invariants
 
@@ -257,6 +257,10 @@ jobs green (Windows included), not yet merged to master.
 
 ## Related context
 
+- 2026-12-28, topic "home path test crashes on a tracked file missing from the
+  tree" (00232): repo scope returns PRD 00232 itself and unrelated test hits
+  (0.015-0.016). Portfolio not queried. `_tracked_documents()` in
+  `scripts/test_public_doc_paths.py` has one caller, in the same file.
 - 2026-12-28, topic "use-qwen tests slow marker" (00227): repo scope returns
   PRD 00227 itself,
   `done/00086-use-qwen-budgets-survive-load-v1.md:60-68` (0.016, test time

@@ -4210,3 +4210,7 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798480210,"phase":"done","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798480234,"phase":"done","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798480275,"phase":"build","prd":"00227-use-qwen-tests-dominate-suite-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798481581,"phase":"build","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"id":"922eabee","kind":"ivan","task":"1","queued_at":1798481984,"prompt_bytes":12513}
+{"id":"922eabee","ended_at":1798482026,"elapsed_s":42,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798482893,"phase":"review","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
