@@ -95,9 +95,10 @@ gate skips the Word and PDF tests: run them with the skill dependencies.
 - [x] 00227-use-qwen-tests-dominate-suite-v1 (1 cycle, full lane, design
   skipped by frontmatter). Closed 2026-12-28. The real-clock hang and timeout
   cases are marked `slow`; CI passes `--run-slow`.
+- [x] 00232-path-test-crashes-on-missing-file-v1 (1 cycle, full lane). The
+  home-path test checks the documents present in the working tree.
 
 Open PRDs, measured 2026-12-28:
-- [ ] 00232: home-path test, repo scope.
 - [ ] 00237, 00238, 00239: publish-confluence-docs, free to run since 00234
   closed.
 - [ ] 00240, 00241: brush. 00242: purge-devtmp. All free to run.

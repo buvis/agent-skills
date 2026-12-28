@@ -4225,3 +4225,6 @@
 {"id":"750ecb6a","ended_at":1798483097,"elapsed_s":114,"outcome":"ok","detail":null}
 {"id":"6556035a","ended_at":1798483097,"elapsed_s":76,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798483105,"phase":"done","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798483125,"phase":"build","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798483138,"phase":"done","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798483170,"phase":"build","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
