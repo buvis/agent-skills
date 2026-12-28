@@ -3988,3 +3988,12 @@
 {"id":"4b76e43d","kind":"bob","task":"review-00221-c2","queued_at":1798386380,"prompt_bytes":21523}
 {"id":"4b76e43d","ended_at":1798459637,"elapsed_s":73257,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798462808,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798462845,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}
+{"id":"4b76e43d","ended_at":1798462872,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; "}
+{"id":"1b644c21","kind":"tess","task":"4","queued_at":1798462914,"prompt_bytes":23409}
+{"id":"1b644c21","ended_at":1798463002,"elapsed_s":88,"outcome":"ok","detail":null}
+{"id":"5656dcc9","kind":"ivan","task":"4","queued_at":1798463020,"prompt_bytes":9332}
+{"id":"5656dcc9","ended_at":1798463061,"elapsed_s":41,"outcome":"ok","detail":null}
+{"id":"fac886a4","kind":"pat","task":"4","queued_at":1798463084,"prompt_bytes":12620}
+{"id":"fac886a4","ended_at":1798463120,"elapsed_s":36,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798465666,"phase":"review","prd":"00221-template-git-symlink-plants-hook-v1.md"}

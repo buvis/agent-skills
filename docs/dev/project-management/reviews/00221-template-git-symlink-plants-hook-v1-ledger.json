@@ -38,5 +38,45 @@
     "issue": "[MECH] 21 touched test(s) pass against the pre-change code: test_archive_vetting_refuses_a_member_under_any_spelling_of_git +15 more",
     "file": "skills/use-qwen/scripts/test_eval_tree_archive_git_dir.py",
     "reason": "single-voice mech-check; the 21 tests are 11 rows of the existing member-name rule and 10 controls that the PRD wants to pass before and after"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Regression from the new fold key: `keyed` in `_land` holds one link per folded name, and the last one wins. Two links that now share a key can therefore hide the one into `.git`. Run in memory: `_place` with links `{\"strasse\": \".git\", \"straße\": \"pkg\"}` accepts `STRASSE/hooks/post-commit`, and with `{\"σ\": \".git\", \"ς\": \"pkg\"}` it accepts `Σ/hooks/post-commit`. The 9c864b85 code refused both. Inferred, not run: this matters on a host that folds case but keeps `ss` and `ß` apart (NTFS), where `canonical.patch` or a candidate patch can add both links and the disk follows `STRASSE` into `.git`. APFS cannot hold the pair. Fix: in `_land` with `fold=True`, raise `TreeError` when two link names share a key (`len(keyed) != len(links)`). Archive vetting already refuses such a pair. Add the two link maps above as rows",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:120",
+    "reason": "single-voice; inferred for NTFS and not run on such a host; APFS cannot hold the pair; names that differ only in case had the same limit before the rework"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "On NTFS, `.git::$INDEX_ALLOCATION/hooks/post-commit` names the real hooks directory, but `_place` accepts it. Archive member names are protected by the colon rule in `_archive_name_escapes`, which oracle and relpath input never passes (spec.py:250 only requires non-empty strings). Ran on macOS: `contained()` accepted the path. Inferred, not run: on Windows `overlay_oracle` writes the hook into `.git/hooks`, with no link needed and a fresh template. The PRD's \"No new name rule\" did not foresee this, and the CHANGELOG claim \"refuses any path that lands there\" is false there. Fix: `_place` refuses a colon-bearing component.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:684",
+    "reason": "single-voice; inferred from Windows path rules and not run on any Windows host; the PRD says no new name rule"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Behaviour beyond the PRD: `overlay_oracle` refuses any oracle destination that is a directory, with about 170 lines of tests for it in the PRD's test file, while the PRD specifies two refusals only. The CHANGELOG also announces it, together with full case folding of merged names (CHANGELOG.md:14), which the PRD does not list either. By reading the code, the directory refusal closes a real hole that `_place` alone leaves (`copy2` into a directory follows a link inside it), so record it in the PRD rather than remove it.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees.py:702",
+    "reason": "single-voice; the directory refusal closes a real hole and the CHANGELOG states it, so the code stays"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "[MECH] 4 touched test(s) pass against the pre-change code: test_overlay_oracle_refuses_an_oracle_path_through_a_link_to_git, test_overlay_oracle_still_writes_beside_directories_with_similar_names, test_overlay_oracle_with_no_oracle_paths_leaves_the_clone_alone",
+    "file": "skills/use-qwen/scripts/test_eval_tree_archive_git_dir.py",
+    "reason": "single-voice mech-check; controls that must pass before and after, or a test whose fix is already in the base of the range"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "[MECH] 25 touched test(s) pass against the pre-change code: test_place_refuses_a_link_to_git_reached_under_a_merged_spelling, test_place_keeps_names_that_full_folding_holds_apart +19 more",
+    "file": "skills/use-qwen/scripts/test_eval_tree_full_case_folding.py",
+    "reason": "single-voice mech-check; controls that must pass before and after"
   }
 ]
