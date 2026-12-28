@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **skills**: a question of `follow-up`, `lazy`, `review-design-doc`, `review-discovery-doc` or `review-prd-backlog` shows Good, Bad and Ugly on separate lines in the picker, not as one line with broken characters.
-- **use-qwen**: template extraction refuses a symlink that lands in `.git` (any case, NTFS trailing dots or spaces, `git~1`), and `contained()` refuses any path that lands there, so an eval task's oracle overlay can no longer plant a git hook that runs on the next commit; the refusal also judges the path the disk really opens, so a climb after a link spelled in another case cannot escape it.
-- **use-qwen**: an eval task's oracle overlay refuses an oracle path that is a directory in the clone, and names that a disk merges by full case folding (`ß` and `ss`, `ſ` and `s`) count as one name, so neither route can plant a git hook or overwrite a file outside the clone.
+- **use-qwen**: template extraction refuses a symlink that lands in `.git` (any case, NTFS trailing dots or spaces, `git~1`), and `contained()` refuses any path that lands there, so an eval task's oracle overlay can no longer plant a git hook that runs on the next commit.
+- **use-qwen**: an eval task's oracle overlay refuses an oracle path that is a directory in the clone, and names that a disk merges by full case folding (`ß` and `ss`, `ſ` and `s`) count as one name, so neither route can plant a git hook or overwrite a file outside the clone; the refusal also judges the path the disk really opens, so a climb after a link spelled in another case cannot escape it.
 
 ## [0.3.0] - 2026-12-27
 
