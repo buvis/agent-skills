@@ -12,6 +12,9 @@ from datetime import date
 from html.parser import HTMLParser
 
 
+PANELS = ("info", "note", "warning", "tip")
+
+
 class ConfluenceToMd(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -28,8 +31,8 @@ class ConfluenceToMd(HTMLParser):
         self.list_stack = []  # track nested ul/ol
         self.inline_buf = []
         self.href_stack = []  # one entry per open <a>; "" when it has no href
-        self.skip = False
-        self.macro_name = ""
+        self.macros = []  # open macros, innermost last: [name, start in md, title]
+        self.parameter = ""  # ac:name of the open ac:parameter
 
     def handle_starttag(self, tag, attrs):
         attrs_d = dict(attrs)
@@ -38,21 +41,23 @@ class ConfluenceToMd(HTMLParser):
 
         # Confluence macros
         if tag == "ac:structured-macro":
-            self.macro_name = attrs_d.get("ac:name", "")
-            if self.macro_name == "code":
+            self._flush_inline()
+            name = attrs_d.get("ac:name", "")
+            self.macros.append([name, len(self.md), ""])
+            if name == "code":
                 self.in_code_macro = True
                 self.code_lang = ""
                 self.code_body = []
-            elif self.macro_name in ("toc", "info", "note", "warning", "tip"):
-                self.skip = True
             return
 
-        if tag == "ac:parameter" and self.in_code_macro:
+        if tag == "ac:parameter":
+            self.parameter = attrs_d.get("ac:name", "")
             return
         if tag == "ac:plain-text-body" and self.in_code_macro:
             return
-
-        if self.skip:
+        if tag in ("ri:attachment", "ri:url") and "ac:image" in self.tag_stack:
+            source = attrs_d.get("ri:filename" if tag == "ri:attachment" else "ri:value", "")
+            self._emit(f"[Image: {source}]")
             return
 
         self._flush_inline()  # pending inline text precedes any block markup
@@ -104,17 +109,10 @@ class ConfluenceToMd(HTMLParser):
             self.tag_stack.pop()
 
         if tag == "ac:structured-macro":
-            if self.in_code_macro:
-                self.in_code_macro = False
-                self.md.append(f"\n```{self.code_lang}\n")
-                self.md.append("\n".join(self.code_body))
-                self.md.append("\n```\n")
-            if self.skip and self.macro_name in ("toc", "info", "note", "warning", "tip"):
-                self.skip = False
-            self.macro_name = ""
+            self._end_macro()
             return
-
-        if self.skip:
+        if tag == "ac:parameter":
+            self.parameter = ""
             return
 
         self._flush_inline()  # close inline markers before block separators
@@ -138,7 +136,8 @@ class ConfluenceToMd(HTMLParser):
                 self.list_stack.pop()
             self.md.append("\n")
         elif tag in ("th", "td"):
-            self.current_row.append("".join(self.current_cell).strip())
+            cell = "".join(self.current_cell).strip()
+            self.current_row.append(cell.replace("|", "\\|"))
             self.current_cell = []
         elif tag == "tr":
             self.table_rows.append((self.is_header_row, self.current_row))
@@ -146,18 +145,43 @@ class ConfluenceToMd(HTMLParser):
             self.in_table = False
             self._flush_table()
 
+    def _end_macro(self):
+        self._flush_inline()
+        name, start, title = self.macros.pop()
+        if name == "code":
+            self.in_code_macro = False
+            self.md.append(f"\n```{self.code_lang}\n")
+            self.md.append("\n".join(self.code_body))
+            self.md.append("\n```\n\n")
+        elif name == "status":
+            self._emit(title)
+            self._flush_inline()
+        elif name in PANELS and not self.in_table:  # in a cell, the text stays as it is
+            body = re.sub(r"\n{3,}", "\n\n", "".join(self.md[start:])).strip()
+            del self.md[start:]
+            if body or title:
+                label = f"**{name.title()}:** " + (f"**{title}** " if title else "")
+                quoted = "\n".join(f"> {line}".rstrip() for line in (label + body).split("\n"))
+                self.md.append(f"\n\n{quoted}\n\n")
+
+    def unknown_decl(self, data):
+        # Confluence keeps code and link text in <![CDATA[...]]>
+        if data.startswith("CDATA["):
+            self.handle_data(data[len("CDATA["):])
+
     def handle_data(self, data):
+        if self.parameter:
+            if self.parameter == "language" and self.in_code_macro:
+                self.code_lang = data.strip()
+            elif self.parameter == "title":
+                self.macros[-1][2] += data
+            return
         if self.in_code_macro and self.tag_stack and "ac:plain-text-body" in self.tag_stack[-1:]:
             self.code_body.append(data)
             return
         if self.in_code_macro:
-            # Could be parameter value
-            if self.tag_stack and "ac:parameter" in self.tag_stack[-1:]:
-                self.code_lang = data.strip()
-            elif "ac:plain-text-body" in str(self.tag_stack):
+            if "ac:plain-text-body" in str(self.tag_stack):
                 self.code_body.append(data)
-            return
-        if self.skip:
             return
         self._emit(data)
         self._flush_inline()

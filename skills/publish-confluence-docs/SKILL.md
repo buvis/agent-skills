@@ -145,6 +145,7 @@ source: "sharepoint"  # or "confluence" or "new"
 
 - `md_to_confluence.py` without `--output` prints to stdout; pass that content using the page provider's supported request format
 - `confluence_attach.py` auto-detects existing attachments and updates instead of failing on duplicates
+- `confluence_to_md.py` turns `info`, `note`, `warning`, and `tip` panels into quotes (plain text inside table cells) and images into `[Image: name or URL]` placeholders
 - Image embedding replaces a matching leaf note macro; notes containing nested macros are preserved and the image is appended if no leaf matches
 - Tokens come only from `CONFLUENCE_TOKEN` or the explicit `--token` option; prefer the environment, because `--token` puts the token in shell history and the process list
 - Check the configured provider's payload limit; never silently truncate content to fit
