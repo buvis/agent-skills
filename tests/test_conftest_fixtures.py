@@ -350,3 +350,35 @@ def test_running_a_file_that_is_not_executable_raises(tmp_path: Path, run_resolv
     os.chmod(plain, 0o644)
     with pytest.raises(OSError):
         run_resolved_tool(plain, ["not-a-tool"])
+
+
+# Collection of one file that holds both slow and quick cases.
+OUTCOMES_SUITE = "skills/use-qwen/scripts/test_run_eval_harness_outcomes.py"
+SLOW_CASE = "test_two_hanging_engines_share_one_bound_and_leave_no_survivors"
+
+
+def _collect_outcomes(*options: str) -> subprocess.CompletedProcess[str]:
+    """List what pytest selects from the outcomes suite, running none of it."""
+    command = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"]
+    return subprocess.run(
+        [*command, OUTCOMES_SUITE, *options],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+
+
+def test_slow_marked_tests_are_deselected_without_run_slow() -> None:
+    completed = _collect_outcomes()
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert SLOW_CASE not in completed.stdout, completed.stderr
+    assert "deselected" in completed.stdout, completed.stderr
+
+
+def test_run_slow_collects_the_slow_marked_tests() -> None:
+    completed = _collect_outcomes("--run-slow")
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert SLOW_CASE in completed.stdout, completed.stderr
+    assert "deselected" not in completed.stdout, completed.stderr
