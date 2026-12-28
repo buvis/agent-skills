@@ -794,9 +794,7 @@ def test_main_render_returns_0_with_empty_stderr_on_a_clean_round(rounds, capsys
     round_ = rounds("r1")
     assert not (round_.run / "audit.jsonl").exists()
 
-    exit_code = run_eval_harness.main(
-        ["render", str(round_.root), "--run-id", round_.run.name]
-    )
+    exit_code = run_eval_harness.main(["render", str(round_.root), "--run-id", round_.run.name])
 
     assert exit_code == 0
     assert capsys.readouterr().err == ""
