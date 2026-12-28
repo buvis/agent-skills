@@ -154,7 +154,8 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Run one PRD at a time, each in a fresh session, with its file name: `/autopilot:run-autopilot <prd-filename>`.
   State 2026-12-28: 00221 is built, and the rework of review cycle 1 is done (`e5e9b20f`, gate `PASS 6424 FAIL 0 SKIP 19 EXIT 0`). Review cycle 2 did not converge, and the user raised the limit to `rework_cap` 3 on 2026-12-28.
   State 2026-12-28: R1 (high) of review cycle 2 is fixed (`281fec68`, `078bf5c9`, gate `PASS 6435 FAIL 0 SKIP 19 EXIT 0`). R2 to R6 are settled in the ledger.
-  Next: review cycle 3 of cap 3 in a fresh session. It gets no further rework.
+  State 2026-12-28: review cycle 3 converged (`...-review-3.md`). Its two small findings are fixed (`96cc7aaa`, `7a206951`, gate `PASS 6435 FAIL 0 SKIP 19 EXIT 0`).
+  Next: finalize 00221 (done gate) in a fresh session.
   Before the push of 00221, after its review converges: merge `origin/master` in a worktree. On 2026-12-27 local `master` was 10 commits ahead and 44 behind (`dce6268d`).
   Conflicts: `CHANGELOG.md` (all new lines under `[Unreleased]`) and the two `dispatch-metrics.jsonl` files. Keep both sides. Run the full gate on the merged tree, then push.
 - [x] Merge or drop the worktree debrief-dependency-audit (one docs commit, 7773758)

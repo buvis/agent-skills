@@ -78,5 +78,37 @@
     "issue": "[MECH] 25 touched test(s) pass against the pre-change code: test_place_refuses_a_link_to_git_reached_under_a_merged_spelling, test_place_keeps_names_that_full_folding_holds_apart +19 more",
     "file": "skills/use-qwen/scripts/test_eval_tree_full_case_folding.py",
     "reason": "single-voice mech-check; controls that must pass before and after"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A candidate engine's own clone or patch can abort the whole eval run. An oracle path turned into a link into `.git` raises `TreeError` from `hash_paths` in `observe`; an oracle path turned into a directory (description shape) raises it from `overlay_oracle` in `run_gate`. `run_attempt` catches only `RunHalted` (skills/use-qwen/scripts/eval_harness/attempt.py:307), so no attempt.json is written and later attempts do not run. Both reproduced with the product functions on scratch trees. The PRD accepts the raise but assumes \"only crafted input reaches that\", and candidate output is such input. Fix: record the refusal as a failed or unmeasured attempt.",
+    "file": "skills/use-qwen/scripts/eval_harness/gates.py:64",
+    "reason": "single-voice; the refusal is what the PRD asks, it stops the run loudly, and no candidate has produced such a tree"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`_fold` uses full case folding with NFD, which changes the archive duplicate and collision rules for all names, although the PRD says \"No new name rule\". A task tree holding both `straße` and `strasse` is now refused on every host, including Linux and NTFS. The change is noted in CHANGELOG.md:14 but not in the PRD.",
+    "file": "skills/use-qwen/scripts/eval_harness/trees_names.py:25",
+    "reason": "single-voice; the cycle 1 fix of a high finding needs full folding and the CHANGELOG states it"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Both dispatch logs record two successful completions for `4b76e43d` with different timestamps. Replay the records through the metrics reader and check that it counts one completed dispatch and preserves the recorded duration of 73,257 seconds.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:3992",
+    "reason": "single-voice; telemetry written by the autopilot plugin, outside this PRD"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "[MECH] 4 touched test(s) pass against the pre-change code: test_place_keeps_a_path_that_opens_an_ordinary_directory",
+    "file": "skills/use-qwen/scripts/test_eval_tree_opened_path.py",
+    "reason": "single-voice mech-check; controls that must pass before and after"
   }
 ]
