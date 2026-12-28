@@ -89,10 +89,12 @@ gate skips the Word and PDF tests: run them with the skill dependencies.
 - [x] 00221-template-git-symlink-plants-hook-v1 (3 cycles, full lane, design
   skipped by frontmatter). Closed 2026-12-28. Template extraction and
   `contained()` now refuse a path that lands in `.git`.
+- [x] 00222-template-build-grows-with-symlinks-v1 (1 cycle, full lane). The
+  template build now walks a link index, so its work no longer grows with the
+  number of symlinks.
 
 Open PRDs, measured 2026-12-28:
-- [ ] 00222, 00227: use-qwen, free to run since 00183 closed. 00222 lands after
-  00221, because it builds the link index that both walks share.
+- [ ] 00227: use-qwen test suite time, next in line.
 - [ ] 00232: home-path test, repo scope.
 - [ ] 00237, 00238, 00239: publish-confluence-docs, free to run since 00234
   closed.

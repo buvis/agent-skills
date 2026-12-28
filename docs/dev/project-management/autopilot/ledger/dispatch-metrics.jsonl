@@ -4174,3 +4174,6 @@
 {"id":"066e3077","kind":"pat","task":"2","queued_at":1798476032,"prompt_bytes":4884}
 {"id":"066e3077","ended_at":1798476114,"elapsed_s":82,"outcome":"ok","detail":"native sonnet subagent: sonnet-run.sh could not refresh the OAuth token"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798476958,"phase":"done","prd":"00222-template-build-grows-with-symlinks-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798476973,"phase":"build","prd":"00222-template-build-grows-with-symlinks-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798476981,"phase":"done","prd":"00222-template-build-grows-with-symlinks-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798477014,"phase":"build","prd":"00222-template-build-grows-with-symlinks-v1.md"}
