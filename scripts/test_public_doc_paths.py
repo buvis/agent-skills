@@ -1,4 +1,4 @@
-"""Tracked project-management documents carry no personal home prefix.
+"""Project-management documents in the tree, tracked or not yet added, name no personal home.
 
 This repository is public. A path such as `/Users/<someone>/...`,
 `/home/<someone>/...` or `C:\\Users\\<someone>\\...` names a person and a
@@ -10,8 +10,10 @@ The same prefix also hides in directory names that encode a path by turning
 each separator into `-`, such as `~/.claude/projects/-Users-<someone>-git-...`.
 """
 
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -55,11 +57,11 @@ def find_home_prefixes(text: str) -> list[int]:
 
 def _tracked_documents() -> list[str]:
     listing = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-files", "-z", "--", SCOPE],
+        ["git", "-C", str(ROOT), "ls-files", "-z", "-co", "--exclude-standard", "--", SCOPE],
         capture_output=True,
         check=True,
     )
-    return [p for p in listing.stdout.decode("utf-8").split("\0") if p]
+    return [p for p in listing.stdout.decode("utf-8").split("\0") if p and (ROOT / p).is_file()]
 
 
 def test_tracked_project_management_documents_carry_no_personal_home_prefix():
@@ -71,6 +73,25 @@ def test_tracked_project_management_documents_carry_no_personal_home_prefix():
         offenders.extend(f"{relative}:{line_no}" for line_no in find_home_prefixes(text))
     # Only the relative path and line are reported, never the matching text.
     assert offenders == []
+
+
+def test_listing_keeps_only_documents_present_in_the_working_tree(tmp_path, monkeypatch):
+    # A run from a git hook would otherwise act on the real repository.
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    scope = tmp_path / SCOPE
+    scope.mkdir(parents=True)
+    (scope / "deleted.md").write_text("x\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", f"{SCOPE}/deleted.md"], check=True)
+    (scope / "deleted.md").unlink()
+    (scope / "untracked.md").write_text("x\n")
+    (scope / "ignored.md").write_text("x\n")
+    (tmp_path / ".gitignore").write_text("ignored.md\n")
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+
+    assert _tracked_documents() == [f"{SCOPE}/untracked.md"]
 
 
 @pytest.mark.parametrize(
