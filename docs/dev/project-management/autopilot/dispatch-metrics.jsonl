@@ -4214,3 +4214,14 @@
 {"id":"922eabee","kind":"ivan","task":"1","queued_at":1798481984,"prompt_bytes":12513}
 {"id":"922eabee","ended_at":1798482026,"elapsed_s":42,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798482893,"phase":"review","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798482932,"phase":"build","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798482940,"phase":"review","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"id":"750ecb6a","kind":"bob","task":"review-00232c1","queued_at":1798482983,"prompt_bytes":13603}
+{"id":"244f8661","kind":"carl","task":"review-00232c1","queued_at":1798482984,"prompt_bytes":6597}
+{"id":"6556035a","kind":"carl","task":"review-00232c1","queued_at":1798483021,"detail":"retry of 244f8661"}
+{"id":"244f8661","ended_at":1798483026,"elapsed_s":42,"outcome":"error","detail":"exit 1"}
+{"id":"6556035a","ended_at":1798483029,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"750ecb6a","ended_at":1798483060,"elapsed_s":77,"outcome":"ok","detail":null}
+{"id":"750ecb6a","ended_at":1798483097,"elapsed_s":114,"outcome":"ok","detail":null}
+{"id":"6556035a","ended_at":1798483097,"elapsed_s":76,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798483105,"phase":"done","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
