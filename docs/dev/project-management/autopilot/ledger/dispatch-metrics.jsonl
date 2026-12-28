@@ -4162,3 +4162,15 @@
 {"id":"8affb479","kind":"pat","task":"1","queued_at":1798474417,"prompt_bytes":28157}
 {"id":"8affb479","ended_at":1798474475,"elapsed_s":58,"outcome":"ok","detail":"Keychain auth failed; ran as native sonnet agent"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798475570,"phase":"review","prd":"00222-template-build-grows-with-symlinks-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798475609,"phase":"review","prd":"00222-template-build-grows-with-symlinks-v1.md"}
+{"id":"b3df0c5a","kind":"bob","task":"review-00222c1","queued_at":1798475650,"prompt_bytes":13451}
+{"id":"3ab889b8","kind":"carl","task":"review-00222c1","queued_at":1798475650,"prompt_bytes":6597}
+{"id":"9a8f6b36","kind":"carl","task":"review-00222c1","queued_at":1798475690,"detail":"retry of 3ab889b8"}
+{"id":"3ab889b8","ended_at":1798475695,"elapsed_s":45,"outcome":"error","detail":"exit 1"}
+{"id":"9a8f6b36","ended_at":1798475704,"elapsed_s":14,"outcome":"error","detail":"retry: exit 1"}
+{"id":"b3df0c5a","ended_at":1798475715,"elapsed_s":65,"outcome":"ok","detail":null}
+{"id":"b3df0c5a","ended_at":1798475980,"elapsed_s":330,"outcome":"ok","detail":null}
+{"id":"9a8f6b36","ended_at":1798475980,"elapsed_s":290,"outcome":"error","detail":null}
+{"id":"066e3077","kind":"pat","task":"2","queued_at":1798476032,"prompt_bytes":4884}
+{"id":"066e3077","ended_at":1798476114,"elapsed_s":82,"outcome":"ok","detail":"native sonnet subagent: sonnet-run.sh could not refresh the OAuth token"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798476958,"phase":"done","prd":"00222-template-build-grows-with-symlinks-v1.md"}
