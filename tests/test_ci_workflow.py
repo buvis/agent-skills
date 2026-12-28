@@ -392,6 +392,20 @@ def test_pytest_runs_what_it_collects() -> None:
     assert not complaint, complaint
 
 
+def test_ci_suite_steps_pass_run_slow() -> None:
+    """Without `--run-slow` CI deselects the slow cases, so nothing runs them."""
+    defined = jobs()
+    for name in ("test", "windows"):
+        suite = [step for step in steps_of(defined[name]) if step.get("name") == "Run the suite"]
+        assert suite, f"the `{name}` job has no step named 'Run the suite'"
+        for step in suite:
+            tokens = shlex.split(str(step.get("run", "")), comments=True)
+            assert "--run-slow" in tokens, (
+                f"the `{name}` job's suite step runs {tokens}, without `--run-slow`, "
+                f"so the slow cases never run there."
+            )
+
+
 # Measured on pytest 9.1.1: `addopts = "--strict-markers --co"` collects this
 # file, runs no test body, and exits 0. A rule that only lives in a test body
 # therefore cannot fail on the one config that breaks it. Collection still
