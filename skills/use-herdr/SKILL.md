@@ -37,6 +37,15 @@ the observations below.
 
 ## Choose the right object
 
+- For worktree plans, read `~/.config/herdr-app/docs/worktree-plan.md` when present.
+  Keep dependent steps in order. Only group adjacent, independent sessions with
+  disjoint writes and repeatable checks under `parallel:`. Use the plan runner for
+  the group. Never launch members by hand. In the plan checkout, inspect
+  `node ~/.config/herdr-app/bin/plan-run.mjs status --json`. A saved `state.batch`
+  owns each listed worktree, space and session until integration, even across a
+  stop. Do not reuse, push, close or remove them. If ownership cannot be checked,
+  leave them in place.
+
 - For repository work, a space represents a checkout. A tab holds work inside it.
 - For opening or creating worktrees, read
   [references/worktrees.md](references/worktrees.md). Create/select a separate

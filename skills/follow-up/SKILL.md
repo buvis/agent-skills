@@ -94,6 +94,21 @@ Test the fact that ends the wait, not a sign that is near it:
 
 ### The order of the steps
 
+When planning local Git work, look for independent sessions that can start from the same commit.
+Follow the parallel group rules in `~/.config/herdr-app/docs/worktree-plan.md` when available.
+Give adjacent steps the same group name, for example `parallel: panels src/list tests/list` and
+`parallel: panels src/tree tests/tree`. Each needs `run: session`, its own write paths and a
+repeatable `check:` command. Include tests and required change logs in the paths. Keep work
+serial if files, generated outputs, ports or other mutable resources overlap, a step needs a
+sibling's result, or the runner lacks group support. Keep PRDs, waits and publishing serial.
+Put prerequisites before the whole group and consumers after it. Never split a group with an
+insertion. Recheck independence after a move. Run `plan.mjs check`. Only the runner launches a group.
+
+Before any plan edit, inspect `node ~/.config/herdr-app/bin/plan-run.mjs status --json` in the
+plan checkout when available. While `state.batch` exists, even after Stop, leave the plan and
+worker trees to the runner. In a parallel worker, report follow-ups to the coordinator and
+skip plan edits, starts, pushes and cleanup throughout this skill.
+
 The place of a step says when it runs. Two questions give the place:
 
 1. Which open step is the first that needs the result of this step? The step goes directly before it. The step that opens the pull request, or merges the branch, needs every step that changes the branch.

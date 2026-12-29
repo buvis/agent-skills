@@ -15,6 +15,10 @@ Decide whether this session can end without losing work. Never exit, kill a proc
 
 ## Review
 
+For a `parallel:` group, check `node ~/.config/herdr-app/bin/plan-run.mjs status --json`
+in the plan checkout. While `state.batch` exists, even after Stop, leave the plan and
+worktrees to the runner. Keep open until you verify the combined commit and plan ticks.
+
 For an automatic Herdr question, inspect only. Do not start work, change files, run wait commands or contact anyone. Only the checker may set its receipt label. Report any needed repair as a blocker.
 
 As a parallel plan worker, stay in the assigned tree. Verify the signed local commit and tests. The runner owns plan edits, integration and cleanup. Use `--retain` with that ownership. Report follow-ups to the runner. Keep open pending integration and confirmed records. Never push or remove a runner-owned tree.
