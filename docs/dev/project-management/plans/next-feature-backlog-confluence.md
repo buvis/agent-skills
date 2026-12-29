@@ -74,9 +74,11 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
 20. PRD for the 00206 review deferrals (obsolete) DONE 2026-12-24.
    Why: from `reviews/00206-attach-crashes-on-non-json-v1-review-1.md`: test the OSError listing message and a `{"results": null}` body; stop the listing ValueError clause from calling pre-response errors (schemeless base URL, CR in token, which echoes the token) "not Confluence JSON"; nested shapes and `IncompleteRead` still give a traceback.
    Obsolete 2026-12-24: the 00228 leftovers share these causes; all are in one draft, step 13.
-21. Verify 00208 with Chromium where its sandbox can start
+21. Verify 00208 with Chromium where its sandbox can start DONE 2026-12-29.
    Do: render two Mermaid blocks under one Flow heading and check `Flow.png` and `Flow_2.png`.
    Locally both `.mmd` files had the right sources, but the browser closed before creating PNGs.
+   Result: [Mermaid CI run 52508513502](https://github.com/buvis/agent-skills/actions/runs/52508513502/job/162448031013) passed at `737186bb` with Chromium's sandbox enabled.
+   Both sources matched in order. The PNGs differed: `Flow.png` (A to B, 45,550 bytes) and `Flow_2.png` (C to D, 44,122 bytes). Both measured 3200 by 2782 pixels.
 >>> 22. Move the converter tests from `fitz` to `pymupdf`
    Why: the Python 3.13 run warned that `fitz` will be removed. `pdf_to_md.py` already uses `pymupdf`.
    Do: update `skills/publish-confluence-docs/tests/test_confluence_portability.py`. One test there uses `pymupdf` already; the `find_spec` list and one test still use `fitz`.
