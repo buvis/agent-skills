@@ -83,11 +83,14 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Why: the Python 3.13 run warned that `fitz` will be removed. `pdf_to_md.py` already uses `pymupdf`.
    Commit `415908db` switched the dependency check and PDF fixture in `test_confluence_portability.py` to `pymupdf`.
    Result 2026-12-29: test file on Python 3.13: 33 passed, 0 skipped. Full gate: 6405 passed, 25 skipped, 0 failed.
->>> 23. Save PRD draft: autocodex relative metrics path (waiting for the user)
-   Wait check: ask: Confirm that the home repo fetch through warrant succeeded.
-   Waiting: the user approves the home repo fetch through warrant.
+>>> 23. Save PRD draft: autocodex relative metrics path (waiting for home PRD 00193)
+   Wait check: `test ! -e ~/.claude/docs/dev/project-management/autopilot/state.json`
+   At 13:22 CET on 2026-12-29, home PRD 00193 was in review. The create-prd skill stops the save while that state file exists.
+   Home master matched the remote at `6acebb9d` on 2026-12-29. The old fetch receipt was unavailable.
+   Tested `~/.claude/docs/dev/tmp/autocodex-relative-metrics.patch` on a copy. Four pause cases failed before the fix. All seven metrics cases passed after it.
+   Full autocodex suite: 188 passed, two stall tests failed because the sandbox denied `ps`. Both also failed on unchanged code.
    Draft: `~/.claude/docs/dev/tmp/autocodex-relative-metrics-prd.md`.
-   Resume from ~/.claude/docs/dev/tmp/autocodex-relative-metrics-discovery.md. Use the home repo's legacy discovery directory. Refresh master before numbering the discovery and PRD. Update the source link to the saved discovery. File the PRD with repo scope.
+   Resume from `~/.claude/docs/dev/tmp/autocodex-relative-metrics-discovery.md`. Use the home repo's legacy discovery directory. Refresh master through warrant before numbering the discovery and PRD. Update the source link to the saved discovery. File the PRD with repo scope.
    The 00208 review found an absolute home path in autocodex-metrics.jsonl. Change CodexLoop._append_metrics in ~/.config/autocodex/adapter.py and verify that the raw path resolves from the project root in test_adapter.py.
 24. Prepare clean Confluence history before publishing. DONE 2026-12-20.
    Commit `348fd75` combines the branch changes on `133ca99`. It preserves both dispatch logs and the changelog.
