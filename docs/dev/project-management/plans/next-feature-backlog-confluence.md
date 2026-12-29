@@ -79,14 +79,12 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Locally both `.mmd` files had the right sources, but the browser closed before creating PNGs.
    Result: [Mermaid CI run 52508513502](https://github.com/buvis/agent-skills/actions/runs/52508513502/job/162448031013) passed at `737186bb` with Chromium's sandbox enabled.
    Both sources matched in order. The PNGs differed: `Flow.png` (A to B, 45,550 bytes) and `Flow_2.png` (C to D, 44,122 bytes). Both measured 3200 by 2782 pixels.
->>> 22. Move the converter tests from `fitz` to `pymupdf`
+22. Move the converter tests from `fitz` to `pymupdf` DONE 2026-12-29.
    Why: the Python 3.13 run warned that `fitz` will be removed. `pdf_to_md.py` already uses `pymupdf`.
-   Do: update `skills/publish-confluence-docs/tests/test_confluence_portability.py`. One test there uses `pymupdf` already; the `find_spec` list and one test still use `fitz`.
-   Also recheck the upstream SWIG warnings on the next dependency update.
+   Commit `415908db` switched the dependency check and PDF fixture in `test_confluence_portability.py` to `pymupdf`.
    Result 2026-12-29: test file on Python 3.13: 33 passed, 0 skipped. Full gate: 6405 passed, 25 skipped, 0 failed.
-   Still open after this step: the SWIG warning recheck (7 warnings in that run). Keep it when ticking.
-23. Save PRD draft: autocodex relative metrics path (waiting for the user)
-   Wait check: false
+>>> 23. Save PRD draft: autocodex relative metrics path (waiting for the user)
+   Wait check: ask: Confirm that the home repo fetch through warrant succeeded.
    Waiting: the user approves the home repo fetch through warrant.
    Draft: `~/.claude/docs/dev/tmp/autocodex-relative-metrics-prd.md`.
    Resume from ~/.claude/docs/dev/tmp/autocodex-relative-metrics-discovery.md. Use the home repo's legacy discovery directory. Refresh master before numbering the discovery and PRD. Update the source link to the saved discovery. File the PRD with repo scope.
@@ -102,13 +100,13 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Input failed with PermissionError, PackageNotFoundError and FileDataError respectively. Output failed with FileNotFoundError.
    Handle conversion errors separately from argument errors. Preserve exit 1 for failed conversions.
 26. Keep the PRD Solution text in fast-track cards (waiting for an agent-plugins session)
-   Wait check: false
+   Wait check: `grep -Eiq '00228|exactly as in Solution' ~/git/src/github.com/*/agent-plugins/docs/dev/project-management/intake/*/00106-*/idea.md`
    Why: on 00228 the card goal held the Problem and the tasks only. The tasks say "exactly as in Solution", so the exact error message was missing until added by hand.
    Evidence: autopilot 0.10.0 builds the goal from `plan.goal_lines` (`skills/fast-track/scripts/cards_from_prd.py`); intake 00106 there covers fenced blocks only.
    Do: in `buvis/agent-plugins`, add this case to intake 00106: a card must carry, or point to, the PRD text that its tasks cite.
    Its checkout was on another session's branch, so nothing was written there.
 27. Add the done-gate case to agent-plugins intake 00122 (waiting for an agent-plugins session)
-   Wait check: false
+   Wait check: `grep -Eiq '00228|done.gate|pending finalize' ~/git/src/github.com/*/agent-plugins/docs/dev/project-management/intake/*/00122-*/idea.md`
    Why: on 2026-12-24 a bare `autopilot enter` over state at the done gate of 00228 selected 00183 and reset four fields (autopilot 0.10.0). The fields were restored by hand with `statectl`.
    Do: in `buvis/agent-plugins`, add to `intake/new/00122-enter-prd-skips-per-prd-reset/idea.md`: while `phase` is `done` and the PRD is still in `wip/`, `enter` must not select or reset anything. The proposed per-PRD reset would drop the pending finalize.
    Check: the intake names this case.
@@ -118,3 +116,7 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Check: after the merge, the 00233 and 00234 changelog lines are under `[Unreleased]`, not `[0.3.0]`.
    Result: merge `f284b53f`. The five changelog lines are under `[Unreleased]`, and `[0.3.0]` is the same as on `master`.
    Gate on the merge: 6405 passed, 0 failed, 25 skipped. The Confluence tests with the converter packages: 102 passed, 0 skipped.
+29. Recheck the seven SWIG warnings on Python 3.13 (waiting for a converter dependency update)
+    Wait check: `git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^[-+].*(python-docx|pymupdf|pyyaml)=='`
+    Rerun `skills/publish-confluence-docs/tests/test_confluence_portability.py` with the updated converter packages and no skips.
+    Compare the upstream SWIG warnings with step 22 (PyMuPDF 2.2, seven warnings). Record which remain.
