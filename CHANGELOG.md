@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **close**: ask whether a session can end and get a clear verdict after a review of results, open actions and follow-ups in the worktree plan.
+
 ### Changed
 
 - **backup-cricut-projects**: set Python 3.11 as the minimum supported version.
