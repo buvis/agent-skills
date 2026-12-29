@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **close**: ask whether a session can end and get a clear verdict after a review of results, open actions and follow-ups in the worktree plan.
+
 ### Changed
 
 - **use-qwen**: a template build checks archive links against one link index and one directory set per archive, so its cost grows with members plus links instead of members times links.
