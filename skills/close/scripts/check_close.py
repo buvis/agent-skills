@@ -37,12 +37,51 @@ def check_follow_ups(plan, references):
         print(f"{ref} {opened[ref]}")
 
 
-def check_workspace(other_work, references):
+def check_worktree(args, git_dir, plan):
+    if git_dir is None:
+        return "N/A - outside Git"
+    common = Path(run("git", "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    if common.samefile(git_dir):
+        return "KEEP - primary checkout"
+    if args.retain.strip().lower() not in ("", "none"):
+        return f"KEEP - {args.retain.strip()}"
+    if args.exclusive.strip().lower() in ("", "none"):
+        raise ValueError("linked worktree needs --retain or verified --exclusive ownership")
+    if (git_dir / "locked").exists() or plan.exists() or plan.is_symlink():
+        raise ValueError("worktree is locked or still has a branch plan")
+    # Git can remove ignored files even when ordinary status is clean.
+    if run(
+        "git",
+        "--no-optional-locks",
+        "status",
+        "--porcelain=v2",
+        "--ignored=matching",
+        "--untracked-files=normal",
+        "--ignore-submodules=none",
+    ):
+        raise ValueError("worktree has changes, untracked or ignored files")
+    remote, _, branch = args.target.partition("/")
+    if remote not in run("git", "remote").splitlines() or not branch:
+        raise ValueError("expected a configured delivery target like origin/master")
+    ref = "refs/heads/" + branch
+    run("git", "check-ref-format", ref)
+    tip, name = run("git", "ls-remote", "--exit-code", "--", remote, ref).split("\t")
+    if name != ref or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", tip):
+        raise ValueError("cannot identify the remote delivery commit")
+    try:
+        run("git", "merge-base", "--is-ancestor", "HEAD", tip)
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"cannot prove delivery to {args.target} at {tip}") from error
+    return f"PURGE ELIGIBLE - delivered to {args.target} at {tip}"
+
+
+def check_workspace(args):
     cwd = Path.cwd()
     pm = Path("docs/dev/project-management")
     parents = (cwd, *cwd.parents)
     root = next((p for p in parents if (p / pm).is_dir()), cwd)
     name = "next.md"
+    git_dir = None
     if any((p / ".git").exists() for p in parents) or os.getenv("GIT_DIR"):
         root = Path(run("git", "rev-parse", "--show-toplevel"))
         branch = run("git", "branch", "--show-current")
@@ -63,7 +102,7 @@ def check_workspace(other_work, references):
         status = run("git", "--no-optional-locks", "status", "--porcelain=v2", "--branch", "-uall")
         if re.search(r"^u ", status, re.M):
             raise ValueError("unresolved conflicts")
-        if other_work.strip().lower() in ("", "none") and re.search(
+        if args.other_work.strip().lower() in ("", "none") and re.search(
             r"^(?:[^#]|# branch\.ab \+[1-9?])", status, re.M
         ):
             raise ValueError("review uncommitted changes or commits ahead of upstream")
@@ -75,7 +114,8 @@ def check_workspace(other_work, references):
         else:
             raise ValueError("cannot validate the worktree plan")
         print(f"Plan: {plan}")
-    check_follow_ups(plan, references)
+    check_follow_ups(plan, args.follow_ups)
+    return check_worktree(args, git_dir, plan)
 
 
 def record_review(ticket):
@@ -104,6 +144,10 @@ def main(argv=None):
         parser.add_argument("--" + field, required=True)
     parser.add_argument("--follow-ups", action="append", required=True, metavar="L<number>|none")
     parser.add_argument("--other-work", default="", help="Explain unrelated Git changes")
+    ownership = parser.add_mutually_exclusive_group()
+    ownership.add_argument("--exclusive", default="", help="Evidence this task alone owns the tree")
+    ownership.add_argument("--retain", default="", help="Who still needs this linked checkout")
+    parser.add_argument("--target", default="origin/master", help="Delivery remote/branch")
     parser.add_argument("--herdr", help="Ticket from the automatic question only")
     args = parser.parse_args(argv)
     try:
@@ -114,9 +158,12 @@ def main(argv=None):
         for field in ("result", "checks", "missed", "quality"):
             if not getattr(args, field).strip():
                 raise ValueError(f"missing {field} evidence")
-        check_workspace(args.other_work, args.follow_ups)
-        print(record_review(args.herdr) if args.herdr is not None else "SAFE TO CLOSE")
+        worktree = check_workspace(args)
+        verdict = record_review(args.herdr) if args.herdr is not None else "SAFE TO CLOSE"
+        print(f"Worktree: {worktree}")
+        print(verdict)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        print("Worktree: KEEP - review incomplete")
         print(f"KEEP OPEN - {error}")
         return 1
     return 0

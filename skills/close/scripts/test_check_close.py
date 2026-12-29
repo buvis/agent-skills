@@ -195,3 +195,90 @@ def test_follow_ups_must_point_to_open_steps_in_this_plan(repo, monkeypatch, cap
     assert "Check CI" in capsys.readouterr().out
     for bad in ("L2", "L3", "L4", "L6", "L0", "none", "recorded"):
         assert check.main([*args, "--follow-ups", bad]) == 1
+
+
+def git(*args):
+    subprocess.run(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org", *args],
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.fixture
+def linked(repo, tmp_path_factory, monkeypatch):
+    folder = tmp_path_factory.mktemp("trees")
+    git("init", "--bare", str(folder / "upstream"))
+    git("remote", "add", "origin", str(folder / "upstream"))
+    (repo / ".gitignore").write_text(".local-only\n")
+    git("add", ".gitignore")
+    git("commit", "-m", "test(close): create a base")
+    git("push", "origin", "HEAD:refs/heads/master")
+    git("worktree", "add", "-b", "feature/task", str(folder / "task"))
+    monkeypatch.chdir(folder / "task")
+    return folder / "task"
+
+
+EXCLUSIVE = [*CLEAR, "--exclusive", "temporary task tree, no other users"]
+
+
+def test_primary_checkout_is_never_a_purge_candidate(repo, capsys):
+    assert check.main(EXCLUSIVE) == 0
+    assert "Worktree: KEEP" in capsys.readouterr().out
+
+
+def test_linked_tree_needs_an_owner_check_or_a_reason_to_keep_it(linked, capsys):
+    assert check.main(CLEAR) == 1
+    assert check.main([*CLEAR, "--exclusive", "none"]) == 1
+    assert check.main([*CLEAR, "--retain", " "]) == 1
+    assert check.main([*CLEAR, "--retain", "successor still uses this checkout"]) == 0
+    output = capsys.readouterr().out
+    assert "Worktree: KEEP" in output and "successor still uses" in output
+    assert "PURGE ELIGIBLE" not in output
+
+
+def test_a_pushed_topic_is_not_delivery_and_a_clean_review_never_deletes(linked, capsys):
+    git("commit", "--allow-empty", "-m", "test(close): simulate work")
+    git("push", "origin", "HEAD:refs/heads/feature/task")
+    assert check.main(EXCLUSIVE) == 1
+    assert "PURGE ELIGIBLE" not in capsys.readouterr().out
+    git("push", "origin", "HEAD:refs/heads/master")
+    assert check.main(EXCLUSIVE) == 0
+    assert "Worktree: PURGE ELIGIBLE" in capsys.readouterr().out
+    assert (linked / ".git").exists()
+
+
+def test_evidence_tracks_the_live_destination_instead_of_local_refs(linked, capsys):
+    args = [*EXCLUSIVE, "--target", "origin/release/stable"]
+    git("update-ref", "refs/remotes/origin/release/stable", "HEAD")
+    assert check.main(args) == 1
+    git("push", "origin", "HEAD:refs/heads/release/stable")
+    assert check.main(args) == 0
+    assert "delivered to origin/release/stable" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("reason", ["ignored", "untracked", "lock", "plan", "remote"])
+def test_other_work_never_waives_cleanup_checks(linked, reason, capsys, monkeypatch):
+    if reason == "ignored":
+        (linked / ".local-only").write_text("preserve")
+    if reason == "untracked":
+        (linked / "unfinished").touch()
+    if reason == "lock":
+        git("worktree", "lock", str(linked))
+    if reason == "plan":
+        plan = linked / "docs/dev/project-management/plans/next-feature-task.md"
+        plan.parent.mkdir(parents=True)
+        plan.write_text("1. [ ] Remaining step")
+        git("add", "docs")
+        git("commit", "-m", "test(close): keep an open plan")
+        git("push", "origin", "HEAD:refs/heads/master")
+        cli = Path.home() / ".config/herdr-app/bin/plan.mjs"
+        cli.parent.mkdir(parents=True)
+        cli.touch()
+        run = check.run
+        monkeypatch.setattr(check, "run", lambda *a: "" if a[0] == "node" else run(*a))
+    if reason == "remote":
+        git("remote", "set-url", "origin", str(linked / "absent"))
+    assert check.main([*EXCLUSIVE, "--other-work", "another session"]) == 1
+    assert "PURGE ELIGIBLE" not in capsys.readouterr().out
+    assert linked.exists()
