@@ -12,6 +12,8 @@ Three gates do this. Apply them each time before you ask a question, give the us
 
 When the user invokes this skill, run "The sweep" and answer with "The brief". The user comes back after hours of agent work to a report that is too long to act on. They want three answers: what must I do, what goes on without me, and can I close this session?
 
+Invoking this skill is a request: "treat me as someone who must do almost nothing". Low effort for the user is the goal of every line of the answer. A long document that says "do all steps" (a runbook, a 6000-line guide, a plan of 44 steps) is input for you, not a task list for the user. Read it yourself, do what you can, and give the user only what is left, one action at a time (see "Big instructions").
+
 Lazy applies to the user, not to you. It never removes, weakens or skips a test, a review lens, a verification or a safety check. It never works around a guard: a permission denial, an approval tool and a sandbox stay as they are.
 
 ## Dependencies
@@ -81,30 +83,44 @@ A step goes to the user only when you cannot do it. Try it before you write it d
 
 A session that you start uses the launcher and the permissions of the user's own sessions, and gets only the command of its step. It is never a way to do what a guard refused in your session.
 
+### Big instructions
+
+A big instruction is a long document or list that the user gives, or that an agent wrote, with many steps (more than ten, or too long to read at one time). Never pass it on. Never answer "follow this document". Do this:
+
+1. Read all of it yourself. Split it into single actions.
+2. Mark each action: you can do it, or only the user can (gate 2). Prefer a terminal route for each action: a CLI, an API, a script, a config file. Use the terminal route in place of a click path, even when the document describes the click path.
+3. Do every action that you can, in the order of the document, and check each result. Skip nothing that the document requires.
+4. Rebuild the user's part as a short sequence. Merge actions that the terminal does in one command. Drop an action that the earlier ones made useless, and say so in one line.
+5. Hand it over by "Steps for the user": one step per message.
+
+When no terminal route exists and the user must use a screen, you never guess a button name. Take it from a screenshot, from the live page, or from the official documentation of the same version. When the name may differ, say what the control looks like and where it is. Give the address of the page.
+
 ### Steps for the user
 
 The user runs the steps from top to bottom and does not read ahead. They do not remember the session. A step is correct when the user can do it without a question, a search or a choice.
 
-- Give one numbered list, in the order of execution, with each step once. Put all approvals together. When the list holds more than one action, start the first step of each action with its name in bold.
+- Give one step per message: the first step that the user must do now. Say `Step 1 of N` and what it is for in one line. Name the next steps in one line, without their text. When the step is done, check the result yourself, if you can, and give the next step. Never print the whole list.
+- Exception, only for navigation: when the steps are short moves on one screen or in one menu, and no terminal route exists, give a group of at most five steps in one numbered list, in the order of execution. Never more than five. Say `Steps 6 to 10 of N`. Put all approvals of the group together.
 - Write Simplified Technical English (ASD-STE100): one instruction in each sentence, in the imperative and the present tense, with at most 20 words. Use one word for one thing, and the same word each time. Use no idiom.
+- Give a terminal command in place of a click path whenever one can do the step. Run the command yourself first when gate 2 lets you. The user copies one short command and reads the result.
 - Put all that a step needs into the step: the place (which terminal, directory, application, window or address), the action (the full command, or the control with its label), and the result that shows that it worked. Write each value in: an identifier, a path, a branch. Never leave a placeholder for the user to fill. Never send the user to the session, a report or a document for a fact that the step needs. For a page that you cannot see (it is behind a login), give its address and the result to reach.
 - A precondition is a step of its own, before the step that needs it. A warning comes before its step. An optional step starts with `Optional:`. Put nothing after the list that changes how to run it.
 - A command that is longer than one line of the terminal breaks on a copy. Put it in a script, and give the short command that runs the script.
 - Check that an identifier or a command is live before you print it. A request that already ran, expired or was replaced costs the user a turn. When you cannot check it, say so in the step.
 - Ask for one approval per unit of work. Wait until the unit is done, and put its commands in one request when the approval tool permits. Do not ask again after each small edit.
 - Never make the user a messenger. Do not ask them to tell you that something finished ("say `merged`"), and do not send them to another session with your message. Check the result yourself, and let the last step say what you watch and what continues then. When no command can see the result, the last step names the step of the plan that uses it: the user tells the session of that step.
-- Say a step once. In a later report, write `Still open: <step>` in one line, not the full text again. The brief is the exception: it gives each step in full.
+- Say a step once. In a later report, write `Still open: <step>` in one line, not the full text again. The brief is the exception: it gives the current step in full.
 
 ```text
 Wrong. The user must find the script, guess the result and report back:
 
 - Start the server with the script from the protocol and tell me when it is up.
 
-Right:
+Right (Step 1 of 1):
 
-1. Open a terminal outside the agent sandbox.
-2. Run `bash ~/eval/start-server.sh`. Result: the terminal shows `Server PID` and a number.
-3. Keep this terminal open. The session sees the server on port 8002 and starts the run.
+1. Open a terminal outside the agent sandbox, and run `bash ~/eval/start-server.sh`.
+   Result: the terminal shows `Server PID` and a number.
+   Keep the terminal open. The session sees the server on port 8002 and starts the run.
 ```
 
 ## Gate 3: work or drop
@@ -139,7 +155,9 @@ An offer is not an item. "Say so if you want X" asks the user to do your gate fo
 | "Copy the prompt to the clipboard?" | 1 | Copy it. |
 | The code wrote data to a place that the approved design forbids. Three options, one restores the design. | 1 | Restore the design. |
 | Remove an unused service and delete its volume. | 1 | Remove the service: git keeps its definition. Ask about the volume: a deletion with no copy, and no record covers it. |
-| "Run these 13 steps and tell me each result." Five steps were shell commands, three were panels to look at. | 2 | Run the five. Take screenshots of the three. Give the user the steps that are left. |
+| "Run these 13 steps and tell me each result." Five steps were shell commands, three were panels to look at. | 2 | Run the five. Take screenshots of the three. Give the user the steps that are left, one at a time. |
+| "Read this 6000-line guide and do all 44 steps." | 2 | Read it yourself. Do each step that you can, with the terminal. Give the user the few steps that are left, one per message. |
+| A step said "Click Settings, then Access". The page showed "Preferences" and "Permissions". | 2 | Find the CLI or API call for it and run it. Else take the labels from a screenshot of the live page. |
 | "Start a new session in this worktree and run the review command." | 2 | Start that session. Name it in the report as the thing that the work waits for. |
 | "Tell me when the pull request is merged." | 2 | Check the state of the pull request with the forge CLI. |
 | "Approve request A. Do not approve B, the new one replaces it." Five times in one hour. | 2 | Ask for one approval when the unit is done. |
@@ -155,7 +173,7 @@ An offer is not an item. "Say so if you want X" asks the user to do your gate fo
 
 Run this when the user invokes the skill, or when they ask what they must do now. It does all that an agent can do, and leaves the user the smallest correct list.
 
-1. **Collect.** Take the arguments (a pasted report, a list, a plan path). Without arguments, take from this session: the whole last report, each open question to the user, each step that the user got, and each open step that waits for the user in the place where the project tracks open work. Do not invent items. An item that holds two actions is two items. When there are none, go on: the user still asks if the session can close.
+1. **Collect.** Take the arguments (a pasted report, a list, a plan path). Without arguments, take from this session: the whole last report, each open question to the user, each step that the user got, and each open step that waits for the user in the place where the project tracks open work. Do not invent items. An item that holds two actions is two items. A big document that the user gives is not one item: run "Big instructions" on it and collect the actions that are left for the user. When there are none, go on: the user still asks if the session can close.
 2. **Run `follow-up`.** Invoke it with the arguments, or without arguments on the last report of the session. It takes all the items of the report, also the questions and the steps for the user: it tests each one, puts what stays into the worktree plan or the backlog, does what it can, asks its decisions, and makes the plan true. The user who invokes lazy asks for it too, with the approvals that it names. Leave it out in two cases only: it ran in this session and no work and no report came after its run, or there is no item and no plan. Keep its outcomes for the brief. Do not print its report apart. Without that skill, run gate 3 on each item yourself. Write each item that passes into the place where the project tracks open work, with the tool that the project has for that place. Do not make a new tracker.
 3. **Gate the rest.** Take each item that `follow-up` did not collect, such as an open question of the session. Test once more each line that it left for the user. Use gate 1 for a question and gate 2 for a step. Check a doubt before you act on it: read the code, run the check.
 4. **Act, then ask.** Make your decisions. Do your steps, the one that unblocks the most first. Stop at a guard, and do not work around a refusal. Then ask each decision that passed gate 1 and that `follow-up` did not ask, in "The form of a question". Write each answer where its item is tracked before the next question.
@@ -191,7 +209,7 @@ Print it as Markdown, not inside a code block. Use this shape and this order, an
 **Call to action**
 
 - **Required (only you can do this):** <none, or the count of steps and decisions>
-  1. <step>
+  Step 1 of <N>: <the first step only, in full>. Next: <names of the other steps, one line>.
 - **Later for you (not now):** <short name>: <its plan step>, after <what comes first>
 - **Follow-up (tracked, you do nothing):** <count>
   - <short name>: <its plan step, PRD or issue>
@@ -203,7 +221,7 @@ Print it as Markdown, not inside a code block. Use this shape and this order, an
 
 - **One item, one place.** An item that needs the user is in `Required` and in no other line. No other line asks the user for a thing, offers a thing, or says "you can".
 - **Each label says who acts.** Only `Required` is work for the user now. `Later for you` holds a step of the plan that waits for the user and cannot start yet: it asks nothing now. A follow-up passed gate 3, so it must be done: an agent does it, at its step of the plan or from the backlog. A wait ends without the user. Nobody does a dropped item or an item that is out of scope.
-- **`Required` is complete.** It holds the steps in full, in the form of "Steps for the user", and each decision that is still open as `Decide: <subject>` with the place of its options. Say that the user answers with the number of an option, in this session or in a later one. It also holds each open step of the plan that waits for the user and that the user can do now. Never write `none` while such a step waits.
+- **`Required` is complete, and shows one step.** It counts all steps of the user (`N`), gives the first one in full, in the form of "Steps for the user", and names the others in one line. Never print more than one step, or a group of five at most for navigation. It also holds each decision that is still open as `Decide: <subject>` with the place of its options. Say that the user answers with the number of an option, in this session or in a later one. It also holds each open step of the plan that waits for the user and that the user can do now. Never write `none` while such a step waits.
 - **One screen.** Give one line to one item: a short name and its place. The details stay where the item is tracked. Give one `Decided` line to each decision. When a part other than `Required` has more than five lines, give the count, the five items with the most harm, and the place of the others. Never cut `Required`.
 - **True now, not history.** Say what is true now, not how the work went. `Result` has three sentences at most: what the work made, then what the sweep did. Give a proof that you saw in this session: run a cheap check again, or write `the report says` before a claim that you did not check. A label that the session made (a finding number, a lane, a cycle) needs its meaning in a few words.
 - **The status word judges the requested work,** not the later steps of the plan. Write `Done.` only when no part of that work stays open. When two words fit, take the one that asks more of the user: `Decision needed.`, then `Blocked.`, then `Waiting.`, then `Partly done.` `Not run` names a required check that no other line holds: a check that is the next step is in `Next`.
