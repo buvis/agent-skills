@@ -37,7 +37,17 @@ the observations below.
 
 ## Choose the right object
 
+- Find the target tab and terminal in `herdr-app ls`. For the visible Plan
+  panel, match `focused_pane` from `herdr-app status` to the terminal's `pane`.
+  If a mod has focus, use the tab's first terminal. Read `foreground.cwd` from
+  `hc get <terminal> --json` on its machine. The space's `folder` and the
+  terminal's top-level `cwd` are starting folders. Neither proves which
+  checkout is live. If the live folder is unknown, say so.
 - For worktree plans, read `~/.config/herdr-app/docs/worktree-plan.md` when present.
+  Run `node ~/.config/herdr-app/bin/plan.mjs show` from the live folder
+  before quoting a step. Give the space, tab, plan file and current step.
+  Label examples from other plans. To confirm what the panel displays,
+  inspect `herdr-app shot` while that tab and the panel are visible.
   Keep dependent steps in order. Only group adjacent, independent sessions with
   disjoint writes and repeatable checks under `parallel:`. Use the plan runner for
   the group. Never launch members by hand. In the plan checkout, inspect
@@ -46,7 +56,6 @@ the observations below.
   stop. Do not reuse, push, close or remove them. If ownership cannot be checked,
   leave them in place.
 
-- For repository work, a space represents a checkout. A tab holds work inside it.
 - For opening or creating worktrees, read
   [references/worktrees.md](references/worktrees.md). Create/select a separate
   **space per worktree**; tabs in the original space do not produce the

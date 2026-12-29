@@ -20,8 +20,8 @@ derived grouping, not a parent-space argument.
 ## Procedure
 
 1. Inspect `git worktree list --porcelain`, branch names, and `herdr-app ls`.
-   Use hc's current terminal folders when the space's creation folder is
-   misleading. Match the checkout and machine, not just the display name.
+   Match the machine and the live checkout of the target terminal as in
+   step 4. A space can contain terminals in different checkouts.
 2. Reuse existing checkouts. For a requested new checkout, create its branch
    and worktree from the intended base using Git. Follow global/repository
    placement rules: this environment uses `~/git/src/worktrees/<repo>/<name>`.
@@ -41,8 +41,9 @@ derived grouping, not a parent-space argument.
    The shipped mod leaves the space unnamed so its name follows the folder;
    an explicit name stays fixed. Nesting depends on Git identity either way.
 4. Verify the branch/path with Git, each distinct space with `herdr-app ls`,
-   and its terminal's live folder with `hc get <terminal>` (JSON
-   `foreground.cwd`, falling back to launch `cwd`). Check `status` for errors.
+   and its terminal's live folder with `hc get <terminal> --json`. Use
+   `foreground.cwd` for the live folder. If it is absent, report the folder
+   as unverified. Check `status` for errors.
    Inspect a `shot` when verifying sidebar nesting; `ls` alone does not prove
    the visual hierarchy. The main checkout must also have a space for nesting.
 5. Report the branch, checkout path and opened space. If Git succeeded but
