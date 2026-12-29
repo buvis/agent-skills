@@ -177,7 +177,8 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [x] Decide whether to remove the Qwen4-35B approval for 00183
   Decided by the user 2026-12-29: remove the exception granted for 00183. Qwen4 failed qualification and ran an unchecked deletion outside its task directory.
   Removed `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` from `approved-models.txt`. Manual use remains available. Qwen3.8 stays the default.
->>> - [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch
+- [x] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch
+  Decided: skip. No batch is queued, and the variable is read per `autoclaude` run (default `low`, `routing.py`). Set it inline: `_AUTOPILOT_COORDINATOR_EFFORT=high autoclaude ...`. Undo: nothing persisted.
 - [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
 - [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
 - [x] herdr-app: make `plan.mjs done N` and `point N` name one step without doubt (waiting for a session in `~/.config/herdr-app`: the sandbox of an agent-skills session cannot write there).
@@ -187,7 +188,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
   Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
 - [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
-- [ ] Check the first `/follow-up` run that writes a PRD
+>>> - [ ] Check the first `/follow-up` run that writes a PRD
   The PRD path has not run with the skill text of 2026-12-24. The step waits for a report with such an item.
   2026-12-23: the decision path ran once (00183, answer written to step 11 before the next item). The PRD path has not run yet.
   2026-12-24: the skill was rewritten. It re-assesses the whole plan, puts each step where it runs and keeps step lines short. Two scratch trials passed. In the same real run, check the order of the steps, the length of the lines and the plan changes that the report lists.
