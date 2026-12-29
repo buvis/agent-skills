@@ -81,6 +81,8 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Why: the Python 3.13 run warned that `fitz` will be removed. `pdf_to_md.py` already uses `pymupdf`.
    Do: update `skills/publish-confluence-docs/tests/test_confluence_portability.py`. One test there uses `pymupdf` already; the `find_spec` list and one test still use `fitz`.
    Also recheck the upstream SWIG warnings on the next dependency update.
+   Result 2026-12-29: test file on Python 3.13: 33 passed, 0 skipped. Full gate: 6405 passed, 25 skipped, 0 failed.
+   Still open after this step: the SWIG warning recheck (7 warnings in that run). Keep it when ticking.
 23. Save PRD draft: autocodex relative metrics path (waiting for the user)
    Wait check: false
    Waiting: the user approves the home repo fetch through warrant.
