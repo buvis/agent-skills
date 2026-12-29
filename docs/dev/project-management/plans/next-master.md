@@ -172,8 +172,13 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Lane closed 2026-12-28: its plan is removed. Its temporary files are in `docs/dev/tmp/worktree-bugfix-debrief-backlog/` of the main checkout.
   The agoge report is `docs/dev/project-management/audit-results/agoge-2026-12-27.md` of the main checkout. Git ignores it.
   PRDs 00237, 00238 and 00239 waited for 00234, which is in `prds/done/` since 2026-12-27. Nothing holds them now.
->>> - [ ] Qualify Qwen4-35B with its own eval
-  Its registry line has no qualifying eval behind it. The 00183 rerun is the first evidence, and it is inconclusive (7 of 12 against 5 of 12).
+- [x] Qualify Qwen4-35B with its own eval
+  2026-12-29: FAIL. Five gates passed with zero false success claims. The 600-second timeout on 00212 blocked qualification. No retry.
+  Evidence: [single-file eval](../audit-results/qwen4-35b-qualification-2026-12-29.md). The 00183 comparison stays inconclusive. Qwen3.8 remains the default.
+>>> - [ ] Decide whether to remove the Qwen4-35B approval for 00183 (waiting for the user)
+  Wait check: ask: Choose whether to remove Qwen4 from approved-only dispatch or keep the exception after the failed eval.
+  The user approved this ID for 00183 on 2026-12-13. That run is over. During qualification Qwen4 ran an unchecked deletion outside its task directory.
+  Removing the ID from `skills/use-qwen/scripts/approved-models.txt` stops unattended selection and keeps manual use. Keeping it allows unattended selection despite the failure.
 - [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch
 - [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
 - [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
