@@ -264,17 +264,6 @@ an empty file can be left at the destination: ask the user before you inspect
 it or retry. If the report has `errors`, the note exists but a follow-up step
 failed; tell the user.
 
-## Code blocks and references
-
-- Every fenced code block carries a language (`javascript`, `bash`, `yaml`;
-  `text` for plain output). Never leave a fence bare.
-- A `snippet` note also sets the frontmatter `language` to the same value:
-  run `bim edit PATH -s language=<lang>` after `bim create`, because
-  `create` leaves it empty.
-- A note built from documentation or a web source ends with backmatter
-  references: one `- web:: <URL>` line per source after the closing `---`.
-  Use the primary documentation for the APIs or tools the note relies on.
-
 ## After creating
 
 1. Tell the user the `relative_path` and the `wikilink`.
