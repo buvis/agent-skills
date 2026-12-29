@@ -271,3 +271,18 @@ jobs:
           if large <= small:
               sys.exit(f"--width 600 gave {large} px, not more than {small} px")
           EOF
+
+      - name: Check both diagrams under one heading
+        run: |
+          python3 skills/publish-confluence-docs/scripts/mermaid_to_png.py skills/publish-confluence-docs/tests/fixtures/two-diagrams.md --output-dir "$RUNNER_TEMP/flow"
+          cd "$RUNNER_TEMP/flow"
+          grep -Fx 'graph TD; A-->B' Flow.mmd
+          grep -Fx 'graph TD; C-->D' Flow_2.mmd
+          file Flow.png Flow_2.png
+          for png in Flow.png Flow_2.png; do
+            test "$(file -b --mime-type "$png")" = image/png
+          done
+          if cmp -s Flow.png Flow_2.png; then
+            echo "Both diagrams rendered the same PNG" >&2
+            exit 1
+          fi
