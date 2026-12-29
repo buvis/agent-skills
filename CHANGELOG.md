@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **close**: check open actions and follow-ups in the worktree plan, answer “What did we forget?” and “What could we optimize?”, then say whether the session can close.
+- **close**: review every request and follow-up, answer what was missed and what could improve, then report session closure and worktree cleanup separately.
 
 ### Changed
 
