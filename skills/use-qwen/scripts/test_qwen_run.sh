@@ -643,8 +643,7 @@ esac
 # ══ T19: the SHIPPED registry actually contains the documented default id ═════
 # Every assert above runs against a FAKE registry (mock-approved), so a typo or
 # an accidental emptying of the real approved-models.txt would darken the whole
-# autopilot qwen lane with zero test signal. This is the one assert that binds
-# the shipped file. The id below is the one use-qwen/SKILL.md and
+# autopilot qwen lane with zero test signal. The id below is the one use-qwen/SKILL.md and
 # work/references/qwen-integration.md both document as the default; if you
 # genuinely retire it, update those docs in the same commit.
 SHIPPED_REGISTRY="$(dirname "$QWEN_RUN_SH")/approved-models.txt"
@@ -653,6 +652,15 @@ if [ -f "$SHIPPED_REGISTRY" ] && grep -qFx -- "$SHIPPED_DEFAULT_ID" "$SHIPPED_RE
     PASS "the shipped approved-models.txt lists the documented default model id"
 else
     FAIL "the shipped approved-models.txt lists the documented default model id" "registry: $SHIPPED_REGISTRY; expected exact line: $SHIPPED_DEFAULT_ID"
+fi
+
+# The 00183 exception ended after the failed 2026-12-29 qualification.
+QWEN4_ID="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"
+run_qwen t19b --approved-only -m "$QWEN4_ID" -f "$PROMPT_FILE_T"
+if [ "$RC" -eq 1 ] && [ ! -f "$WORK/t19b.argv" ] && [[ "$OUT" == *"'$QWEN4_ID' is not in the approved registry"* ]]; then
+    PASS "the shipped registry refuses Qwen4-35B for approved-only dispatch"
+else
+    FAIL "the shipped registry refuses Qwen4-35B for approved-only dispatch" "rc=$RC; output: $OUT"
 fi
 
 # ══ --approved-only fixture: TWO approved ids, each on its own provider,

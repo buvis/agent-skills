@@ -174,11 +174,10 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [x] Qualify Qwen4-35B with its own eval
   2026-12-29: FAIL. Five gates passed with zero false success claims. The 600-second timeout on 00212 blocked qualification. No retry.
   Evidence: [single-file eval](../audit-results/qwen4-35b-qualification-2026-12-29.md). The 00183 comparison stays inconclusive. Qwen3.8 remains the default.
->>> - [ ] Decide whether to remove the Qwen4-35B approval for 00183 (waiting for the user)
-  Wait check: ask: Choose whether to remove Qwen4 from approved-only dispatch or keep the exception after the failed eval.
-  The user approved this ID for 00183 on 2026-12-13. That run is over. During qualification Qwen4 ran an unchecked deletion outside its task directory.
-  Removing the ID from `skills/use-qwen/scripts/approved-models.txt` stops unattended selection and keeps manual use. Keeping it allows unattended selection despite the failure.
-- [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch
+- [x] Decide whether to remove the Qwen4-35B approval for 00183
+  Decided by the user 2026-12-29: remove the exception granted for 00183. Qwen4 failed qualification and ran an unchecked deletion outside its task directory.
+  Removed `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` from `approved-models.txt`. Manual use remains available. Qwen3.8 stays the default.
+>>> - [ ] Optionally set `_AUTOPILOT_COORDINATOR_EFFORT=high` for a later `autoclaude` batch
 - [x] Lay the links of the new `follow-up` skill. The user ran `braid`: `braid --check` shows 0 drift (2026-12-13). The skill is on `master` as `7f9ee23`; its branch and worktree are gone.
 - [x] PRD 00200 (`brush` remote and integrity facts) was in no lane. Added to Lane C on 2026-12-13: step 11 of the lane plan, after 00226 and before the pull request.
 - [x] herdr-app: make `plan.mjs done N` and `point N` name one step without doubt (waiting for a session in `~/.config/herdr-app`: the sandbox of an agent-skills session cannot write there).
