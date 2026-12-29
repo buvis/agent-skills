@@ -100,16 +100,18 @@ def record_review(ticket):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for field in ("result", "checks", "quality", "pending"):
+    for field in ("result", "checks", "missed", "quality", "pending"):
         parser.add_argument("--" + field, required=True)
     parser.add_argument("--follow-ups", action="append", required=True, metavar="L<number>|none")
     parser.add_argument("--other-work", default="", help="Explain unrelated Git changes")
     parser.add_argument("--herdr", help="Ticket from the automatic question only")
     args = parser.parse_args(argv)
     try:
+        print(f"What did we forget? {args.missed.strip()}")
+        print(f"What could we optimize? {args.quality.strip()}")
         if args.pending.strip().lower() != "none":
             raise ValueError(args.pending or "pending work unknown")
-        for field in ("result", "checks", "quality"):
+        for field in ("result", "checks", "missed", "quality"):
             if not getattr(args, field).strip():
                 raise ValueError(f"missing {field} evidence")
         check_workspace(args.other_work, args.follow_ups)

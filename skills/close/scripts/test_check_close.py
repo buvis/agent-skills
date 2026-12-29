@@ -24,6 +24,8 @@ CLEAR = [
     "none",
     "--pending",
     "none",
+    "--missed",
+    "added the missing edge case",
 ]
 
 
@@ -38,8 +40,23 @@ def repo(tmp_path, monkeypatch):
 
 def test_manual_review_needs_no_terminal_or_new_plan(repo, capsys):
     assert check.main(CLEAR) == 0
-    assert "SAFE TO CLOSE" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "What did we forget? added the missing edge case" in output
+    assert "What could we optimize? reused parser" in output
+    assert output.strip().endswith("SAFE TO CLOSE")
     assert not (repo / "docs").exists()
+
+
+def test_no_receipt_without_both_review_answers(terminal):
+    _, labels = terminal
+    for field in ("--missed", "--quality"):
+        args = [*CLEAR, "--herdr", TICKET]
+        i = args.index(field)
+        del args[i : i + 2]
+        with pytest.raises(SystemExit) as error:
+            check.main(args)
+        assert error.value.code == 2
+        assert not labels
 
 
 def test_unaccounted_changes_and_conflicts_keep_the_session_open(repo, capsys):
