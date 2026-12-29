@@ -19,19 +19,13 @@ never a failure here.
 
 from __future__ import annotations
 
-import ast
 import re
 import shlex
-import sys
+import tomllib
 from fnmatch import fnmatchcase
 from pathlib import Path
 
 import yaml
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # 3.10 is the floor from requires-python and ships no tomllib.
-    tomllib = None
 
 REPO = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
@@ -212,15 +206,7 @@ def later_eol_overrides() -> list[str]:
 def pytest_ini_options() -> dict:
     """The `[tool.pytest.ini_options]` table."""
     text = PYPROJECT.read_text(encoding="utf-8")
-    if tomllib is not None:
-        return tomllib.loads(text)["tool"]["pytest"]["ini_options"]
-    # No TOML parser on 3.10 and no dependency to add one; both keys are unique.
-    pattern = r"^{key}\s*=\s*(\[[^\]]*\]|\"[^\"]*\"|'[^']*')"
-    return {
-        key: ast.literal_eval(match.group(1))
-        for key in ("testpaths", "addopts")
-        if (match := re.search(pattern.format(key=key), text, re.MULTILINE))
-    }
+    return tomllib.loads(text)["tool"]["pytest"]["ini_options"]
 
 
 def configured_testpaths() -> list[str]:

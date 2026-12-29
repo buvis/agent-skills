@@ -1,7 +1,7 @@
 ---
 name: copy-rich-text
 description: Use when content must be formatted, copied, or made ready to paste into Microsoft Teams, Outlook, or another rich-text app; copy it in the same turn. Triggers on "format for Teams", "Teams-ready", "copy to clipboard", "rich copy".
-compatibility: macOS only. Needs python3 3.10+, textutil and pbcopy (built in). PyObjC (AppKit) is required for images and Teams-native code blocks; Pygments is required for syntax colors in fenced code. Without PyObjC it falls back to RTF-only. Harness-neutral.
+compatibility: macOS only. Needs python3 3.11+, textutil and pbcopy (built in). PyObjC (AppKit) is required for images and Teams-native code blocks; Pygments is required for syntax colors in fenced code. Without PyObjC it falls back to RTF-only. Harness-neutral.
 ---
 
 # Copy Rich Text
@@ -15,7 +15,7 @@ Run the script as `python3 ~/.agents/skills/copy-rich-text/scripts/copy_rich.py`
 ## Dependencies
 
 - macOS with `textutil` and `pbcopy` (built in): hard failure elsewhere.
-- Python 3.10+.
+- Python 3.11+.
 - PyObjC (`AppKit`, `Foundation`): needed for embedded images and Teams-native
   code blocks. Without it the script copies RTF only and exits with an error
   when the input needs the HTML path.

@@ -1,7 +1,7 @@
 ---
 name: purge-devtmp
 description: Use when purging stale temporary development assets from docs/dev/tmp across repos with recoverable trash-first cleanup. Triggers on "purge dev tmp", "clean dev tmp", "gc dev tmp", "empty dev tmp trash".
-compatibility: "Portable; requires Python 3.10+. The cleanup script is stdlib-only."
+compatibility: "Portable; requires Python 3.11+. The cleanup script is stdlib-only."
 ---
 
 # Purge docs/dev/tmp

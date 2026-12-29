@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10,<3.14"
+# requires-python = ">=3.11,<3.14"
 # dependencies = ["numpy", "pillow>=10.1", "potracer", "resvg-py", "scikit-image", "scipy", "vtracer<1"]
 # ///
 """Turn an image into a master SVG and a bundle of platform icons.

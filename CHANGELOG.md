@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **backup-cricut-projects**: set Python 3.11 as the minimum supported version.
+- **catchup-herdr-gallery**: set Python 3.11 as the minimum supported version.
+- **convert-to-icon**: set Python 3.11 as the minimum supported version.
+- **copy-rich-text**: set Python 3.11 as the minimum supported version.
+- **design-cricut**: set Python 3.11 as the minimum supported version.
+- **purge-devtmp**: set Python 3.11 as the minimum supported version.
+- **structure-git-repo**: set Python 3.11 as the minimum supported version.
+- **python**: set Python 3.11 as the minimum supported version.
 - **use-qwen**: a template build checks archive links against one link index and one directory set per archive, so its cost grows with members plus links instead of members times links.
 
 ### Fixed
