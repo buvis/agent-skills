@@ -11,6 +11,7 @@ import json
 import re
 import struct
 import subprocess
+import sys
 import zlib
 from pathlib import Path
 
@@ -30,7 +31,7 @@ GRADIENT_PLATE = (
 
 
 def run_script(*args) -> subprocess.CompletedProcess:
-    command = ["uv", "run", "--quiet", str(SCRIPT), *(str(arg) for arg in args)]
+    command = ["uv", "run", "--quiet", "--python", sys.executable, str(SCRIPT), *(str(arg) for arg in args)]
     return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", check=False)
 
 
