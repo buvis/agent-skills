@@ -36,6 +36,12 @@ git stash list
 git log --oneline -15
 ```
 
+For a `parallel:` group, run `node ~/.config/herdr-app/bin/plan-run.mjs status --json` in
+the plan checkout. Record its base, each step, branch, folder, terminal and check state.
+If `state.batch` exists or status is unavailable, leave the plan and trees unchanged.
+Hand off supervision to the same runner. Never start a second worker or tick a checked
+step before integration. Skip the plan edits below for that group.
+
 Also list `docs/dev/project-management/prds/wip/` and `docs/dev/project-management/plans/` when they exist, and
 the host's task list when it keeps one. When the worktree plan
 (`plans/next-<branch>.md`) exists, bring it up to date with
@@ -45,7 +51,7 @@ edit its marks by hand. Revise its waits too: `plan.mjs waits` runs the check
 of each step that waits. End each wait that is over (`wait N --end`), correct
 the rest, and give each step that this session leaves waiting its wait
 (`wait N "<who or what>" --check "<command>"`: exit 0 when the wait is over,
-`false` when only a person ends it). Put each wait that still holds in the
+`wait N "<who or what>" --ask "<instructions>"` for a manual check). Put each wait that still holds in the
 prompt, with its check: under "Needs the user" when it waits for the user,
 else under "Open tasks". Rules: `~/.config/herdr-app/docs/worktree-plan.md`. If the project's verify command
 (tests, lint, build) runs in under a minute, run it now; otherwise report the

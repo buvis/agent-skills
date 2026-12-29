@@ -153,6 +153,12 @@ An offer is not an item. "Say so if you want X" asks the user to do your gate fo
 
 ## The sweep
 
+For `parallel:` steps, check `node ~/.config/herdr-app/bin/plan-run.mjs status --json`
+in the plan checkout first. Leave any `state.batch` to that runner, even if stopped.
+The next-step rule below starts a ready group through the plan runner once, never a
+single worker. If the runner is missing or ownership is unclear, report the blocker.
+Workers leave the plan and other worktrees alone. They never start the next step.
+
 Run this when the user invokes the skill, or when they ask what they must do now. It does all that an agent can do, and leaves the user the smallest correct list.
 
 1. **Collect.** Take the arguments (a pasted report, a list, a plan path). Without arguments, take from this session: the whole last report, each open question to the user, each step that the user got, and each open step that waits for the user in the place where the project tracks open work. Do not invent items. An item that holds two actions is two items. When there are none, go on: the user still asks if the session can close.
