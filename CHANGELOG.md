@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **publish-confluence-docs**: when a page update fails, the error says that the update may have been applied, so check the page before a second run; the error for a page answer without a title now names `title`.
 - **publish-confluence-docs**: `confluence_to_md.py`, `docx_to_md.py` and `pdf_to_md.py` print one `ERROR:` line that names the input, and exit 1, when the input cannot be read or converted or the output cannot be written, such as into a missing folder; before, they ended with a traceback.
 - **publish-confluence-docs**: `confluence_to_md.py`, `docx_to_md.py` and `pdf_to_md.py` keep an existing output file when a page title, a file name or piped input holds a byte that is not valid UTF-8; before, the file was left empty.
+- **purge-devtmp**: keep temporary files linked to open or held specs and shared specflow evidence while any spec is open.
 
 ## [0.3.0] - 2026-12-27
 

@@ -331,6 +331,60 @@ def old_file(path: Path, text: str) -> Path:
     return path
 
 
+@pytest.mark.parametrize("root", ["docs/dev/project-management/specs", ".kiro/specs"])
+def test_apply_keeps_open_spec_evidence_and_trashes_completed_spec_evidence(tmp_path, root):
+    repo, store = repo_store(tmp_path)
+    active = repo / root / "00009-active"
+    complete = repo / root / "00010-complete"
+    active.mkdir(parents=True)
+    complete.mkdir()
+    (active / "tasks.md").write_text("- [x] Build\n  - [ ] Verify\n")
+    (complete / "tasks.md").write_text("- [x] Build\n- [X] Verify\n")
+    kept = old_file(store / "specflow/00009-run/proof.txt", "open")
+    stale = old_file(store / "specflow/00010-run/proof.txt", "complete")
+    shared = old_file(store / "specflow/full3-proofs/report.txt", "shared")
+
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    assert kept.is_file()
+    assert shared.is_file()
+    assert not stale.exists()
+    assert (store / ".trash" / today() / stale.relative_to(store)).read_text() == "complete"
+    assert len((store / ".trash/manifest.tsv").read_text().splitlines()) == 1
+
+
+@pytest.mark.parametrize(
+    "state,tasks,keep",
+    [
+        (None, None, True),
+        (None, "# Tasks", True),
+        (None, "- [~] In progress", True),
+        ('{"hold":{"status":"on_hold"}}', "- [x] Done", True),
+        ('{"hold":{"status":"abandoned"}}', "- [ ] Pending", False),
+        ('{"artifacts":{"tasks":{"status":"stale"}}}', "- [x] Done", True),
+        ('{"artifacts":{"tasks":{"status":"approved"}}}', "- [x] Done", False),
+        ("{", "- [x] Done", True),
+    ],
+    ids=["no-plan", "empty-plan", "in-progress", "held", "abandoned", "stale", "complete", "broken-state"],
+)
+def test_spec_status_controls_numbered_and_shared_evidence(tmp_path, state, tasks, keep):
+    repo, store = repo_store(tmp_path)
+    spec = repo / ".kiro/specs/00009-feature"
+    spec.mkdir(parents=True)
+    if state is not None:
+        (spec / ".specflow.json").write_text(state)
+    if tasks is not None:
+        (spec / "tasks.md").write_text(tasks)
+    add_prd(repo, "hold", "00001")
+    numbered = old_file(store / "review-00009.txt", "numbered")
+    shared = old_file(store / "specflow/proofs/report.txt", "shared")
+    unrelated = old_file(store / "other/report.txt", "unrelated")
+
+    assert gc.main(["--repo", str(repo), "--apply"]) == 0
+    assert numbered.exists() is keep
+    assert shared.exists() is keep
+    assert not unrelated.exists()
+
+
 def link_trash_entry(store: Path, entry: str, target: Path) -> Path:
     """Replace one trash path with a link to target; the trash holds an expired batch."""
     link = store / entry.replace(TODAY, today())
