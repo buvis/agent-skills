@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **close**: ask whether a session can end and get a clear verdict after a review of results, open actions and follow-ups in the worktree plan.
+- **close**: check open actions and follow-ups in the worktree plan, answer “What did we forget?” and “What could we optimize?”, then say whether the session can close.
 
 ### Changed
 
