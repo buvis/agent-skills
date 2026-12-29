@@ -55,7 +55,7 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    18 tests in `skills/use-qwen/scripts/test_run_eval_vet_side_effects_project.py`. Not tracked elsewhere.
    Do: confirm the `windows-latest` jobs (`skill-integrations` and `windows`) pass.
    Check: they do not skip `test_real_curl_reads_authorization_from_stdin` (`gh run view <run-id> --repo buvis/agent-skills --log`, look at the `-rs` skip summary).
-17. Check that the attach upload hides the token (waiting for the user)
+17. Check that the attach upload hides the token (waiting for the user) DONE 2026-12-29.
    Wait check: ask: Run "confluence_attach.py <test page id> <large file>" with CONFLUENCE_TOKEN set. During the upload, run "pgrep -fl curl" in a second terminal. The curl line must show "-H @-" and no token.
    Why: operator check for 00205. It needs credentials and a test page. The agent sandbox denies `ps`.
    Do: run `confluence_attach.py <test page id> <large file>` with `CONFLUENCE_TOKEN` set, and run `pgrep -fl curl` during the upload.
