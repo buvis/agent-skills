@@ -60,7 +60,7 @@ Scope: fix the `publish-confluence-docs` skill, handle what its PRD reviews foun
    Why: operator check for 00205. It needs credentials and a test page. The agent sandbox denies `ps`.
    Do: run `confluence_attach.py <test page id> <large file>` with `CONFLUENCE_TOKEN` set, and run `pgrep -fl curl` during the upload.
    Check: the curl line shows `-H @-` and no token.
-18. Check embed images on an SSO Confluence (waiting for the user)
+18. Check embed images on an SSO Confluence (waiting for the user) DONE 2026-12-29.
    Wait check: ask: Run "confluence_embed_images.py <test page id> <attached image>" with a valid token: the page must change. Then run it with an expired token: it must print one "ERROR:" line and no traceback.
    Why: the 00228 fix ran against fakes only (00228 review, Eve).
    Do: run `confluence_embed_images.py <test page id> <attached image>` once with a valid token, then once with an expired one.
