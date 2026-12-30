@@ -59,6 +59,37 @@ def test_no_receipt_without_both_review_answers(terminal):
         assert not labels
 
 
+def test_successful_plan_review_requests_herdr_check(terminal, capsys):
+    _, labels = terminal
+    assert check.main([*CLEAR, "--request-close"]) == 0
+    request, = labels
+    key, value = request.split("=", 1)
+    expires, token = value.split(":")
+    assert key == "buvis.close-request"
+    assert int(expires) > 0
+    assert len(token) == 32
+    output = capsys.readouterr().out
+    assert f"Herdr close requested: {token}\n" in output
+    assert output.strip().endswith("SAFE TO CLOSE")
+
+
+def test_missing_herdr_session_keeps_the_manual_verdict(terminal, capsys):
+    state, labels = terminal
+    state["labels"].pop("revive.session")
+    assert check.main([*CLEAR, "--request-close"]) == 0
+    assert not labels
+    output = capsys.readouterr().out
+    assert "Herdr close request unavailable:" in output
+    assert output.strip().endswith("SAFE TO CLOSE")
+
+
+def test_incomplete_plan_review_does_not_request_close(terminal, capsys):
+    _, labels = terminal
+    assert check.main([*CLEAR, "--request-close", "--pending", "work remains"]) == 1
+    assert not labels
+    assert "KEEP OPEN" in capsys.readouterr().out
+
+
 def test_unaccounted_changes_and_conflicts_keep_the_session_open(repo, capsys):
     (repo / "work").write_text("unfinished")
     assert check.main(CLEAR) == 1

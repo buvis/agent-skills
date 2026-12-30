@@ -5,14 +5,14 @@ description: Use when someone asks "can I close?", "can we end this session?", "
 
 # Close
 
-Decide whether this session can end without losing work. Never exit, kill a process or close a tab.
+Decide whether this session can end without losing work. Eligible plan sessions can request a Herdr review. Never exit, kill a process or close a tab.
 
 ## Dependencies
 
 - Invoke the personal `follow-up` skill from `~/.agents/skills/follow-up/SKILL.md` in its **From close** mode. If unavailable, keep open when follow-ups need review or recording.
 - Python 3 for the final check. Use Git in checkouts. Missing evidence or a failed command means **KEEP OPEN**.
 - Use Node and `~/.config/herdr-app/bin/plan.mjs` for plans. Checking follow-ups uses its parser at `~/.config/herdr-app/lib/plan-runner/plan.mjs`. Keep open if validation is unavailable.
-- Only automatic checks require Herdr's `hc` and the current terminal. Without them, refuse automatic closure.
+- Herdr requests and automatic checks require `hc` and the current terminal. An unavailable request leaves the manual verdict. An automatic check without this evidence must refuse closure.
 
 ## What would be lost if this session ended now?
 
@@ -59,5 +59,7 @@ Run `python3 ~/.agents/skills/close/scripts/check_close.py` in each affected che
 - Use `--other-work` only for verified unrelated Git changes. Match printed titles to findings. Recheck after changes.
 
 Lead the report with **SAFE TO CLOSE** only on success, otherwise **KEEP OPEN**. Answer both review questions even if nothing warrants action. For each tree, state completion, delivery evidence and **REMOVED**, **PURGE ELIGIBLE**, **KEEP** with reason, or **N/A**. Say what you checked. Name each blocker, owner, location and exit condition.
+
+When a plan step asks for an end-of-step close review, add `--request-close` to the final checker call in the session directory. Keep that call and the separate **SAFE TO CLOSE** report line in the same turn. Report an unavailable request if the checker prints one. Herdr starts its own read-only review when the tab is out of view and the runner no longer owns it.
 
 For Herdr only, append `--herdr` and its ticket to the final command after all other checks pass. Write the checker path and ticket literally in one shell call so Herdr can verify it. Reply with exactly the checker's successful receipt line, or `HERDR-CLOSE: no, <reason>`. Never reuse a receipt.

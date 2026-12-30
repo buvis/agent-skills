@@ -1,4 +1,4 @@
-"""Check the worktree and record a positive review only for Herdr's current question."""
+"""Check the worktree and record a request or proof for Herdr."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -131,24 +132,39 @@ def check_workspace(args):
     return check_worktree(args, git_dir, plan)
 
 
-def record_review(ticket):
+def current_terminal():
     terminal = os.environ.get("HC_TERMINAL_ID")
-    if not terminal or not re.fullmatch("[0-9a-f]{32}", ticket):
-        raise ValueError("missing terminal or invalid question")
+    if not terminal:
+        raise ValueError("missing Herdr terminal")
     state = json.loads(run("hc", "get", terminal, "--json"))
     labels = state["labels"]
-    session = labels["revive.session"]
     if not (
         state["state"] == "live"
         and state["address"] == terminal
-        and session
+        and labels.get("revive.session")
         and Path(state["cwd"]).resolve(strict=True) == Path.cwd()
-        and re.fullmatch(r"[0-9]+:[0-9]+:" + ticket, labels["buvis.close-asked"])
     ):
-        raise ValueError("session, checkout or question changed")
+        raise ValueError("cannot verify the current Herdr session and checkout")
+    return terminal, labels
+
+
+def record_review(ticket):
+    if not re.fullmatch("[0-9a-f]{32}", ticket):
+        raise ValueError("invalid Herdr question")
+    terminal, labels = current_terminal()
+    if not re.fullmatch(r"[0-9]+:[0-9]+:" + ticket, labels.get("buvis.close-asked", "")):
+        raise ValueError("Herdr question changed")
     token = secrets.token_hex(16)
-    run("hc", "label", terminal, f"buvis.close-proof={ticket}:{session}:{token}")
+    run("hc", "label", terminal, f"buvis.close-proof={ticket}:{labels['revive.session']}:{token}")
     return f"HERDR-CLOSE: yes {token}"
+
+
+def request_close():
+    terminal, _ = current_terminal()
+    token = secrets.token_hex(16)
+    expires = int(time.time() * 1000) + 15 * 60_000
+    run("hc", "label", terminal, f"buvis.close-request={expires}:{token}")
+    print(f"Herdr close requested: {token}")
 
 
 def main(argv=None):
@@ -162,7 +178,9 @@ def main(argv=None):
     ownership.add_argument("--exclusive", default="", help="Evidence this task alone owns the tree")
     ownership.add_argument("--retain", default="", help="Who still needs this linked checkout")
     parser.add_argument("--target", default="origin/master", help="Delivery remote/branch")
-    parser.add_argument("--herdr", help="Ticket from the automatic question only")
+    herdr = parser.add_mutually_exclusive_group()
+    herdr.add_argument("--herdr", help="Ticket from the automatic question only")
+    herdr.add_argument("--request-close", action="store_true", help="Request a review for this plan tab")
     args = parser.parse_args(argv)
     try:
         print(f"What did we forget? {args.missed.strip()}")
@@ -174,6 +192,11 @@ def main(argv=None):
                 raise ValueError(f"missing {field} evidence")
         worktree = check_workspace(args)
         verdict = record_review(args.herdr) if args.herdr is not None else "SAFE TO CLOSE"
+        if args.request_close:
+            try:
+                request_close()
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+                print(f"Herdr close request unavailable: {error}")
         print(f"Worktree: {worktree}")
         print(verdict)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
