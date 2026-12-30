@@ -5,7 +5,7 @@ description: Use when someone asks "can I close?", "can we end this session?", "
 
 # Close
 
-Decide whether this session can end without losing work. Eligible plan sessions can request a Herdr review. Never exit, kill a process or close a tab.
+Decide whether this session can end without losing work. The user's standalone close command and eligible plan sessions can request a Herdr review. Never exit, kill a process or close a tab.
 
 ## Dependencies
 
@@ -61,5 +61,7 @@ Run `python3 ~/.agents/skills/close/scripts/check_close.py` in each affected che
 Lead the report with **SAFE TO CLOSE** only on success, otherwise **KEEP OPEN**. Answer both review questions even if nothing warrants action. For each tree, state completion, delivery evidence and **REMOVED**, **PURGE ELIGIBLE**, **KEEP** with reason, or **N/A**. Say what you checked. Name each blocker, owner, location and exit condition.
 
 When a plan step asks for an end-of-step close review, add `--request-close` to the final checker call in the session directory. Keep that call and the separate **SAFE TO CLOSE** report line in the same turn. Report an unavailable request if the checker prints one. Herdr starts its own read-only review when the tab is out of view and the runner no longer owns it.
+
+When the user enters exactly `$close` or `/close` on its own, use `--request-tab-close` instead in that turn's final checker call. Keep the separate **SAFE TO CLOSE** line in that turn's final report. Herdr verifies that the user entered the command, then runs its read-only review even if the current tab is in view. For conversational questions about closing, give the manual verdict.
 
 For Herdr only, append `--herdr` and its ticket to the final command after all other checks pass. Write the checker path and ticket literally in one shell call so Herdr can verify it. Reply with exactly the checker's successful receipt line, or `HERDR-CLOSE: no, <reason>`. Never reuse a receipt.

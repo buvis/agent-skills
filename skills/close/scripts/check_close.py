@@ -159,11 +159,12 @@ def record_review(ticket):
     return f"HERDR-CLOSE: yes {token}"
 
 
-def request_close():
+def request_close(explicit):
     terminal, _ = current_terminal()
     token = secrets.token_hex(16)
     expires = int(time.time() * 1000) + 15 * 60_000
-    run("hc", "label", terminal, f"buvis.close-request={expires}:{token}")
+    mode = ":explicit" if explicit else ""
+    run("hc", "label", terminal, f"buvis.close-request={expires}:{token}{mode}")
     print(f"Herdr close requested: {token}")
 
 
@@ -181,6 +182,7 @@ def main(argv=None):
     herdr = parser.add_mutually_exclusive_group()
     herdr.add_argument("--herdr", help="Ticket from the automatic question only")
     herdr.add_argument("--request-close", action="store_true", help="Request a review for this plan tab")
+    herdr.add_argument("--request-tab-close", action="store_true", help="Request a review after the user's exact close command")
     args = parser.parse_args(argv)
     try:
         print(f"What did we forget? {args.missed.strip()}")
@@ -192,9 +194,9 @@ def main(argv=None):
                 raise ValueError(f"missing {field} evidence")
         worktree = check_workspace(args)
         verdict = record_review(args.herdr) if args.herdr is not None else "SAFE TO CLOSE"
-        if args.request_close:
+        if args.request_close or args.request_tab_close:
             try:
-                request_close()
+                request_close(args.request_tab_close)
             except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
                 print(f"Herdr close request unavailable: {error}")
         print(f"Worktree: {worktree}")

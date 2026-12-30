@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **close**: review every request and follow-up, answer what was missed and what could improve, then report session closure and worktree cleanup separately.
 - **close**: request a prompt Herdr review after a safe end-of-step check.
+- **close**: a standalone close command can request closure of the current Herdr tab while it is in view.
 
 ### Changed
 

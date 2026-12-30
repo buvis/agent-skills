@@ -83,6 +83,17 @@ def test_missing_herdr_session_keeps_the_manual_verdict(terminal, capsys):
     assert output.strip().endswith("SAFE TO CLOSE")
 
 
+def test_standalone_close_requests_review_of_the_current_tab(terminal, capsys):
+    _, labels = terminal
+    assert check.main([*CLEAR, "--request-tab-close"]) == 0
+    key, label = labels[0].split("=", 1)
+    expires, token, mode = label.split(":")
+    assert key == "buvis.close-request"
+    assert int(expires) > 0
+    assert mode == "explicit"
+    assert f"Herdr close requested: {token}\n" in capsys.readouterr().out
+
+
 def test_incomplete_plan_review_does_not_request_close(terminal, capsys):
     _, labels = terminal
     assert check.main([*CLEAR, "--request-close", "--pending", "work remains"]) == 1
