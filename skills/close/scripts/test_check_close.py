@@ -188,7 +188,7 @@ def test_follow_ups_must_point_to_open_steps_in_this_plan(repo, monkeypatch, cap
         if cmd[-1] == "check":
             return ""
         assert cmd[-2:] == (parser.as_uri(), str(plan))
-        return json.dumps([["L1", "Review changes"], ["L5", "Check CI"]])
+        return json.dumps([["L1", "Review changes", ""], ["L5", "Check CI", ""]])
 
     monkeypatch.setattr(check, "run", parse)
     assert check.main([*args, "--follow-ups", "L5"]) == 0
@@ -282,3 +282,71 @@ def test_other_work_never_waives_cleanup_checks(linked, reason, capsys, monkeypa
     assert check.main([*EXCLUSIVE, "--other-work", "another session"]) == 1
     assert "PURGE ELIGIBLE" not in capsys.readouterr().out
     assert linked.exists()
+
+
+@pytest.fixture
+def deferred(repo, monkeypatch):
+    plan = repo / "docs/dev/project-management/plans/next-feature-demo.md"
+    plan.parent.mkdir(parents=True)
+    plan.write_text(
+        "1. [x] Build\n>>> 2. Run PRD 00042\n3. Merge and push the branch\n"
+        "4. Verify hosted CI\n   Do: Check after the next authorized push.\n"
+    )
+    for tool in ("bin/plan.mjs", "lib/plan-runner/plan.mjs"):
+        script = repo / ".config/herdr-app" / tool
+        script.parent.mkdir(parents=True)
+        script.touch()
+    git("add", ".")
+    git("commit", "-m", "docs(plan): schedule the follow-up and push")
+    git("branch", "base")
+    git("branch", "--set-upstream-to=base")
+    git("commit", "--allow-empty", "-m", "test(close): finish local work")
+    run = check.run
+
+    def parse(*cmd):
+        if cmd[0] != "node":
+            return run(*cmd)
+        if cmd[-1] == "check":
+            return ""
+        assert cmd[-1] == str(plan)
+        return json.dumps(
+            [
+                ["L2", "Run PRD 00042", ""],
+                ["L3", "Merge and push the branch", ""],
+                ["L4", "Verify hosted CI", "Do: Check after the next authorized push."],
+            ]
+        )
+
+    monkeypatch.setattr(check, "run", parse)
+    return plan
+
+
+def test_later_push_and_prd_allow_a_receipt_before_either_starts(deferred, terminal, capsys):
+    _, labels = terminal
+    args = [*CLEAR[:7], "L2", *CLEAR[8:], "--herdr", TICKET]
+    assert check.main(args) == 1  # A follow-up alone cannot account for local commits.
+    assert not labels
+    assert check.main([*args, "--planned-push", "L3"]) == 0
+    output = capsys.readouterr().out
+    assert "L2 Run PRD 00042" in output and "L3 Merge and push" in output
+    assert len(labels) == 1
+
+
+def test_ci_after_the_next_authorized_push_can_wait_in_the_plan(deferred):
+    assert check.main([*CLEAR, "--planned-push", "L4"]) == 0
+
+
+@pytest.mark.parametrize("line", ["L1", "L2", "L99", "none"])
+def test_planned_push_requires_an_open_push_step(deferred, line):
+    assert check.main([*CLEAR, "--planned-push", line]) == 1
+
+
+def test_planned_push_cannot_hide_work_still_owed_here(deferred, terminal, repo):
+    _, labels = terminal
+    args = [*CLEAR, "--planned-push", "L3", "--herdr", TICKET]
+    assert check.main([*args, "--pending", "promised to push now"]) == 1
+    (repo / "unfinished").touch()
+    assert check.main(args) == 1
+    deferred.write_text(deferred.read_text() + "5. Review\n")
+    assert check.main([*args, "--other-work", "another writer"]) == 1
+    assert not labels

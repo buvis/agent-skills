@@ -15,8 +15,11 @@ def run(*args):
     ).stdout.strip()
 
 
-def check_follow_ups(plan, references):
-    if references == ["none"]:
+def check_follow_ups(plan, references, planned_push):
+    refs = [] if references == ["none"] else references
+    if planned_push is not None:
+        refs = [*refs, planned_push]
+    if not refs:
         return
     # Ask the same parser as the Plan panel. It understands nested steps and code fences.
     parser = Path.home() / ".config/herdr-app/lib/plan-runner/plan.mjs"
@@ -26,15 +29,19 @@ def check_follow_ups(plan, references):
         import {readFileSync} from "node:fs";
         const {stepsOf} = await import(process.argv[1]);
         const steps = stepsOf(readFileSync(process.argv[2], "utf8"));
-        const open = steps.filter(s => !s.done).map(s => ["L" + (s.line + 1), s.title]);
+        const open = steps.filter(s => !s.done).map(s => ["L" + (s.line + 1), s.title, s.details]);
         console.log(JSON.stringify(open));
     """
     rows = json.loads(run("node", "--input-type=module", "-e", script, parser.as_uri(), str(plan)))
-    opened = dict(rows)
-    for ref in references:
+    opened = {ref: (title, details) for ref, title, details in rows}
+    for ref in refs:
         if ref not in opened:
             raise ValueError(f"{ref} is not an open step in {plan}")
-        print(f"{ref} {opened[ref]}")
+        title, details = opened[ref]
+        print(f"{ref} {title}")
+        # The reviewer checks who owes the push. It can be a condition on later CI.
+        if ref == planned_push and not re.search(r"\bpush\b", f"{title}\n{details}", re.I):
+            raise ValueError(f"{ref} does not mention a push")
 
 
 def check_worktree(args, git_dir, plan):
@@ -102,11 +109,17 @@ def check_workspace(args):
         status = run("git", "--no-optional-locks", "status", "--porcelain=v2", "--branch", "-uall")
         if re.search(r"^u ", status, re.M):
             raise ValueError("unresolved conflicts")
-        if args.other_work.strip().lower() in ("", "none") and re.search(
-            r"^(?:[^#]|# branch\.ab \+[1-9?])", status, re.M
-        ):
-            raise ValueError("review uncommitted changes or commits ahead of upstream")
+        if args.other_work.strip().lower() in ("", "none"):
+            if re.search(r"^[^#]", status, re.M):
+                raise ValueError("review uncommitted changes")
+            if not args.planned_push and re.search(r"^# branch\.ab \+[1-9?]", status, re.M):
+                raise ValueError("review commits ahead of upstream or cite --planned-push")
     plan = root / pm / "plans" / name
+    if args.planned_push is not None:
+        if git_dir is None or plan.is_symlink():
+            raise ValueError("a planned push needs a committed branch plan")
+        run("git", "ls-files", "--error-unmatch", "--", str(plan))
+        run("git", "diff", "--quiet", "HEAD", "--", str(plan))
     if plan.exists() or plan.is_symlink():
         cli = Path.home() / ".config/herdr-app/bin/plan.mjs"
         if cli.is_file():
@@ -114,7 +127,7 @@ def check_workspace(args):
         else:
             raise ValueError("cannot validate the worktree plan")
         print(f"Plan: {plan}")
-    check_follow_ups(plan, args.follow_ups)
+    check_follow_ups(plan, args.follow_ups, args.planned_push)
     return check_worktree(args, git_dir, plan)
 
 
@@ -143,6 +156,7 @@ def main(argv=None):
     for field in ("result", "checks", "missed", "quality", "pending"):
         parser.add_argument("--" + field, required=True)
     parser.add_argument("--follow-ups", action="append", required=True, metavar="L<number>|none")
+    parser.add_argument("--planned-push", metavar="L<number>", help="Later push in the branch plan")
     parser.add_argument("--other-work", default="", help="Explain unrelated Git changes")
     ownership = parser.add_mutually_exclusive_group()
     ownership.add_argument("--exclusive", default="", help="Evidence this task alone owns the tree")

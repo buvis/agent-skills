@@ -16,7 +16,7 @@ The attention of the user is the scarce resource. Three tests keep the result sm
 - A decision goes to the user only when it is irreversible or it changes direction (step 3). You make all other decisions, and you report them.
 - A step waits for the user only when you cannot do it (step 3). Try it first.
 
-This invocation is the user's approval for four things that other rules gate: to create the worktree plan when it is missing, to write its `Scope:` line when it has none, to change the open steps of other authors where step 4 gives a reason, and to continue from `elicit-requirements` into `create-prd` without the review stop.
+A direct user invocation is the user's approval for four things that other rules gate: to create the worktree plan when it is missing, to write its `Scope:` line when it has none, to change the open steps of other authors where step 4 gives a reason, and to continue from `elicit-requirements` into `create-prd` without the review stop.
 
 ## Dependencies
 
@@ -26,6 +26,15 @@ This invocation is the user's approval for four things that other rules gate: to
 - CLI: `git`, `rg`.
 - Optional: the plan command `~/.config/herdr-app/bin/plan.mjs` (needs `node`). Without it, add and move open steps by hand, and report each step that still needs to be marked done. Write the two parts of a wait by hand, and run each wait check yourself in the root of the checkout.
 - Optional: the user's own rules for the plan format and for decisions (their instruction files, `~/.config/herdr-app/docs/worktree-plan.md`). Where they exist, they win over the short forms in "The plan" and in steps 5, 7 and 9. Two exceptions: a rule that keeps the steps of other authors as they are does not stop step 4, and a rule that asks the user for the scope of a plan does not stop step 5. The user asks for both with this invocation.
+
+## From close
+
+When called by `close`, use only this section and the parts it names. The caller grants no extra permissions. Take the supplied session findings and items even without a report. Use exactly one mode, **Inspect** or **Record**. Return to the caller without running the standalone workflow.
+
+1. Apply the screening and duplicate checks in steps 1 and 2. Read the actual plan and linked records. Separate an obligation the caller must finish now from a future action a fresh session can perform with the saved information.
+2. **Inspect** only reads. Never edit, run wait commands, start work or contact anyone. Skip to item 4.
+3. **Record** uses "The plan" below to save each uncovered, worthwhile future action once in the existing plan. Respect scope, runner ownership and edit restrictions. Insert it before its first dependent step. Include the action, necessary context, any wait and how to verify completion. Link an existing PRD instead of duplicating it. Preserve unrelated steps and runner ticks. Validate with `plan.mjs check`, commit authorized plan changes last and read them back. Never create a plan, launch a session, write a new PRD or execute future work in this mode.
+4. Return the open line numbers and titles, other verified records, drops and blockers. A plan step must give the action, not merely mention the topic. If an item needs a record and cannot be saved, report it as a blocker.
 
 ## The plan
 
