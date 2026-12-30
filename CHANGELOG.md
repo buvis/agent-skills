@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **lazy**: a long instruction document is now read and run by the agent; the user gets only the steps left, one per message (at most five for screen navigation), with terminal commands in place of click paths.
+- **backup-cricut-projects**: set Python 3.11 as the minimum supported version.
+- **catchup-herdr-gallery**: set Python 3.11 as the minimum supported version.
+- **convert-to-icon**: set Python 3.11 as the minimum supported version.
+- **copy-rich-text**: set Python 3.11 as the minimum supported version.
+- **design-cricut**: set Python 3.11 as the minimum supported version.
+- **purge-devtmp**: set Python 3.11 as the minimum supported version.
+- **structure-git-repo**: set Python 3.11 as the minimum supported version.
+- **python**: set Python 3.11 as the minimum supported version.
 - **use-qwen**: a template build checks archive links against one link index and one directory set per archive, so its cost grows with members plus links instead of members times links.
 
 ### Fixed
@@ -25,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **use-qwen**: `--approved-only` now rejects Qwen4-35B UD-Q4_K_XL after its failed qualification. Manual use remains available.
 - **publish-confluence-docs**: importing a Confluence page keeps code blocks, link text and the text after a panel; panels become quotes, images become `[Image: name]` placeholders, pipes in table cells are escaped, and macro settings no longer show as text.
+- **convert-to-icon**: run shaded icon tracing on Python 3.14 and 3.15.
 - **follow-up**: a wait that only a person can check gets instructions (`Wait check: ask: <instructions>`), so the Plan panel shows what to do and takes the answer. The skill no longer writes `Wait check: false`, which `plan.mjs` now refuses.
 - **skills**: a question of `follow-up`, `lazy`, `review-design-doc`, `review-discovery-doc` or `review-prd-backlog` shows Good, Bad and Ugly on separate lines in the picker, not as one line with broken characters.
 - **use-qwen**: template extraction refuses a symlink that lands in `.git` (any case, NTFS trailing dots or spaces, `git~1`), and `contained()` refuses any path that lands there, so an eval task's oracle overlay can no longer plant a git hook that runs on the next commit.

@@ -12,7 +12,7 @@ Work on the selected repository; the user chooses when to run this skill elsewhe
 
 ## Dependencies
 
-- Filesystem editing, Git, and Python 3.10+: required. Use mise-managed runtimes.
+- Filesystem editing, Git, and Python 3.11+: required. Use mise-managed runtimes.
   The bundled helper uses only the standard library. Missing helper/resources mean
   an incomplete skill installation; report the missing path before mutation.
 - Mise: required when adding toolchain/tasks; absent installation blocks that part.

@@ -15,7 +15,7 @@ Mods only: a layout is a whole window, not an addition. Expect a low yield.
 
 ## Dependencies
 
-- `python3` 3.10 or newer runs the script. Missing: stop.
+- `python3` 3.11 or newer runs the script. Missing: stop.
 - Network access to `https://assets.herdr.dev/mods/index.json`, the index that
   the gallery page loads. It is undocumented. When the script reports a format
   change or cannot fetch it, stop and report. Do not scrape

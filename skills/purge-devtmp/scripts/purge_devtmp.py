@@ -2,6 +2,7 @@
 """Trash-first cleanup for globally ignored docs/dev/tmp assets."""
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -17,6 +18,7 @@ DAY = 86400
 # Left boundary: no Unicode letter or digit (`_` and `-` are separators). Right: no digit,
 # and not the start of a 20+ character hex run (a git object or other hash).
 PRD_NUM = re.compile(r"(?<![^\W_])(\d{5})(?!\d)(?![0-9a-fA-F]{15})")
+TASK_BOX = re.compile(r"^[ \t]*(?:[-*+]|\d+\.)[ \t]+\[([ xX~-])\]", re.MULTILINE)
 TRASH_DIR = ".trash"
 # Manifest rows keep file names that are not UTF-8 (possible on Linux) byte for byte.
 ANY_BYTES = "surrogateescape"
@@ -149,6 +151,49 @@ def live_prd_numbers(store: Path) -> set[str]:
     return _live_prd_numbers_from_root(store.parents[2])
 
 
+def is_open_spec(spec: Path) -> bool:
+    """Keep evidence until abandonment or a nonempty, fully checked task list."""
+    state = spec / ".specflow.json"
+    tasks = spec / "tasks.md"
+    try:
+        if state.is_symlink():
+            return True
+        if state.exists():
+            if not state.is_file():
+                return True
+            data = json.loads(state.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                return True
+            if "hold" in data:
+                hold = data["hold"]
+                return not isinstance(hold, dict) or hold.get("status") != "abandoned"
+            artifacts = data.get("artifacts", {})
+            if not isinstance(artifacts, dict) or any(
+                not isinstance(item, dict) or item.get("status") != "approved"
+                for item in artifacts.values()
+            ):
+                return True
+        if not tasks.is_file() or tasks.is_symlink():
+            return True
+        boxes = TASK_BOX.findall(tasks.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return True  # Unreadable state cannot prove completion.
+    return not boxes or any(box not in "xX" for box in boxes)
+
+
+def open_spec_numbers(repo_root: Path) -> set[str]:
+    live = set()
+    for root in ("docs/dev/project-management/specs", ".kiro/specs"):
+        directory = repo_root / root
+        if not directory.is_dir():
+            continue
+        for spec in directory.iterdir():
+            match = re.match(r"^([0-9]{5})-.+", spec.name)
+            if match and spec.is_dir() and is_open_spec(spec):
+                live.add(match.group(1))
+    return live
+
+
 def is_repo_unit(dirs: list[str], files: list[str]) -> bool:
     """Return whether a directory contains a repository marker."""
     return ".git" in dirs or ".git" in files
@@ -189,12 +234,13 @@ def walk_store(store: Path) -> Iterator[tuple[Path, float]]:
             yield path.relative_to(store), stat.st_mtime
 
 
-def classify(rel: Path, mtime: float, live: set[str], now: float, args) -> str:
+def classify(rel: Path, mtime: float, live: set[str], now: float, args, *, has_open_specs: bool = False) -> str:
     """Return live-linked, fresh, or stale-temp."""
     # NFC folds a decomposed accent into its letter so the left boundary sees it.
     # ponytail: a combining mark with no precomposed form still slips; add a mark class if one appears.
     tokens = set(PRD_NUM.findall(unicodedata.normalize("NFC", rel.as_posix())))
-    if tokens & live:
+    # Specflow stores shared proof runs without a spec number.
+    if tokens & live or (has_open_specs and not tokens and rel.parts[0] == "specflow"):
         return "live-linked"
     age = (now - mtime) / DAY
     if age < args.min_age_days or age <= args.age_days:
@@ -328,13 +374,15 @@ def empty_old_trash(store: Path, now: float, days: float, keep: str | None = Non
 
 def process_store(label: str, store: Path, args, now: float, repo_root: Path | None = None) -> Counter:
     batch = time.strftime("%Y-%m-%d", time.localtime(now))
-    live = live_prd_numbers(store) if repo_root is None else _live_prd_numbers_from_root(repo_root)
+    prds = live_prd_numbers(store) if repo_root is None else _live_prd_numbers_from_root(repo_root)
+    specs = open_spec_numbers(store.parents[2] if repo_root is None else repo_root)
+    live = prds | specs
     counts: Counter = Counter()
     candidates: list[Path] = []
     refused: list[tuple[Path, str]] = []
     units = trashed_paths(store)
     for rel, mtime in sorted(walk_store(store)):
-        rule = classify(rel, mtime, live, now, args)
+        rule = classify(rel, mtime, live, now, args, has_open_specs=bool(specs))
         if rule == "stale-temp":
             reason = path_has_unsafe_characters(rel)
             if reason is not None:

@@ -107,7 +107,8 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [x] **Lane B, `feature/backlog-confluence`:** run 00204 to 00209, then 00228
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-confluence`. 00207 needs 00205 and 00206 done first.
   Done 2026-12-25: 00204 to 00209, 00228 and 00235 (redirect fix) are in `prds/done/` on `master` (merge `f52f191a`). Keep `refs/private/backlog-confluence/02e2099` private.
-  State 2026-12-27: 00233 and 00234 are in `prds/done/` too (merge `f284b53f`). The worktree stays for the operator checks and small follow-ups in its own plan.
+  State 2026-12-27: 00233 and 00234 are in `prds/done/` too (merge `f284b53f`).
+  2026-12-29: the operator checks passed. The home plan owns the Autocodex metrics fix. Agent-plugins intake 00106 and 00154 cover the card and finalization cases. The converter warning check is under Later.
 - [x] **Lane C, `feature/backlog-brush`:** run 00223 to 00226, then 00200
   Started 2026-12-13. Worktree: `~/git/src/worktrees/agent-skills/backlog-brush`.
   Done 2026-12-27: 00223 to 00226, 00200 and 00231 are in `prds/done/` on `master` (pull request 63, merge `9bc934b0`).
@@ -206,6 +207,10 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   State 2026-12-23: Carl failed again in the 00228 review (2026-12-22): Copilot refused `gemini-3.8-flash` and the native CLI exited 1.
   Waiting for the Copilot monthly quota reset. Probe 2026-12-23: Copilot answers "not available" to an unknown model, but "You have exceeded your monthly quota" to `gemini-4-neon`, so that id is in its catalog.
   After the reset: run `copilot --model gemini-4-neon -s -p "Reply with OK"`. If it answers, set `DEFAULT_COPILOT_MODEL` in `skills/use-gemini/scripts/gemini-run.sh` to it, update the comments and `test_gemini_run.sh`, and add a CHANGELOG line.
+- [ ] Recheck the seven SWIG warnings on Python 3.13 (waiting for converter updates)
+  Wait check: `git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^[-+].*(python-docx|pymupdf|pyyaml)=='`
+  Lane B step 29. At `415908db`, the switch from fitz to pymupdf left seven SWIG warnings with PyMuPDF 2.2. All 33 portability tests ran on Python 3.13.
+  Run `uv run --python 3.13 --project skills/publish-confluence-docs --with pytest pytest -ra skills/publish-confluence-docs/tests/test_confluence_portability.py` from the repo root. Require zero skips. Record which warnings remain and the converter versions.
 - [ ] Merge origin/master into local master and push (waiting for the session of PRD 00237)
   Wait check: `ls docs/dev/project-management/prds/done/00237-*`
   Why: local `master` is 21 ahead and 23 behind `origin/master` (2026-12-30). 17 local commits are not on origin, among them 00232 and the 00237 fixes. The rest repeat origin commits.

@@ -10,7 +10,7 @@ Design Space keeps projects in the Cricut cloud and has no export. A project tha
 
 ## Dependencies
 
-- Python 3.10+, standard library only.
+- Python 3.11+, standard library only.
 - Design Space desktop with the projects saved for offline use. Only the user can do that save. Without it the script stops with "save the projects for offline use".
 - A private Git repository for the copy. Never use a public one.
 - `design-cricut` skill: not invoked. `compare` expects the SVG export contract that it defines (path IDs `cut`, `pen-<name>`, `score`; absolute `M`, `L`, `Z`). A file outside that contract stops `compare` with an error.

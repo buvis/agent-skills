@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         # The floor from pyproject's requires-python, and current.
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.11", "3.13", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -64,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      # Keep the SDK and converters out of the suite's Python 3.10 environment,
+      # Keep the SDK and converters out of the suite's Python 3.11 environment,
       # while exercising the tests that otherwise skip without these extras.
       # The pins live only in the skills' pyproject files, where Renovate bumps
       # them, so CI tests what a bump PR proposes. `uv run --with-requirements`
@@ -81,7 +81,7 @@ jobs:
 
   # The same suite on a CRLF checkout and Windows path separators. 3.13 only:
   # the deny_access boundary wrappers rely on 3.11+ pathlib resolving its
-  # accessor at call time, so a 3.10 lane here would pass while doing nothing.
+  # accessor at call time, so a 3.11 lane here would pass while doing nothing.
   windows:
     runs-on: windows-latest
     env:
@@ -271,3 +271,18 @@ jobs:
           if large <= small:
               sys.exit(f"--width 600 gave {large} px, not more than {small} px")
           EOF
+
+      - name: Check both diagrams under one heading
+        run: |
+          python3 skills/publish-confluence-docs/scripts/mermaid_to_png.py skills/publish-confluence-docs/tests/fixtures/two-diagrams.md --output-dir "$RUNNER_TEMP/flow"
+          cd "$RUNNER_TEMP/flow"
+          grep -Fx 'graph TD; A-->B' Flow.mmd
+          grep -Fx 'graph TD; C-->D' Flow_2.mmd
+          file Flow.png Flow_2.png
+          for png in Flow.png Flow_2.png; do
+            test "$(file -b --mime-type "$png")" = image/png
+          done
+          if cmp -s Flow.png Flow_2.png; then
+            echo "Both diagrams rendered the same PNG" >&2
+            exit 1
+          fi

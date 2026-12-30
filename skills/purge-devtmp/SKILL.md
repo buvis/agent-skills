@@ -1,7 +1,7 @@
 ---
 name: purge-devtmp
 description: Use when purging stale temporary development assets from docs/dev/tmp across repos with recoverable trash-first cleanup. Triggers on "purge dev tmp", "clean dev tmp", "gc dev tmp", "empty dev tmp trash".
-compatibility: "Portable; requires Python 3.10+. The cleanup script is stdlib-only."
+compatibility: "Portable; requires Python 3.11+. The cleanup script is stdlib-only."
 ---
 
 # Purge docs/dev/tmp
@@ -67,9 +67,18 @@ Review the candidates, then apply:
 python3 ~/.agents/skills/purge-devtmp/scripts/purge_devtmp.py --all --apply
 ```
 
-Files and repository units whose relative path carries the number of a PRD
-in backlog, wip, or hold are kept. A PRD number only inside a unit's member
-path does not keep the unit. The number counts only at the start of a path
+Keep files and repository units whose relative path carries the number of a
+PRD in backlog, wip, or hold, or an open spec. Look for `NNNNN-name/` under
+`docs/dev/project-management/specs/` and `.kiro/specs/`. A spec stays open
+until `tasks.md` has at least one checkbox and all boxes are checked.
+If `.specflow.json` lists artifacts, each must also be approved.
+Its `hold.status` overrides these checks. A spec marked `on_hold` stays open.
+A spec marked `abandoned` is closed. Keep evidence if the state or tasks
+cannot be read. While any spec is open, also keep unnumbered paths
+under `docs/dev/tmp/specflow/`, where specs share proof runs.
+
+A number only inside a unit's member path does not keep the unit.
+The number counts only at the start of a path
 part or after a character that is not a letter or digit in any script
 (`00123-x`, `review-00123c1`). It does not count inside a word
 (`file00123.conf`, `café00123.conf`) or at the start of a hex run of 20 or more

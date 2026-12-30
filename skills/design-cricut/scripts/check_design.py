@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["shapely>=2.1,<3"]
 # ///
 """Measure one cut piece and its attached pen and score paths from an exported SVG."""

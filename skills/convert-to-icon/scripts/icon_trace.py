@@ -7,7 +7,6 @@ import json
 import re
 import shutil
 import sys
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -58,21 +57,18 @@ def trace_shaded(img: Image.Image, removed: np.ndarray, fringe: bool, fine: bool
         removed = np.asarray(Image.fromarray(removed.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0
     layer = img.copy()
     layer.putalpha(Image.fromarray(np.where(removed, 0, 255).astype(np.uint8)))
-    with tempfile.TemporaryDirectory() as tmp:
-        png, svg = Path(tmp) / "cut.png", Path(tmp) / "cut.svg"
-        layer.save(png)
-        vtracer.convert_image_to_svg_py(
-            str(png),
-            str(svg),
-            colormode="color",
-            hierarchical="stacked",
-            mode="spline",
-            filter_speckle=speckle,
-            color_precision=precision,
-            layer_difference=difference,
-            path_precision=2,
-        )
-        return re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", svg.read_text(encoding="utf-8"), flags=re.S).strip()
+    config = vtracer.Config(
+        clustering="color-cluster",
+        hierarchical="stacked",
+        mode="spline",
+        filter_speckle=speckle,
+        color_precision=precision,
+        layer_difference=difference,
+        path_precision=2,
+    )
+    svg = config.convert_pixels(layer.tobytes(), layer.width, layer.height)
+    return re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", svg, flags=re.S).strip()
+
 
 
 @dataclass(frozen=True)

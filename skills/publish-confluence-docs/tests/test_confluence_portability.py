@@ -19,7 +19,7 @@ import zipfile
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 HAS_DOCX_PDF = all(
-    importlib.util.find_spec(m) for m in ("docx", "fitz", "yaml")
+    importlib.util.find_spec(m) for m in ("docx", "pymupdf", "yaml")
 )
 NEEDS_DEPS = unittest.skipUnless(
     HAS_DOCX_PDF,
@@ -136,7 +136,7 @@ class PortabilityTests(unittest.TestCase):
 
     @NEEDS_DEPS
     def test_importers_do_not_assign_an_employer_classification(self):
-        import fitz
+        import pymupdf
         from docx import Document
 
         with tempfile.TemporaryDirectory() as output:
@@ -148,7 +148,7 @@ class PortabilityTests(unittest.TestCase):
             document.add_paragraph("Authored conversion input.")
             document.save(word)
             pdf = directory / "input.pdf"
-            with fitz.open() as document:
+            with pymupdf.open() as document:
                 page = document.new_page()
                 page.insert_text((72, 72), "Authored conversion input.")
                 document.save(pdf)
