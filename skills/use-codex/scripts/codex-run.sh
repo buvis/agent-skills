@@ -46,6 +46,7 @@ fi
 DEFAULT_COPILOT_MODEL="gpt-5.4"
 MODEL=""
 MODEL_SET=""
+EFFORT=""
 ALLOW_TOOLS=""
 ALLOW_ALL=""
 SILENT=""
@@ -65,6 +66,7 @@ usage() {
     echo ""
     echo "Options:"
     echo "  -m, --model MODEL      Override model (copilot default: $DEFAULT_COPILOT_MODEL)"
+    echo "  --effort LEVEL         Override reasoning effort for this call"
     echo "  -a, --allow-tools      Auto-approve tool use (codex: --sandbox workspace-write)"
     echo "  -y, --yolo             Full permissions (codex: bypass approvals + sandbox)"
     echo "  -s, --silent           Silent mode (copilot only; ignored on codex)"
@@ -85,8 +87,14 @@ usage() {
 while [[ $# -gt 0 ]]; do
     case $1 in
         -m|--model)
+            [ -n "$2" ] && [ "$2" != auto ] || { echo "ERROR: expected an explicit model" >&2; exit 1; }
             MODEL="$2"
             MODEL_SET=1
+            shift 2
+            ;;
+        --effort)
+            [ -n "$2" ] || { echo "ERROR: --effort requires a level" >&2; exit 1; }
+            EFFORT="$2"
             shift 2
             ;;
         -a|--allow-tools)
@@ -307,6 +315,7 @@ run_codex() {
 
     local model=()
     [ -n "$MODEL_SET" ] && model=(-m "$MODEL")
+    [ -z "$EFFORT" ] || model+=(--effort "$EFFORT")
 
     # Resolve --resume-thread (if given) to a usable resume id. Anything that
     # keeps resume from being viable (empty/unreadable id, or --add-dir -
@@ -369,6 +378,8 @@ run_copilot() {
     fi
 
     local model="${MODEL:-$DEFAULT_COPILOT_MODEL}"
+    local effort=()
+    [ -z "$EFFORT" ] || effort+=(--reasoning-effort "$EFFORT")
     local allow_tools=""
     local allow_all=""
     [ -n "$ALLOW_TOOLS" ] && allow_tools="--allow-all-tools"
@@ -378,8 +389,22 @@ run_copilot() {
     # run can never hang on a child reading the inherited stdin (PRD 00040
     # hang class). PRD 00040 guarded the codex paths; this fallback was the
     # one invocation still unguarded (closed by PRD 00042).
-    run_cmd copilot --model "$model" $allow_tools $allow_all $SILENT "${ADD_DIRS[@]}" -p "$PROMPT" < /dev/null
+    run_cmd copilot --model "$model" "${effort[@]}" $allow_tools $allow_all $SILENT "${ADD_DIRS[@]}" -p "$PROMPT" < /dev/null
 }
+
+# Use the same resolved model for the quota check, first turn, resume and fresh retry.
+selector="$HOME/.config/herdr-app/bin/agent-model.mjs"
+if [ -x "$selector" ]; then
+    pair=$("$selector" "helper.$BACKEND")
+    read -r default_model default_effort <<< "$pair"
+    [ -n "$default_model" ] && [ -n "$default_effort" ] || exit 1
+    if [ -z "$MODEL_SET" ]; then MODEL="$default_model"; MODEL_SET=1; fi
+    [ -n "$EFFORT" ] || EFFORT="$default_effort"
+fi
+case "$EFFORT" in
+    ""|low|medium|high|xhigh|max) ;;
+    *) echo "ERROR: invalid effort: $EFFORT" >&2; exit 1 ;;
+esac
 
 # An optional host check can defer this exact route. The caller owns fallback policy.
 availability="$HOME/.config/herdr-app/bin/agent-off.mjs"

@@ -15,6 +15,8 @@ compatibility: "Portable standalone compatibility copy of the autopilot plugin s
 
 Sonnet is accessed via the native `claude` CLI (headless `-p`). The helper script defaults to the `sonnet` alias (latest base Sonnet) and exposes `-m/--model` for explicit overrides. This uses your Claude quota, not Copilot credits - never route Sonnet (or any model Claude already provides) through `copilot`.
 
+When installed, `~/.config/herdr-app/bin/agent-model.mjs` supplies the default model and effort from `helper.sonnet` and the effort for each named tier. Explicit model and effort flags win.
+
 ## Dependencies
 
 - Files read from other skill dirs:

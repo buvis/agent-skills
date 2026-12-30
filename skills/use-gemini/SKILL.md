@@ -22,6 +22,8 @@ stable flag interface onto two backends and resolves the mise-managed binary.
 > `GEMINI_BACKEND=copilot` or `GEMINI_BACKEND=gemini`. Both CLIs are
 > mise-managed and may not be on PATH; the helper resolves them via `mise which`.
 
+The Copilot route reads the model from `~/.config/herdr-app/bin/agent-model.mjs helper.gemini` when installed. An explicit `-m` wins. Native Gemini keeps its own model selection.
+
 ## Dependencies
 
 - Files read from other skill dirs:

@@ -48,6 +48,7 @@ fi
 # model id or a different tier.
 DEFAULT_MODEL="sonnet"
 MODEL="$DEFAULT_MODEL"
+MODEL_SET=""
 EFFORT=""
 
 MODE="prompt"  # prompt, interactive, resume, continue
@@ -93,7 +94,9 @@ usage() {
 while [[ $# -gt 0 ]]; do
     case $1 in
         -m|--model)
+            [ -n "$2" ] && [ "$2" != auto ] || { echo "ERROR: expected an explicit model" >&2; exit 1; }
             MODEL="$2"
+            MODEL_SET=1
             shift 2
             ;;
         --effort)
@@ -179,6 +182,20 @@ if [ -n "$PROMPT_FILE" ]; then
     PROMPT=$(cat "$PROMPT_FILE")
 fi
 
+selector="$HOME/.config/herdr-app/bin/agent-model.mjs"
+if [ -x "$selector" ]; then
+    case "$MODEL" in
+        *fable*) tier=fable ;;
+        *opus*) tier=opus ;;
+        *haiku*) tier=haiku ;;
+        *) tier=sonnet ;;
+    esac
+    pair=$("$selector" "helper.$tier")
+    read -r default_model default_effort <<< "$pair"
+    [ -n "$default_model" ] && [ -n "$default_effort" ] || exit 1
+    [ -n "$MODEL_SET" ] || MODEL="$default_model"
+    [ -n "$EFFORT" ] || EFFORT="$default_effort"
+fi
 if [ -z "$EFFORT" ]; then
     case "$MODEL" in
         *fable*) EFFORT=xhigh ;;

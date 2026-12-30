@@ -15,7 +15,7 @@ compatibility: "Portable standalone compatibility copy of the autopilot plugin s
 
 Always run Codex through the `codex-run.sh` helper. The helper auto-detects its backend: it uses the native `codex` CLI when installed, and falls back to the `copilot` CLI otherwise. Always invoke the helper - never call `codex` or `copilot` directly - so backend detection and flag mapping stay correct.
 
-- **codex backend** (preferred): OpenAI ChatGPT subscription, no per-request billing multiplier. Uses codex's own configured default model unless `-m` is passed.
+- **codex backend** (preferred): OpenAI ChatGPT subscription, no per-request billing multiplier. When installed, `~/.config/herdr-app/bin/agent-model.mjs` supplies `helper.codex` or `helper.copilot` before the quota check. Override either value with `-m` or `--effort`. Without the selector, native Codex uses its CLI defaults.
 - **copilot backend** (fallback): GitHub Copilot, billed with a per-request multiplier - see below.
 
 ## Dependencies
@@ -36,7 +36,7 @@ Codex-specific delta: each run is independent by default; `--resume-thread` (cod
 
 This applies only when the helper falls back to `copilot`. GitHub Copilot bills models with a per-request multiplier. The CLI does not expose multipliers locally, so the helper hardcodes a curated 1x default rather than auto-picking the highest version (which silently lands on premium tiers - `gpt-5.5` once burned 25% of a monthly quota in one run).
 
-- **copilot default:** `gpt-5.4` (1x). Always use unless the user has explicitly approved a different model.
+- **Standalone copilot default:** `gpt-5.4` (1x). Always use unless the user has explicitly approved a different model.
 - **Before passing `-m` to opt into a higher-multiplier model** (e.g. `gpt-5.5` for harder reasoning), confirm with the user via `AskUserQuestion`. State the model name and that it carries a higher Copilot multiplier.
 - Verify current multipliers in the GitHub Copilot dashboard if unsure - they change.
 - The codex backend has no multiplier, so `-m` on codex needs no quota confirmation.

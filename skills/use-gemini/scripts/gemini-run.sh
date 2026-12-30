@@ -111,6 +111,7 @@ usage() {
 while [[ $# -gt 0 ]]; do
     case $1 in
         -m|--model)
+            [ -n "$2" ] && [ "$2" != auto ] || { echo "ERROR: expected an explicit model" >&2; exit 1; }
             MODEL="$2"
             shift 2
             ;;
@@ -267,6 +268,13 @@ run_gemini() {
             ;;
     esac
 }
+
+selector="$HOME/.config/herdr-app/bin/agent-model.mjs"
+if [ "$BACKEND" = copilot ] && [ -z "$MODEL" ] && [ -x "$selector" ]; then
+    pair=$("$selector" helper.gemini)
+    read -r MODEL _ <<< "$pair"
+    [ -n "$MODEL" ] || exit 1
+fi
 
 # An optional host check can defer this exact route. The caller owns fallback policy.
 availability="$HOME/.config/herdr-app/bin/agent-off.mjs"
