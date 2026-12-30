@@ -49,6 +49,8 @@ trap cleanup EXIT
 
 # ── stub `codex` binary on PATH ────────────────────────────────────────────────
 STUBDIR=$(mktemp -d)
+export HOME="$STUBDIR/home"
+mkdir -p "$HOME"
 _DIRS+=("$STUBDIR")
 
 STUB_ARGV_FILE="$STUBDIR/argv.log"

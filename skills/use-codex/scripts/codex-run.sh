@@ -381,6 +381,14 @@ run_copilot() {
     run_cmd copilot --model "$model" $allow_tools $allow_all $SILENT "${ADD_DIRS[@]}" -p "$PROMPT" < /dev/null
 }
 
+# An optional host check can defer this exact route. The caller owns fallback policy.
+availability="$HOME/.config/herdr-app/bin/agent-off.mjs"
+if [ -x "$availability" ]; then
+    selected="$MODEL"
+    if [ "$BACKEND" = "copilot" ]; then selected="${MODEL:-$DEFAULT_COPILOT_MODEL}"; fi
+    "$availability" check "$BACKEND" "$selected" || exit $?
+fi
+
 if [ "$BACKEND" = "codex" ]; then
     run_codex
 else
