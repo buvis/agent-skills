@@ -9,9 +9,20 @@ Decide whether this session can end without losing work. Never exit, kill a proc
 
 ## Dependencies
 
+- Invoke the personal `follow-up` skill from `~/.agents/skills/follow-up/SKILL.md` in its **From close** mode. If unavailable, keep open when follow-ups need review or recording.
 - Python 3 for the final check. Use Git in checkouts. Missing evidence or a failed command means **KEEP OPEN**.
 - Use Node and `~/.config/herdr-app/bin/plan.mjs` for plans. Checking follow-ups uses its parser at `~/.config/herdr-app/lib/plan-runner/plan.mjs`. Keep open if validation is unavailable.
 - Only automatic checks require Herdr's `hc` and the current terminal. Without them, refuse automatic closure.
+
+## What would be lost if this session ended now?
+
+Start with the user's request and the assigned step or phase. Separate what this session owes from what the project still needs. The plan pointer, an open PRD or a branch ahead of upstream alone says nothing about who owes the work.
+
+- **Owed here.** Finish the assigned work and required checks. Keep open for an unsaved change, an approval or result due here, a job that needs this terminal, or a handoff you promised to start but have not verified. Writing a reminder cannot discharge a current obligation.
+- **Planned for later.** A verified open step that another session can execute without this chat is a sufficient handoff. No successor needs to be running. This includes a later push, hosted CI after that push, a follow-up PRD, or the next review phase the runner will start. Leave those steps open. Do not start them or wait for them.
+- **Already handed over.** If the handoff depends on a live successor, verify it started independently and needs nothing back. For a runner-owned transition, check the saved phase and runner ownership. The runner can only tick the step after this session reports.
+
+For example, the build is committed and tested. The plan assigns the push and CI to a later step and lists a separate PRD for a finding. If nothing else needs this session, the checker can return **SAFE TO CLOSE** now. If the user asked this session to push now and it failed, return **KEEP OPEN** until resolved.
 
 ## Review
 
@@ -23,25 +34,29 @@ For an automatic Herdr question, inspect only. Do not start work, change files, 
 
 As a parallel plan worker, stay in the assigned tree. Verify the signed local commit and tests. The runner owns plan edits, integration and cleanup. Use `--retain` with that ownership. Report follow-ups to the runner. Keep open pending integration and confirmed records. Never push or remove a runner-owned tree.
 
-1. **What did we forget?** Read every user turn, including corrections after work started. Recover earlier turns from this session's history after compaction. Match each request, decision, promise and started action to evidence of completion, explicit cancellation or a blocker. Look for an untested path, skipped check, unshipped change or missing hand-off. Recheck the original failure, reviews, CI and delivery. Missing context means keep open.
+1. **What did we forget?** Read every user turn, including corrections after work started. Recover earlier turns from this session's history after compaction. Match each request, decision, promise and started action to evidence of completion, explicit cancellation, a verified handoff or a blocker. Look for an untested path, skipped check, unshipped change or missing hand-off. Recheck the original failure and the reviews, CI and delivery due in this phase. Missing context means keep open.
 2. **What could we optimize?** Did we fix the cause everywhere? Compare the simplest viable alternative. Check for duplicate work, slow steps and unnecessary complexity. Fix proven gaps within scope and verify again. Drop speculative improvements.
-3. Check every affected checkout, branch, staged and untracked change, commit and push. Account for other writers without touching their work. Check jobs, monitors, wake-ups, agents, approvals, unanswered questions and results still due. Verify a successor started independently, owns the remaining work and needs nothing back.
-4. Reconcile all findings and follow-ups with each worktree plan, including items outside the last report. Read `docs/dev/project-management/plans/next-<branch>.md` (replace slashes with hyphens, use `next.md` without a branch). Finish authorized work. Record real, worthwhile, uncovered future work once in scope, before its first dependent step. Link existing issues or PRDs. Respect plan scope and creation rules. Use `show`, `add`, `done`, `point`, `wait`, `waits` and `check` as applicable. Leave runner ticks to the runner. Read back each saved item, owner and completion check. Verify waits and required commits. If no plan exists, follow local creation rules. Keep open if anything still lives only in chat.
+3. Check every affected checkout, branch, staged and untracked change, commit and push. Account for other writers without touching their work. Check jobs, monitors, wake-ups, agents, approvals, unanswered questions and results still due.
+4. Invoke `follow-up` in **From close** mode with the findings and outstanding items from the entire session, even before a final report exists. Use **record** for a normal end-of-step or manual review. Use **inspect** for automatic Herdr questions, parallel workers and any session that cannot edit the plan. Leave runner ticks to the runner.
+5. Read back the saved actions and checks in the actual branch plan. Verify waits, required commits, linked PRDs and other durable records. A note under a finished step is easy to miss. In record mode, put the remaining action in an open step. Keep open if essential information is unsent or only in chat, the record is missing or ownership is uncertain.
 
 ## Is each worktree done, delivered and safe to purge?
 
-Inspect `git worktree list --porcelain` and each checkout used for this task. Verify the destination, merge, CI and any release the user requested. A push to a topic branch alone does not prove delivery. Keep the primary checkout. For each linked tree, give the checker one of these:
+Inspect `git worktree list --porcelain` and each checkout used for this task. For purge, verify the destination, merge, CI and any release the user requested. A push to a topic branch alone does not prove delivery. Keep the primary checkout. For each linked tree, give the checker one of these:
 
-- `--retain "who still needs it and why"` for verified shared or continuing work. Report what remains and who owns it. Never use this to excuse unfinished delivery, an unknown owner or cleanup still owed here.
+- `--retain "who still needs it and why"` for verified shared or continuing work. A later plan step can own delivery and cleanup. Cite it. Never use this to excuse work still owed here.
 - `--exclusive "ownership and usage evidence"` only for a temporary tree this task owns. Check other sessions, processes, jobs, plans, submodules and local files. Confirm no one needs the tree after this check. Use `--target remote/branch` for an agreed destination other than `origin/master`. The checker verifies live remote ancestry, locks, branch plans and local changes including ignored files. Keep the tree if any evidence is uncertain.
 
 On a manual review, finish cleanup yourself. Preserve local data. Clear only verified disposable artifacts you made. After all checks pass, recheck each eligible tree from a safe checkout, outside the tree being removed. Run `git worktree remove <path>` without force, then `git branch -d <branch>` only for your own delivered temporary branch. Verify both lists. Never remove an active session's directory. If cleanup must wait, verify an independent owner and durable record or keep open. Automatic Herdr checks never remove anything.
 
 ## Verdict
 
-A recorded action still owed here blocks closure. Independent future work with a verified durable home does not. Any doubt, missing record or unsent essential information blocks closure.
+Run `python3 ~/.agents/skills/close/scripts/check_close.py` in each affected checkout, session directory last. Supply short evidence for `--result`, `--checks`, `--missed` (first answer) and `--quality` (second answer).
 
-Run `python3 ~/.agents/skills/close/scripts/check_close.py` in each affected checkout, session directory last. Supply short evidence strings for `--result`, `--checks`, `--missed` (first answer), `--quality` (second answer), `--follow-ups` (repeat per open step, e.g. `L12` for line 12, or use `none`) and `--pending` (blocker or `none`). Use `--other-work` only to identify verified unrelated Git changes. Match printed titles to findings. Recheck after changes.
+- `--pending none` means nothing still needs **this session**. Otherwise give the blocker. Never put verified future work here.
+- Use `--follow-ups L12` for a relevant open action on line 12. Repeat for other findings, or use `--follow-ups none` if there are none. Do not list unrelated steps.
+- For local commits awaiting a later push, also give `--planned-push L18`. Verify the committed open step on that line explicitly covers the push of these commits or the check after it. A passing mention of push is insufficient. Never cite a push due here. Keep the checkout.
+- Use `--other-work` only for verified unrelated Git changes. Match printed titles to findings. Recheck after changes.
 
 Lead the report with **SAFE TO CLOSE** only on success, otherwise **KEEP OPEN**. Answer both review questions even if nothing warrants action. For each tree, state completion, delivery evidence and **REMOVED**, **PURGE ELIGIBLE**, **KEEP** with reason, or **N/A**. Say what you checked. Name each blocker, owner, location and exit condition.
 

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **close**: record follow-ups before closing and let sessions finish when a later plan step owns the push, CI or follow-up PRD.
 - **drive-autopilot**: skip exhausted routes across sessions and check local holds before Claude, Codex and Copilot helper calls.
 
 - **use-qwen**: `--approved-only` now rejects Qwen4-35B UD-Q4_K_XL after its failed qualification. Manual use remains available.
