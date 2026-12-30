@@ -201,19 +201,18 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   State 2026-12-30: no run since 2026-12-25 left a PRD-from-report trace. PRDs 00237 to 00242 came from the agoge report and 00235 from the 00228 review; 00232 to 00234 have no recorded source. The skill text changed on 2026-12-25 and 2026-12-27 (wait checks, option cards), so the run that writes a PRD checks that text. Still open.
 - [x] After 00183 closes, open a PRD for the use-qwen vet gap on task 12: a vet with --no-project missed the stray-edit that engines hit with uv run pytest and uv sync (deferred R5/R8 in the 00183 review ledger).
   Done by PRD 00230 (2026-12-20): `vet` refuses a uv-project candidate that hides setup writes, for example with `--no-project`.
-- [ ] Check the use-gemini model pin for Carl (waiting for the Copilot quota reset)
-  Wait check: `test "$(date +%Y%m%d)" -ge 20270101`
+- [x] Check the use-gemini model pin for Carl
   Copilot reports model gemini-3.8-flash not available (cycle 2 review, 2026-12-16). Check the pin before the next review.
   State 2026-12-23: Carl failed again in the 00228 review (2026-12-22): Copilot refused `gemini-3.8-flash` and the native CLI exited 1.
   Waiting for the Copilot monthly quota reset. Probe 2026-12-23: Copilot answers "not available" to an unknown model, but "You have exceeded your monthly quota" to `gemini-4-neon`, so that id is in its catalog.
   After the reset: run `copilot --model gemini-4-neon -s -p "Reply with OK"`. If it answers, set `DEFAULT_COPILOT_MODEL` in `skills/use-gemini/scripts/gemini-run.sh` to it, update the comments and `test_gemini_run.sh`, and add a CHANGELOG line.
+  Done 2026-12-30: no pin is left to fix. The shared role table (`agent-model.mjs helper.gemini`, which `gemini-run.sh` reads) now gives `gemini-4-carbon`; `gemini-3.8-flash` is gone from the repo's code. `copilot --model gemini-4-carbon` answers "monthly quota exceeded", not "not available", so Copilot knows the id. Only the quota still blocks Carl, and no pin change fixes that.
 - [ ] Recheck the seven SWIG warnings on Python 3.13 (waiting for converter updates)
   Wait check: `git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^[-+].*(python-docx|pymupdf|pyyaml)=='`
   Lane B step 29. At `415908db`, the switch from fitz to pymupdf left seven SWIG warnings with PyMuPDF 2.2. All 33 portability tests ran on Python 3.13.
   Run `uv run --python 3.13 --project skills/publish-confluence-docs --with pytest pytest -ra skills/publish-confluence-docs/tests/test_confluence_portability.py` from the repo root. Require zero skips. Record which warnings remain and the converter versions.
-- [ ] Merge origin/master into local master and push (waiting for the session of PRD 00237)
-  Wait check: `ls docs/dev/project-management/prds/done/00237-*`
+- [x] Merge origin/master into local master and push
   Why: local `master` is 21 ahead and 23 behind `origin/master` (2026-12-30). 17 local commits are not on origin, among them 00232 and the 00237 fixes. The rest repeat origin commits.
   Do: merge `origin/master` in a worktree, not in the main checkout. Keep both sides in `CHANGELOG.md` and in this plan (the only conflicts of `git merge-tree`). Run `uv run python scripts/gate.py`, then push fast-forward. Do not use `pull --rebase`.
   Check: `git status -sb` in the main checkout shows no ahead and no behind count.
-  Order: the session of PRD 00237 edits the main checkout now (PRD in `wip/`, other files modified), so it merges first.
+  Done 2026-12-30: merged in worktree `merge-origin-master` (`547162e7`, gate `PASS 6619 FAIL 0 SKIP 25 EXIT 0`). The user confirmed that no session works on 00237. The uncommitted 00237 move and the `purge-devtmp` edits in the main checkout are not mine and stay.
