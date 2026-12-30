@@ -268,6 +268,12 @@ run_gemini() {
     esac
 }
 
+# An optional host check can defer this exact route. The caller owns fallback policy.
+availability="$HOME/.config/herdr-app/bin/agent-off.mjs"
+if [ "$BACKEND" = "copilot" ] && [ -x "$availability" ]; then
+    "$availability" check copilot "${MODEL:-$DEFAULT_COPILOT_MODEL}" || exit $?
+fi
+
 if [ "$BACKEND" = "copilot" ]; then
     run_copilot
 else

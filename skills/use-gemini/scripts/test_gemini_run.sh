@@ -38,6 +38,8 @@ cleanup() {
 trap cleanup EXIT
 
 WORK=$(mktemp -d)
+export HOME="$WORK/home"
+mkdir -p "$HOME"
 _DIRS+=("$WORK")
 
 # ── stub `copilot` and `gemini` binaries on PATH ──────────────────────────────

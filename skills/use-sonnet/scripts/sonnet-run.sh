@@ -192,6 +192,12 @@ case "$EFFORT" in
     *) echo "ERROR: invalid effort: $EFFORT" >&2; exit 1 ;;
 esac
 
+# An optional host check can defer this exact route. The caller owns fallback policy.
+availability="$HOME/.config/herdr-app/bin/agent-off.mjs"
+if [ -x "$availability" ]; then
+    "$availability" check claude "$MODEL" || exit $?
+fi
+
 # Build and run command
 run_cmd() {
     if [ -n "$OUTPUT_FILE" ]; then

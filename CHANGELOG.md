@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **drive-autopilot**: skip exhausted routes across sessions and check local holds before Claude, Codex and Copilot helper calls.
+
 - **use-qwen**: `--approved-only` now rejects Qwen4-35B UD-Q4_K_XL after its failed qualification. Manual use remains available.
 - **publish-confluence-docs**: importing a Confluence page keeps code blocks, link text and the text after a panel; panels become quotes, images become `[Image: name]` placeholders, pipes in table cells are escaped, and macro settings no longer show as text.
 - **follow-up**: a wait that only a person can check gets instructions (`Wait check: ask: <instructions>`), so the Plan panel shows what to do and takes the answer. The skill no longer writes `Wait check: false`, which `plan.mjs` now refuses.
