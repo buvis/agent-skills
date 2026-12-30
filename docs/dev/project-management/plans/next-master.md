@@ -206,3 +206,9 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   State 2026-12-23: Carl failed again in the 00228 review (2026-12-22): Copilot refused `gemini-3.8-flash` and the native CLI exited 1.
   Waiting for the Copilot monthly quota reset. Probe 2026-12-23: Copilot answers "not available" to an unknown model, but "You have exceeded your monthly quota" to `gemini-4-neon`, so that id is in its catalog.
   After the reset: run `copilot --model gemini-4-neon -s -p "Reply with OK"`. If it answers, set `DEFAULT_COPILOT_MODEL` in `skills/use-gemini/scripts/gemini-run.sh` to it, update the comments and `test_gemini_run.sh`, and add a CHANGELOG line.
+- [ ] Merge origin/master into local master and push (waiting for the session of PRD 00237)
+  Wait check: `ls docs/dev/project-management/prds/done/00237-*`
+  Why: local `master` is 21 ahead and 23 behind `origin/master` (2026-12-30). 17 local commits are not on origin, among them 00232 and the 00237 fixes. The rest repeat origin commits.
+  Do: merge `origin/master` in a worktree, not in the main checkout. Keep both sides in `CHANGELOG.md` and in this plan (the only conflicts of `git merge-tree`). Run `uv run python scripts/gate.py`, then push fast-forward. Do not use `pull --rebase`.
+  Check: `git status -sb` in the main checkout shows no ahead and no behind count.
+  Order: the session of PRD 00237 edits the main checkout now (PRD in `wip/`, other files modified), so it merges first.
