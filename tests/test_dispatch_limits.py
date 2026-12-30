@@ -7,6 +7,29 @@ from pathlib import Path
 import pytest
 
 
+def write_stub(path: Path, body: str) -> None:
+    path.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8", newline="\n")
+    path.chmod(0o700)
+
+
+def run_launcher(home: Path, skill: str, *args: str) -> subprocess.CompletedProcess:
+    # Windows' system bash starts WSL. Use Git Bash and let it spell its own POSIX paths.
+    env = {"USER": "tester"}
+    bash = "bash"
+    if os.name == "nt":
+        bash = str(Path(os.environ["PROGRAMFILES"]) / "Git/bin/bash.exe")
+        env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+    script = Path(__file__).parents[1] / f"skills/use-{skill}/scripts/{skill}-run.sh"
+    setup = 'export HOME="$PWD" PATH="$PWD:/bin:/usr/bin"; exec /bin/bash "$@"'
+    return subprocess.run(
+        [bash, "-c", setup, "bash", script.as_posix(), *args],
+        cwd=home,
+        env=env,
+        capture_output=True,
+        timeout=10,
+    )
+
+
 @pytest.mark.parametrize(
     ("skill", "agent", "model"),
     [
@@ -18,25 +41,10 @@ import pytest
 def test_held_agent_is_not_started(tmp_path: Path, skill: str, agent: str, model: str) -> None:
     check = tmp_path / ".config/herdr-app/bin/agent-off.mjs"
     check.parent.mkdir(parents=True)
-    check.write_text('#!/bin/sh\necho "$@" > "$HOME/check"\nexit 75\n')
-    check.chmod(0o700)
-    for name in (agent, "mise"):
-        binary = tmp_path / name
-        binary.write_text(
-            "#!/bin/sh\n" + ('touch "$HOME/started"\n' if name == agent else "exit 0\n")
-        )
-        binary.chmod(0o700)
-    script = Path(__file__).parents[1] / f"skills/use-{skill}/scripts/{skill}-run.sh"
-    result = subprocess.run(
-        ["bash", str(script), "-m", model, "review"],
-        capture_output=True,
-        timeout=10,
-        env={
-            "HOME": str(tmp_path),
-            "PATH": f"{tmp_path}:/bin:/usr/bin",
-            "USER": os.environ.get("USER", ""),
-        },
-    )
+    write_stub(check, 'echo "$@" > "$HOME/check"\nexit 75')
+    write_stub(tmp_path / agent, 'touch "$HOME/started"')
+    write_stub(tmp_path / "mise", "exit 0")
+    result = run_launcher(tmp_path, skill, "-m", model, "review")
     assert not (tmp_path / "started").exists()
     assert result.returncode == 75, result.stderr
     assert (tmp_path / "check").read_text().strip() == f"check {agent} {model}"
@@ -73,20 +81,14 @@ def test_shared_pair_is_checked_and_launched(
         (tools / "agent-off.mjs", 'echo "$@" > "$HOME/check"'),
         (tmp_path / agent, 'echo "$@" > "$HOME/launch"'),
     ]:
-        path.write_text("#!/bin/sh\n" + body + "\n")
-        path.chmod(0o700)
-    script = Path(__file__).parents[1] / f"skills/use-{skill}/scripts/{skill}-run.sh"
-    env = {"HOME": str(tmp_path), "PATH": f"{tmp_path}:/bin:/usr/bin", "USER": "tester"}
-    subprocess.run(["bash", str(script), "review"], check=True, env=env, timeout=10)
+        write_stub(path, body)
+    run_launcher(tmp_path, skill, "review").check_returncode()
     assert (tmp_path / "check").read_text().strip() == f"check {agent} {pair.split()[0]}"
     assert flags in (tmp_path / "launch").read_text()
     if skill == "codex":
-        subprocess.run(
-            ["bash", str(script), "-m", "chosen", "--effort", "high", "review"],
-            check=True,
-            env=env,
-            timeout=10,
-        )
+        run_launcher(
+            tmp_path, skill, "-m", "chosen", "--effort", "high", "review"
+        ).check_returncode()
         launched = (tmp_path / "launch").read_text()
         assert "chosen" in launched and "high" in launched and pair.split()[0] not in launched
         assert (tmp_path / "check").read_text().strip() == f"check {agent} chosen"
