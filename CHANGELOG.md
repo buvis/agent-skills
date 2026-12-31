@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **name-files**: preview, apply and verify music filenames by folder.
+
 - **agent-skills**: use shared host model settings for Codex, Claude, Gemini on Copilot and Autopilot dispatch. Codex also accepts an explicit effort on fresh and resumed calls.
 
 - **close**: review every request and follow-up, answer what was missed and what could improve, then report session closure and worktree cleanup separately.

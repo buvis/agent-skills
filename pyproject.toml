@@ -10,6 +10,7 @@ package = false
 
 [dependency-groups]
 dev = [
+  "mutagen>=1.47,<2",
   "pytest>=8",
   "pyyaml>=6",
   "ruff>=0.9",
