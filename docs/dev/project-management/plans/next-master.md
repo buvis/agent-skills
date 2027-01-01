@@ -1,8 +1,8 @@
 # Plan for PRD 00183 and the Agoge follow-up
 
-Status checked 2026-12-26 on `agent-skills` `master` (the main checkout and the three lane worktrees polled; the lines marked "State 2026-12-26" hold the results).
+Status checked 2027-01-01 on `agent-skills` `master` (open pull requests, open issues, Runway `prds/` and `intake/`, and all four worktrees polled).
 
-Scope: close PRD 00183 and its use-qwen follow-ups, land the agoge lanes A to C and the 0.3.0 release, and keep `master` and its worktrees in a state that allows this (decided by the user 2026-12-23).
+Scope: drain the `agent-skills` backlog to zero across `prds/backlog/`, open pull requests, open issues, Runway intake, and merged worktrees on `master` (decided by the user 2027-01-01; supersedes the completed 2026-12-23 00183 and 0.3.0 scope).
 
 ## Done
 
@@ -143,6 +143,57 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Nine more changelog lines that `master` lacked are restored in `b4c0c442`, so the 0.3.0 notes are complete (checked against the feat and fix commits up to `b855e5dc`).
   After the cut, a lane that merges a `CHANGELOG.md` line (00218 to 00220, 00233, 00234) must check that the line is under `[Unreleased]`: git can place it under `[0.3.0]` without a conflict.
 
+## Backlog to zero
+
+>>> 16. [ ] Fix and merge Renovate pull request 60
+   run: session
+   profile: standard
+   check: test "$(gh pr view 60 --json state -q .state)" = MERGED && git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^\+.*pymupdf=='
+   Why: PR #60 (`renovate/all-non-major-dependencies`, `mcp` 2.4.1 and `pymupdf` 2.3) fails `test_doc_pins.py` because `skills/build-mcp-server/tests/test_examples_smoke.py` still pins `mcp==2.3.0` (`tbouska/renovate-config` skips `tests/`).
+   Do: in a worktree on `renovate/all-non-major-dependencies`, bump the two `mcp==2.4.1` pins in `test_examples_smoke.py`, add `"ignoreTests": false` to the `build-mcp-server` `customManagers` rule in `renovate.json`, run `uv run pytest skills/build-mcp-server` and `uv run --with mcp==2.4.1 --with pytest pytest skills/build-mcp-server/tests`, push, wait for green CI, squash-merge `#60`, and fast-forward `master`.
+   Order: land `pymupdf==2.3` before PRDs 00238 and 00239 edit `skills/publish-confluence-docs/`, which also unblocks the Python 3.13 SWIG warning recheck under Later.
+17. [ ] Rebuild template and merge Renovate pull requests 57 and 55
+   run: session
+   profile: standard
+   check: test "$(gh pr view 57 --json state -q .state)" = MERGED && test "$(gh pr view 55 --json state -q .state)" != OPEN && grep -q '"separateMinorPatch": false' renovate.json
+   Why: PR #57 (`svelte` 5.63.0, `@sveltejs/vite-plugin-svelte` 7.4.0, `jsdom` 31.3.0) and PR #55 (`vite` 8.4.6) both fail the `node` CI job because `skills/debrief-meeting/assets/template.html` must be rebuilt, and Renovate split `#55` from `#57` without `"separateMinorPatch": false`.
+   Do: in a worktree on `renovate/debrief-meeting-app` (`#57`), fold in `vite` 8.4.6 from `#55`, add `"separateMinorPatch": false` to the `debrief-meeting app` rule in `renovate.json`, rebuild `assets/template.html` per `skills/debrief-meeting/SKILL.md` (inspecting any Svelte 5.63 build warnings), run `npm --prefix skills/debrief-meeting/app test` and `uv run pytest skills/debrief-meeting/scripts`, push, wait for green CI, squash-merge `#57`, close `#55` if Renovate has not closed it, and fast-forward `master`.
+18. [ ] Fix issue 54 in sweep-fix hidden file scanning
+   run: session
+   profile: standard
+   check: uv run pytest skills/sweep-fix && rg -q -- '--hidden' skills/sweep-fix/scripts/sweep.py && test "$(gh issue view 54 --json state -q .state)" = CLOSED
+   Why: `_scan_rg` (`skills/sweep-fix/scripts/sweep.py:364`) and `_search_control_term` (`sweep.py:557`) omit `--hidden` and `--glob '!.git/'`, so sweeps miss `.github/`, `.claude/` and dotfiles (issue `#54`).
+   Do: write fail-first tests in `skills/sweep-fix/scripts/test_sweep.py` for dotfile matches and `.git/` exclusion in both functions, pass `"--hidden", "--glob", "!.git/"` to both `rg` invocations, update `CHANGELOG.md`, run `uv run python3 skills/create-skill/scripts/validate_skill.py skills/sweep-fix` and `uv run python scripts/gate.py`, commit with `Fixes #54` (checking `MERGE_HEAD` and custody first), and push `master`.
+19. [ ] Remove merged lane worktrees and executed lane plans
+   run: session
+   profile: light
+   check: test ! -d ~/git/src/worktrees/agent-skills/backlog-small && test ! -d ~/git/src/worktrees/agent-skills/backlog-confluence && test ! -f docs/dev/project-management/plans/next-feature-backlog-brush.md && test ! -f docs/dev/project-management/plans/next-feature-backlog-small.md
+   Why: Runway still polls `backlog-small` and `backlog-confluence` (both have zero unmerged commits), and `plans/` still holds two executed plans with zero open steps.
+   Do: verify no session uses either worktree and both `git status --porcelain` outputs are empty. Copy `docs/dev/tmp/` from each worktree into `docs/dev/tmp/worktree-backlog-small/` and `docs/dev/tmp/worktree-backlog-confluence/` in the main checkout, then run `git worktree remove` on both, `git branch -d feature/backlog-small feature/backlog-confluence`, and `git push origin --delete feature/backlog-confluence` (keep `refs/private/backlog-confluence/02e2099` and `custody/00135-raw-reviewer-evidence` untouched, and do not touch active `agent-dispatch`). Remove `docs/dev/project-management/plans/next-feature-backlog-brush.md` and `next-feature-backlog-small.md`, commit on `master`, and push.
+20. [ ] Run PRD 00238 word-and-markdown-converters-lose-content
+   run: prd 00238
+   Do: run `/autopilot:run-autopilot 00238-word-and-markdown-converters-lose-content-v1.md` in a fresh session. Prerequisite PRD 00234 is in `prds/done/`.
+   Order: after step 16 lands `pymupdf==2.3`, and before PRD 00239 so `skills/publish-confluence-docs/` and `CHANGELOG.md` stay serial.
+21. [ ] Run PRD 00239 embed-images-path-and-repeat
+   run: prd 00239
+   Do: run `/autopilot:run-autopilot 00239-embed-images-path-and-repeat-v1.md` in a fresh session. Prerequisite PRD 00234 is in `prds/done/`.
+22. [ ] Run PRD 00240 brush-fsck-reads-stale-commit-graph
+   run: prd 00240
+   Do: run `/autopilot:run-autopilot 00240-brush-fsck-reads-stale-commit-graph-v1.md` in a fresh session.
+   Order: before PRD 00241, which also edits `skills/brush/scripts/collect_facts.py`.
+23. [ ] Run PRD 00241 brush-trashes-key-backups
+   run: prd 00241
+   Do: run `/autopilot:run-autopilot 00241-brush-trashes-key-backups-v1.md` in a fresh session.
+24. [ ] Run PRD 00242 purge-devtmp-hides-failures
+   run: prd 00242
+   Do: run `/autopilot:run-autopilot 00242-purge-devtmp-hides-failures-v1.md` in a fresh session. Finishes the five current `prds/backlog/` items.
+25. [ ] Promote intake 00236 follow-up repeatable trial to a PRD
+   run: session
+   profile: standard
+   check: test -d docs/dev/project-management/intake/processed/00236-follow-up-required-action-and-trial
+   Why: Runway `intake/new/00236-follow-up-required-action-and-trial` has three parts: part 1 (`Required` user-wait rule) shipped 2026-12-25, part 2 (repeatable `/follow-up` fixture, prompt and checker script with unit tests) is ready now, and part 3 (`plan.mjs move`) waits under Later.
+   Do: run `elicit-requirements` and `create-prd` for part 2 only, move `00236-follow-up-required-action-and-trial` from `intake/new/` to `intake/processed/`, and insert `Run PRD <NNNNN>` (`run: prd <NNNNN>`) directly after this step, then commit and push.
+
 ## Later
 
 - [x] Run braid to lay the two missing drive-autopilot links (the user runs it)
@@ -189,7 +240,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
   Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
 - [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
->>> - [ ] Check the first `/follow-up` run that writes a PRD (waiting for a PRD from a report)
+- [ ] Check the first `/follow-up` run that writes a PRD (waiting for a PRD from a report)
   Wait check: `rg -qi '^Source:.*[^[:alnum:]_./-][/$]follow-up\b' docs/dev/project-management/prds`
   Check the first PRD that `/follow-up` writes from a report. The wait check looks for the command on the PRD's `Source:` line. A run that shows the saved PRD also counts.
   Check the source, scope, step order, line lengths and reported plan changes against the PRD and plan diff.
@@ -212,8 +263,11 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Done 2026-12-30: no pin is left to fix. The shared role table (`agent-model.mjs helper.gemini`, which `gemini-run.sh` reads) now gives `gemini-4-carbon`; `gemini-3.8-flash` is gone from the repo's code. `copilot --model gemini-4-carbon` answers "monthly quota exceeded", not "not available", so Copilot knows the id. Only the quota still blocks Carl, and no pin change fixes that.
 - [ ] Recheck the seven SWIG warnings on Python 3.13 (waiting for converter updates)
   Wait check: `git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^[-+].*(python-docx|pymupdf|pyyaml)=='`
+  run: session
+  profile: light
   Lane B step 29. At `415908db`, the switch from fitz to pymupdf left seven SWIG warnings with PyMuPDF 2.2. All 33 portability tests ran on Python 3.13.
   On 2027-01-01 all 50 portability tests passed on Python 3.13 with python-docx 1.2.0, PyMuPDF 2.2 and PyYAML 6.0.5. The seven warnings remain (SwigPyPacked, SwigPyObject and swigvarlink). The pins have not changed.
+  Step 16 (PR #60, `pymupdf==2.3`) ends this wait; run after step 20 (PRD 00238) updates `test_confluence_portability.py`.
   Run `uv run --python 3.13 --project skills/publish-confluence-docs --with pytest pytest -ra skills/publish-confluence-docs/tests/test_confluence_portability.py` from the repo root. Require zero skips. Record which warnings remain and the converter versions.
 - [x] Merge origin/master into local master and push
   Why: local `master` is 21 ahead and 23 behind `origin/master` (2026-12-30). 17 local commits are not on origin, among them 00232 and the 00237 fixes. The rest repeat origin commits.
@@ -225,3 +279,21 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Do: the owner of the `purge-devtmp` edits commits or stashes them (they date from 2026-12-30 10:26 and are not from this plan). Then run `git merge --ff-only origin/master` in the main checkout.
   Check: `git status -sb` in the main checkout shows no behind count.
   Done 2026-12-30: the `purge-devtmp` edits were committed elsewhere, and the main checkout matches `origin/master`.
+- [ ] Promote and run intake 00176 repository memory (waiting for agent-plugins 00065)
+  Wait check: `grep -q '"memory"' ~/.claude/hooks/enforce_prd_location.py`
+  run: session
+  profile: standard
+  Why: Runway `intake/new/00176-skills-adopt-repository-memory` updates `catchup`, `distil-memory`, `manage-agents-md`, `structure-git-repo` and `brush` for `docs/dev/project-management/memory/`. Engram PRDs 00010 and 00011 are in `done/` and `engram memory check` is installed, so only the `memory/` layout hook allowlist (`buvis/agent-plugins` intake `00065`) blocks writes.
+  Do: run `elicit-requirements` and `create-prd` on `00176`, move `00176-skills-adopt-repository-memory` from `intake/new/` to `intake/processed/`, and add `Run PRD <NNNNN>` above Later so Runway `intake/new/` reaches zero.
+- [ ] Trim hand-move and line-length steps in follow-up (waiting for plan.mjs move)
+  Wait check: `grep -q '"move"' ~/.config/herdr-app/bin/plan.mjs`
+  run: session
+  profile: light
+  Why: part 3 of `00236-follow-up-required-action-and-trial` (handed over to `herdr-app` on 2026-12-25). Once `plan.mjs` supports `move`, append-below-heading and the >100-char lint check, `skills/follow-up/SKILL.md` can drop its manual move and `rg` line-length instructions.
+  Do: update `skills/follow-up/SKILL.md`, run `uv run python3 skills/create-skill/scripts/validate_skill.py skills/follow-up` and `uv run pytest`, commit on `master`, and push.
+- [ ] Clean up worktree agent-dispatch after PRD 00024 (waiting for herdr-app PRD 00024)
+  Wait check: `test -f ~/.config/herdr-app/docs/dev/project-management/prds/done/00024-agent-dispatch-v1.md && git merge-base --is-ancestor feature/agent-dispatch master`
+  run: session
+  profile: light
+  Why: `~/git/src/worktrees/agent-skills/agent-dispatch` (`feature/agent-dispatch`, 7 commits) is active under `~/.config/herdr-app` plan step 23 (PRD 00024, review cycle 6 on 2027-01-01).
+  Do: verify no session uses the worktree and `git status --porcelain` is empty, copy `docs/dev/tmp/` to `docs/dev/tmp/worktree-agent-dispatch/` in the main checkout, then run `git worktree remove ~/git/src/worktrees/agent-skills/agent-dispatch` and `git branch -d feature/agent-dispatch`.
