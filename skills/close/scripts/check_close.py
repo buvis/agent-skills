@@ -141,10 +141,23 @@ def current_terminal():
     if not (
         state["state"] == "live"
         and state["address"] == terminal
-        and labels.get("revive.session")
         and Path(state["cwd"]).resolve(strict=True) == Path.cwd()
     ):
         raise ValueError("cannot verify the current Herdr session and checkout")
+    foreground = state.get("foreground") or {}
+    if foreground.get("name") == "kiro-cli":
+        helper = Path.home() / ".config/herdr-app/bin/kiro-session.py"
+        if not helper.is_file():
+            raise ValueError("Kiro session verifier is unavailable")
+        identity = json.loads(run(
+            "python3", str(helper), str(foreground["pid"]), state["cwd"], str(state["created_ms"])
+        ))
+        session = (identity or {}).get("session", "")
+        if not re.fullmatch(r"sess_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", session):
+            raise ValueError("cannot verify the current Kiro conversation")
+        labels = {**labels, "revive.session": session}
+    if not labels.get("revive.session"):
+        raise ValueError("cannot verify the current Herdr session")
     return terminal, labels
 
 

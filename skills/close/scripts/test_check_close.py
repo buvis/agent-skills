@@ -94,6 +94,32 @@ def test_standalone_close_requests_review_of_the_current_tab(terminal, capsys):
     assert f"Herdr close requested: {token}\n" in capsys.readouterr().out
 
 
+def test_kiro_request_uses_the_verified_live_conversation(terminal, monkeypatch, capsys):
+    data, labels = terminal
+    data["labels"].pop("revive.session")
+    data["foreground"] = {"name": "kiro-cli", "pid": 42, "cwd": data["cwd"]}
+    data["created_ms"] = 123
+    run = check.run
+    helper = Path.home() / ".config/herdr-app/bin/kiro-session.py"
+    helper.parent.mkdir(parents=True)
+    helper.touch()
+    session = "sess_01234567-89ab-cdef-0123-456789abcdef"
+
+    def probe(*args):
+        if args[0] == "python3":
+            assert args == ("python3", str(helper), "42", data["cwd"], "123")
+            return json.dumps({"session": session, "transcript": "/test/messages.jsonl"})
+        return run(*args)
+
+    monkeypatch.setattr(check, "run", probe)
+    assert check.main([*CLEAR, "--request-close", "--other-work", "fixture helper"]) == 0
+    assert "Herdr close requested:" in capsys.readouterr().out
+    assert labels[0].startswith("buvis.close-request=")
+
+    assert check.main([*CLEAR, "--herdr", TICKET, "--other-work", "fixture helper"]) == 0
+    assert labels[1].startswith(f"buvis.close-proof={TICKET}:{session}:")
+
+
 def test_incomplete_plan_review_does_not_request_close(terminal, capsys):
     _, labels = terminal
     assert check.main([*CLEAR, "--request-close", "--pending", "work remains"]) == 1

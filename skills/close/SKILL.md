@@ -13,6 +13,7 @@ Decide whether this session can end without losing work. The user's standalone c
 - Python 3 for the final check. Use Git in checkouts. Missing evidence or a failed command means **KEEP OPEN**.
 - Use Node and `~/.config/herdr-app/bin/plan.mjs` for plans. Checking follow-ups uses its parser at `~/.config/herdr-app/lib/plan-runner/plan.mjs`. Keep open if validation is unavailable.
 - Herdr requests and automatic checks require `hc` and the current terminal. An unavailable request leaves the manual verdict. An automatic check without this evidence must refuse closure.
+- Kiro requests require a local V3 conversation that Herdr can match to its running process. Use the same checker flags as other agents.
 
 ## What would be lost if this session ended now?
 
