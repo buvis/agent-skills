@@ -216,8 +216,8 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Do: merge `origin/master` in a worktree, not in the main checkout. Keep both sides in `CHANGELOG.md` and in this plan (the only conflicts of `git merge-tree`). Run `uv run python scripts/gate.py`, then push fast-forward. Do not use `pull --rebase`.
   Check: `git status -sb` in the main checkout shows no ahead and no behind count.
   Done 2026-12-30: merged in worktree `merge-origin-master` (`547162e7`, gate `PASS 6619 FAIL 0 SKIP 25 EXIT 0`). The user confirmed that no session works on 00237. The uncommitted 00237 move and the `purge-devtmp` edits in the main checkout are not mine and stay.
-- [ ] Fast-forward the main checkout to origin/master (waiting for the owner of the purge-devtmp edits)
-  Wait check: `git merge-base --is-ancestor origin/master master`
+- [x] Fast-forward the main checkout to origin/master
   Why: local `master` is 30 commits behind `origin/master` (2026-12-30, after the merge `cbe9af2e`). `git merge --ff-only` stops, because uncommitted edits of `skills/purge-devtmp/` overlap with the commit `2c4c6104`. A commit on the stale `master` would diverge it again.
   Do: the owner of the `purge-devtmp` edits commits or stashes them (they date from 2026-12-30 10:26 and are not from this plan). Then run `git merge --ff-only origin/master` in the main checkout.
   Check: `git status -sb` in the main checkout shows no behind count.
+  Done 2026-12-30: the `purge-devtmp` edits were committed elsewhere, and the main checkout matches `origin/master`.
