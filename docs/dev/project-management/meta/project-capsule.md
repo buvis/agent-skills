@@ -97,13 +97,21 @@ gate skips the Word and PDF tests: run them with the skill dependencies.
   cases are marked `slow`; CI passes `--run-slow`.
 - [x] 00232-path-test-crashes-on-missing-file-v1 (1 cycle, full lane). The
   home-path test checks the documents present in the working tree.
+- [x] 00237-confluence-import-loses-content-v1 (1 cycle, fast-track lane).
+  The importer keeps code, link text and text after panels. Panels become
+  quotes and images become placeholders. All 17 regression tests failed on
+  the old importer and passed on Python 3.12 through 3.15.
 
-Open PRDs, measured 2026-12-28:
-- [ ] 00237, 00238, 00239: publish-confluence-docs, free to run since 00234
-  closed.
-- [ ] 00240, 00241: brush. 00242: purge-devtmp. All free to run.
+Open PRDs on 2027-01-01
+- [ ] 00238-word-and-markdown-converters-lose-content-v1
+- [ ] 00239-embed-images-path-and-repeat-v1
+- [ ] 00240-brush-fsck-reads-stale-commit-graph-v1
+- [ ] 00241-brush-trashes-key-backups-v1
+- [ ] 00242-purge-devtmp-hides-failures-v1
 
-Observations: `autopilot select` takes the lowest number and does not see lane
+On 2027-01-01 the full converter tests ran on Python 3.12 through 3.14.
+Python 3.15 lacked an `onnxruntime` wheel for PyMuPDF 2.2.
+`autopilot select` takes the lowest number and does not see lane
 ownership. Start each run on `master` with an explicit PRD file name.
 
 ### Batch 202612271040 (branch bugfix/debrief-backlog)

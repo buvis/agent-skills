@@ -4255,3 +4255,9 @@
 {"id":"249c7bf1","kind":"fast-track:ivan","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798493460,"prompt_bytes":14957}
 {"id":"249c7bf1","ended_at":1798493547,"elapsed_s":87,"outcome":"ok","detail":null}
 {"id":"8b3460ef","kind":"fast-track:delta","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798493556,"prompt_bytes":9663}
+{"id":"8b3460ef","ended_at":1798820301,"elapsed_s":null,"outcome":"lost","detail":"open at build/resume handoff"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798820301,"phase":"build","prd":"00237-confluence-import-loses-content-v1.md"}
+{"id":"d21f7980","kind":"fast-track:delta","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798820335,"prompt_bytes":9663}
+{"id":"d21f7980","ended_at":1798820385,"elapsed_s":50,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"done","edge":"resume","at":1798829366,"phase":"done","prd":"00237-confluence-import-loses-content-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798830475,"phase":"build","prd":"00237-confluence-import-loses-content-v1.md"}
