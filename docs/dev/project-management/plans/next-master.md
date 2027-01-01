@@ -189,8 +189,11 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
   Proposed checks: add both cases to `mods/tab-notes/plan.test.mjs`. Update "The plan command" in `docs/worktree-plan.md`.
   Record it there as an intake item (`docs/dev/project-management/intake/new/`), or fix it at once: it is a small change.
 - [x] follow-up skill: replace the hand-tick rule with the new address form of plan.mjs
->>> - [ ] Check the first `/follow-up` run that writes a PRD
-  The PRD path has not run with the skill text of 2026-12-24. The step waits for a report with such an item.
+>>> - [ ] Check the first `/follow-up` run that writes a PRD (waiting for a PRD from a report)
+  Wait check: `rg -qi '^Source:.*[^[:alnum:]_./-][/$]follow-up\b' docs/dev/project-management/prds`
+  Check the first PRD that `/follow-up` writes from a report. The wait check looks for the command on the PRD's `Source:` line. A run that shows the saved PRD also counts.
+  Check the source, scope, step order, line lengths and reported plan changes against the PRD and plan diff.
+  On 2027-01-01 the run after 00237 (`5ce31c5a`) wrote no PRD. The last skill change was `72999fd5`.
   2026-12-23: the decision path ran once (00183, answer written to step 11 before the next item). The PRD path has not run yet.
   2026-12-24: the skill was rewritten. It re-assesses the whole plan, puts each step where it runs and keeps step lines short. Two scratch trials passed. In the same real run, check the order of the steps, the length of the lines and the plan changes that the report lists.
   2026-12-24: the first real run after the rewrite processed its own report (5 items). It asked no decision and wrote no PRD, so both paths stay open.
@@ -210,6 +213,7 @@ Each lane is one worktree and one fresh session. Run its PRDs in order, one at a
 - [ ] Recheck the seven SWIG warnings on Python 3.13 (waiting for converter updates)
   Wait check: `git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^[-+].*(python-docx|pymupdf|pyyaml)=='`
   Lane B step 29. At `415908db`, the switch from fitz to pymupdf left seven SWIG warnings with PyMuPDF 2.2. All 33 portability tests ran on Python 3.13.
+  On 2027-01-01 all 50 portability tests passed on Python 3.13 with python-docx 1.2.0, PyMuPDF 2.2 and PyYAML 6.0.5. The seven warnings remain (SwigPyPacked, SwigPyObject and swigvarlink). The pins have not changed.
   Run `uv run --python 3.13 --project skills/publish-confluence-docs --with pytest pytest -ra skills/publish-confluence-docs/tests/test_confluence_portability.py` from the repo root. Require zero skips. Record which warnings remain and the converter versions.
 - [x] Merge origin/master into local master and push
   Why: local `master` is 21 ahead and 23 behind `origin/master` (2026-12-30). 17 local commits are not on origin, among them 00232 and the 00237 fixes. The rest repeat origin commits.
