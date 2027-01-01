@@ -4228,3 +4228,30 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1798483125,"phase":"build","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798483138,"phase":"done","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798483170,"phase":"build","prd":"00232-path-test-crashes-on-missing-file-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798483212,"phase":"build","prd":"00237-confluence-import-loses-content-v1.md"}
+{"id":"1f6fc12d","kind":"fast-track:tess","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483276,"prompt_bytes":48249}
+{"id":"1f6fc12d","ended_at":1798483363,"elapsed_s":87,"outcome":"ok","detail":null}
+{"id":"b5e6f90b","kind":"fast-track:ivan","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483374,"prompt_bytes":43048}
+{"id":"b5e6f90b","ended_at":1798483449,"elapsed_s":75,"outcome":"ok","detail":null}
+{"id":"8d2f3b7c","kind":"fast-track:fanout","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483514,"prompt_bytes":6239}
+{"id":"5e21940a","kind":"fast-track:blake","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483515,"prompt_bytes":9098}
+{"id":"000586b1","kind":"fast-track:eve","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483516,"prompt_bytes":8560}
+{"id":"e5661d4e","kind":"fast-track:bob","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483517,"prompt_bytes":8773}
+{"id":"b717579f","kind":"fast-track:carl","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483518,"prompt_bytes":6595}
+{"id":"b717579f","ended_at":1798483559,"elapsed_s":41,"outcome":"error","detail":"exit 1: gemini-3.8-flash unavailable; gemini-4-neon retry also failed"}
+{"id":"8d2f3b7c","ended_at":1798483628,"elapsed_s":114,"outcome":"ok","detail":null}
+{"id":"5e21940a","ended_at":1798483648,"elapsed_s":133,"outcome":"ok","detail":null}
+{"id":"e5661d4e","ended_at":1798483666,"elapsed_s":149,"outcome":"ok","detail":null}
+{"id":"4cfa4e83","kind":"fast-track:bob","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798483672,"prompt_bytes":39273}
+{"id":"e5661d4e","ended_at":1798483677,"elapsed_s":160,"outcome":"error","detail":"codex sandbox denied every read; no review produced"}
+{"id":"4cfa4e83","ended_at":1798483709,"elapsed_s":37,"outcome":"ok","detail":null}
+{"id":"000586b1","ended_at":1798493380,"elapsed_s":9864,"outcome":"ok","detail":null}
+{"id":"bb0401f1","kind":"fast-track:victor","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798493411,"prompt_bytes":1533}
+{"id":"a72c318a","kind":"fast-track:victor","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798493412,"prompt_bytes":1541}
+{"id":"d38aca0d","kind":"fast-track:victor","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798493413,"prompt_bytes":1445}
+{"id":"bb0401f1","ended_at":1798493433,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"d38aca0d","ended_at":1798493436,"elapsed_s":23,"outcome":"ok","detail":null}
+{"id":"a72c318a","ended_at":1798493450,"elapsed_s":38,"outcome":"ok","detail":null}
+{"id":"249c7bf1","kind":"fast-track:ivan","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798493460,"prompt_bytes":14957}
+{"id":"249c7bf1","ended_at":1798493547,"elapsed_s":87,"outcome":"ok","detail":null}
+{"id":"8b3460ef","kind":"fast-track:delta","task":"00237-confluence-import-loses-content-v1-c1","queued_at":1798493556,"prompt_bytes":9663}
