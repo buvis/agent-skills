@@ -6,13 +6,15 @@ Scope: drain the `agent-skills` backlog to zero across `prds/backlog/`, open pul
 
 ## Backlog to zero
 
+Steps 1-11 run straight through inside `agent-skills` in dependency order with no external blockers. Headings are prose notes only: `plan-runner` reads every list item in both sections as an open step, and `(waiting for ...)` plus `Wait check:` (not the heading) holds execution.
+
 >>> 1. [ ] Fix and merge Renovate pull request 60
    run: session
    profile: standard
    check: test "$(gh pr view 60 --json state -q .state)" = MERGED && git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^\+.*pymupdf=='
    Why: PR #60 (`renovate/all-non-major-dependencies`, `mcp` 2.4.1 and `pymupdf` 2.3) fails `test_doc_pins.py` because `skills/build-mcp-server/tests/test_examples_smoke.py` still pins `mcp==2.3.0` (the shared Renovate preset skips `tests/`).
    Do: in a worktree on `renovate/all-non-major-dependencies`, bump the two `mcp==2.4.1` pins in `test_examples_smoke.py`, add `"ignoreTests": false` to the `build-mcp-server` `customManagers` rule in `renovate.json`, run `uv run pytest skills/build-mcp-server` and `uv run --with mcp==2.4.1 --with pytest pytest skills/build-mcp-server/tests`, push, wait for green CI, squash-merge `#60`, and fast-forward `master`.
-   Order: land `pymupdf==2.3` before PRDs 00238 and 00239 edit `skills/publish-confluence-docs/`, which also unblocks the Python 3.13 SWIG warning recheck under Later.
+   Order: land `pymupdf==2.3` before steps 5-7 edit and recheck `skills/publish-confluence-docs/`.
 2. [ ] Rebuild template and merge Renovate pull requests 57 and 55
    run: session
    profile: standard
@@ -38,17 +40,23 @@ Scope: drain the `agent-skills` backlog to zero across `prds/backlog/`, open pul
 6. [ ] Run PRD 00239 embed-images-path-and-repeat
    run: prd 00239
    Do: run `/autopilot:run-autopilot 00239-embed-images-path-and-repeat-v1.md` in a fresh session. Prerequisite PRD 00234 is in `prds/done/`.
-7. [ ] Run PRD 00240 brush-fsck-reads-stale-commit-graph
+7. [ ] Recheck the seven SWIG warnings on Python 3.13
+   run: session
+   profile: light
+   Why: at `415908db` (PyMuPDF 2.2) and on 2027-01-01 (50 portability tests on Python 3.13 with python-docx 1.2.0, PyMuPDF 2.2, PyYAML 6.0.5), seven SWIG warnings remained (`SwigPyPacked`, `SwigPyObject`, `swigvarlink`). Step 1 bumps `pymupdf` to 2.3 and steps 5-6 finish the `publish-confluence-docs` backlog changes, unblocking this recheck inside this run.
+   Do: run `uv run --python 3.13 --project skills/publish-confluence-docs --with pytest pytest -ra skills/publish-confluence-docs/tests/test_confluence_portability.py` from the repo root. Require zero skips. Record which warnings remain and the converter versions.
+   Order: after step 1 (`pymupdf==2.3`) and steps 5-6 (PRDs 00238 and 00239).
+8. [ ] Run PRD 00240 brush-fsck-reads-stale-commit-graph
    run: prd 00240
    Do: run `/autopilot:run-autopilot 00240-brush-fsck-reads-stale-commit-graph-v1.md` in a fresh session.
    Order: before PRD 00241, which also edits `skills/brush/scripts/collect_facts.py`.
-8. [ ] Run PRD 00241 brush-trashes-key-backups
+9. [ ] Run PRD 00241 brush-trashes-key-backups
    run: prd 00241
    Do: run `/autopilot:run-autopilot 00241-brush-trashes-key-backups-v1.md` in a fresh session.
-9. [ ] Run PRD 00242 purge-devtmp-hides-failures
+10. [ ] Run PRD 00242 purge-devtmp-hides-failures
    run: prd 00242
    Do: run `/autopilot:run-autopilot 00242-purge-devtmp-hides-failures-v1.md` in a fresh session. Finishes the five current `prds/backlog/` items.
-10. [ ] Promote intake 00236 follow-up repeatable trial to a PRD
+11. [ ] Promote intake 00236 follow-up repeatable trial to a PRD
    run: session
    profile: standard
    check: test -d docs/dev/project-management/intake/processed/00236-follow-up-required-action-and-trial
@@ -57,20 +65,14 @@ Scope: drain the `agent-skills` backlog to zero across `prds/backlog/`, open pul
 
 ## Later
 
+Steps that nothing in `Backlog to zero` needs and that wait on a condition outside this straight-through run. Each stays held by its `Wait check:` until that condition lands: three wait on other repositories (`buvis/agent-plugins` and `herdr-app`), and one stays here by the 2026-12-25 user scope exception until a report writes a `/follow-up` PRD.
+
 - [ ] Check the first `/follow-up` run that writes a PRD (waiting for a PRD from a report)
   Wait check: `rg -qi '^Source:.*[^[:alnum:]_./-][/$]follow-up\b' docs/dev/project-management/prds`
   Check the first PRD that `/follow-up` writes from a report. The wait check looks for the command on the PRD's `Source:` line. A run that shows the saved PRD also counts.
   Check the source, scope, step order, line lengths and reported plan changes against the PRD and plan diff.
   Decided by the user 2026-12-25: this step stays in "Later" as an exception to the scope of the plan. Do not report it as outside the scope again.
   State 2027-01-01: the decision path passed on 2026-12-25; the PRD-from-report path has not run yet (last skill change `72999fd5`).
-- [ ] Recheck the seven SWIG warnings on Python 3.13 (waiting for converter updates)
-  Wait check: `git diff 415908db -- skills/publish-confluence-docs/pyproject.toml | grep -Eq '^[-+].*(python-docx|pymupdf|pyyaml)=='`
-  run: session
-  profile: light
-  Lane B step 29. At `415908db`, the switch from fitz to pymupdf left seven SWIG warnings with PyMuPDF 2.2. All 33 portability tests ran on Python 3.13.
-  On 2027-01-01 all 50 portability tests passed on Python 3.13 with python-docx 1.2.0, PyMuPDF 2.2 and PyYAML 6.0.5. The seven warnings remain (SwigPyPacked, SwigPyObject and swigvarlink). The pins have not changed.
-  Step 1 (PR #60, `pymupdf==2.3`) ends this wait; run after step 5 (PRD 00238) updates `test_confluence_portability.py`.
-  Run `uv run --python 3.13 --project skills/publish-confluence-docs --with pytest pytest -ra skills/publish-confluence-docs/tests/test_confluence_portability.py` from the repo root. Require zero skips. Record which warnings remain and the converter versions.
 - [ ] Promote and run intake 00176 repository memory (waiting for agent-plugins 00065)
   Wait check: `grep -q '"memory"' ~/.claude/hooks/enforce_prd_location.py`
   run: session
