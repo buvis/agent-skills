@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **close**: keep sessions open for unanswered choices and recover them in follow-up even when the report omitted them.
 - **close**: record follow-ups before closing and let sessions finish when a later plan step owns the push, CI or follow-up PRD.
 - **drive-autopilot**: skip exhausted routes across sessions and check local holds before Claude, Codex and Copilot helper calls.
 

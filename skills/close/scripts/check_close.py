@@ -16,6 +16,18 @@ def run(*args):
     ).stdout.strip()
 
 
+def check_decisions(entries):
+    if entries == ["none"]:
+        return
+    for entry in entries:
+        status, _, details = entry.partition(":")
+        if status == "pending":
+            raise ValueError(f"unanswered decision: {details.strip()}")
+        subject, _, evidence = details.partition("|")
+        if status not in {"answered", "withdrawn"} or not subject.strip() or not evidence.strip():
+            raise ValueError("each decision needs a subject and user evidence or withdrawal reason")
+
+
 def check_follow_ups(plan, references, planned_push):
     refs = [] if references == ["none"] else references
     if planned_push is not None:
@@ -30,16 +42,20 @@ def check_follow_ups(plan, references, planned_push):
         import {readFileSync} from "node:fs";
         const {stepsOf} = await import(process.argv[1]);
         const steps = stepsOf(readFileSync(process.argv[2], "utf8"));
-        const open = steps.filter(s => !s.done).map(s => ["L" + (s.line + 1), s.title, s.details]);
+        const open = steps.filter(s => !s.done).map(s => [
+            "L" + (s.line + 1), s.title, s.details, s.wait?.ask ?? ""
+        ]);
         console.log(JSON.stringify(open));
     """
     rows = json.loads(run("node", "--input-type=module", "-e", script, parser.as_uri(), str(plan)))
-    opened = {ref: (title, details) for ref, title, details in rows}
+    opened = {ref: (title, details, ask) for ref, title, details, ask in rows}
     for ref in refs:
         if ref not in opened:
             raise ValueError(f"{ref} is not an open step in {plan}")
-        title, details = opened[ref]
+        title, details, ask = opened[ref]
         print(f"{ref} {title}")
+        if any(text.lower().startswith("decide:") for text in (title, ask)):
+            raise ValueError(f"unanswered decision at {ref}")
         # The reviewer checks who owes the push. It can be a condition on later CI.
         if ref == planned_push and not re.search(r"\bpush\b", f"{title}\n{details}", re.I):
             raise ValueError(f"{ref} does not mention a push")
@@ -185,6 +201,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("result", "checks", "missed", "quality", "pending"):
         parser.add_argument("--" + field, required=True)
+    parser.add_argument(
+        "--decision", action="append", required=True, metavar="OUTCOME",
+        help="none, pending: subject, answered: subject | source, or withdrawn: subject | why",
+    )
     parser.add_argument("--follow-ups", action="append", required=True, metavar="L<number>|none")
     parser.add_argument("--planned-push", metavar="L<number>", help="Later push in the branch plan")
     parser.add_argument("--other-work", default="", help="Explain unrelated Git changes")
@@ -200,6 +220,7 @@ def main(argv=None):
     try:
         print(f"What did we forget? {args.missed.strip()}")
         print(f"What could we optimize? {args.quality.strip()}")
+        check_decisions(args.decision)
         if args.pending.strip().lower() != "none":
             raise ValueError(args.pending or "pending work unknown")
         for field in ("result", "checks", "missed", "quality"):

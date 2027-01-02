@@ -13,7 +13,7 @@ SPEC = importlib.util.spec_from_file_location(
 check = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(check)
 TICKET = "a" * 32
-CLEAR = [
+BASE = [
     "--result",
     "reproduced and fixed",
     "--checks",
@@ -27,6 +27,46 @@ CLEAR = [
     "--missed",
     "added the missing edge case",
 ]
+CLEAR = [*BASE, "--decision", "none"]
+
+
+def test_pending_none_alone_cannot_certify_an_automatic_review(terminal):
+    _, labels = terminal
+    args = [*BASE, "--herdr", TICKET]
+    with pytest.raises(SystemExit) as error:
+        check.main(args)
+    assert error.value.code == 2
+    assert not labels
+
+
+@pytest.mark.parametrize(
+    "mode", [[], ["--request-close"], ["--request-tab-close"], ["--herdr", TICKET]]
+)
+def test_unanswered_choice_blocks_even_after_a_handoff(terminal, mode, capsys):
+    _, labels = terminal
+    args = [*BASE, "--decision", "pending: repair limit", "--retain", "successor started", *mode]
+    assert check.main(args) == 1
+    assert not labels
+    assert "KEEP OPEN" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "value", ["", "answered: limit", "withdrawn: limit | ", "unknown: limit | moved"]
+)
+def test_incomplete_decision_evidence_blocks_a_receipt(terminal, value):
+    _, labels = terminal
+    assert check.main([*BASE, "--decision", value, "--herdr", TICKET]) == 1
+    assert not labels
+
+
+def test_each_question_needs_its_own_disposition(terminal):
+    _, labels = terminal
+    args = [*BASE, "--herdr", TICKET, "--decision", "answered: limit | user chose one pass"]
+    for value in ("none", "pending: target", "pending: limit"):
+        assert check.main([*args, "--decision", value]) == 1
+        assert not labels
+    assert check.main([*args, "--decision", "withdrawn: target | user cancelled deployment"]) == 0
+    assert len(labels) == 1
 
 
 @pytest.fixture
@@ -256,7 +296,7 @@ def test_follow_ups_must_point_to_open_steps_in_this_plan(repo, monkeypatch, cap
         if cmd[-1] == "check":
             return ""
         assert cmd[-2:] == (parser.as_uri(), str(plan))
-        return json.dumps([["L1", "Review changes", ""], ["L5", "Check CI", ""]])
+        return json.dumps([["L1", "Review changes", "", ""], ["L5", "Check CI", "", ""]])
 
     monkeypatch.setattr(check, "run", parse)
     assert check.main([*args, "--follow-ups", "L5"]) == 0
@@ -379,9 +419,9 @@ def deferred(repo, monkeypatch):
         assert cmd[-1] == str(plan)
         return json.dumps(
             [
-                ["L2", "Run PRD 00042", ""],
-                ["L3", "Merge and push the branch", ""],
-                ["L4", "Verify hosted CI", "Do: Check after the next authorized push."],
+                ["L2", "Run PRD 00042", "", ""],
+                ["L3", "Merge and push the branch", "", ""],
+                ["L4", "Verify hosted CI", "Do: Check after the next authorized push.", ""],
             ]
         )
 
@@ -417,4 +457,23 @@ def test_planned_push_cannot_hide_work_still_owed_here(deferred, terminal, repo)
     assert check.main(args) == 1
     deferred.write_text(deferred.read_text() + "5. Review\n")
     assert check.main([*args, "--other-work", "another writer"]) == 1
+    assert not labels
+
+
+@pytest.mark.parametrize(
+    ("title", "ask"), [("Decide: repair limit", ""), ("Finish repair", "Decide: how many passes?")]
+)
+def test_cited_decision_blocks_receipt(deferred, terminal, monkeypatch, title, ask, capsys):
+    _, labels = terminal
+    run = check.run
+
+    def parse(*cmd):
+        if cmd[0] == "node" and cmd[-1] == str(deferred):
+            return json.dumps([["L2", title, "", ask]])
+        return run(*cmd)
+
+    monkeypatch.setattr(check, "run", parse)
+    args = [*CLEAR[:7], "L2", *CLEAR[8:], "--other-work", "shared work", "--herdr", TICKET]
+    assert check.main(args) == 1
+    assert "KEEP OPEN" in capsys.readouterr().out
     assert not labels

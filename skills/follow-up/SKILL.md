@@ -34,7 +34,7 @@ When called by `close`, use only this section and the parts it names. The caller
 1. Apply the screening and duplicate checks in steps 1 and 2. Read the actual plan and linked records. Separate an obligation the caller must finish now from a future action a fresh session can perform with the saved information.
 2. **Inspect** only reads. Never edit, run wait commands, start work or contact anyone. Skip to item 4.
 3. **Record** uses "The plan" below to save each uncovered, worthwhile future action once in the existing plan. Respect scope, runner ownership and edit restrictions. Insert it before its first dependent step. Include the action, necessary context, any wait and how to verify completion. Link an existing PRD instead of duplicating it. Preserve unrelated steps and runner ticks. Validate with `plan.mjs check`, commit authorized plan changes last and read them back. Never create a plan, launch a session, write a new PRD or execute future work in this mode.
-4. Return the open line numbers and titles, other verified records, drops and blockers. A plan step must give the action, not merely mention the topic. If an item needs a record and cannot be saved, report it as a blocker.
+4. Return the open line numbers and titles, other verified records, drops and blockers. A plan step must give the action. Return every pending question as a blocker in both modes, even if recorded. In Record mode save the question, options and manual wait as in step 7 where permitted. Leave re-asking to the caller. Missing session evidence or an unsaved required record blocks closure.
 
 ## The plan
 
@@ -143,7 +143,9 @@ When no step needs it, it goes last, or in the section that the plan keeps for s
 
 ### 1. Collect the items and the findings
 
-Take the items from the arguments (a pasted report or a list). Without arguments, take the `Follow-up`, `Required` and `Waiting` lines of the last report in this conversation. When there is no report and no list, stop and say so. Do not invent items.
+Start with the arguments or the last report's `Follow-up`, `Required` and `Waiting` lines. Always search the full session for questions asked in text and picker calls, even with no report or `Required: none`. Recover earlier turns after compaction. Check each question against the user's exact reply or an approved record. A default, silence, a tool acknowledgement or another session proceeding is no answer. Explicitly withdraw obsolete questions with reasons. Report missing history as a blocker.
+
+Add each pending question once before screening. It is required work. If there is no report, list or pending question, say so and stop.
 
 Number the items and keep the numbers to the end. `drop 2 4` in the arguments drops those items. An assumption that the report offers for change needs no action: drop it unless the arguments change it.
 
@@ -172,6 +174,8 @@ Drop each other item with the reason `not worth the work` and the test that it f
 When there are no items, do steps 4, 5 and 9 only.
 
 ### 2. Remove duplicates
+
+For pending questions, merge duplicate records only. Reuse the open step and keep the question. An agent's plan or completed work cannot supply the user's answer.
 
 Read the plan. Then search for each item, by its file names and key terms, with `rg` in:
 
@@ -241,7 +245,7 @@ Then revise the waits. A wait is a claim about the world outside the plan, so it
 |---|---|
 | `the wait is over` | End the wait with `wait N --end`. The step can go on: name it in the report, or sort it in step 3 when this run can do it. |
 | `still waiting` | Read the wait again. Correct who or what it waits for. Correct a command that no longer tests the fact that ends the wait. |
-| `ends by hand` | A person makes this check. Look for the result in the findings: the words of the user in this session end the wait. Do not ask for it. Else the wait stays, and step 9 reports it with its instructions. When the line says that the plan has no instructions, write them: `wait N "<who or what>" --ask "<instructions>"`. |
+| `ends by hand` | Check for the user's answer to this exact question. Carry unanswered decisions into step 7, even if only the plan mentions them. For other manual checks, look for the result without asking. Keep unresolved waits for step 9. Supply missing instructions with `wait N "<who or what>" --ask "<instructions>"`. |
 | `no check` | Write the check: `wait N "<who or what>" --check "<command>"`, or `--ask "<instructions>"` only when no command can see the result. |
 | `not run` | The line gives the reason. A check that is too long or holds a character that is not printable ASCII: write a short check with `wait N`. A shell outside the agent sandbox with no launcher: read the command, and run it yourself only if you would run it as your own command. |
 
@@ -297,9 +301,11 @@ Research each decision before you ask, so that the options are concrete. Ask one
 - The recommended option is number 1, with its reason. Use the same numbers and the same order in the text and in the picker.
 - Say how many decisions remain.
 
-Write each answer into the details of its plan step before the next question. Then sort the item again as Now or PRD. Do a Now item as in step 6.
+Before asking, save the question and options on its open step. Use `wait N "the user" --ask "Decide: <question>"` when the plan permits. Keep existing unrelated waits. Re-ask the first unanswered choice with the original options in an attended session. Do not duplicate a live prompt or approval. Keep the wait until the user answers or the question is explicitly withdrawn. Continue independent work only.
 
-In an unattended session, do not ask. Put the background and the options in the details of the `Decide:` step, in the same form. Start each option, and each of its `**Good:**`, `**Bad:**` and `**Ugly:**` lines, on a plain line of its own (`Option 1 (recommended): ...`), not on a list line. Make the step wait for the answer: `wait N "the user" --ask "Choose an option from the details of this step, and write its number below the options."`.
+Record each answer and its source or each withdrawal and its reason before ending the wait. A withdrawal grants no permission. Sort answered items again as Now or PRD. Do a Now item as in step 6.
+
+In an unattended session, do not ask. Keep the same manual wait. Put the background and the options in the details of the `Decide:` step, in the same form. Start each option, and each of its `**Good:**`, `**Bad:**` and `**Ugly:**` lines, on a plain line of its own (`Option 1 (recommended): ...`), not on a list line.
 
 ### 8. Write the PRDs
 
@@ -339,7 +345,7 @@ The count of outcome lines equals the count of items. Then write one line for ea
 
 Then say what stays open, where the report says what the user must do (the call to action, when the rules of the user have one):
 
-- Required of the user: each open step that waits for the user and that the user can do now (the current step, a step above it, or a step that needs nothing from the open steps above it). Give the action of its `Do:` line and what its wait check says now. Never write that the user must do nothing (`Required: none`) while such a step waits.
+- Required of the user: recheck the session for pending questions, including those without a plan step. Give the first question with its options and the remaining count. Include open user actions that can run now, one at a time, with the `Do:` action and current wait result. Never write `Required: none` while a question or such an action remains.
 - Waiting: each open step that waits for a session, a job or a date, with who or what, and where to check it.
 - Follow-up: the `out of scope` items only. All other items have their outcome.
 
