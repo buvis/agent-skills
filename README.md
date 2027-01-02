@@ -68,29 +68,36 @@ Maintenance rules:
 `braid` discovers every configured source, rejects duplicate skill names before
 writing, composes per-skill links under `~/.agents/skills`, and then projects
 eligible skills to Claude. Enrolled Kiro installations get their own per-skill
-links to that view. Copilot and Codex discover the shared view directly.
+links to that view. Codex and the default Copilot CLI profile read it directly.
 
 ## How each assistant sees skills
 
 | Assistant | Personal discovery path | Setup | Verified |
 |---|---|---|---|
 | Claude Code | `~/.claude/skills` | Run `braid`; it creates per-skill links. | Yes - `braid --check` reports zero drift and the links resolve. |
-| GitHub Copilot | `~/.agents/skills` | Native, no extra link. It also reads `~/.copilot/skills`, and per project `.github/skills`, `.agents/skills`, `.claude/skills`. | Yes - `copilot skill --help` lists the source and `copilot skill list` returns the union. |
+| GitHub Copilot CLI | `~/.agents/skills`, `~/.copilot/skills` | Native with the default home. Project paths include `.github/skills`, `.agents/skills` and `.claude/skills`. | `copilot skill list` shows shared skills as personal by default or custom after registration. |
 | Gemini CLI | `~/.agents/skills` | Native, no extra link. `gemini skills list --all` shows what it found; `gemini skills disable <name>` hides one per host. | Yes - `gemini skills list --all` returns the union, each entry located under `~/.agents/skills/`. |
 | Codex | `~/.agents/skills` | Native, no extra link. | Yes - the CLI has no `skill list`, so a `codex exec` session was asked to name what it sees; it returned the union exactly, and none of `docs/plugin-skills/`. |
 | Kiro | `~/.kiro/skills` | Enroll with `braid --kiro`; use `--kiro-agent NAME` for selected custom agents. | Paths and `skill://` resources follow Kiro documentation; live discovery still requires a Kiro session. |
 | Goose | unknown | Not investigated. | No - not installed here. |
 
-None of the native hosts can be pointed away from `~/.agents/skills`: Copilot's
-personal source list is fixed, Codex interns the path, and Gemini discovers it
-without configuration. Whatever `braid` links into the union is what all three
-offer, so a name that must not reach them has to stay out of `skills/`
-altogether. That is why the documentation copies of runtime-bound plugin skills
-live in `docs/plugin-skills/`.
+`braid --check` verifies the links. When a launcher sets `COPILOT_HOME` to a
+directory other than `~/.copilot`, Copilot CLI skips `~/.agents/skills` by
+default. To share skills with that profile, [register the directory](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#skill-locations)
+once. Run both commands through the same launcher you use for work.
 
-Gemini is the one host with a native per-skill switch (`gemini skills disable`).
-It is per host and set on that machine, so it is a local override, not a
-substitute for repository policy.
+```bash
+copilot skill add "$HOME/.agents/skills"
+copilot skill list
+```
+
+Check that a shared skill such as `create-prd` appears under `Custom skills`.
+Start a new session to pick up the change. Future `braid` updates use the same
+directory.
+
+`copilot skill disable` and `gemini skills disable` apply locally. Keep
+documentation copies of plugin skills in `docs/plugin-skills/` so no host
+offers them as runnable skills.
 
 Do not link all of `~/.agents/skills` over `~/.claude/skills`: Claude-only
 skills and plugin-owned skills also live there. `braid` links one skill at a
@@ -113,9 +120,8 @@ become a duplicate unnamespaced command. Those copies still run on Codex and
 Copilot, so they stay in the union view and are skipped only on the way to
 `~/.claude/skills`.
 
-It is not a way to hide a skill from Codex or Copilot. Those two read the union
-directly, so an exclusion never reaches them; the only lever is what braid links
-into `~/.agents/skills` in the first place.
+It is not a way to hide a skill from Codex or Copilot. Those exclusions leave
+the shared directory intact.
 
 ## Updating a skill
 
