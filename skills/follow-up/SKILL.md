@@ -1,12 +1,14 @@
 ---
 name: follow-up
-description: Use when the follow-up items of a final report or call to action need processing, so that none is forgotten or duplicated. Triggers on "follow up", "process follow-ups", "handle the follow-ups".
-argument-hint: "[<pasted report or item list>] [drop <item numbers>]"
+description: Use when writing, reviewing or revising a worktree plan, planning parallel work, or processing follow-ups from a report or call to action. Triggers on "worktree plan", "split the plan", "follow up", "process follow-ups", "handle the follow-ups".
+argument-hint: "[worktree plan request | pasted report or item list] [drop <item numbers>]"
 ---
 
 # Follow Up
 
-Give every follow-up item of a report one outcome: done now, tracked in the worktree plan, written as a backlog PRD, dropped with a reason, or handed back because it is outside the scope of the plan. No other item stays in the chat only.
+For a plan request, use **Worktree planning** only. For a call from `close`, use **From close** only.
+
+For a report, give every follow-up item one outcome: done now, tracked in the worktree plan, written as a backlog PRD, dropped with a reason, or handed back because it is outside the scope of the plan. No other item stays in the chat only.
 
 Then make the plan true again. The session found things that the plan did not know. Test every open step against them, and leave the steps in the order in which they run.
 
@@ -16,7 +18,7 @@ The attention of the user is the scarce resource. Three tests keep the result sm
 - A decision goes to the user only when it is irreversible or it changes direction (step 3). You make all other decisions, and you report them.
 - A step waits for the user only when you cannot do it (step 3). Try it first.
 
-A direct user invocation is the user's approval for four things that other rules gate: to create the worktree plan when it is missing, to write its `Scope:` line when it has none, to change the open steps of other authors where step 4 gives a reason, and to continue from `elicit-requirements` into `create-prd` without the review stop.
+A direct user invocation to process follow-ups is the user's approval for four things that other rules gate: to create the worktree plan when it is missing, to write its `Scope:` line when it has none, to change the open steps of other authors where step 4 gives a reason, and to continue from `elicit-requirements` into `create-prd` without the review stop.
 
 ## Dependencies
 
@@ -24,12 +26,23 @@ A direct user invocation is the user's approval for four things that other rules
 - Personal skill, named and never invoked: `review-discovery-doc`. Step 8 skips it on purpose.
 - Harness tool: `AskUserQuestion` for step 7. Without it, ask in plain text, one question per message.
 - CLI: `git`, `rg`.
+- Use `gh` for GitHub merge checks. Without it, use a verified merge commit on the target or leave the wait open.
 - Optional: the plan command `~/.config/herdr-app/bin/plan.mjs` (needs `node`). Without it, add and move open steps by hand, and report each step that still needs to be marked done. Write the two parts of a wait by hand, and run each wait check yourself in the root of the checkout.
-- Optional: the user's own rules for the plan format and for decisions (their instruction files, `~/.config/herdr-app/docs/worktree-plan.md`). Where they exist, they win over the short forms in "The plan" and in steps 5, 7 and 9. Two exceptions: a rule that keeps the steps of other authors as they are does not stop step 4, and a rule that asks the user for the scope of a plan does not stop step 5. The user asks for both with this invocation.
+- Optional: the user's own rules for the plan format and for decisions (their instruction files, `~/.config/herdr-app/docs/worktree-plan.md`). Where they exist, they win over the short forms in "The plan" and in steps 5, 7 and 9. Two exceptions when processing follow-ups: a rule that keeps the steps of other authors as they are does not stop step 4, and a rule that asks the user for the scope of a plan does not stop step 5.
+
+## Worktree planning
+
+For a plan request, use this mode even without a report. Read "The plan" and
+`~/.agents/skills/follow-up/references/worktree-planning.md`. Prefer independent
+implementation branches in parallel worktrees. Give each branch its own plan
+and leave one merge wait in the parent. Report the splits and the reasons for
+serial work. An assessment alone is read-only. For edits, follow the requested
+scope and plan permissions. Stop before the report workflow. Planning alone
+never starts sessions or implements the steps.
 
 ## From close
 
-When called by `close`, use only this section and the parts it names. The caller grants no extra permissions. Take the supplied session findings and items even without a report. Use exactly one mode, **Inspect** or **Record**. Return to the caller without running the standalone workflow.
+When called by `close`, use only this section and the parts it names. The caller grants no extra permissions. In both modes, never split a plan or create a worktree. Take the supplied session findings and items even without a report. Use exactly one mode, **Inspect** or **Record**. Return to the caller without running the standalone workflow.
 
 1. Apply the screening and duplicate checks in steps 1 and 2. Read the actual plan and linked records. Separate an obligation the caller must finish now from a future action a fresh session can perform with the saved information.
 2. **Inspect** only reads. Never edit, run wait commands, start work or contact anyone. Skip to item 4.
@@ -38,7 +51,7 @@ When called by `close`, use only this section and the parts it names. The caller
 
 ## The plan
 
-The plan is `docs/dev/project-management/plans/next-<branch>.md` below `git rev-parse --show-toplevel`. Write each `/` of the branch as `-`. Without a branch the file is `next.md`. When the file is missing, create it with a `# Plan for <branch>` title.
+The plan is `docs/dev/project-management/plans/next-<branch>.md` below `git rev-parse --show-toplevel`. Write each `/` of the branch as `-`. Without a branch the file is `next.md`. When authorized to create a missing plan, give it a `# Plan for <branch>` title.
 
 The user runs the plan from top to bottom and does not read ahead. Thus a step is a short line with its details below it, and the steps stand in the order in which they run.
 
@@ -103,13 +116,16 @@ Test the fact that ends the wait, not a sign that is near it:
 
 ### The order of the steps
 
-When planning local Git work, look for independent sessions that can start from the same commit.
+On every draft or revision outside **From close**, first apply the branch rules in
+`~/.agents/skills/follow-up/references/worktree-planning.md`.
+Keep existing branch assignments. Check the linked child plans for work already covered.
+In each plan, also look for independent sessions that can start from the same commit.
 Follow the parallel group rules in `~/.config/herdr-app/docs/worktree-plan.md` when available.
 Give adjacent steps the same group name, for example `parallel: panels src/list tests/list` and
 `parallel: panels src/tree tests/tree`. Each needs `run: session`, its own write paths and a
 repeatable `check:` command. Include tests and required change logs in the paths. Keep work
-serial if files, generated outputs, ports or other mutable resources overlap, a step needs a
-sibling's result, or the runner lacks group support. Keep PRDs, waits and publishing serial.
+serial if files, generated outputs, ports or other mutable resources overlap or a step needs a
+sibling's result. Skip groups on older runners. Keep PRDs, waits and publishing out of runner groups.
 Put prerequisites before the whole group and consumers after it. Never split a group with an
 insertion. Recheck independence after a move. Run `plan.mjs check`. Only the runner launches a group.
 
@@ -179,7 +195,7 @@ For pending questions, merge duplicate records only. Reuse the open step and kee
 
 Read the plan. Then search for each item, by its file names and key terms, with `rg` in:
 
-- the open steps of the plan
+- the open steps of the plan and the child plans linked from its merge waits
 - `docs/dev/project-management/prds/` (`backlog`, `wip`, `hold`, `done`)
 - `docs/dev/project-management/intake/new/` and `docs/dev/project-management/autopilot/deferred/`, when they exist
 
@@ -224,6 +240,10 @@ The scope of the plan can be narrower. It is the `Scope:` line of the plan, when
 An item for another repository goes to that repository: run step 8 there when the user owns it. When this session cannot write there, the item is Waiting: it waits for a session in that repository. Put the evidence and the proposed change in the details of its step, so that the other session needs nothing from this conversation. When the item is outside the scope of the plan, step 5 gives it no step, and the report carries the same text. A report to other people (an issue in a repository that the user does not own) is a Decision.
 
 ### 4. Re-assess the plan
+
+Use "The order of the steps" to identify independent implementations for step 5
+even if no new items remain. Keep assigned work out of the parent's Now items.
+Check the linked branch before treating its work as missing.
 
 The steps of the plan are older than the findings. Do not trust a step because it stands in the plan. Read the whole plan and work in two directions. First take each finding and find the steps and the notes that it touches. Then take each open step and answer these questions, with the findings, the code and the PRD folders as evidence:
 
@@ -283,6 +303,9 @@ Give each step its place, its line and its details as "The plan" says:
 - Waiting item: add the step with its action as the line. Then make it wait: `wait N "<who or what>" --check "<command>"`. The line reads `<action> (waiting for <who or what>)`. The details say what that person or job must do, and what continues after it.
 - PRD item: `Write PRD: <title>`, at the place where the PRD must run.
 
+Transfer ready implementations as in "The order of the steps". Keep steps for
+PRDs that still need writing here until step 8 has saved them.
+
 Run `check`. Then read the open steps from top to bottom once more: each step stands below what it needs and above what needs it. Make sure that `>>>` is on the step in work, or else on the next step to do: `point N` moves it.
 
 ### 6. Do the Now items
@@ -320,6 +343,10 @@ Group items that share a cause or a module into one PRD. Write the smallest PRD 
 For an overlap from step 2, edit the backlog PRD in place and commit it where `create-prd` commits PRDs. When one of the two skills stops the save (an autopilot run is active, the tree is dirty), leave the draft where the skill left it. Change the line of the step to `Save PRD draft: <title> (waiting for <blocker>)` and give the path of the draft in its details. When one of the two skills is absent, the line is `Write PRD: <title> (waiting for the <name> skill)`. Write each of these waits with `wait`, with a check that tests the blocker: `test -z "$(git status --porcelain)"` for a dirty tree, `--ask "<instructions>"` when no command can test it. The outcome of both is `waiting`.
 
 ### 9. Close
+
+Repeat the worktree planning check after adding or changing PRD steps. Count each
+moved step only in its child plan. Report each branch, its plan and its merge wait,
+or the reason the implementation stays serial.
 
 The work of steps 6 to 8 changed what is true. Answer the questions of step 4 once more for the open steps: the commits, the answers and the PRDs of this run are findings too. Make a move that they require at once. Finish the steps that are done. Run `waits` once more: end each wait that is over, and make sure that each step that this run left waiting has its wait. Make sure that `>>>` is on the step in work, or else on the next step to do: `point N` moves it.
 

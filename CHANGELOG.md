@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **follow-up**: prefer parallel worktrees for independent implementations, with a plan on each branch and one merge wait per branch in the parent plan.
 - **name-files**: preview, apply and verify music filenames by folder.
 
 - **agent-skills**: use shared host model settings for Codex, Claude, Gemini on Copilot and Autopilot dispatch. Codex also accepts an explicit effort on fresh and resumed calls.

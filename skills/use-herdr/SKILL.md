@@ -17,6 +17,9 @@ the observations below.
   before using it. A failed `mise which hc` alone does not prove it is absent:
   check PATH and the installed Herdr guide.
 - Git: required for worktrees. Without it, report the blocker.
+- Invoke `follow-up` in worktree planning mode when writing or revising a plan.
+  If absent, follow the installed plan guide and report proposed splits without
+  moving steps.
 
 ## Start here
 
@@ -48,7 +51,9 @@ the observations below.
   before quoting a step. Give the space, tab, plan file and current step.
   Label examples from other plans. To confirm what the panel displays,
   inspect `herdr-app shot` while that tab and the panel are visible.
-  Keep dependent steps in order. Only group adjacent, independent sessions with
+  When planning, prefer parallel implementation branches. Copy each branch's
+  steps into its worktree plan and replace them with one merge wait in the
+  parent. Keep dependent steps in order. Only group adjacent, independent sessions with
   disjoint writes and repeatable checks under `parallel:`. Use the plan runner for
   the group. Never launch members by hand. In the plan checkout, inspect
   `node ~/.config/herdr-app/bin/plan-run.mjs status --json`. A saved `state.batch`
