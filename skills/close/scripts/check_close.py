@@ -28,6 +28,20 @@ def check_decisions(entries):
             raise ValueError("each decision needs a subject and user evidence or withdrawal reason")
 
 
+def assigns_delivery(title, details):
+    # Screen for an action, not a condition like "check CI after the next push".
+    # The reviewer verifies the owner, branch and commits covered by that action.
+    actions = [title, *re.findall(r"^\s*Do:\s*(.+)", details, re.I | re.M)]
+    for sentence in re.split(r"\n|[.;]\s+", "\n".join(actions).lower()):
+        positive = re.split(r"\b(?:do not|don't|never)\b", sentence, maxsplit=1)[0]
+        if re.search(
+            r"(?:^|,\s+|\b(?:and|then|will|must)\s+)(?:run )?`?(?:git )?(?:push|deliver)\b",
+            positive,
+        ):
+            return True
+    return False
+
+
 def check_follow_ups(plan, references, planned_push):
     refs = [] if references == ["none"] else references
     if planned_push is not None:
@@ -56,9 +70,8 @@ def check_follow_ups(plan, references, planned_push):
         print(f"{ref} {title}")
         if any(text.lower().startswith("decide:") for text in (title, ask)):
             raise ValueError(f"unanswered decision at {ref}")
-        # The reviewer checks who owes the push. It can be a condition on later CI.
-        if ref == planned_push and not re.search(r"\bpush\b", f"{title}\n{details}", re.I):
-            raise ValueError(f"{ref} does not mention a push")
+        if ref == planned_push and not assigns_delivery(title, details):
+            raise ValueError(f"{ref} does not assign a push or delivery")
 
 
 def check_worktree(args, git_dir, plan):
@@ -129,8 +142,8 @@ def check_workspace(args):
         if args.other_work.strip().lower() in ("", "none"):
             if re.search(r"^[^#]", status, re.M):
                 raise ValueError("review uncommitted changes")
-            if not args.planned_push and re.search(r"^# branch\.ab \+[1-9?]", status, re.M):
-                raise ValueError("review commits ahead of upstream or cite --planned-push")
+        if not args.planned_push and re.search(r"^# branch\.ab \+[1-9?]", status, re.M):
+            raise ValueError("review commits ahead of upstream or cite --planned-push")
     plan = root / pm / "plans" / name
     if args.planned_push is not None:
         if git_dir is None or plan.is_symlink():
@@ -206,8 +219,10 @@ def main(argv=None):
         help="none, pending: subject, answered: subject | source, or withdrawn: subject | why",
     )
     parser.add_argument("--follow-ups", action="append", required=True, metavar="L<number>|none")
-    parser.add_argument("--planned-push", metavar="L<number>", help="Later push in the branch plan")
-    parser.add_argument("--other-work", default="", help="Explain unrelated Git changes")
+    parser.add_argument(
+        "--planned-push", metavar="L<number>", help="Verified later delivery step for local commits"
+    )
+    parser.add_argument("--other-work", default="", help="Explain unrelated uncommitted changes")
     ownership = parser.add_mutually_exclusive_group()
     ownership.add_argument("--exclusive", default="", help="Evidence this task alone owns the tree")
     ownership.add_argument("--retain", default="", help="Who still needs this linked checkout")

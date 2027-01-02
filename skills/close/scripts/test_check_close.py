@@ -30,6 +30,16 @@ BASE = [
 CLEAR = [*BASE, "--decision", "none"]
 
 
+def test_review_distinguishes_runner_assignment_from_a_promised_start():
+    skill = (Path(__file__).parents[1] / "SKILL.md").read_text(encoding="utf-8")
+    later, promised = skill.split("**Assigned for later.**")[1].split("**Promised start.**")
+    assert "runner ownership" in later and "required saved state" in later
+    assert "Do not start it or wait for it" in later
+    assert "actually started" in promised and "survives this session" in promised
+    assert "required state and evidence" in promised
+    assert "unverified handoff in `--pending`" in skill
+
+
 def test_pending_none_alone_cannot_certify_an_automatic_review(terminal):
     _, labels = terminal
     args = [*BASE, "--herdr", TICKET]
@@ -397,8 +407,9 @@ def deferred(repo, monkeypatch):
     plan = repo / "docs/dev/project-management/plans/next-feature-demo.md"
     plan.parent.mkdir(parents=True)
     plan.write_text(
-        "1. [x] Build\n>>> 2. Run PRD 00042\n3. Merge and push the branch\n"
+        ">>> 1. [ ] Build\n2. Run PRD 00042\n3. Merge and push the branch\n"
         "4. Verify hosted CI\n   Do: Check after the next authorized push.\n"
+        "5. Deliver the branch to origin\n   Do: Include the runner's plan ticks.\n"
     )
     for tool in ("bin/plan.mjs", "lib/plan-runner/plan.mjs"):
         script = repo / ".config/herdr-app" / tool
@@ -408,7 +419,8 @@ def deferred(repo, monkeypatch):
     git("commit", "-m", "docs(plan): schedule the follow-up and push")
     git("branch", "base")
     git("branch", "--set-upstream-to=base")
-    git("commit", "--allow-empty", "-m", "test(close): finish local work")
+    plan.write_text(plan.read_text().replace(">>> 1. [ ] Build\n2.", "1. [x] Build\n>>> 2."))
+    git("commit", "-m", "docs(plan): update worktree plan", "--", str(plan))
     run = check.run
 
     def parse(*cmd):
@@ -422,6 +434,7 @@ def deferred(repo, monkeypatch):
                 ["L2", "Run PRD 00042", "", ""],
                 ["L3", "Merge and push the branch", "", ""],
                 ["L4", "Verify hosted CI", "Do: Check after the next authorized push.", ""],
+                ["L6", "Deliver the branch to origin", "Do: Include the runner's plan ticks.", ""],
             ]
         )
 
@@ -440,8 +453,75 @@ def test_later_push_and_prd_allow_a_receipt_before_either_starts(deferred, termi
     assert len(labels) == 1
 
 
-def test_ci_after_the_next_authorized_push_can_wait_in_the_plan(deferred):
-    assert check.main([*CLEAR, "--planned-push", "L4"]) == 0
+def test_ci_can_wait_but_does_not_assign_the_push(deferred):
+    assert check.main([*CLEAR, "--planned-push", "L4"]) == 1
+    assert check.main([*CLEAR[:7], "L4", *CLEAR[8:], "--planned-push", "L3"]) == 0
+
+
+@pytest.mark.parametrize(
+    ("details", "assigned"),
+    [
+        ("Do: Run tests. Push the branch.", True),
+        ("Do: Run `git push origin master`.", True),
+        ("Do: The runner will push the branch to origin.", True),
+        ("Do: Push the branch, do not force.", True),
+        ("Do: Do not commit and push.", False),
+        ("Why: Push the branch in a separate step.", False),
+    ],
+)
+def test_only_an_assigned_delivery_action_counts_in_step_details(details, assigned):
+    assert check.assigns_delivery("Finish the build", details) is assigned
+
+
+@pytest.mark.parametrize("with_work", [False, True], ids=["tick", "tick-and-work"])
+def test_runner_tick_can_wait_for_verified_branch_delivery(deferred, terminal, capsys, with_work):
+    _, labels = terminal
+    if with_work:
+        Path("result").write_text("built")
+        git("add", "result")
+        git("commit", "-m", "test(close): save the result for delivery")
+    args = [*CLEAR, "--checks", "Build passed, runner step 5 covers all commits on feature/demo"]
+    assert check.main([*args, "--planned-push", "L6", "--herdr", TICKET]) == 0
+    assert "L6 Deliver the branch to origin" in capsys.readouterr().out
+    assert len(labels) == 1
+
+
+def test_later_delivery_still_requires_check_evidence(deferred, terminal, capsys):
+    _, labels = terminal
+    args = [*CLEAR, "--planned-push", "L6", "--checks", " ", "--herdr", TICKET]
+    assert check.main(args) == 1
+    assert "missing checks evidence" in capsys.readouterr().out
+    assert not labels
+
+
+def test_finished_session_can_close_while_plan_stays_open(deferred, capsys):
+    git("update-ref", "refs/heads/base", "HEAD")
+    assert check.main(CLEAR) == 0
+    assert capsys.readouterr().out.strip().endswith("SAFE TO CLOSE")
+    assert ">>> 2. Run PRD" in deferred.read_text()
+
+
+def test_unrelated_edits_cannot_waive_delivery_of_ahead_commits(deferred, repo):
+    (repo / "unrelated").touch()
+    assert check.main([*CLEAR, "--other-work", "another writer owns unrelated"]) == 1
+
+
+@pytest.mark.parametrize(
+    "blocker",
+    [
+        "promised successor has not started",
+        "missing saved next phase for the runner",
+        "successor still owes this session a result",
+        "this session's requested push failed",
+        "this session still owes delivery",
+    ],
+)
+def test_later_push_never_clears_a_current_blocker(deferred, terminal, blocker, capsys):
+    _, labels = terminal
+    args = [*CLEAR, "--planned-push", "L3", "--pending", blocker, "--herdr", TICKET]
+    assert check.main(args) == 1
+    assert f"KEEP OPEN - {blocker}" in capsys.readouterr().out
+    assert not labels
 
 
 @pytest.mark.parametrize("line", ["L1", "L2", "L99", "none"])
@@ -455,7 +535,7 @@ def test_planned_push_cannot_hide_work_still_owed_here(deferred, terminal, repo)
     assert check.main([*args, "--pending", "promised to push now"]) == 1
     (repo / "unfinished").touch()
     assert check.main(args) == 1
-    deferred.write_text(deferred.read_text() + "5. Review\n")
+    deferred.write_text(deferred.read_text() + "6. Review\n")
     assert check.main([*args, "--other-work", "another writer"]) == 1
     assert not labels
 
@@ -473,7 +553,7 @@ def test_cited_decision_blocks_receipt(deferred, terminal, monkeypatch, title, a
         return run(*cmd)
 
     monkeypatch.setattr(check, "run", parse)
-    args = [*CLEAR[:7], "L2", *CLEAR[8:], "--other-work", "shared work", "--herdr", TICKET]
+    args = [*CLEAR[:7], "L2", *CLEAR[8:], "--planned-push", "L3", "--herdr", TICKET]
     assert check.main(args) == 1
-    assert "KEEP OPEN" in capsys.readouterr().out
+    assert "unanswered decision at L2" in capsys.readouterr().out
     assert not labels
